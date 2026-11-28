@@ -48,6 +48,13 @@
  *                  minus the removed parts' `contribution.kcal`) or nothing when `itemKey` is null (a build from
  *                  components alone: a Chipotle bowl, a Domino's build-your-own); then each `addParts` entry adds its
  *                  portion's kcal x quantity. A build that cannot be computed is a failure, never a skip.
+ *                  FULL LABEL (CHAIN-5f, mobile repo s472): every other observed field that is NOT null is rebuilt
+ *                  the same way, field by field, and must land within that field's FDA rounding step
+ *                  (`spotCheckTolerance()`); a null observed field is skipped (the reader saw no number), and a
+ *                  non-null one the snapshot cannot compute fails. A label value is the ROUNDED truth (21 CFR
+ *                  101.9(c), the bands `scripts/chains/lib/fda-round.ts` rounds by), so a value within one step of it
+ *                  agrees: two readings of one truth, each rounded, or a build summed from rounded parts, may differ
+ *                  by rounding and no more. kcal keeps its 10 (the kcal step above 50 kcal).
  * `checkChurn()` is the sixth gate and needs the previous snapshot: more than 20% of item and component keys added,
  * removed or changed marks the collector broken, not the menu. It compares canonical JSON (keys sorted), and the first
  * refresh that grows a chain's menu will trip it by design: that PR says so.
@@ -168,6 +175,11 @@ export const CLOSURE_REL_TOLERANCE = 0.05;
 export const FRESHNESS_MAX_DAYS = 365;
 export const SPOT_CHECK_MIN = 3;
 export const SPOT_CHECK_TOLERANCE_KCAL = 10;
+/** The FDA rounding rule each panel field is labelled by (the rules `scripts/chains/lib/fda-round.ts` names). */
+export const SPOT_CHECK_RULE: Record<keyof Panel, 'kcal' | 'fat' | 'chol' | 'sodium' | 'gram'> = {
+  kcal: 'kcal', fatG: 'fat', satFatG: 'fat', transFatG: 'fat', cholesterolMg: 'chol', sodiumMg: 'sodium',
+  carbsG: 'gram', fiberG: 'gram', sugarG: 'gram', addedSugarG: 'gram', proteinG: 'gram',
+};
 export const CHURN_MAX_FRACTION = 0.2;
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -337,34 +349,54 @@ export function newestFetchedAt(snap: ChainSnapshot): Date {
   return new Date(`${latest}T00:00:00Z`);
 }
 
-/** The build's kcal recomputed from the snapshot, or null when the snapshot cannot compute it. */
-export function spotCheckKcal(snap: ChainSnapshot, sc: SpotCheck): number | null {
-  let kcal = 0;
+/** One field of the build recomputed from the snapshot, or null when the snapshot cannot compute it. */
+export function spotCheckValue(snap: ChainSnapshot, sc: SpotCheck, field: keyof Panel): number | null {
+  let value = 0;
   if (sc.itemKey !== null) {
     const item = snap.items.find((i) => i.key === sc.itemKey);
-    if (!item || item.panel.kcal === null) return null;
+    const base = item?.panel[field];
+    if (!item || base === null || base === undefined) return null;
     const removed = sc.removeComponentKeys.map((k) => item.parts.find((p) => p.componentKey === k));
     if (removed.some((p) => p === undefined)) return null;
-    const withoutKcal = removed.length === 1 ? removed[0]?.without?.kcal : undefined;
-    if (typeof withoutKcal === 'number') {
-      kcal = withoutKcal;
+    const withoutValue = removed.length === 1 ? removed[0]?.without?.[field] : undefined;
+    if (typeof withoutValue === 'number') {
+      value = withoutValue;
     } else {
-      kcal = item.panel.kcal;
+      value = base;
       for (const p of removed) {
-        const c = p?.contribution?.kcal;
+        const c = p?.contribution?.[field];
         if (c === null || c === undefined) return null;
-        kcal -= c;
+        value -= c;
       }
     }
   }
   for (const a of sc.addParts) {
     const portion = snap.components.find((c) => c.key === a.componentKey)?.portions.find((p) => p.label === a.portionLabel);
-    const add = portion?.panel.kcal;
+    const add = portion?.panel[field];
     if (add === null || add === undefined) return null;
-    kcal += add * a.quantity;
+    value += add * a.quantity;
   }
-  return kcal;
+  return value;
 }
+
+/** The build's kcal recomputed from the snapshot, or null when the snapshot cannot compute it. */
+export function spotCheckKcal(snap: ChainSnapshot, sc: SpotCheck): number | null {
+  return spotCheckValue(snap, sc, 'kcal');
+}
+
+/** How far a rebuilt field may sit from its label value: the FDA rounding step at the larger of the two. */
+export function spotCheckTolerance(field: keyof Panel, observed: number, computed: number): number {
+  const m = Math.max(Math.abs(observed), Math.abs(computed));
+  switch (SPOT_CHECK_RULE[field]) {
+    case 'kcal': return SPOT_CHECK_TOLERANCE_KCAL;
+    case 'fat': return m < 5 ? 0.5 : 1;
+    case 'chol': return 5;
+    case 'sodium': return m <= 140 ? 5 : 10;
+    case 'gram': return 1;
+  }
+}
+
+const round4 = (v: number): number => Math.round(v * 1e4) / 1e4;
 
 export function checkSpotChecks(snap: ChainSnapshot): string[] {
   const out: string[] = [];
@@ -375,6 +407,19 @@ export function checkSpotChecks(snap: ChainSnapshot): string[] {
     else if (sc.observed.kcal === null) out.push(`spot check ${sc.id}: observed kcal is null`);
     else if (Math.abs(computed - sc.observed.kcal) > SPOT_CHECK_TOLERANCE_KCAL) {
       out.push(`spot check ${sc.id}: computed ${computed} kcal vs observed ${sc.observed.kcal}`);
+    }
+    for (const f of PANEL_FIELDS) {
+      const observed = sc.observed[f];
+      if (f === 'kcal' || observed === null) continue;
+      const value = spotCheckValue(snap, sc, f);
+      if (value === null) {
+        out.push(`spot check ${sc.id}: the snapshot cannot compute observed ${f}`);
+        continue;
+      }
+      const tolerance = spotCheckTolerance(f, observed, value);
+      if (Math.abs(value - observed) > tolerance + 1e-9) {
+        out.push(`spot check ${sc.id}: computed ${round4(value)} ${f} vs observed ${observed} (tolerance ${tolerance})`);
+      }
     }
   }
   return out;

@@ -14,6 +14,8 @@ import {
   newestFetchedAt,
   reportPasses,
   spotCheckKcal,
+  spotCheckTolerance,
+  spotCheckValue,
 } from '../snapshot';
 
 const MENU_DIR = path.join(__dirname, '..', '..', '..', '..', 'chains', 'menus');
@@ -180,6 +182,36 @@ describe('chain snapshot gates', () => {
       'spot check no-bun-no-mayo: the snapshot cannot compute this build',
       'spot check double-patty: the snapshot cannot compute this build',
     ]);
+  });
+
+  it('spot checks (full label): every non-null observed field is rebuilt, and a wrong non-kcal field fails by name', () => {
+    const s = fixture();
+    s.spotChecks[2].observed = panel(600, 36, 30, 37); // item 400 (20, 30, 22) + 1 patty 200 (16, 0, 15)
+    expect(checkSpotChecks(s)).toEqual([]);
+    s.spotChecks[2].observed.proteinG = 37; // one gram step off: a rounding, not an error
+    expect(checkSpotChecks(s)).toEqual([]);
+    s.spotChecks[2].observed.proteinG = 38;
+    s.spotChecks[2].observed.fatG = 39;
+    expect(checkSpotChecks(s)).toEqual([
+      'spot check double-patty: computed 36 proteinG vs observed 38 (tolerance 1)',
+      'spot check double-patty: computed 37 fatG vs observed 39 (tolerance 1)',
+    ]);
+  });
+
+  it('spot checks (full label): a null observed field is skipped; a non-null one the snapshot cannot compute fails', () => {
+    const s = fixture();
+    expect(spotCheckValue(s, s.spotChecks[0], 'proteinG')).toBeNull(); // no-mayo: its without panel and mayo's contribution carry no protein
+    expect(checkSpotChecks(s)).toEqual([]);
+    s.spotChecks[0].observed.proteinG = 20;
+    expect(checkSpotChecks(s)).toEqual(['spot check no-mayo: the snapshot cannot compute observed proteinG']);
+  });
+
+  it('spot checks (full label): the tolerance is the FDA rounding step at the larger value, kcal keeps 10', () => {
+    expect([
+      spotCheckTolerance('kcal', 30, 35), spotCheckTolerance('fatG', 3.5, 4), spotCheckTolerance('satFatG', 5, 4.5), spotCheckTolerance('transFatG', 0, 0.4),
+      spotCheckTolerance('cholesterolMg', 105, 100), spotCheckTolerance('sodiumMg', 140, 135), spotCheckTolerance('sodiumMg', 140, 150),
+      spotCheckTolerance('carbsG', 113, 112), spotCheckTolerance('proteinG', 0, 0.4), spotCheckTolerance('addedSugarG', 5, 5),
+    ]).toEqual([10, 0.5, 1, 0.5, 5, 5, 10, 1, 1, 1]);
   });
 
   it('churn: identical snapshots move 0 whatever the key order; changing one of four rows moves 25% and fails', () => {

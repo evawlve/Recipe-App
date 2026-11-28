@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PANEL_FIELDS, spotCheckKcal } from '../../../src/lib/chains/snapshot';
+import { PANEL_FIELDS, checkSpotChecks, spotCheckKcal, spotCheckValue } from '../../../src/lib/chains/snapshot';
 import type { ChainSnapshot } from '../../../src/lib/chains/snapshot';
 import applebees from '../adapters/applebees-us';
 import { fdaRound } from '../lib/fda-round';
@@ -226,6 +226,7 @@ describe('applebees-us committed menu closes exactly', () => {
 });
 
 describe('applebees-us spot checks (CHAIN-5e)', () => {
+  const FULL = ['coca-cola-menu', 'kids-shake-chocolate-menu', 'perfect-margarita-menu'];
   const snap = JSON.parse(readFileSync(join(__dirname, '..', '..', '..', 'chains', 'menus', 'applebees-us.json'), 'utf8')) as ChainSnapshot;
 
   it('14 first-party reads, each an item alone that the committed menu reproduces EXACTLY, dated the day it was read', () => {
@@ -238,19 +239,31 @@ describe('applebees-us spot checks (CHAIN-5e)', () => {
       'classic-broccoli-alfredo-with-grilled-chicken-menu': [1440, 1440, '2026-11-26'],
       'signature-cole-slaw-menu': [130, 130, '2026-11-26'],
       'chocolate-shake-menu': [900, 900, '2026-11-27'],
-      'coca-cola-menu': [90, 90, '2026-11-27'],
+      'coca-cola-menu': [90, 90, '2026-11-28'],
       'kids-shake-oreo-cookie-menu': [680, 680, '2026-11-27'],
-      'perfect-margarita-menu': [260, 260, '2026-11-27'],
+      'perfect-margarita-menu': [260, 260, '2026-11-28'],
       'sweet-tea-to-go-menu': [130, 130, '2026-11-27'],
       '1-milk-menu': [100, 100, '2026-11-28'],
       '100-apple-juice-menu': [80, 80, '2026-11-28'],
       'kids-shake-chocolate-menu': [740, 740, '2026-11-28'],
     });
   });
-  it('kcal only: every other observed field is null (the list shows no other nutrient), and every read is on the interactive menu', () => {
-    const others = snap.spotChecks.flatMap((sc) => PANEL_FIELDS.filter((f) => f !== 'kcal' && sc.observed[f] !== null).map((f) => `${sc.id} ${f}`));
+  it('kcal only on the 11 list reads: every other observed field is null (the list shows no other nutrient), and every read is on the interactive menu', () => {
+    const others = snap.spotChecks.filter((sc) => !FULL.includes(sc.id))
+      .flatMap((sc) => PANEL_FIELDS.filter((f) => f !== 'kcal' && sc.observed[f] !== null).map((f) => `${sc.id} ${f}`));
     expect(others).toEqual([]);
     expect([...new Set(snap.spotChecks.map((sc) => sc.where))]).toEqual(['https://www.applebees.com/en/nutrition/interactive-menu']);
+  });
+  it('3 full labels (CHAIN-5f): all 10 label fields as read on 2026-11-28, addedSugarG null, and the committed menu reproduces every one EXACTLY', () => {
+    const full = snap.spotChecks.filter((sc) => FULL.includes(sc.id));
+    expect(Object.fromEntries(full.map((sc) => [sc.id, [sc.observedAt, sc.observed]]))).toEqual({
+      'coca-cola-menu': ['2026-11-28', { kcal: 90, fatG: 0, satFatG: 0, transFatG: 0, cholesterolMg: 0, sodiumMg: 30, carbsG: 26, fiberG: 0, sugarG: 26, proteinG: 0, addedSugarG: null }],
+      'perfect-margarita-menu': ['2026-11-28', { kcal: 260, fatG: 0, satFatG: 0, transFatG: 0, cholesterolMg: 0, sodiumMg: 320, carbsG: 30, fiberG: 1, sugarG: 21, proteinG: 0, addedSugarG: null }],
+      'kids-shake-chocolate-menu': ['2026-11-28', { kcal: 740, fatG: 27, satFatG: 17, transFatG: 0.5, cholesterolMg: 105, sodiumMg: 300, carbsG: 113, fiberG: 2, sugarG: 94, proteinG: 12, addedSugarG: null }],
+    });
+    const off = full.flatMap((sc) => PANEL_FIELDS.filter((f) => sc.observed[f] !== null && spotCheckValue(snap, sc, f) !== sc.observed[f]).map((f) => `${sc.id} ${f}`));
+    expect(off).toEqual([]);
+    expect(checkSpotChecks(snap)).toEqual([]);
   });
   it('the adapter\'s spot checks are the committed file\'s', () => {
     expect([...applebees.spotChecks].sort((a, b) => (a.id < b.id ? -1 : 1))).toEqual(snap.spotChecks);
