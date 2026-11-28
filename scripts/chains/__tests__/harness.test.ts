@@ -1,7 +1,11 @@
 import { assembleSnapshot, sha256 } from '../lib/adapter';
 import type { ChainAdapter, FetchManifest } from '../lib/adapter';
 import { CHAIN_FETCH_GAP_MS, CHAIN_USER_AGENT, FetchRefused, politeFetch } from '../lib/polite-fetch';
+import { SPOT_CHECK_RULE, spotCheckTolerance } from '../../../src/lib/chains/snapshot';
+import type { Panel } from '../../../src/lib/chains/snapshot';
 import { fdaRound } from '../lib/fda-round';
+import type { FdaRule } from '../lib/fda-round';
+import { NIX_FIELDS } from '../lib/nutritionix';
 import { cellText, num, slugify } from '../lib/text';
 
 const body = Buffer.from('<p>hello</p>');
@@ -117,5 +121,18 @@ describe('fdaRound', () => {
     expect(fdaRound('gram', 85.5)).toBe(86);
     expect(() => fdaRound('kcal', -1)).toThrow(/not a non-negative number/);
     expect(() => fdaRound('kcal', NaN)).toThrow(/not a non-negative number/);
+  });
+  it('the spot-check gate rounds by the same rules: NIX_FIELDS\' rule per field is SPOT_CHECK_RULE\'s, and every label value sits within the gate\'s tolerance of its unrounded truth', () => {
+    expect(NIX_FIELDS.filter(([, , field, rule]) => SPOT_CHECK_RULE[field] !== rule)).toEqual([]);
+    const FIELD: Record<FdaRule, keyof Panel> = { kcal: 'kcal', fat: 'fatG', chol: 'cholesterolMg', sodium: 'sodiumMg', gram: 'proteinG' };
+    const outside: string[] = [];
+    for (const rule of Object.keys(FIELD) as FdaRule[]) {
+      for (let i = 0; i <= 300000; i += 1) {
+        const v = i / 100;
+        const label = fdaRound(rule, v);
+        if (label !== null && Math.abs(label - v) > spotCheckTolerance(FIELD[rule], label, v) + 1e-9) outside.push(`${rule} ${v} -> ${label}`);
+      }
+    }
+    expect(outside).toEqual([]);
   });
 });
