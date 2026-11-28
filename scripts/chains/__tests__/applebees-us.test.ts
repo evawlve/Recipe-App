@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { PANEL_FIELDS, spotCheckKcal } from '../../../src/lib/chains/snapshot';
 import type { ChainSnapshot } from '../../../src/lib/chains/snapshot';
 import applebees from '../adapters/applebees-us';
 import { fdaRound } from '../lib/fda-round';
@@ -221,5 +222,37 @@ describe('applebees-us committed menu closes exactly', () => {
     expect(KIDS.filter((k) => byKey.get(k)?.parts.length === 0 && byKey.get(k)?.atwaterExempt === undefined)).toEqual(KIDS);
     const comp = new Set(snap.components.map((c) => c.key));
     expect(KIDS.filter((k) => comp.has(k))).toEqual(['applebees-1-milk', 'applebees-broccoli', 'applebees-fries']);
+  });
+});
+
+describe('applebees-us spot checks (CHAIN-5e)', () => {
+  const snap = JSON.parse(readFileSync(join(__dirname, '..', '..', '..', 'chains', 'menus', 'applebees-us.json'), 'utf8')) as ChainSnapshot;
+
+  it('14 first-party reads, each an item alone that the committed menu reproduces EXACTLY, dated the day it was read', () => {
+    expect(snap.spotChecks.every((sc) => sc.itemKey === `applebees-${sc.id.replace(/-menu$/, '')}` && sc.removeComponentKeys.length === 0 && sc.addParts.length === 0)).toBe(true);
+    expect(Object.fromEntries(snap.spotChecks.map((sc) => [sc.id, [spotCheckKcal(snap, sc), sc.observed.kcal, sc.observedAt]]))).toEqual({
+      'bacon-cheeseburger-wonton-tacos-menu': [720, 720, '2026-11-26'],
+      'bourbon-street-chicken-and-sausage-penne-menu': [1410, 1410, '2026-11-26'],
+      'bourbon-street-shrimp-and-sausage-penne-menu': [1290, 1290, '2026-11-26'],
+      'cheesy-chicken-skillet-menu': [1330, 1330, '2026-11-26'],
+      'classic-broccoli-alfredo-with-grilled-chicken-menu': [1440, 1440, '2026-11-26'],
+      'signature-cole-slaw-menu': [130, 130, '2026-11-26'],
+      'chocolate-shake-menu': [900, 900, '2026-11-27'],
+      'coca-cola-menu': [90, 90, '2026-11-27'],
+      'kids-shake-oreo-cookie-menu': [680, 680, '2026-11-27'],
+      'perfect-margarita-menu': [260, 260, '2026-11-27'],
+      'sweet-tea-to-go-menu': [130, 130, '2026-11-27'],
+      '1-milk-menu': [100, 100, '2026-11-28'],
+      '100-apple-juice-menu': [80, 80, '2026-11-28'],
+      'kids-shake-chocolate-menu': [740, 740, '2026-11-28'],
+    });
+  });
+  it('kcal only: every other observed field is null (the list shows no other nutrient), and every read is on the interactive menu', () => {
+    const others = snap.spotChecks.flatMap((sc) => PANEL_FIELDS.filter((f) => f !== 'kcal' && sc.observed[f] !== null).map((f) => `${sc.id} ${f}`));
+    expect(others).toEqual([]);
+    expect([...new Set(snap.spotChecks.map((sc) => sc.where))]).toEqual(['https://www.applebees.com/en/nutrition/interactive-menu']);
+  });
+  it('the adapter\'s spot checks are the committed file\'s', () => {
+    expect([...applebees.spotChecks].sort((a, b) => (a.id < b.id ? -1 : 1))).toEqual(snap.spotChecks);
   });
 });

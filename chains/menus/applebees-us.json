@@ -25289,6 +25289,48 @@
   "spotChecks": [
     {
       "addParts": [],
+      "id": "1-milk-menu",
+      "itemKey": "applebees-1-milk",
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": null,
+        "cholesterolMg": null,
+        "fatG": null,
+        "fiberG": null,
+        "kcal": 100,
+        "proteinG": null,
+        "satFatG": null,
+        "sodiumMg": null,
+        "sugarG": null,
+        "transFatG": null
+      },
+      "observedAt": "2026-11-28",
+      "removeComponentKeys": [],
+      "where": "https://www.applebees.com/en/nutrition/interactive-menu"
+    },
+    {
+      "addParts": [],
+      "id": "100-apple-juice-menu",
+      "itemKey": "applebees-100-apple-juice",
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": null,
+        "cholesterolMg": null,
+        "fatG": null,
+        "fiberG": null,
+        "kcal": 80,
+        "proteinG": null,
+        "satFatG": null,
+        "sodiumMg": null,
+        "sugarG": null,
+        "transFatG": null
+      },
+      "observedAt": "2026-11-28",
+      "removeComponentKeys": [],
+      "where": "https://www.applebees.com/en/nutrition/interactive-menu"
+    },
+    {
+      "addParts": [],
       "id": "bacon-cheeseburger-wonton-tacos-menu",
       "itemKey": "applebees-bacon-cheeseburger-wonton-tacos",
       "observed": {
@@ -25373,6 +25415,27 @@
     },
     {
       "addParts": [],
+      "id": "chocolate-shake-menu",
+      "itemKey": "applebees-chocolate-shake",
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": null,
+        "cholesterolMg": null,
+        "fatG": null,
+        "fiberG": null,
+        "kcal": 900,
+        "proteinG": null,
+        "satFatG": null,
+        "sodiumMg": null,
+        "sugarG": null,
+        "transFatG": null
+      },
+      "observedAt": "2026-11-27",
+      "removeComponentKeys": [],
+      "where": "https://www.applebees.com/en/nutrition/interactive-menu"
+    },
+    {
+      "addParts": [],
       "id": "classic-broccoli-alfredo-with-grilled-chicken-menu",
       "itemKey": "applebees-classic-broccoli-alfredo-with-grilled-chicken",
       "observed": {
@@ -25394,6 +25457,90 @@
     },
     {
       "addParts": [],
+      "id": "coca-cola-menu",
+      "itemKey": "applebees-coca-cola",
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": null,
+        "cholesterolMg": null,
+        "fatG": null,
+        "fiberG": null,
+        "kcal": 90,
+        "proteinG": null,
+        "satFatG": null,
+        "sodiumMg": null,
+        "sugarG": null,
+        "transFatG": null
+      },
+      "observedAt": "2026-11-27",
+      "removeComponentKeys": [],
+      "where": "https://www.applebees.com/en/nutrition/interactive-menu"
+    },
+    {
+      "addParts": [],
+      "id": "kids-shake-chocolate-menu",
+      "itemKey": "applebees-kids-shake-chocolate",
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": null,
+        "cholesterolMg": null,
+        "fatG": null,
+        "fiberG": null,
+        "kcal": 740,
+        "proteinG": null,
+        "satFatG": null,
+        "sodiumMg": null,
+        "sugarG": null,
+        "transFatG": null
+      },
+      "observedAt": "2026-11-28",
+      "removeComponentKeys": [],
+      "where": "https://www.applebees.com/en/nutrition/interactive-menu"
+    },
+    {
+      "addParts": [],
+      "id": "kids-shake-oreo-cookie-menu",
+      "itemKey": "applebees-kids-shake-oreo-cookie",
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": null,
+        "cholesterolMg": null,
+        "fatG": null,
+        "fiberG": null,
+        "kcal": 680,
+        "proteinG": null,
+        "satFatG": null,
+        "sodiumMg": null,
+        "sugarG": null,
+        "transFatG": null
+      },
+      "observedAt": "2026-11-27",
+      "removeComponentKeys": [],
+      "where": "https://www.applebees.com/en/nutrition/interactive-menu"
+    },
+    {
+      "addParts": [],
+      "id": "perfect-margarita-menu",
+      "itemKey": "applebees-perfect-margarita",
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": null,
+        "cholesterolMg": null,
+        "fatG": null,
+        "fiberG": null,
+        "kcal": 260,
+        "proteinG": null,
+        "satFatG": null,
+        "sodiumMg": null,
+        "sugarG": null,
+        "transFatG": null
+      },
+      "observedAt": "2026-11-27",
+      "removeComponentKeys": [],
+      "where": "https://www.applebees.com/en/nutrition/interactive-menu"
+    },
+    {
+      "addParts": [],
       "id": "signature-cole-slaw-menu",
       "itemKey": "applebees-signature-cole-slaw",
       "observed": {
@@ -25410,6 +25557,27 @@
         "transFatG": null
       },
       "observedAt": "2026-11-26",
+      "removeComponentKeys": [],
+      "where": "https://www.applebees.com/en/nutrition/interactive-menu"
+    },
+    {
+      "addParts": [],
+      "id": "sweet-tea-to-go-menu",
+      "itemKey": "applebees-sweet-tea-to-go",
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": null,
+        "cholesterolMg": null,
+        "fatG": null,
+        "fiberG": null,
+        "kcal": 130,
+        "proteinG": null,
+        "satFatG": null,
+        "sodiumMg": null,
+        "sugarG": null,
+        "transFatG": null
+      },
+      "observedAt": "2026-11-27",
       "removeComponentKeys": [],
       "where": "https://www.applebees.com/en/nutrition/interactive-menu"
     }

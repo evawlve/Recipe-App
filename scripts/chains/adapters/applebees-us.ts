@@ -16,7 +16,11 @@
  *  R6 Key "applebees-" + slugify(cleanName); variant null; aliases empty; NO identical-panel collapse; a duplicate
  *     key throws. The dishes need no atwaterExempt (0 Atwater failures; the rows with protein under 1 g carry protein
  *     null, which the Atwater gate skips); the drinks' exemption and their one SOURCE_ERRORS row are R9.
- *  R7 Spot checks are FIRST-PARTY: read on applebees.com's interactive menu on 2026-11-26, kcal only.
+ *  R7 Spot checks are FIRST-PARTY: each item alone, read on applebees.com's interactive menu list, kcal only (the list
+ *     shows no other nutrient, so every other observed field is null, never 0), each dated the day it was read: the 6
+ *     dishes 2026-11-26; (CHAIN-5e, mobile repo s472, consolidation's reads) R9's Coca Cola, Sweet Tea (To Go),
+ *     Chocolate Shake and Perfect Margarita and R10's Kids Shake - Oreo Cookie 2026-11-27, and R10's 1% Milk, 100% Apple
+ *     Juice and Kids Shake - Chocolate 2026-11-28. The 8 are the first first-party reads of R9 / R10's modifier panels.
  *  R8 (CHAIN-5b, mobile repo s471) Each kept item's `defaultModifiers` become its parts, in file order, and each
  *     modifier used as a default becomes ONE component: key "applebees-" + slugify(cleanName) (its own namespace: 12
  *     share a slug with an item, e.g. Signature Cole Slaw), removalKeys [lowercase name], portions [] (the McDonald's
@@ -176,17 +180,25 @@ const adapter: ChainAdapter = {
     }
     return { items: [...items.values()], components: book.components() };
   },
-  // Observed 2026-11-26 on applebees.com's own interactive menu list; kcal only, item alone.
-  spotChecks: [
-    ['bacon-cheeseburger-wonton-tacos', 720],
-    ['cheesy-chicken-skillet', 1330],
-    ['signature-cole-slaw', 130],
-    ['bourbon-street-chicken-and-sausage-penne', 1410],
-    ['bourbon-street-shrimp-and-sausage-penne', 1290],
-    ['classic-broccoli-alfredo-with-grilled-chicken', 1440],
-  ].map(([k, kcal]) => ({
+  // R7: observed on applebees.com's own interactive menu list; kcal only, item alone, each with the day it was read.
+  spotChecks: ([
+    ['bacon-cheeseburger-wonton-tacos', 720, '2026-11-26'],
+    ['cheesy-chicken-skillet', 1330, '2026-11-26'],
+    ['signature-cole-slaw', 130, '2026-11-26'],
+    ['bourbon-street-chicken-and-sausage-penne', 1410, '2026-11-26'],
+    ['bourbon-street-shrimp-and-sausage-penne', 1290, '2026-11-26'],
+    ['classic-broccoli-alfredo-with-grilled-chicken', 1440, '2026-11-26'],
+    ['coca-cola', 90, '2026-11-27'],
+    ['sweet-tea-to-go', 130, '2026-11-27'],
+    ['chocolate-shake', 900, '2026-11-27'],
+    ['perfect-margarita', 260, '2026-11-27'],
+    ['kids-shake-oreo-cookie', 680, '2026-11-27'],
+    ['1-milk', 100, '2026-11-28'],
+    ['100-apple-juice', 80, '2026-11-28'],
+    ['kids-shake-chocolate', 740, '2026-11-28'],
+  ] as Array<[string, number, string]>).map(([k, kcal, observedAt]) => ({
     id: `${k}-menu`, itemKey: `applebees-${k}`, removeComponentKeys: [], addParts: [],
-    observed: panelOf({ kcal: kcal as number }), observedAt: '2026-11-26', where: WHERE,
+    observed: panelOf({ kcal }), observedAt, where: WHERE,
   })),
 };
 
