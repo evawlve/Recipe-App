@@ -206,12 +206,27 @@ describe('chain snapshot gates', () => {
     expect(checkSpotChecks(s)).toEqual(['spot check no-mayo: the snapshot cannot compute observed proteinG']);
   });
 
-  it('spot checks (full label): the tolerance is the FDA rounding step at the larger value, kcal keeps 10', () => {
+  it('spot checks (full label): the tolerance is the FDA rounding step, sodium at the larger value and fat at the smaller, kcal keeps 10', () => {
     expect([
       spotCheckTolerance('kcal', 30, 35), spotCheckTolerance('fatG', 3.5, 4), spotCheckTolerance('satFatG', 5, 4.5), spotCheckTolerance('transFatG', 0, 0.4),
       spotCheckTolerance('cholesterolMg', 105, 100), spotCheckTolerance('sodiumMg', 140, 135), spotCheckTolerance('sodiumMg', 140, 150),
       spotCheckTolerance('carbsG', 113, 112), spotCheckTolerance('proteinG', 0, 0.4), spotCheckTolerance('addedSugarG', 5, 5),
-    ]).toEqual([10, 0.5, 1, 0.5, 5, 5, 10, 1, 1, 1]);
+    ]).toEqual([10, 0.5, 0.5, 0.5, 5, 5, 10, 1, 1, 1]);
+  });
+
+  it('spot checks (full label): fat takes its half-gram step at the smaller value, so a 4 g build against a 5 g label fails either way round (CHAIN-5g)', () => {
+    const s = fixture();
+    s.items[0].panel.satFatG = 3; // double-patty = item 3 + 1 patty 1 = 4
+    s.components[1].portions[0].panel.satFatG = 1;
+    s.spotChecks[2].observed.satFatG = 5;
+    expect(checkSpotChecks(s)).toEqual(['spot check double-patty: computed 4 satFatG vs observed 5 (tolerance 0.5)']);
+    s.spotChecks[2].observed.satFatG = 4.5; // one half-gram step: a rounding, not an error
+    expect(checkSpotChecks(s)).toEqual([]);
+    s.items[0].panel.satFatG = 4; // computed 5 against a 4 g label
+    s.spotChecks[2].observed.satFatG = 4;
+    expect(checkSpotChecks(s)).toEqual(['spot check double-patty: computed 5 satFatG vs observed 4 (tolerance 0.5)']);
+    s.spotChecks[2].observed.satFatG = 6; // 5 against 6: both at or over 5, one whole-gram step
+    expect(checkSpotChecks(s)).toEqual([]);
   });
 
   it('churn: identical snapshots move 0 whatever the key order; changing one of four rows moves 25% and fails', () => {

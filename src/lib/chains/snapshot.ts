@@ -53,8 +53,12 @@
  *                  (`spotCheckTolerance()`); a null observed field is skipped (the reader saw no number), and a
  *                  non-null one the snapshot cannot compute fails. A label value is the ROUNDED truth (21 CFR
  *                  101.9(c), the bands `scripts/chains/lib/fda-round.ts` rounds by), so a value within one step of it
- *                  agrees: two readings of one truth, each rounded, or a build summed from rounded parts, may differ
- *                  by rounding and no more. kcal keeps its 10 (the kcal step above 50 kcal).
+ *                  agrees: two readings of one truth, each rounded, differ by rounding and no more. The step is taken
+ *                  at the larger value for sodium and at the smaller for fat (CHAIN-5g), so no two label values two
+ *                  or more steps apart agree. kcal keeps its 10 (the kcal step above 50 kcal); under 50 kcal that is
+ *                  two 5 kcal steps, the one known gap. A build from rounded or scaled parts, above all one that
+ *                  REMOVES a part, can honestly land more than one step from its label: it then fails, a red a person
+ *                  reads. The gate is only as tight as its step: a wrong build within one step passes.
  * `checkChurn()` is the sixth gate and needs the previous snapshot: more than 20% of item and component keys added,
  * removed or changed marks the collector broken, not the menu. It compares canonical JSON (keys sorted), and the first
  * refresh that grows a chain's menu will trip it by design: that PR says so.
@@ -384,12 +388,17 @@ export function spotCheckKcal(snap: ChainSnapshot, sc: SpotCheck): number | null
   return spotCheckValue(snap, sc, 'kcal');
 }
 
-/** How far a rebuilt field may sit from its label value: the FDA rounding step at the larger of the two. */
+/**
+ * How far a rebuilt field may sit from its label value: one FDA rounding step. Sodium takes its step at the LARGER of
+ * the two (a 145 mg truth labels 140 half-to-even and 150 half-up, and those must agree); fat at the SMALLER (CHAIN-5g:
+ * at the larger, a 4 g build passed against a 5 g label, two half-gram steps apart, and no truth rounds to both).
+ */
 export function spotCheckTolerance(field: keyof Panel, observed: number, computed: number): number {
   const m = Math.max(Math.abs(observed), Math.abs(computed));
+  const n = Math.min(Math.abs(observed), Math.abs(computed));
   switch (SPOT_CHECK_RULE[field]) {
     case 'kcal': return SPOT_CHECK_TOLERANCE_KCAL;
-    case 'fat': return m < 5 ? 0.5 : 1;
+    case 'fat': return n < 5 ? 0.5 : 1;
     case 'chol': return 5;
     case 'sodium': return m <= 140 ? 5 : 10;
     case 'gram': return 1;

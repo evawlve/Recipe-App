@@ -135,4 +135,42 @@ describe('fdaRound', () => {
     }
     expect(outside).toEqual([]);
   });
+  it('the spot-check gate accepts no two label values two or more rounding steps apart, and a half-up label always agrees with the half-to-even one; kcal under 50 is the one known gap (CHAIN-5g)', () => {
+    const nearestUp = (v: number, step: number): number => Math.floor(v / step + 0.5 + 1e-9) * step;
+    const halfUp = (rule: FdaRule, v: number): number | null => {
+      const r = fdaRound(rule, v);
+      if (r === null || r === 0) return r;
+      const step = rule === 'kcal' ? (v <= 50 ? 5 : 10) : rule === 'fat' ? (v < 5 ? 0.5 : 1) : rule === 'chol' ? 5 : rule === 'sodium' ? (v <= 140 ? 5 : 10) : 1;
+      return nearestUp(v, step);
+    };
+    const FIELD: Record<FdaRule, keyof Panel> = { kcal: 'kcal', fat: 'fatG', chol: 'cholesterolMg', sodium: 'sodiumMg', gram: 'proteinG' };
+    const pass = (rule: FdaRule, o: number, c: number): boolean => Math.abs(c - o) <= spotCheckTolerance(FIELD[rule], o, c) + 1e-9;
+    const tieFails: string[] = [];
+    const wide: Record<string, string[]> = {};
+    for (const rule of Object.keys(FIELD) as FdaRule[]) {
+      const grid = new Set<number>();
+      const sameTruth = new Set<string>();
+      for (let i = 0; i <= 300000; i += 1) {
+        const v = i / 100;
+        const a = fdaRound(rule, v);
+        const b = halfUp(rule, v);
+        if (a === null || b === null) continue;
+        grid.add(a).add(b);
+        sameTruth.add(`${a}~${b}`).add(`${b}~${a}`);
+        if (!pass(rule, a, b) || !pass(rule, b, a)) tieFails.push(`${rule} ${v}: ${a} vs ${b}`);
+      }
+      const g = [...grid].sort((x, y) => x - y);
+      wide[rule] = [];
+      for (let i = 0; i < g.length; i += 1) {
+        for (let j = i + 2; j < g.length && g[j] - g[i] <= 30; j += 1) {
+          if ((pass(rule, g[i], g[j]) || pass(rule, g[j], g[i])) && !sameTruth.has(`${g[i]}~${g[j]}`)) wide[rule].push(`${g[i]}~${g[j]}`);
+        }
+      }
+    }
+    expect(tieFails).toEqual([]);
+    expect(wide).toEqual({
+      kcal: ['0~10', '5~15', '10~20', '15~25', '20~30', '25~35', '30~40', '35~45', '40~50'],
+      fat: [], chol: [], sodium: [], gram: [],
+    });
+  });
 });
