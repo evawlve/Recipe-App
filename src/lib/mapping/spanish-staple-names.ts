@@ -27,7 +27,8 @@
  * TWO TIERS, both accent-folded and case-insensitive:
  *   - WHOLE NAMES: rewritten only when the whole name is the word, optionally after one Spanish
  *     article (`una cerveza` -> `beer`). `sal`, `cafe`, `vino` are also English menu words, so a
- *     longer name (`cafe latte`, `cafe con leche`, `chorizo al vino tinto`) is never touched.
+ *     longer name (`cafe latte`, `chorizo al vino tinto`) is never touched. `cafe con leche` is its own
+ *     member and maps to itself: the entry only folds the accent and drops the article (s473 S2).
  *   - PHRASES: `media luna` / `medialuna` and plurals have no English reading at all, so they are
  *     rewritten wherever they stand (`media luna de chocolate` -> `croissant de chocolate`); a
  *     leading article before one is dropped. detectBrandInQuery() scans the line through
@@ -37,7 +38,13 @@
  *     -> `croissant de jamon y queso`) and the English normalize keeps it, so it can still miss the
  *     ham-and-cheese croissant; on the route it was a Luna bar before (measured), so it is not worse.
  *
- * Pure and idempotent (no output is an input). Text with no match is returned byte-identical.
+ * s473 S2 COMPOSITE: four whole composite names. Live (deploy 60, cold) the Spanish normalize keeps each as typed or cuts it
+ * to its dish word, and the served record is another food: `arroz con frijoles` -> rice pudding, `medio pan de elote` -> a corn
+ * sauce, `una torta de jamon` -> a plain roll (`torta`), `un cafe con leche` -> a 50 g restaurant record (the article moves the
+ * normalize key; plain `cafe con leche` is right). Their English names, probed cold: rice and beans 120 g / 190 kcal,
+ * cornbread 113 g / 410 kcal, ham sandwich 100 g / 377 kcal. NOT here: `pan con mantequilla` and `cereal con leche` (one English
+ * item is wrong: `bread with butter` -> a buttered-top bread 14 g; two foods need the segmenter, not this table).
+ * Pure and idempotent (the one output that is also an input, `cafe con leche`, maps to itself). Text with no match is returned byte-identical.
  * Deliberately NOT here, each measured cold on deploy 44 (s459 pd-luna): `pan` / `un pan` (a "Pan"
  * bread record, 375 kcal/100 g: the right food), `te` / `un te` (a Tea record), `cuernito` (also a
  * pasta and a pork-rind word in Mexico), `corona` (a brand, served warm as Corona Extra).
@@ -72,6 +79,12 @@ export const SPANISH_STAPLE_WHOLE_NAMES: Readonly<Record<string, string>> = {
     'dulce': 'candy',                       // OFF "n'dulce" 1,000 g / 3,214 kcal
     'dulces': 'candy',                      // OFF "Dulces Enchilados" 227 g / 907 kcal
     'chocolate caliente': 'hot chocolate',  // OFF "Chocolate Caliente Mexicano" (a mix: a cup bills 559 kcal)
+    // s473 S2 COMPOSITE: whole Spanish composite names the Spanish normalize keeps as typed (AiNormalizeCache `ES:` rows,
+    // 11-01/11-09), so retrieval wins a Spanish-named record on the shared tokens. Deploy 60 cold (2026-11-30).
+    'arroz con frijoles': 'rice and beans',  // OFF "Arroz con leche" (rice pudding) 85 g / 143 kcal
+    'pan de elote': 'cornbread',             // OFF "Salsa De Elote" (a sauce), flat 100 g default
+    'torta de jamon': 'ham sandwich',        // nf `torta` (jamon dropped) -> OFF "Torta (Roll)" 135 g / 360 kcal
+    'cafe con leche': 'cafe con leche',      // fold only: `un café con leche` keyed `ES:un cafe con leche` -> FS Cheesecake Factory 50 g
 };
 
 const ARTICLE = '(?:(?:un|una|unos|unas|el|la|los|las)\\s+)?';

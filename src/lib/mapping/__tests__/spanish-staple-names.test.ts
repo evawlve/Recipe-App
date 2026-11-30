@@ -117,6 +117,15 @@ const TARGETS: Array<[string, string]> = [
     ['dulces', 'candy'],
     ['chocolate caliente', 'hot chocolate'],
     ['un chocolate caliente', 'hot chocolate'],
+    // s473 S2 COMPOSITE
+    ['arroz con frijoles', 'rice and beans'],
+    ['Arroz con Frijoles', 'rice and beans'],
+    ['pan de elote', 'cornbread'],
+    ['un pan de elote', 'cornbread'],
+    ['torta de jamón', 'ham sandwich'],
+    ['una torta de jamón', 'ham sandwich'],
+    ['un café con leche', 'cafe con leche'],
+    ['café con leche', 'cafe con leche'],
 ];
 
 // Byte-identical: every one is a real English or Spanish line whose longer name must survive, or a
@@ -131,6 +140,10 @@ const CONTROLS: string[] = [
     // s462 STAPLE2: a longer name keeps `dulce` / `chocolate caliente`, and bare `chocolate` is not hot chocolate.
     'dulce de leche', 'una cucharada de dulce de leche', 'papa dulce', 'agua dulce', 'un dulce de tamarindo', 'chocolate',
     'chocolate caliente con malvaviscos', 'leche con chocolate caliente', 'candy', 'hot chocolate',
+    // s473 S2: only the whole composite moves; two-food and longer names keep theirs.
+    'pan con mantequilla', 'cereal con leche', 'arroz con pollo', 'arroz con leche', 'arroz', 'frijoles', 'elote',
+    'pan de elote con queso', 'torta de jamon y queso', 'torta', 'una torta de milanesa', 'cafe con leche y pan dulce',
+    'una taza de cafe con leche', 'rice and beans', 'cornbread', 'ham sandwich',
 ];
 
 describe('rewriteSpanishStapleNames()', () => {
@@ -198,6 +211,9 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['vino tinto', 'red wine'],
         ['un dulce', 'candy'],
         ['chocolate caliente', 'hot chocolate'],
+        ['medio pan de elote', 'cornbread'],
+        ['una torta de jamón', 'ham sandwich'],
+        ['un café con leche', 'cafe con leche'],
     ])('solo line %s: every retrieval query, parsed.name and the normalize input read %s', async (line, english) => {
         await mapIngredientWithFallback(line);
         expect(queries().length).toBeGreaterThan(0);
@@ -210,6 +226,7 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
     it.each([
         ['una media luna', 'media luna', 'croissant'],
         ['12 onzas de cerveza', 'cerveza', 'beer'],
+        ['arroz con frijoles', 'arroz con frijoles', 'rice and beans'],
     ])('segmenter item %s (normalizedForm %s): the retrieval query is %s', async (line, nf, english) => {
         await mapIngredientWithFallback(line, { normalizedForm: nf });
         expect(queries().length).toBeGreaterThan(0);
@@ -219,6 +236,18 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
 
     // baseName (not only normalizedName) carries the English word: GENERIC_FALLBACKS reads baseName, so the
     // segmenter's `vino` gets the English `wine` line's query (`white wine`), as the solo line `vino` does.
+    // s473 S2: `una taza de` before a composite keeps the cup; only the name moves.
+    it.each([
+        ['una taza de arroz con frijoles', 'rice and beans'],
+        ['una taza de café con leche', 'cafe con leche'],
+    ])('%s keeps the cup and retrieves %s', async (line, english) => {
+        await mapIngredientWithFallback(line);
+        const parsed = mockGatherCandidates.mock.calls.map((c) => c[1] as { name?: string; unit?: string } | null);
+        expect(parsed.length).toBeGreaterThan(0);
+        expect(parsed.every((p) => p?.unit === 'cup' && p?.name === english)).toBe(true);
+        expect(queries().every((q) => q === english)).toBe(true);
+    });
+
     it.each([
         ['un vino', 'vino'],
         ['vino', undefined],
