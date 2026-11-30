@@ -1,12 +1,13 @@
 /**
- * Every curl-collected chain's adapter, by chain slug. A chain collected by a Chrome pass (McDonald's) has no entry:
- * its JSON is written by that pass and normalised with `format-snapshot.ts`.
+ * Every chain's adapter, by chain slug. A chain whose JSON a Chrome pass writes itself (McDonald's) has no entry: that
+ * JSON is normalised with `format-snapshot.ts`. A Chrome pass that saves the page's table (Panda Express) has an adapter.
  */
 import type { ChainAdapter } from '../lib/adapter';
 import applebees from './applebees-us';
 import chickFilA from './chick-fil-a-us';
 import chilis from './chilis-us';
 import firstWatch from './first-watch-us';
+import pandaExpress from './panda-express-us';
 import slimChickens from './slim-chickens-us';
 import tacoBell from './taco-bell-us';
 import tacoJohns from './taco-johns-us';
@@ -16,6 +17,7 @@ export const ADAPTERS: Record<string, ChainAdapter> = {
   [chickFilA.chain]: chickFilA,
   [chilis.chain]: chilis,
   [firstWatch.chain]: firstWatch,
+  [pandaExpress.chain]: pandaExpress,
   [slimChickens.chain]: slimChickens,
   [tacoBell.chain]: tacoBell,
   [tacoJohns.chain]: tacoJohns,
