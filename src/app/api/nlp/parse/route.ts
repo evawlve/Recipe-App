@@ -270,6 +270,7 @@ export async function POST(req: NextRequest) {
     const { dropSegmenterEchoes } = await import('@/lib/nlp/segmenter-echo-drop');
     const { rewriteExtraPortions } = await import('@/lib/nlp/extra-portion');
     const { fillRestaurantBrand } = await import('@/lib/nlp/restaurant-brand-fill');
+    const { splitSpanishCon } = await import('@/lib/nlp/spanish-con-split');
     const { parseIngredientLine } = await import('@/lib/parse/ingredient-line');
     const { mapIngredientWithFallback } = await import('@/lib/mapping/map-ingredient-with-fallback');
     const {
@@ -458,6 +459,13 @@ export async function POST(req: NextRequest) {
             items = capSplit(forceSegmentText(text), 'heuristic');
           }
         }
+
+        // s476 S2-CON: a Spanish `X con Y` item is two foods unless the phrase is a kept dish name (Diego 2026-12-01).
+        // FIRST, so every later pass reads what a splitting segmenter would have returned. The cache keeps the unsplit answer.
+        // A split ADDS items, so the result is re-capped at MAX_SEGMENTED_ITEMS (review H1), as restoreLeadingPour() does.
+        const cs = splitSpanishCon(items);
+        items = capSplit(cs.items, 'spanish-con-split');
+        if (cs.splits.length > 0) logger.info('nlp_parse.spanish_con_split', { count: cs.splits.length });
 
         // A quantity written AFTER its food ("tuna salad, maybe a cup") folds onto that
         // item. Runs on every split, keyed by lineKey, AFTER the cache write above: the
