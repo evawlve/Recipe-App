@@ -29,10 +29,16 @@
  * (`milk=oat;size=medium;temp=iced`), so a size x milk x temp grid (Dunkin', Peet's) or size x crust (Domino's) stays
  * one item per cell with a machine-readable variant.
  *
+ * AVAILABILITY (CHAIN-AVAIL, mobile repo s475). `item.availability` is ABSENT unless the chain's own source marks the
+ * row as not sold at every store; then it is one of AVAILABILITIES, copied from the chain's legend for that mark:
+ * 'regional', 'limited' (a limited-time offer) or 'regional-or-limited' (the legend says either). Absent is not a
+ * claim that every store sells the item, only that the source marks nothing; null is not allowed. A collector never
+ * infers it from a name or a menu section.
+ *
  * THE GATES (`checkSnapshot()`; each returns problems, an empty list is a pass):
  *  1. structure  - schemaVersion 1; the chain slug matches the file name; keys unique; every part, portion label and
  *                  spot-check part resolves; every row names a source; numbers finite and >= 0 (contributions may be
- *                  negative); dates YYYY-MM-DD; variants canonical.
+ *                  negative); dates YYYY-MM-DD; variants canonical; an item's availability absent or known.
  *  2. atwater    - an item or portion panel with kcal >= 20 and protein, carbs and fat all present must satisfy
  *                  |kcal - (4P + 4C + 9F)| <= max(20, 15% of kcal), unless the row sets `atwaterExempt` (a reason:
  *                  alcohol, sugar alcohols). Part `contribution` panels are NOT checked: derived macros carry rounding.
@@ -139,7 +145,13 @@ export type ChainItem = {
   sourceId: string;
   parts: ItemPart[];
   atwaterExempt?: string;
+  /** Absent unless the chain's source marks the row as not at every store (see AVAILABILITY above). */
+  availability?: ChainAvailability;
 };
+
+export type ChainAvailability = 'regional' | 'limited' | 'regional-or-limited';
+
+export const AVAILABILITIES: readonly ChainAvailability[] = ['regional', 'limited', 'regional-or-limited'];
 
 export type SpotCheckAdd = {
   componentKey: string;
@@ -267,6 +279,9 @@ export function checkStructure(snap: ChainSnapshot, fileSlug: string): string[] 
     if (badNumber(it.servingG)) out.push(`item ${it.key}: servingG is not a finite number >= 0 or null`);
     const v = variantProblem(`item ${it.key}`, it.variant);
     if (v) out.push(v);
+    if ('availability' in it && !AVAILABILITIES.includes(it.availability as ChainAvailability)) {
+      out.push(`item ${it.key}: availability "${String(it.availability)}" is not one of ${AVAILABILITIES.join(', ')}`);
+    }
     out.push(...panelProblems(`item ${it.key}`, it.panel));
     for (const part of it.parts) {
       const where = `item ${it.key} part ${part.componentKey}`;

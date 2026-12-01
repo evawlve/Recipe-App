@@ -11,9 +11,10 @@
  *     section heading from SECTIONS or a "<entree> CUB MEAL" heading; a 13-field line is a row under the last heading;
  *     anything else throws, so a changed table fails loudly.
  *  R2 A trailing "**" or "*" on a name is the page's availability footnote (the Chrome reader's note: "*" regional or
- *     limited time, "**" regional beverage). The row is KEPT and the mark leaves the name; `readTable()` returns it, but
- *     the snapshot schema has no field for it yet. ® and ™ leave the name (as Taco Bell). Names are title-cased from the
- *     page's capitals; KEEP_CAPS stay capitals.
+ *     limited time, "**" regional beverage; the saved TSV carries no legend). The row is KEPT, the mark leaves the name,
+ *     and MARKS maps it to the item's `availability` (CHAIN-AVAIL, s475): "*" 'regional-or-limited', "**" 'regional'.
+ *     An unmarked row has none. ® and ™ leave the name (as Taco Bell). Names are title-cased from the page's capitals;
+ *     KEEP_CAPS stay capitals.
  *  R3 The 11 number columns are plain numbers >= 0 (".34" reads 0.34), else throw. CALORIES FROM FAT is read and checked
  *     but the schema has no field for it; addedSugarG is null (not published). A published 0 is 0. The one row the page
  *     prints as ranges, PANDA CRAFTED BEVERAGES ("140-240" kcal), is dropped by name (RANGE_ROWS); any other range throws.
@@ -24,7 +25,7 @@
  *  R5 Drinks. A FOUNTAIN & PANDA CRAFTED BEVERAGES row's portion is FLUID ounces: one item per size, variant
  *     size=<n>oz from DRINK_SIZES (else throw), key + "-<n>oz", servingG null (a volume; no density is invented).
  *  R6 A trailing "(CUP)" or "(BOWL)" is a size: it leaves the name, variant size=cup|bowl, key + "-cup"|"-bowl".
- *  R7 Cub meals (kids). A row whose name and twelve cells equal a row already read is that row, so the cub meals' Tree
+ *  R7 Cub meals (kids). A row whose name, mark and twelve cells equal a row already read is that row, so the cub meals' Tree
  *     Top Apple Crisps is the a-la-carte item and the side, juice and water each cub meal repeats are one item. Every
  *     other cub row is a kids portion: variant menu=kids, key + "-kids". CUB_DRINKS are fluid ounces: variant
  *     menu=kids;size=<n>oz, servingG null.
@@ -35,7 +36,7 @@
  *     names, sizes), not the chain's numbers; no second Panda source is reachable without a browser.
  * Nothing imports the menu file.
  */
-import type { ChainItem, Panel } from '../../../src/lib/chains/snapshot';
+import type { ChainAvailability, ChainItem, Panel } from '../../../src/lib/chains/snapshot';
 import type { ChainAdapter } from '../lib/adapter';
 import { panelOf, slugify } from '../lib/text';
 
@@ -51,6 +52,8 @@ const DRINK_SIZES = new Set([12, 22, 30, 42]);
 const CUB_DRINKS = new Set(['HONEST KID’S APPLEY EVER AFTER JUICE', 'WATER']);
 const KEEP_CAPS = new Set(['TX', 'XXX']);
 export const GRAMS_PER_OZ = 28.349523125;
+/** R2: the page's footnote marks, by the Chrome reader's legend. */
+export const MARKS: Record<'*' | '**', ChainAvailability> = { '*': 'regional-or-limited', '**': 'regional' };
 
 export type TableRow = { section: string; name: string; mark: '' | '*' | '**'; portion: string; cells: string[] };
 
@@ -141,10 +144,12 @@ function itemOf(r: TableRow): ChainItem {
   }
   const display = titleCase(name) + pieces;
   const key = ['panda-express', slugify(display), ...suffix].join('-');
-  return { key, name: display, aliases: [], variant: variant.length > 0 ? variant.join(';') : null, servingG, panel, sourceId: 'nutrition', parts: [] };
+  const it: ChainItem = { key, name: display, aliases: [], variant: variant.length > 0 ? variant.join(';') : null, servingG, panel, sourceId: 'nutrition', parts: [] };
+  if (r.mark !== '') it.availability = MARKS[r.mark];
+  return it;
 }
 
-const sigOf = (r: TableRow): string => JSON.stringify([r.name, r.portion, ...r.cells]);
+const sigOf = (r: TableRow): string => JSON.stringify([r.name, r.mark, r.portion, ...r.cells]);
 
 /** Typed by hand from the saved table text, every field named; see R10. */
 const SPOT: [string, string, Partial<Panel>][] = [
