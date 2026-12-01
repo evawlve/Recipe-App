@@ -11,7 +11,7 @@ export const dynamic = 'force-static';
 // Diego's decision — do not change without his say-so.
 const PRIVACY_CONTACT = 'team.mealspire@gmail.com';
 
-const LAST_UPDATED = '14 November 2026';
+const LAST_UPDATED = '30 November 2026';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy — Kinda Healthy',
@@ -162,7 +162,7 @@ const SECTIONS: Section[] = [
     blocks: [
       {
         kind: 'p',
-        text: `Your account data and food log are kept for as long as your account exists. You can delete your account in the app: open Profile and tap “Delete account”. That deletes your account and everything stored with it — your targets, your food log and your weight entries — and removes the scrambled code from our server-side logs; the text of past entries stays in those logs with nothing linking it to you. You can also write to ${PRIVACY_CONTACT} and we will delete it for you. You can remove health access at any time using the steps above, which takes effect immediately and independently of anything else.`,
+        text: `Your account data and food log are kept for as long as your account exists. You can delete your account in the app: open Profile, tap Settings, then tap “Delete account”. That deletes your account and everything stored with it — your targets, your food log and your weight entries — and removes the scrambled code from our server-side logs; the text of past entries stays in those logs with nothing linking it to you. You can also write to ${PRIVACY_CONTACT} and we will delete it for you. You can remove health access at any time using the steps above, which takes effect immediately and independently of anything else.`,
       },
     ],
   },
