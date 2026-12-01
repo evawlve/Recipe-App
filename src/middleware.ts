@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
-import { nanoid } from 'nanoid';
 
 export async function middleware(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
@@ -39,18 +38,11 @@ export async function middleware(request: NextRequest) {
     return response;
   }
   
-  // Handle session cookie for anonymous tracking
+  // No visitor cookie. The old `ms_session` id (a year-long anonymous id for the
+  // retired recipe site's view counter) was dropped 2026-11-30: the only pages
+  // served here are the landing, /privacy and /support, and the privacy policy
+  // does not describe a tracking id. /api/recipes/[id]/view now answers 400.
   response = NextResponse.next();
-  const hasSession = request.cookies.get('ms_session');
-  
-  if (!hasSession) {
-    response.cookies.set('ms_session', nanoid(), { 
-      httpOnly: true, 
-      sameSite: 'lax', 
-      maxAge: 60 * 60 * 24 * 365, // 1 year
-      secure: process.env.NODE_ENV === 'production', // Secure in production
-    });
-  }
   
   // Define protected routes
   const protectedRoutes = [
