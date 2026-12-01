@@ -126,6 +126,11 @@ const TARGETS: Array<[string, string]> = [
     ['una torta de jamón', 'ham sandwich'],
     ['un café con leche', 'cafe con leche'],
     ['café con leche', 'cafe con leche'],
+    // s475 S2f DISH NAMES
+    ['enchiladas de pollo', 'chicken enchiladas'],
+    ['unas Enchiladas de Pollo', 'chicken enchiladas'],
+    ['huevos revueltos', 'scrambled eggs'],
+    ['unos huevos revueltos', 'scrambled eggs'],
 ];
 
 // Byte-identical: every one is a real English or Spanish line whose longer name must survive, or a
@@ -144,6 +149,13 @@ const CONTROLS: string[] = [
     'pan con mantequilla', 'cereal con leche', 'arroz con pollo', 'arroz con leche', 'arroz', 'frijoles', 'elote',
     'pan de elote con queso', 'torta de jamon y queso', 'torta', 'una torta de milanesa', 'cafe con leche y pan dulce',
     'una taza de cafe con leche', 'rice and beans', 'cornbread', 'ham sandwich',
+    // s475 S2f: only the whole dish name moves; longer names, other dishes and Diego's usage calls keep theirs.
+    'enchiladas', 'enchiladas de queso', 'enchiladas de pollo verdes', 'una orden de enchiladas rojas', 'huevos', 'huevos rancheros',
+    'huevos revueltos con jamon', 'huevos revueltos a la mexicana', 'licuado', 'un licuado', 'licuado de fresa',
+    'licuado de platano con avena', 'platano', 'un platano', 'caldo de pollo', 'un plato de caldo de pollo', 'sopa de arroz',
+    'chicken enchiladas', 'scrambled eggs', 'banana smoothie',
+    // s475 S2f: `licuado de platano` waits for its record (the module header), so it keeps its name.
+    'licuado de platano', 'un licuado de plátano',
 ];
 
 describe('rewriteSpanishStapleNames()', () => {
@@ -173,6 +185,9 @@ describe('detectBrandInQuery(): `luna` inside a staple phrase is not the Luna Ba
         expect(detectBrandInQuery(line)).toEqual({ isBranded: false, matchedBrand: null });
     });
     it.each(['dulce', 'un dulce', '2 dulces', 'chocolate caliente', 'una taza de chocolate caliente'])('s462 %s: no brand, so no mask', (line) => {
+        expect(detectBrandInQuery(line)).toEqual({ isBranded: false, matchedBrand: null });
+    });
+    it.each(['dos enchiladas de pollo', '2 huevos revueltos', 'dos huevos revueltos'])('s475 %s: no brand, so no mask', (line) => {
         expect(detectBrandInQuery(line)).toEqual({ isBranded: false, matchedBrand: null });
     });
     it.each(['luna', 'luna bar', '1 luna bar chocolate', 'luna protein bar'])('%s: still the luna brand', (line) => {
@@ -214,6 +229,9 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['medio pan de elote', 'cornbread'],
         ['una torta de jamón', 'ham sandwich'],
         ['un café con leche', 'cafe con leche'],
+        ['dos enchiladas de pollo', 'chicken enchiladas'],
+        ['2 huevos revueltos', 'scrambled eggs'],
+        ['dos huevos revueltos', 'scrambled eggs'],
     ])('solo line %s: every retrieval query, parsed.name and the normalize input read %s', async (line, english) => {
         await mapIngredientWithFallback(line);
         expect(queries().length).toBeGreaterThan(0);
@@ -227,6 +245,7 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['una media luna', 'media luna', 'croissant'],
         ['12 onzas de cerveza', 'cerveza', 'beer'],
         ['arroz con frijoles', 'arroz con frijoles', 'rice and beans'],
+        ['2 huevos revueltos con una tortilla de maiz', 'huevos revueltos', 'scrambled eggs'],
     ])('segmenter item %s (normalizedForm %s): the retrieval query is %s', async (line, nf, english) => {
         await mapIngredientWithFallback(line, { normalizedForm: nf });
         expect(queries().length).toBeGreaterThan(0);
@@ -263,6 +282,9 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['luna protein bar', 'luna protein bar'],
         ['cafe con leche', 'cafe con leche'],
         ['chorizo al vino tinto', 'chorizo al vino tinto'],
+        ['enchiladas de queso', 'enchiladas de queso'],
+        ['caldo de pollo', 'caldo de pollo'],
+        ['licuado de platano', 'licuado de platano'],
     ])('control %s keeps its own name in retrieval', async (line, name) => {
         await mapIngredientWithFallback(line);
         expect(queries().length).toBeGreaterThan(0);
