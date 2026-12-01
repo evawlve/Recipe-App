@@ -107,6 +107,19 @@ describe('chain snapshot gates', () => {
     expect(checkStructure(s, 'test-chain')).toEqual(['item sandwich: variant "medium oat" is not key=value;key=value']);
   });
 
+  it('structure: an item availability is absent or one of the known values, never null (CHAIN-AVAIL)', () => {
+    const s = fixture();
+    expect(checkStructure(s, 'test-chain')).toEqual([]);
+    for (const a of ['regional', 'limited', 'regional-or-limited'] as const) {
+      s.items[0].availability = a;
+      expect(checkStructure(s, 'test-chain')).toEqual([]);
+    }
+    (s.items[0] as { availability?: unknown }).availability = 'seasonal';
+    expect(checkStructure(s, 'test-chain')).toEqual(['item sandwich: availability "seasonal" is not one of regional, limited, regional-or-limited']);
+    (s.items[0] as { availability?: unknown }).availability = null;
+    expect(checkStructure(s, 'test-chain')).toEqual(['item sandwich: availability "null" is not one of regional, limited, regional-or-limited']);
+  });
+
   it('structure: a build with no item must add parts and remove none', () => {
     const s = fixture();
     s.spotChecks[2].itemKey = null;
