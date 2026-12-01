@@ -131,6 +131,16 @@ const TARGETS: Array<[string, string]> = [
     ['unas Enchiladas de Pollo', 'chicken enchiladas'],
     ['huevos revueltos', 'scrambled eggs'],
     ['unos huevos revueltos', 'scrambled eggs'],
+    // s476 S2 USAGE (Diego 2026-12-01)
+    ['platano', 'banana'],
+    ['Plátano', 'banana'],
+    ['un plátano', 'banana'],
+    ['platanos', 'bananas'],
+    ['los plátanos', 'bananas'],
+    ['sopa de arroz', 'mexican rice'],
+    ['una Sopa de Arroz', 'mexican rice'],
+    ['caldo de pollo', 'chicken soup'],
+    ['un caldo de pollo', 'chicken soup'],
 ];
 
 // Byte-identical: every one is a real English or Spanish line whose longer name must survive, or a
@@ -149,11 +159,16 @@ const CONTROLS: string[] = [
     'pan con mantequilla', 'cereal con leche', 'arroz con pollo', 'arroz con leche', 'arroz', 'frijoles', 'elote',
     'pan de elote con queso', 'torta de jamon y queso', 'torta', 'una torta de milanesa', 'cafe con leche y pan dulce',
     'una taza de cafe con leche', 'rice and beans', 'cornbread', 'ham sandwich',
-    // s475 S2f: only the whole dish name moves; longer names, other dishes and Diego's usage calls keep theirs.
+    // s475 S2f: only the whole dish name moves; longer names and other dishes keep theirs.
     'enchiladas', 'enchiladas de queso', 'enchiladas de pollo verdes', 'una orden de enchiladas rojas', 'huevos', 'huevos rancheros',
     'huevos revueltos con jamon', 'huevos revueltos a la mexicana', 'licuado', 'un licuado', 'licuado de fresa',
-    'licuado de platano con avena', 'platano', 'un platano', 'caldo de pollo', 'un plato de caldo de pollo', 'sopa de arroz',
+    'licuado de platano con avena', 'un plato de caldo de pollo',
     'chicken enchiladas', 'scrambled eggs', 'banana smoothie',
+    // s476 S2 USAGE: whole names only; a plantain dish, another caldo or sopa, and the English targets keep theirs.
+    'platano macho', 'platanos fritos', 'dos plátanos fritos', 'platano frito', 'chips de platano', 'pan de platano',
+    'sopa', 'sopa de fideo', 'una sopa de fideo', 'sopa de arroz con pollo', 'arroz rojo', 'caldo', 'caldo de res',
+    'caldo de pollo con arroz', 'consome de pollo', 'un tazon de caldo de pollo',
+    'banana', 'bananas', 'plantain', 'mexican rice', 'chicken soup',
     // s475 S2f: `licuado de platano` waits for its record (the module header), so it keeps its name.
     'licuado de platano', 'un licuado de plátano',
 ];
@@ -188,6 +203,9 @@ describe('detectBrandInQuery(): `luna` inside a staple phrase is not the Luna Ba
         expect(detectBrandInQuery(line)).toEqual({ isBranded: false, matchedBrand: null });
     });
     it.each(['dos enchiladas de pollo', '2 huevos revueltos', 'dos huevos revueltos'])('s475 %s: no brand, so no mask', (line) => {
+        expect(detectBrandInQuery(line)).toEqual({ isBranded: false, matchedBrand: null });
+    });
+    it.each(['platano', 'un plátano', '2 platanos', 'sopa de arroz', 'caldo de pollo', '1 taza de caldo de pollo'])('s476 %s: no brand, so no mask', (line) => {
         expect(detectBrandInQuery(line)).toEqual({ isBranded: false, matchedBrand: null });
     });
     it.each(['luna', 'luna bar', '1 luna bar chocolate', 'luna protein bar'])('%s: still the luna brand', (line) => {
@@ -232,6 +250,12 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['dos enchiladas de pollo', 'chicken enchiladas'],
         ['2 huevos revueltos', 'scrambled eggs'],
         ['dos huevos revueltos', 'scrambled eggs'],
+        ['platano', 'banana'],
+        ['un platano', 'banana'],
+        ['un plátano', 'banana'],
+        ['2 plátanos', 'bananas'],
+        ['sopa de arroz', 'mexican rice'],
+        ['caldo de pollo', 'chicken soup'],
     ])('solo line %s: every retrieval query, parsed.name and the normalize input read %s', async (line, english) => {
         await mapIngredientWithFallback(line);
         expect(queries().length).toBeGreaterThan(0);
@@ -246,6 +270,7 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['12 onzas de cerveza', 'cerveza', 'beer'],
         ['arroz con frijoles', 'arroz con frijoles', 'rice and beans'],
         ['2 huevos revueltos con una tortilla de maiz', 'huevos revueltos', 'scrambled eggs'],
+        ['una manzana y un platano', 'platano', 'banana'],
     ])('segmenter item %s (normalizedForm %s): the retrieval query is %s', async (line, nf, english) => {
         await mapIngredientWithFallback(line, { normalizedForm: nf });
         expect(queries().length).toBeGreaterThan(0);
@@ -259,6 +284,9 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
     it.each([
         ['una taza de arroz con frijoles', 'rice and beans'],
         ['una taza de café con leche', 'cafe con leche'],
+        // s476: a cup of caldo de pollo is a cup of the soup (Diego: about 75 kcal, not a broth's 8).
+        ['1 taza de caldo de pollo', 'chicken soup'],
+        ['una taza de sopa de arroz', 'mexican rice'],
     ])('%s keeps the cup and retrieves %s', async (line, english) => {
         await mapIngredientWithFallback(line);
         const parsed = mockGatherCandidates.mock.calls.map((c) => c[1] as { name?: string; unit?: string } | null);
@@ -283,8 +311,10 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['cafe con leche', 'cafe con leche'],
         ['chorizo al vino tinto', 'chorizo al vino tinto'],
         ['enchiladas de queso', 'enchiladas de queso'],
-        ['caldo de pollo', 'caldo de pollo'],
         ['licuado de platano', 'licuado de platano'],
+        ['platano macho', 'platano macho'],
+        ['caldo de res', 'caldo de res'],
+        ['un plato de caldo de pollo', 'un plato de caldo de pollo'],
     ])('control %s keeps its own name in retrieval', async (line, name) => {
         await mapIngredientWithFallback(line);
         expect(queries().length).toBeGreaterThan(0);
