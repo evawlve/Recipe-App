@@ -165,24 +165,6 @@
       "errored": false,
       "itemCount": 1
     },
-    "n-s429-01": {
-      "foodId": "off_4099100296150",
-      "foodName": "Egg",
-      "grams": 50,
-      "kcal100": 140,
-      "abstained": false,
-      "errored": false,
-      "itemCount": 1
-    },
-    "n-s429-02": {
-      "foodId": "off_0044946084090",
-      "foodName": "Tortilla",
-      "grams": 47,
-      "kcal100": 297.8723449707031,
-      "abstained": false,
-      "errored": false,
-      "itemCount": 1
-    },
     "n-s429-03": {
       "foodId": "fs_32829601",
       "foodName": "Tamales De Pollo",
@@ -197,15 +179,6 @@
       "foodName": "Vanilla Protein",
       "grams": 335,
       "kcal100": 38.80596923828125,
-      "abstained": false,
-      "errored": false,
-      "itemCount": 1
-    },
-    "n-s429-05": {
-      "foodId": "off_2272940004648",
-      "foodName": "Pollo",
-      "grams": 100,
-      "kcal100": 98,
       "abstained": false,
       "errored": false,
       "itemCount": 1

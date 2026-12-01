@@ -549,17 +549,19 @@ describe('parseGoldenSet', () => {
         // 328 since 2026-11-04: n-s445-02..04 (s445a removal-clause pins) — three `text` lines, three total bands, three forbidName, three expectName.
         // 329 since 2026-11-05: n-s448-01 (s448a).
         // 332 since 2026-11-05: n-s448-02..04 (MGR s448 knownIssue nominations) — three `text` lines, three forbidName, three expectName, no band.
-        expect(all.length).toBe(332);
+        // 334 since 2026-12-01: n-s476-01 `media manzana`, n-s476-02 `cafe con leche` (s476 A3, Spanish) — two `text` lines, two grams bands, two total bands, one kcal100 band (02), one maxItems (02, no expectItems), two expectName.
+        expect(all.length).toBe(334);
 
         const n = (pred: (c: GoldenCase) => boolean) => all.filter(pred).length;
-        expect(n(c => c.expectName.length > 0)).toBe(332); // 329 since 2026-11-05: n-s448-01 (s448a); 332 with n-s448-02..04
+        expect(n(c => c.expectName.length > 0)).toBe(334); // 329 since 2026-11-05: n-s448-01 (s448a); 332 with n-s448-02..04; 334 with n-s476-01..02
         // 150 since 2026-08-15 (n-micro-01); 162 since 2026-08-17 (the twelve one-item prose lines)
         // 171 since 2026-08-26: n-p2-02 and n-cn-01 (A8 row 5) — the two of six new cases
         // where identity held on both arms and only the count moved.
         // 177 since 2026-10-18: n-r3-02..07 (S202 round-3 pins).
         // 178 since 2026-10-25: n-qty-10.
         // 189 since 2026-11-03: n-s424-01..04, n-s424-06, n-s429-01..04, n-s429-07..08 (MGR s438).
-        expect(n(c => !!c.grams)).toBe(189);              // the majority assertion
+        // 191 since 2026-12-01: n-s476-01..02 (s476 A3).
+        expect(n(c => !!c.grams)).toBe(191);              // the majority assertion
         // 66 since 2026-08-15 (n-micro-01's sodium100 band); 69 since 2026-08-17
         // (n-prose-01 protein100/fat100, n-prose-03 and n-prose-10 kcal100 as the
         // cooked-vs-dry discriminator the _readme's STANDING RULE asks for)
@@ -577,7 +579,8 @@ describe('parseGoldenSet', () => {
         // brand, and the band is what keeps the case gated whichever G Hughes row wins.
         // 98 since 2026-10-18: n-r3-04, 05, 10 kcal100 bands (S202 round-3 pins).
         // 100 since 2026-11-03: n-s424-02 and n-s429-07 kcal100 bands (MGR s438).
-        expect(n(c => !!c.macros)).toBe(100);
+        // 101 since 2026-12-01: n-s476-02 kcal100 band (s476 A3).
+        expect(n(c => !!c.macros)).toBe(101);
         // 47 -> 63 on 2026-08-17: every prose case declares expectItems (1 on the
         // twelve one-item lines, 7/2/3/3 on the four sentences)
         // 64 since 2026-10-25: n-qty-10.
@@ -608,7 +611,8 @@ describe('parseGoldenSet', () => {
         // 60 since 2026-11-03: n-s424-06 and n-s429-01 total.calories bands (MGR s438).
         // 63 since 2026-11-04: n-s445-02..04 total.calories bands (s445a).
         // 64 since 2026-11-05: n-s448-01 total band (s448a).
-        expect(n(c => !!c.total)).toBe(64);
+        // 66 since 2026-12-01: n-s476-01..02 total.calories bands (s476 A3).
+        expect(n(c => !!c.total)).toBe(66);
         // 3 since 2026-08-25 (n-n1-01..03, A8 row 3 N1) — the FIRST live users of
         // `forbidName` in the nlp corpus. It was documented in _readme on 2026-07-25 and
         // implemented in run-eval, and this pin read 0 for a month: the parser was carrying
@@ -682,7 +686,8 @@ describe('parseGoldenSet', () => {
         // 166 / 162 since 2026-11-04: n-s445-02..04 are `text` lines (s445a).
         // 166 / 163 since 2026-11-05: n-s448-01 is a `text` line (s448a).
         // 166 / 166 since 2026-11-05: n-s448-02..04 are `text` lines (MGR s448).
-        expect([item.length, text.length]).toEqual([166, 166]);
+        // 166 / 168 since 2026-12-01: n-s476-01..02 are `text` lines (s476 A3).
+        expect([item.length, text.length]).toEqual([166, 168]);
         expect(item.filter(c => c.grams).length).toBe(119);
         expect(item.filter(c => c.macros).length).toBe(48);
         // 17 since 2026-08-07: n-mq-34 (item shape) gained a total.calories band.
@@ -695,13 +700,15 @@ describe('parseGoldenSet', () => {
         // 58 since 2026-10-18: n-r3-02..07 are text-shaped grams bands (S202 round-3 pins).
         // 59 since 2026-10-25: n-qty-10.
         // 70 since 2026-11-03: eleven grams bands among the s424/s429 pins (MGR s438).
-        expect(text.filter(c => c.grams).length).toBe(70);
+        // 72 since 2026-12-01: n-s476-01..02 (s476 A3).
+        expect(text.filter(c => c.grams).length).toBe(72);
         // 35 since 2026-08-25: n-k3-01..03 band total.calories and nothing else.
         // 36 since 2026-08-25 (N1): n-n1-01 adds one; n-n1-02/03 band kcal100 instead.
         // 37 since 2026-08-26 (K2): n-k2-03 adds one; n-k2-01/02 band kcal100 instead.
         // 39 since 2026-11-03: n-s424-06, n-s429-01 (MGR s438).
         // 43 since 2026-11-05: n-s448-01 (s448a).
-        expect(text.filter(c => c.total).length).toBe(43);
+        // 45 since 2026-12-01: n-s476-01..02 (s476 A3).
+        expect(text.filter(c => c.total).length).toBe(45);
         // 67 since 2026-11-03: n-s424-05, n-s429-05, n-s429-06 (MGR s438).
         expect(text.filter(c => typeof c.expectItems === 'number').length).toBe(67);
 
@@ -966,18 +973,19 @@ describe('structurallyBlindBands / goldenCoverage over the REAL corpus', () => {
         // 328 / 63 since 2026-11-04: n-s445-02..04 (s445a) — three total bands.
         // 329 / 64 since 2026-11-05: n-s448-01 (s448a) — one total band.
         // 332 / 64 since 2026-11-05: n-s448-02..04 (MGR s448) — no band.
-        expect(cov.cases).toBe(332);
-        expect(kind('grams')).toEqual({ kind: 'grams', asserted: 189, blind: 189 });
+        // 334 / 191 / 66 since 2026-12-01: n-s476-01..02 (s476 A3) — two grams bands, two total bands.
+        expect(cov.cases).toBe(334);
+        expect(kind('grams')).toEqual({ kind: 'grams', asserted: 191, blind: 191 });
         // 37 since 2026-08-07: n-mq-34's total.calories band (see the count pin above).
-        expect(kind('total')).toEqual({ kind: 'total', asserted: 64, blind: 64 });
+        expect(kind('total')).toEqual({ kind: 'total', asserted: 66, blind: 66 });
         expect(kind('expectItems')).toEqual({ kind: 'expectItems', asserted: 67, blind: 67 });
         // expectName is judgeable except on the segmenter-bound text lines
         const en = kind('expectName');
-        expect(en.asserted).toBe(332); // 329 since 2026-11-05: n-s448-01 (s448a); 332 with n-s448-02..04
+        expect(en.asserted).toBe(334); // 329 since 2026-11-05: n-s448-01 (s448a); 332 with n-s448-02..04; 334 with n-s476-01..02
         expect(en.blind).toBeGreaterThan(0);
         expect(en.blind).toBeLessThan(274);
         // every grams band in the corpus is unjudgeable here...
-        expect(cov.gramsCases).toBe(189);
+        expect(cov.gramsCases).toBe(191);
         // ...and only a handful would be record-INdependent even with a resolver,
         // i.e. the blindness sits exactly where a winner change moves the answer.
         expect(cov.gramsRecordIndependent).toBeLessThanOrEqual(5);
