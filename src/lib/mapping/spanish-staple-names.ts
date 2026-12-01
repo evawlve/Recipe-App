@@ -49,12 +49,14 @@
  * "Huevos Revueltos" 300 g / 456 kcal. English, live: FoodMapping `chicken enchilada` -> OFF Morrisons "Chicken Enchiladas"
  * (152 kcal/100 g), `egg scrambled` -> a whole scrambled egg, 122 g / 202 kcal for two.
  * s476 S2 USAGE: Diego's usage calls (2026-12-01): bare `platano` is a banana (not a plantain), `sopa de arroz` is Mexican
- * rice (the side dish, not a rice soup), `caldo de pollo` is the soup dish (so a cup of broth bills about 75 kcal, not about 8).
- * Deploy 62 served each another food: `platano` -> FS "Plantains" 148 g / 181 kcal, `sopa de arroz` -> OFF "Arroz sopa mani"
- * (a canned peanut-rice drink) 360 g / 230 kcal, `caldo de pollo` -> OFF Campbell's "Caldo De Pollo" (a broth) 240 g / 8 kcal.
- * English, live: FoodMapping `banana` -> FDC "Bananas, raw" (89 kcal/100 g, 118 g / 105 kcal), `mexican rice` -> FS "Mexican
- * Rice" (82 kcal/100 g, a cup 243 g / 199 kcal), `chicken soup` -> FS "Chicken Soup" (31 kcal/100 g, a cup 241 g / 75 kcal).
- * Whole names only, so `platano macho`, `platanos fritos`, `licuado de platano`, `caldo de res` and `sopa de fideo` keep theirs.
+ * rice (the side dish, not a rice soup). Deploy 62 served each another food: `platano` -> FS "Plantains" 148 g / 181 kcal,
+ * `sopa de arroz` -> OFF "Arroz sopa mani" (a canned peanut-rice drink) 360 g / 230 kcal. English, live: FoodMapping `banana`
+ * -> FDC "Bananas, raw" (89 kcal/100 g, 118 g / 105 kcal), `mexican rice` -> FS "Mexican Rice" (82 kcal/100 g, a cup 243 g /
+ * 199 kcal). Whole names only, so `platano macho`, `platanos fritos`, `licuado de platano` and `sopa de fideo` keep theirs.
+ * NOT here (target first): `caldo de pollo` -> `chicken soup`. Diego's call is the soup dish, a cup about 75 kcal, but the
+ * deploy-63 gate (2026-12-01, a locally served arm, nosave) drew `una taza de caldo de pollo` -> OFF Lew's & Son chicken soup
+ * 240 g / 232 kcal three times of three, outside a cup's 50-200 kcal; the FS "Chicken Soup" cup (241 g / 75 kcal) never came
+ * up. It keeps deploy 62's OFF Campbell's "Caldo De Pollo" (a broth, 240 g / 8 kcal) until `chicken soup` retrieves that record.
  * NOT here (record first): `licuado de platano` -> `banana smoothie`. The one English record, OFF "Banana Smoothie", carries a
  * protein-shake panel (1.35 g carbs, 7.5 g protein per 100 g), so `un licuado de platano` would trade today's 37 g of carbs for
  * 2.7 g. It waits for that record.
@@ -106,7 +108,6 @@ export const SPANISH_STAPLE_WHOLE_NAMES: Readonly<Record<string, string>> = {
     'platano': 'banana',              // FS "Plantains" 148 g / 181 kcal
     'platanos': 'bananas',            // the plural: `ES:platano` reads plantain, and no row holds the plural
     'sopa de arroz': 'mexican rice',  // OFF "Arroz sopa mani" (a canned drink) 360 g / 230 kcal
-    'caldo de pollo': 'chicken soup', // OFF Campbell's "Caldo De Pollo" (a broth) 240 g / 8 kcal
 };
 
 const ARTICLE = '(?:(?:un|una|unos|unas|el|la|los|las)\\s+)?';
