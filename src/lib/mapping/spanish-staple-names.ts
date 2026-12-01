@@ -44,6 +44,15 @@
  * normalize key; plain `cafe con leche` is right). Their English names, probed cold: rice and beans 120 g / 190 kcal,
  * cornbread 113 g / 410 kcal, ham sandwich 100 g / 377 kcal. NOT here: `pan con mantequilla` and `cereal con leche` (one English
  * item is wrong: `bread with butter` -> a buttered-top bread 14 g; two foods need the segmenter, not this table).
+ * s475 S2f DISH NAMES: two whole dish names, the same route (an `ES:` row keeps the name), each served another food on
+ * deploy 61: `dos enchiladas de pollo` -> a chicken consomme 100 g / 25 kcal, `2 huevos revueltos` -> an AI-generated
+ * "Huevos Revueltos" 300 g / 456 kcal. English, live: FoodMapping `chicken enchilada` -> OFF Morrisons "Chicken Enchiladas"
+ * (152 kcal/100 g), `egg scrambled` -> a whole scrambled egg, 122 g / 202 kcal for two.
+ * NOT here (Diego's usage calls): bare `platano` (banana or plantain), `sopa de arroz` (Mexican rice or rice soup), `caldo de
+ * pollo` (`1 taza de caldo de pollo` serves a broth today, the right food for a cup of broth; `chicken soup` moves it).
+ * NOT here (record first): `licuado de platano` -> `banana smoothie`. The one English record, OFF "Banana Smoothie", carries a
+ * protein-shake panel (1.35 g carbs, 7.5 g protein per 100 g), so `un licuado de platano` would trade today's 37 g of carbs for
+ * 2.7 g. It waits for that record and for the `platano` call.
  * Pure and idempotent (the one output that is also an input, `cafe con leche`, maps to itself). Text with no match is returned byte-identical.
  * Deliberately NOT here, each measured cold on deploy 44 (s459 pd-luna): `pan` / `un pan` (a "Pan"
  * bread record, 375 kcal/100 g: the right food), `te` / `un te` (a Tea record), `cuernito` (also a
@@ -85,6 +94,9 @@ export const SPANISH_STAPLE_WHOLE_NAMES: Readonly<Record<string, string>> = {
     'pan de elote': 'cornbread',             // OFF "Salsa De Elote" (a sauce), flat 100 g default
     'torta de jamon': 'ham sandwich',        // nf `torta` (jamon dropped) -> OFF "Torta (Roll)" 135 g / 360 kcal
     'cafe con leche': 'cafe con leche',      // fold only: `un café con leche` keyed `ES:un cafe con leche` -> FS Cheesecake Factory 50 g
+    // s475 S2f DISH NAMES: deploy 61 (2026-11-30), the served record today.
+    'enchiladas de pollo': 'chicken enchiladas', // OFF "Consome de Pollo" 100 g / 25 kcal
+    'huevos revueltos': 'scrambled eggs',        // AiGeneratedFood "Huevos Revueltos" 300 g / 456 kcal for two eggs
 };
 
 const ARTICLE = '(?:(?:un|una|unos|unas|el|la|los|las)\\s+)?';
