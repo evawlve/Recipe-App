@@ -116,6 +116,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional-or-limited",
       "key": "panda-express-black-pepper-chicken",
       "name": "Black Pepper Chicken",
       "panel": {
@@ -160,6 +161,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-black-tea-12oz",
       "name": "Black Tea",
       "panel": {
@@ -182,6 +184,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-black-tea-22oz",
       "name": "Black Tea",
       "panel": {
@@ -204,6 +207,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-black-tea-30oz",
       "name": "Black Tea",
       "panel": {
@@ -226,6 +230,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-black-tea-42oz",
       "name": "Black Tea",
       "panel": {
@@ -402,6 +407,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional-or-limited",
       "key": "panda-express-chicken-potsticker-3-pcs",
       "name": "Chicken Potsticker (3 pcs)",
       "panel": {
@@ -446,6 +452,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional-or-limited",
       "key": "panda-express-chow-fun",
       "name": "Chow Fun",
       "panel": {
@@ -886,6 +893,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional-or-limited",
       "key": "panda-express-eggplant-tofu",
       "name": "Eggplant Tofu",
       "panel": {
@@ -908,6 +916,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-fanta-fruit-punch-12oz",
       "name": "Fanta Fruit Punch",
       "panel": {
@@ -930,6 +939,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-fanta-fruit-punch-22oz",
       "name": "Fanta Fruit Punch",
       "panel": {
@@ -952,6 +962,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-fanta-fruit-punch-30oz",
       "name": "Fanta Fruit Punch",
       "panel": {
@@ -974,6 +985,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-fanta-fruit-punch-42oz",
       "name": "Fanta Fruit Punch",
       "panel": {
@@ -1304,6 +1316,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-fuze-lemon-black-tea-12oz",
       "name": "Fuze Lemon Black Tea",
       "panel": {
@@ -1326,6 +1339,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-fuze-lemon-black-tea-22oz",
       "name": "Fuze Lemon Black Tea",
       "panel": {
@@ -1348,6 +1362,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-fuze-lemon-black-tea-30oz",
       "name": "Fuze Lemon Black Tea",
       "panel": {
@@ -1370,6 +1385,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-fuze-lemon-black-tea-42oz",
       "name": "Fuze Lemon Black Tea",
       "panel": {
@@ -1392,6 +1408,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-fuze-raspberry-tea-12oz",
       "name": "Fuze Raspberry Tea",
       "panel": {
@@ -1414,6 +1431,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-fuze-raspberry-tea-22oz",
       "name": "Fuze Raspberry Tea",
       "panel": {
@@ -1436,6 +1454,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-fuze-raspberry-tea-30oz",
       "name": "Fuze Raspberry Tea",
       "panel": {
@@ -1458,6 +1477,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-fuze-raspberry-tea-42oz",
       "name": "Fuze Raspberry Tea",
       "panel": {
@@ -1524,6 +1544,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-hi-c-flashin-fruit-punch-12oz",
       "name": "Hi-C Flashin Fruit Punch",
       "panel": {
@@ -1546,6 +1567,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-hi-c-flashin-fruit-punch-22oz",
       "name": "Hi-C Flashin Fruit Punch",
       "panel": {
@@ -1568,6 +1590,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-hi-c-flashin-fruit-punch-30oz",
       "name": "Hi-C Flashin Fruit Punch",
       "panel": {
@@ -1590,6 +1613,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-hi-c-flashin-fruit-punch-42oz",
       "name": "Hi-C Flashin Fruit Punch",
       "panel": {
@@ -1678,6 +1702,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional-or-limited",
       "key": "panda-express-hot-and-sour-soup-bowl",
       "name": "Hot & Sour Soup",
       "panel": {
@@ -1700,6 +1725,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional-or-limited",
       "key": "panda-express-hot-and-sour-soup-cup",
       "name": "Hot & Sour Soup",
       "panel": {
@@ -1766,6 +1792,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-mello-yellow-12oz",
       "name": "Mello Yellow",
       "panel": {
@@ -1788,6 +1815,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-mello-yellow-22oz",
       "name": "Mello Yellow",
       "panel": {
@@ -1810,6 +1838,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-mello-yellow-30oz",
       "name": "Mello Yellow",
       "panel": {
@@ -1832,6 +1861,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-mello-yellow-42oz",
       "name": "Mello Yellow",
       "panel": {
@@ -1942,6 +1972,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-minute-maid-light-lemonade-12oz",
       "name": "Minute Maid Light Lemonade",
       "panel": {
@@ -1964,6 +1995,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-minute-maid-light-lemonade-22oz",
       "name": "Minute Maid Light Lemonade",
       "panel": {
@@ -1986,6 +2018,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-minute-maid-light-lemonade-30oz",
       "name": "Minute Maid Light Lemonade",
       "panel": {
@@ -2008,6 +2041,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-minute-maid-light-lemonade-42oz",
       "name": "Minute Maid Light Lemonade",
       "panel": {
@@ -2052,6 +2086,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional-or-limited",
       "key": "panda-express-potsticker-sauce",
       "name": "Potsticker Sauce",
       "panel": {
@@ -2074,6 +2109,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-powerade-mountain-berry-blast-12oz",
       "name": "Powerade Mountain Berry Blast",
       "panel": {
@@ -2096,6 +2132,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-powerade-mountain-berry-blast-22oz",
       "name": "Powerade Mountain Berry Blast",
       "panel": {
@@ -2118,6 +2155,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-powerade-mountain-berry-blast-30oz",
       "name": "Powerade Mountain Berry Blast",
       "panel": {
@@ -2140,6 +2178,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-powerade-mountain-berry-blast-42oz",
       "name": "Powerade Mountain Berry Blast",
       "panel": {
@@ -2162,6 +2201,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional-or-limited",
       "key": "panda-express-quinoa-fried-rice",
       "name": "Quinoa Fried Rice",
       "panel": {
@@ -2294,6 +2334,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-sprite-zero-12oz",
       "name": "Sprite Zero",
       "panel": {
@@ -2316,6 +2357,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-sprite-zero-22oz",
       "name": "Sprite Zero",
       "panel": {
@@ -2338,6 +2380,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-sprite-zero-30oz",
       "name": "Sprite Zero",
       "panel": {
@@ -2360,6 +2403,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-sprite-zero-42oz",
       "name": "Sprite Zero",
       "panel": {
@@ -2492,6 +2536,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-sweet-tea-12oz",
       "name": "Sweet Tea",
       "panel": {
@@ -2514,6 +2559,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-sweet-tea-22oz",
       "name": "Sweet Tea",
       "panel": {
@@ -2536,6 +2582,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-sweet-tea-30oz",
       "name": "Sweet Tea",
       "panel": {
@@ -2558,6 +2605,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-sweet-tea-42oz",
       "name": "Sweet Tea",
       "panel": {
@@ -2580,6 +2628,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional-or-limited",
       "key": "panda-express-sweetfire-chicken-breast",
       "name": "Sweetfire Chicken Breast",
       "panel": {
@@ -2712,6 +2761,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-vitaminwater-xxx-12oz",
       "name": "Vitaminwater XXX",
       "panel": {
@@ -2734,6 +2784,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-vitaminwater-xxx-22oz",
       "name": "Vitaminwater XXX",
       "panel": {
@@ -2756,6 +2807,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-vitaminwater-xxx-30oz",
       "name": "Vitaminwater XXX",
       "panel": {
@@ -2778,6 +2830,7 @@
     },
     {
       "aliases": [],
+      "availability": "regional",
       "key": "panda-express-vitaminwater-xxx-42oz",
       "name": "Vitaminwater XXX",
       "panel": {

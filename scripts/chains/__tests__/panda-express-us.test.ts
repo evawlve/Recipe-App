@@ -1,4 +1,4 @@
-import panda, { GRAMS_PER_OZ, HEADER, readTable, titleCase } from '../adapters/panda-express-us';
+import panda, { GRAMS_PER_OZ, HEADER, MARKS, readTable, titleCase } from '../adapters/panda-express-us';
 import { CHAIN_FETCH_MAX_SOURCES } from '../lib/polite-fetch';
 
 // A small synthetic table in the shape of pandaexpress.com/nutritioninformation's (never a copy of the real one).
@@ -75,6 +75,18 @@ describe('panda-express-us parse', () => {
     expect(items.some((i) => /[*®]/.test(i.name))).toBe(false);
     expect(items.some((i) => i.key.includes('crafted'))).toBe(false);
     expect(titleCase("HONEST KID’S HI-C VITAMINWATER XXX (TX ONLY)")).toBe('Honest Kid’s Hi-C Vitaminwater XXX (TX Only)');
+  });
+  it('carries a * or ** mark as the item availability; an unmarked row, a kids portion included, has none (CHAIN-AVAIL)', () => {
+    expect(MARKS).toEqual({ '*': 'regional-or-limited', '**': 'regional' });
+    expect(items.filter((i) => 'availability' in i).map((i) => [i.key, i.availability])).toEqual([
+      ['panda-express-orange-thing', 'regional-or-limited'], ['panda-express-pork-dumpling-3-pcs', 'regional-or-limited'],
+      ['panda-express-spicy-soup-cup', 'regional-or-limited'], ['panda-express-spicy-soup-bowl', 'regional-or-limited'],
+      ['panda-express-fizzy-berry-tx-only-22oz', 'regional'],
+    ]);
+    expect('availability' in (byKey.get('panda-express-orange-thing-kids') ?? {})).toBe(false);
+    const marked = [...BASE_LINES];
+    marked.splice(BASE_LINES.indexOf('THE ORANGE THING® CUB MEAL'), 0, row('APPLE CHIPS*', '.34', '40 0 0 0 0 0 0 10 1 7 0'));
+    expect(() => parse(marked)).toThrow(/panda-express-apple-chips comes from two different rows/);
   });
   it('throws on a bad header, an unknown section, a short line, another range, an unknown portion or size, and one key from two rows', () => {
     expect(() => parse(BASE_LINES.slice(1))).toThrow(/header/);
