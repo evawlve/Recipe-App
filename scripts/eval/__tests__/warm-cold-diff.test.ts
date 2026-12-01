@@ -804,9 +804,10 @@ describe('population builders account for every line they were given', () => {
         // 328 / 189 / 162 since 2026-11-04: n-s445-02..04 (s445a) — three `text` lines, three total bands, three forbidName.
         // 329 / 163 since 2026-11-05: n-s448-01 (s448a) — one `text` line.
         // 332 / 189 / 166 since 2026-11-05: n-s448-02..04 (MGR s448 nominations, all knownIssue) — three `text` lines, no band, three forbidName; merged over n-s448-01.
-        expect(p.lines).toHaveLength(332);
-        expect(p.lines.filter(l => l.band).length).toBe(189);
-        expect(p.lines.filter(l => l.shape === 'text').length).toBe(166);
+        // 334 / 191 / 168 since 2026-12-01: n-s476-01..02 (s476 A3, Spanish) — two `text` lines, two grams bands.
+        expect(p.lines).toHaveLength(334);
+        expect(p.lines.filter(l => l.band).length).toBe(191);
+        expect(p.lines.filter(l => l.shape === 'text').length).toBe(168);
         expect(p.lines.filter(l => l.category === 'prose').length).toBe(16);
     });
 

@@ -8340,8 +8340,8 @@
           200
         ]
       },
-      "notes": "NOMINATION s429 (class 1/5: numeral-without-unit lost in the normalized key). Measured 3/3 reads 2026-11-01 on deploy 12: Egg off_4099100296150 50 g = ONE egg (bare_plural_serving; nf \"eggs\"); the control \"two large eggs\" bills 100 g on the same record. Truth: two large eggs, 90-130 g, 120-200 kcal. Owner: sync-docs/reports/2026-11-01_s429-parser-loop-spanish-postdeploy12.md (mobile). Pinned knownIssue by MGR s438 on 2026-11-03 (deploy 15, elvl8mDB83vUPOnTc_4dv); bands assert TRUTH (reasoning from USDA / label servings, not measured); promotion is Diego's call and needs the arm that gates it.",
-      "knownIssue": true
+      "notes": "NOMINATION s429 (class 1/5: numeral-without-unit lost in the normalized key). Measured 3/3 reads 2026-11-01 on deploy 12: Egg off_4099100296150 50 g = ONE egg (bare_plural_serving; nf \"eggs\"); the control \"two large eggs\" bills 100 g on the same record. Truth: two large eggs, 90-130 g, 120-200 kcal. Owner: sync-docs/reports/2026-11-01_s429-parser-loop-spanish-postdeploy12.md (mobile). Pinned knownIssue by MGR s438 on 2026-11-03 (deploy 15, elvl8mDB83vUPOnTc_4dv); bands assert TRUTH (reasoning from USDA / label servings, not measured); promotion is Diego's call and needs the arm that gates it. PROMOTED s476 (2026-12-01, Diego's yes on the six Spanish lines, s475 write-off 2026-12-01_0950): WARM PASS 12/12 nightlies 2026-11-20 -> 12-01 (gate.knownNowPassing in the box's scripts/eval/results/flywheel-*.json); COLD PASS 6/6 in deploy 62's two-arm gate (3 restarted --nocache runs on base ch43RQfqKGXvuNpg9xDF8 = backend 8b2c770c + 3 on row W7RhxCk69UUKXk7BKwA4W = backend 9a655278, 2026-12-01).",
+      "knownIssue": false
     },
     {
       "id": "n-s429-02",
@@ -8356,8 +8356,8 @@
         70,
         130
       ],
-      "notes": "NOMINATION s429 (class 1/5: numeral lost; \"harina\" dropped). Measured 3/3 reads 2026-11-01: Tortilla off_0044946084090 47 g = one tortilla (bare_label_serving; nf \"tortillas\"). Truth: two flour tortillas, 70-130 g. Owner: sync-docs/reports/2026-11-01_s429-parser-loop-spanish-postdeploy12.md (mobile). Pinned knownIssue by MGR s438 on 2026-11-03 (deploy 15, elvl8mDB83vUPOnTc_4dv); bands assert TRUTH (reasoning from USDA / label servings, not measured); promotion is Diego's call and needs the arm that gates it.",
-      "knownIssue": true
+      "notes": "NOMINATION s429 (class 1/5: numeral lost; \"harina\" dropped). Measured 3/3 reads 2026-11-01: Tortilla off_0044946084090 47 g = one tortilla (bare_label_serving; nf \"tortillas\"). Truth: two flour tortillas, 70-130 g. Owner: sync-docs/reports/2026-11-01_s429-parser-loop-spanish-postdeploy12.md (mobile). Pinned knownIssue by MGR s438 on 2026-11-03 (deploy 15, elvl8mDB83vUPOnTc_4dv); bands assert TRUTH (reasoning from USDA / label servings, not measured); promotion is Diego's call and needs the arm that gates it. PROMOTED s476 (2026-12-01, Diego's yes on the six Spanish lines, s475 write-off 2026-12-01_0950): WARM PASS 12/12 nightlies 2026-11-20 -> 12-01 (gate.knownNowPassing in the box's scripts/eval/results/flywheel-*.json); COLD PASS 6/6 in deploy 62's two-arm gate (3 restarted --nocache runs on base ch43RQfqKGXvuNpg9xDF8 = backend 8b2c770c + 3 on row W7RhxCk69UUKXk7BKwA4W = backend 9a655278, 2026-12-01).",
+      "knownIssue": false
     },
     {
       "id": "n-s429-03",
@@ -8404,8 +8404,8 @@
           "pollo"
         ]
       ],
-      "notes": "NOMINATION s429 (class 6: VANISHED-ITEM — \"arroz\" lost; nf \"pollo\"). Measured 3/3 reads 2026-11-01: ONE item, Pollo off_2272940004648 100 g (bare_label_serving). Truth: two items, chicken and rice. Owner: sync-docs/reports/2026-11-01_s429-parser-loop-spanish-postdeploy12.md (mobile). Pinned knownIssue by MGR s438 on 2026-11-03 (deploy 15, elvl8mDB83vUPOnTc_4dv); bands assert TRUTH (reasoning from USDA / label servings, not measured); promotion is Diego's call and needs the arm that gates it.",
-      "knownIssue": true
+      "notes": "NOMINATION s429 (class 6: VANISHED-ITEM — \"arroz\" lost; nf \"pollo\"). Measured 3/3 reads 2026-11-01: ONE item, Pollo off_2272940004648 100 g (bare_label_serving). Truth: two items, chicken and rice. Owner: sync-docs/reports/2026-11-01_s429-parser-loop-spanish-postdeploy12.md (mobile). Pinned knownIssue by MGR s438 on 2026-11-03 (deploy 15, elvl8mDB83vUPOnTc_4dv); bands assert TRUTH (reasoning from USDA / label servings, not measured); promotion is Diego's call and needs the arm that gates it. PROMOTED s476 (2026-12-01, Diego's yes on the six Spanish lines, s475 write-off 2026-12-01_0950): WARM PASS 12/12 nightlies 2026-11-20 -> 12-01 (gate.knownNowPassing in the box's scripts/eval/results/flywheel-*.json); COLD PASS 6/6 in deploy 62's two-arm gate (3 restarted --nocache runs on base ch43RQfqKGXvuNpg9xDF8 = backend 8b2c770c + 3 on row W7RhxCk69UUKXk7BKwA4W = backend 9a655278, 2026-12-01).",
+      "knownIssue": false
     },
     {
       "id": "n-s429-06",
@@ -8557,6 +8557,67 @@
         ]
       },
       "notes": "s448a (2026-11-05): on a `no <part>` line the records that NAME the removed part yield their rerank-window slots to their lane-mates (demoteRemovedParts in src/lib/mapping/removal-clause.ts, consumed in filterCandidatesByTokens). Base winner was fs_72269469 Whopper with Cheese (the plain Whopper fs_68444864 sat 6th in its lane and was never scored); expected winner fs_68444864 Whopper; label ~670 kcal, band +-35%. Cold path only. Owner: sync-docs/reports/2026-11-05_s448a-the-removed-part-yields-its-window-slot.md (mobile).",
+      "knownIssue": false
+    },
+    {
+      "id": "n-s476-01",
+      "category": "spanish_s476",
+      "text": "media manzana",
+      "expectName": [
+        [
+          "apple"
+        ],
+        [
+          "manzana"
+        ]
+      ],
+      "grams": [
+        59,
+        123
+      ],
+      "total": {
+        "calories": [
+          31,
+          64
+        ]
+      },
+      "notes": "SPANISH s476 (Diego's yes 2026-12-01; s473 C43 es-qty-07, FIXED). Half an apple: the `media` count word is read by the parser (readSpanishCount() in src/lib/parse/ingredient-line.ts, 0.5). Measured cold 2026-11-30 on deploy 60: Apples fs_35718 69 g / 36 kcal (fs_default_serving; nf \"apples\"); before, 138 g / 72 kcal (the half dropped; 5 cold reads 2026-11-09). No warm read exists before this pin. Bands assert TRUTH (REASONING, not measured): half of a USDA medium apple (182 g, 52 kcal/100 g) = 91 g / 47 kcal, +/-35%. A whole small apple (138 g / 72 kcal) fails both bands. Owner: sync-docs/reports/2026-11-30_s473-a-spanish-remeasure.md (mobile).",
+      "knownIssue": false
+    },
+    {
+      "id": "n-s476-02",
+      "category": "spanish_s476",
+      "text": "cafe con leche",
+      "expectName": [
+        [
+          "cafe con leche"
+        ],
+        [
+          "coffee",
+          "milk"
+        ],
+        [
+          "latte"
+        ]
+      ],
+      "maxItems": 1,
+      "grams": [
+        156,
+        324
+      ],
+      "macros": {
+        "kcal100": [
+          25,
+          65
+        ]
+      },
+      "total": {
+        "calories": [
+          49,
+          144
+        ]
+      },
+      "notes": "SPANISH s476 (Diego's yes 2026-12-01; s473 C43 es-comp-03 and E48 e09, FIXED warm and cold). One drink, kept WHOLE: maxItems 1 pins the keep-whole side of the \"X con Y\" rule (Diego 2026-12-01: `cafe con leche` stays one food). Measured 2026-11-30 on deploy 60, warm and cold, and 3 cold reads on deploy 61: Cafe Con Leche (with Sugar) fs_940 190 g / 103 kcal (fs_default_serving; nf \"cafe con leche\"); before (2026-11-01, 11-09), the 471 kcal/100 g powder off_0074471213337 on the 100 g floor. SPANISH_STAPLE_WHOLE_NAMES maps it to itself (#758, fold only). Bands assert TRUTH (REASONING, not measured): a 240 g cup, half whole milk (61 kcal/100 g), 75 kcal plain to 107 kcal with two teaspoons of sugar, +/-35%; kcal100 ~30-45 rounded out to [25, 65]. The powder (471 kcal/100 g) and the 50 g restaurant record fs_69474998 each fail a band. Owner: sync-docs/reports/2026-11-30_s473-a-spanish-remeasure.md (mobile).",
       "knownIssue": false
     }
   ]
