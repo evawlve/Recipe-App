@@ -165,15 +165,6 @@
       "errored": false,
       "itemCount": 1
     },
-    "n-s429-03": {
-      "foodId": "fs_32829601",
-      "foodName": "Tamales De Pollo",
-      "grams": 57,
-      "kcal100": 202,
-      "abstained": false,
-      "errored": false,
-      "itemCount": 1
-    },
     "n-s429-04": {
       "foodId": "off_0834450000156",
       "foodName": "Vanilla Protein",
