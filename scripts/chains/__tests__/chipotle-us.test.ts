@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import chipotle, { ADDONS, DROPS, GRAMS_PER_OZ, HEADER, TORTILLAS, ZERO_DECLARED, readCalculator } from '../adapters/chipotle-us';
+import chipotle, { ADDONS, COPIED, DROPS, GRAMS_PER_OZ, HEADER, TORTILLAS, ZERO_DECLARED, readCalculator } from '../adapters/chipotle-us';
 import { CHAIN_FETCH_MAX_SOURCES } from '../lib/polite-fetch';
 import type { ChainSnapshot } from '../../../src/lib/chains/snapshot';
 
@@ -66,7 +66,7 @@ describe('chipotle-us parse', () => {
       panel: { kcal: 210, fatG: 4, satFatG: 0.5, transFatG: 0, cholesterolMg: null, sodiumMg: 350, carbsG: 40, fiberG: 1, sugarG: 0, proteinG: 4, addedSugarG: null },
     });
     expect(GRAMS_PER_OZ).toBe(28.349523125);
-    expect(portion('chipotle-cheese', 'regular')?.grams).toBe(85);
+    expect(portion('chipotle-cheese', '3 oz')?.grams).toBe(85);
   });
   it('a row whose cells fail their own Atwater test publishes kcal alone: every other field is null, never 0 (R3)', () => {
     expect(portion('chipotle-hen', 'extra')?.panel).toEqual({
@@ -91,12 +91,29 @@ describe('chipotle-us parse', () => {
       ['regular', 180], ['taco', 60], ['extra', 360], ['half', 90], ['side', 180], ['kids', 90], ['family', 1080],
     ]);
     expect(portion('chipotle-hen', 'taco')).toMatchObject({ grams: null, panel: { fatG: 2.3, sodiumMg: 103.3, proteinG: 10.7 } });
-    expect(portion('chipotle-cheese', 'kids quesadilla')).toMatchObject({ grams: 28.3, panel: { kcal: 110 } });
     expect(comp().get('chipotle-dip')?.portions.map((p) => p.label)).toEqual(['regular', 'large']);
     expect(comp().get('chipotle-flour-tortilla')?.portions.map((p) => [p.label, p.panel.kcal])).toEqual([['burrito', 320], ['taco', 80]]);
     expect(comp().get('chipotle-hen')?.removalKeys).toEqual(['hen']);
     expect(Object.keys(ADDONS).sort()).toEqual(['CMG-1034', 'CMG-1207', 'CMG-4134', 'CMG-5414']);
     expect(Object.keys(TORTILLAS)).toHaveLength(8);
+  });
+  it('labels cheese by the weight its row prints, never "regular"; the family meal\'s stays family; a cheese row with no weight throws (R6)', () => {
+    const family = row('T-34', 'Cheese', '', 'Included', '8 oz', '880 0 0 0 0 0 0 0 0 0');
+    const cheese = parse([...BASE_LINES, family]).components.find((c) => c.key === 'chipotle-cheese');
+    expect(cheese?.portions.map((p) => [p.label, p.grams, p.panel.kcal])).toEqual([['1 oz', 28.3, 110], ['3 oz', 85, 330], ['family', 226.8, 880]]);
+    expect(() => parse(swap(at('T-20'), at('T-20').replace('\t3 oz\t', '\t0 oz\t')))).toThrow(/cheese row T-20 prints no weight in oz \("0 oz"\)/);
+  });
+  it('a row that copies another filling keeps its calories only; once it is no longer a copy the build throws (R12)', () => {
+    const from = row('CMG-1134', 'Extra Duck', '', 'ExtraProtein', '4 oz', '380 0 19 3.5 0 1290 10 2 5 43');
+    const copy = row('CMG-1140', 'Extra Goose', '', 'ExtraProtein', '8 oz', '350 0 19 3.5 0 1290 10 2 5 43');
+    const by = new Map(readCalculator(tsv([...BASE_LINES, copy, from])).map((q) => [q.id, q]));
+    expect(COPIED).toEqual({ 'CMG-1140': 'CMG-1134' });
+    expect(by.get('CMG-1140')).toMatchObject({ kcalOnly: true, panel: { kcal: 350, proteinG: null, carbsG: null, fatG: null, satFatG: null, transFatG: null, sodiumMg: null, fiberG: null, sugarG: null } });
+    expect(by.get('CMG-1134')).toMatchObject({ kcalOnly: false, panel: { kcal: 380, proteinG: 43, sodiumMg: 1290 } });
+    const fixed = row('CMG-1140', 'Extra Goose', '', 'ExtraProtein', '8 oz', '350 0 14 6 0 700 6 0 2 58');
+    for (const lines of [[fixed, from], [copy], [row('CMG-1140', 'Extra Goose', '', 'ExtraProtein', '8 oz', '350 0 0 0 0 0 0 0 0 0'), from]]) {
+      expect(() => parse([...BASE_LINES, ...lines])).toThrow(/row CMG-1140 no longer copies row CMG-1134: take it out of COPIED/);
+    }
   });
   it('drops the ExtraPortion table and the DROPS rows (R7)', () => {
     expect(portion('chipotle-hen', 'extra')?.panel.kcal).toBe(360);
@@ -136,13 +153,13 @@ describe('chipotle-us parse', () => {
     expect(() => parse([...BASE_LINES, row('T-33', 'Wrap', '', 'Tortillas', '2 oz', '170 45 5 0 0 320 27 1 0 5')])).toThrow(/tortilla row T-33 is not in TORTILLAS/);
     expect(readCalculator(tsv()).filter((r) => r.kcalOnly).map((r) => r.id)).toEqual(['T-6', 'T-8', 'T-12', 'T-13', 'T-15', 'T-19', 'T-22']);
   });
-  it('one Chrome-read source, never fetched; no date; six full-label spot checks, five against the October 2024 PDF', () => {
+  it('one Chrome-read source, never fetched; no date; seven full-label spot checks, six against the October 2024 PDF', () => {
     expect(chipotle.sources).toEqual([expect.objectContaining({ id: 'calculator', kind: 'chrome', url: 'https://www.chipotle.com/nutrition-calculator', file: 'chipotle-us.tsv' })]);
     expect(chipotle.sources.length).toBeLessThanOrEqual(CHAIN_FETCH_MAX_SOURCES);
     expect(chipotle.route).toBe('chrome');
     expect(chipotle.sourceDate).toBeUndefined();
-    expect(chipotle.spotChecks.map((sc) => sc.id)).toEqual(['chicken-burrito-build', 'chips-and-guacamole', 'barbacoa-regular', 'queso-blanco-large', 'flour-tortilla-taco', 'extra-chicken']);
-    expect(chipotle.spotChecks.filter((sc) => sc.where.endsWith(': a SECOND, older source'))).toHaveLength(5);
+    expect(chipotle.spotChecks.map((sc) => sc.id)).toEqual(['chicken-burrito-build', 'chips-and-guacamole', 'barbacoa-regular', 'queso-blanco-large', 'flour-tortilla-taco', 'cheese-1-oz', 'extra-chicken']);
+    expect(chipotle.spotChecks.filter((sc) => sc.where.endsWith(': a SECOND, older source'))).toHaveLength(6);
     for (const sc of chipotle.spotChecks) expect(sc.observed.cholesterolMg).toBeNull();
   });
 });
@@ -150,15 +167,20 @@ describe('chipotle-us parse', () => {
 describe('chipotle-us committed menu (chains/menus/chipotle-us.json)', () => {
   const snap = JSON.parse(readFileSync(join(__dirname, '..', '..', '..', 'chains', 'menus', 'chipotle-us.json'), 'utf8')) as ChainSnapshot;
   const portions = snap.components.flatMap((c) => c.portions.map((p) => ({ key: c.key, ...p })));
-  it('holds 66 items, 30 components with 135 portions and 6 spot checks, read on 2026-12-02 UTC with no printed date', () => {
-    expect([snap.items.length, snap.components.length, portions.length, snap.spotChecks.length]).toEqual([66, 30, 135, 6]);
+  it('holds 66 items, 30 components with 135 portions and 7 spot checks, read on 2026-12-02 UTC with no printed date', () => {
+    expect([snap.items.length, snap.components.length, portions.length, snap.spotChecks.length]).toEqual([66, 30, 135, 7]);
     expect(snap.sources).toEqual([expect.objectContaining({ kind: 'chrome', sourceDate: null, generatedAt: null, fetchedAt: '2026-12-02' })]);
   });
   it('the absent cells are null, never 0: Extra Chicken publishes 360 kcal and nothing else', () => {
     expect(portions.find((p) => p.key === 'chipotle-chicken' && p.label === 'extra')?.panel).toMatchObject({ kcal: 360, proteinG: null, fatG: null, carbsG: null });
     const kcalOnly = [...portions.map((p) => p.panel), ...snap.items.map((i) => i.panel)].filter((p) => p.kcal !== null && p.proteinG === null);
-    expect(kcalOnly).toHaveLength(53);
+    expect(kcalOnly).toHaveLength(54);
     for (const p of [...portions.map((q) => q.panel), ...snap.items.map((i) => i.panel)]) expect([p.cholesterolMg, p.addedSugarG]).toEqual([null, null]);
+  });
+  it('stores cheese by weight, not as regular, and Extra Pollo Asado as 350 kcal with every other field null', () => {
+    expect(portions.filter((p) => p.key === 'chipotle-cheese').map((p) => [p.label, p.grams, p.panel.kcal])).toEqual([['1 oz', 28.3, 110], ['3 oz', 85, 330], ['family', 226.8, 880]]);
+    const panel = portions.find((p) => p.key === 'chipotle-pollo-asado' && p.label === 'extra')?.panel;
+    expect(Object.entries(panel ?? {}).filter(([, v]) => v !== null)).toEqual([['kcal', 350]]);
   });
   it('carries no availability mark and no field outside the schema (D3: chain rows show no source mark)', () => {
     expect(snap.items.some((i) => 'availability' in i)).toBe(false);
