@@ -1,0 +1,4348 @@
+{
+  "chain": "chipotle-us",
+  "chainName": "Chipotle",
+  "components": [
+    {
+      "key": "chipotle-beef-barbacoa",
+      "name": "Beef Barbacoa",
+      "portions": [
+        {
+          "grams": 113.4,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": null,
+            "fatG": 7,
+            "fiberG": 1,
+            "kcal": 170,
+            "proteinG": 24,
+            "satFatG": 2.5,
+            "sodiumMg": 530,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 226.8,
+          "label": "extra",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 340,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 113.4,
+          "label": "side",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": null,
+            "fatG": 7,
+            "fiberG": 1,
+            "kcal": 170,
+            "proteinG": 24,
+            "satFatG": 2.5,
+            "sodiumMg": 530,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": null,
+          "label": "taco",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0.7,
+            "cholesterolMg": null,
+            "fatG": 2.3,
+            "fiberG": 0.3,
+            "kcal": 56,
+            "proteinG": 8,
+            "satFatG": 0.8,
+            "sodiumMg": 176.7,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "kids",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": null,
+            "fatG": 3,
+            "fiberG": 1,
+            "kcal": 80,
+            "proteinG": 12,
+            "satFatG": 1.5,
+            "sodiumMg": 260,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "kids quesadilla",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": null,
+            "fatG": 3,
+            "fiberG": 1,
+            "kcal": 80,
+            "proteinG": 12,
+            "satFatG": 1.5,
+            "sodiumMg": 260,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 680.4,
+          "label": "family",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 1020,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": null,
+          "label": "half",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 85,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        }
+      ],
+      "removalKeys": [
+        "beef barbacoa"
+      ]
+    },
+    {
+      "key": "chipotle-black-beans",
+      "name": "Black Beans",
+      "portions": [
+        {
+          "grams": 113.4,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 22,
+            "cholesterolMg": null,
+            "fatG": 1.5,
+            "fiberG": 7,
+            "kcal": 130,
+            "proteinG": 8,
+            "satFatG": 0,
+            "sodiumMg": 210,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 680.4,
+          "label": "family",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 780,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        }
+      ],
+      "removalKeys": [
+        "black beans"
+      ]
+    },
+    {
+      "key": "chipotle-brown-rice",
+      "name": "Brown Rice",
+      "portions": [
+        {
+          "grams": 113.4,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 36,
+            "cholesterolMg": null,
+            "fatG": 6,
+            "fiberG": 2,
+            "kcal": 210,
+            "proteinG": 4,
+            "satFatG": 1,
+            "sodiumMg": 190,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 680.4,
+          "label": "family",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 1260,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        }
+      ],
+      "removalKeys": [
+        "brown rice"
+      ]
+    },
+    {
+      "key": "chipotle-carnitas",
+      "name": "Carnitas",
+      "portions": [
+        {
+          "grams": 113.4,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": null,
+            "fatG": 12,
+            "fiberG": 0,
+            "kcal": 210,
+            "proteinG": 23,
+            "satFatG": 7,
+            "sodiumMg": 450,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 226.8,
+          "label": "extra",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 420,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 113.4,
+          "label": "side",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": null,
+            "fatG": 12,
+            "fiberG": 0,
+            "kcal": 210,
+            "proteinG": 23,
+            "satFatG": 7,
+            "sodiumMg": 450,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": null,
+          "label": "taco",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": null,
+            "fatG": 4,
+            "fiberG": 0,
+            "kcal": 70,
+            "proteinG": 7.7,
+            "satFatG": 2.3,
+            "sodiumMg": 150,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "kids",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": null,
+            "fatG": 6,
+            "fiberG": 0,
+            "kcal": 110,
+            "proteinG": 12,
+            "satFatG": 3,
+            "sodiumMg": 220,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "kids quesadilla",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": null,
+            "fatG": 6,
+            "fiberG": 0,
+            "kcal": 110,
+            "proteinG": 12,
+            "satFatG": 3,
+            "sodiumMg": 220,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 680.4,
+          "label": "family",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 1260,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": null,
+          "label": "half",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 105,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        }
+      ],
+      "removalKeys": [
+        "carnitas"
+      ]
+    },
+    {
+      "key": "chipotle-cheese",
+      "name": "Cheese",
+      "portions": [
+        {
+          "grams": 28.3,
+          "label": "kids quesadilla",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": null,
+            "fatG": 8,
+            "fiberG": 0,
+            "kcal": 110,
+            "proteinG": 6,
+            "satFatG": 5,
+            "sodiumMg": 190,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 85,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": null,
+            "fatG": 24,
+            "fiberG": 0,
+            "kcal": 330,
+            "proteinG": 18,
+            "satFatG": 15,
+            "sodiumMg": 570,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 226.8,
+          "label": "family",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 880,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        }
+      ],
+      "removalKeys": [
+        "cheese"
+      ]
+    },
+    {
+      "key": "chipotle-chicken",
+      "name": "Chicken",
+      "portions": [
+        {
+          "grams": 113.4,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": null,
+            "fatG": 7,
+            "fiberG": 0,
+            "kcal": 180,
+            "proteinG": 32,
+            "satFatG": 3,
+            "sodiumMg": 310,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 226.8,
+          "label": "extra",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 360,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 113.4,
+          "label": "side",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": null,
+            "fatG": 7,
+            "fiberG": 0,
+            "kcal": 180,
+            "proteinG": 32,
+            "satFatG": 3,
+            "sodiumMg": 310,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": null,
+          "label": "taco",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": null,
+            "fatG": 2.3,
+            "fiberG": 0,
+            "kcal": 60,
+            "proteinG": 10.7,
+            "satFatG": 1,
+            "sodiumMg": 103.3,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "kids",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": null,
+            "fatG": 3,
+            "fiberG": 0,
+            "kcal": 90,
+            "proteinG": 15,
+            "satFatG": 1.5,
+            "sodiumMg": 150,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "kids quesadilla",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": null,
+            "fatG": 3,
+            "fiberG": 0,
+            "kcal": 90,
+            "proteinG": 15,
+            "satFatG": 1.5,
+            "sodiumMg": 150,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 680.4,
+          "label": "family",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 1080,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": null,
+          "label": "half",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 90,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        }
+      ],
+      "removalKeys": [
+        "chicken"
+      ]
+    },
+    {
+      "key": "chipotle-chicken-chili-crisp",
+      "name": "Chicken Chili Crisp",
+      "portions": [
+        {
+          "grams": 113.4,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 230,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 226.8,
+          "label": "extra",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 460,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 141.7,
+          "label": "side",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 290,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": null,
+          "label": "taco",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 80,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "kids",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 120,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "kids quesadilla",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 120,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 623.7,
+          "label": "family",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 1280,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "half",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 120,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        }
+      ],
+      "removalKeys": [
+        "chicken chili crisp"
+      ]
+    },
+    {
+      "key": "chipotle-chicken-tinga",
+      "name": "Chicken Tinga",
+      "portions": [
+        {
+          "grams": 113.4,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 5,
+            "cholesterolMg": null,
+            "fatG": 10,
+            "fiberG": 1,
+            "kcal": 200,
+            "proteinG": 23,
+            "satFatG": 2,
+            "sodiumMg": 680,
+            "sugarG": 3,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 113.4,
+          "label": "extra",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 10,
+            "cholesterolMg": null,
+            "fatG": 19,
+            "fiberG": 2,
+            "kcal": 380,
+            "proteinG": 43,
+            "satFatG": 3.5,
+            "sodiumMg": 1290,
+            "sugarG": 5,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 141.7,
+          "label": "side",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 6,
+            "cholesterolMg": null,
+            "fatG": 12,
+            "fiberG": 1,
+            "kcal": 240,
+            "proteinG": 27,
+            "satFatG": 2.5,
+            "sodiumMg": 810,
+            "sugarG": 3,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": null,
+          "label": "taco",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": null,
+            "fatG": 3,
+            "fiberG": 0,
+            "kcal": 60,
+            "proteinG": 7,
+            "satFatG": 0.5,
+            "sodiumMg": 210,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "kids",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": null,
+            "fatG": 5,
+            "fiberG": 0,
+            "kcal": 90,
+            "proteinG": 11,
+            "satFatG": 1,
+            "sodiumMg": 320,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "kids quesadilla",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": null,
+            "fatG": 5,
+            "fiberG": 0,
+            "kcal": 90,
+            "proteinG": 11,
+            "satFatG": 1,
+            "sodiumMg": 320,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 567,
+          "label": "family",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 25,
+            "cholesterolMg": null,
+            "fatG": 49,
+            "fiberG": 4,
+            "kcal": 950,
+            "proteinG": 109,
+            "satFatG": 9,
+            "sodiumMg": 3230,
+            "sugarG": 12,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        }
+      ],
+      "removalKeys": [
+        "chicken tinga"
+      ]
+    },
+    {
+      "key": "chipotle-chipotle-honey-chicken",
+      "name": "Chipotle Honey Chicken",
+      "portions": [
+        {
+          "grams": 113.4,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 13,
+            "cholesterolMg": null,
+            "fatG": 8,
+            "fiberG": 1,
+            "kcal": 210,
+            "proteinG": 21,
+            "satFatG": 2,
+            "sodiumMg": 670,
+            "sugarG": 9,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 226.8,
+          "label": "extra",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 420,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 141.7,
+          "label": "side",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 16,
+            "cholesterolMg": null,
+            "fatG": 10,
+            "fiberG": 0,
+            "kcal": 260,
+            "proteinG": 26,
+            "satFatG": 2.5,
+            "sodiumMg": 840,
+            "sugarG": 11,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": null,
+          "label": "taco",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 4,
+            "cholesterolMg": null,
+            "fatG": 3,
+            "fiberG": 0,
+            "kcal": 70,
+            "proteinG": 7,
+            "satFatG": 0.5,
+            "sodiumMg": 220,
+            "sugarG": 3,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "kids",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 6,
+            "cholesterolMg": null,
+            "fatG": 4,
+            "fiberG": 1,
+            "kcal": 100,
+            "proteinG": 10,
+            "satFatG": 1,
+            "sodiumMg": 340,
+            "sugarG": 4,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "kids quesadilla",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 6,
+            "cholesterolMg": null,
+            "fatG": 4,
+            "fiberG": 1,
+            "kcal": 100,
+            "proteinG": 10,
+            "satFatG": 1,
+            "sodiumMg": 340,
+            "sugarG": 4,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 680.4,
+          "label": "family",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 1250,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        }
+      ],
+      "removalKeys": [
+        "chipotle honey chicken"
+      ]
+    },
+    {
+      "key": "chipotle-chipotle-honey-vinaigrette",
+      "name": "Chipotle-Honey Vinaigrette",
+      "portions": [
+        {
+          "grams": 56.7,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 18,
+            "cholesterolMg": null,
+            "fatG": 16,
+            "fiberG": 1,
+            "kcal": 220,
+            "proteinG": 1,
+            "satFatG": 2.5,
+            "sodiumMg": 850,
+            "sugarG": 12,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        }
+      ],
+      "removalKeys": [
+        "chipotle-honey vinaigrette"
+      ]
+    },
+    {
+      "key": "chipotle-cilantro-lime-sauce",
+      "name": "Cilantro Lime Sauce",
+      "portions": [
+        {
+          "grams": 56.7,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": null,
+            "fatG": 6,
+            "fiberG": 1,
+            "kcal": 80,
+            "proteinG": 2,
+            "satFatG": 4.5,
+            "sodiumMg": 300,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 113.4,
+          "label": "side",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 6,
+            "cholesterolMg": null,
+            "fatG": 12,
+            "fiberG": 2,
+            "kcal": 160,
+            "proteinG": 4,
+            "satFatG": 9,
+            "sodiumMg": 600,
+            "sugarG": 4,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 226.8,
+          "label": "large",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 12,
+            "cholesterolMg": null,
+            "fatG": 24,
+            "fiberG": 4,
+            "kcal": 320,
+            "proteinG": 8,
+            "satFatG": 18,
+            "sodiumMg": 1200,
+            "sugarG": 8,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        }
+      ],
+      "removalKeys": [
+        "cilantro lime sauce"
+      ]
+    },
+    {
+      "key": "chipotle-crispy-chicken",
+      "name": "Crispy Chicken",
+      "portions": [
+        {
+          "grams": 113.4,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 7,
+            "cholesterolMg": null,
+            "fatG": 7,
+            "fiberG": 3,
+            "kcal": 220,
+            "proteinG": 33,
+            "satFatG": 1,
+            "sodiumMg": 700,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 226.8,
+          "label": "extra",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 14,
+            "cholesterolMg": null,
+            "fatG": 14,
+            "fiberG": 7,
+            "kcal": 440,
+            "proteinG": 66,
+            "satFatG": 2,
+            "sodiumMg": 1390,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 141.7,
+          "label": "side",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 9,
+            "cholesterolMg": null,
+            "fatG": 9,
+            "fiberG": 4,
+            "kcal": 280,
+            "proteinG": 41,
+            "satFatG": 1,
+            "sodiumMg": 870,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": null,
+          "label": "taco",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": null,
+            "fatG": 2.5,
+            "fiberG": 1,
+            "kcal": 70,
+            "proteinG": 11,
+            "satFatG": 0,
+            "sodiumMg": 230,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "kids",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": null,
+            "fatG": 3.5,
+            "fiberG": 2,
+            "kcal": 110,
+            "proteinG": 16,
+            "satFatG": 0,
+            "sodiumMg": 350,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "kids quesadilla",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": null,
+            "fatG": 3.5,
+            "fiberG": 2,
+            "kcal": 110,
+            "proteinG": 16,
+            "satFatG": 0,
+            "sodiumMg": 350,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "half",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": null,
+            "fatG": 3.5,
+            "fiberG": 2,
+            "kcal": 110,
+            "proteinG": 16,
+            "satFatG": 0,
+            "sodiumMg": 350,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        }
+      ],
+      "removalKeys": [
+        "crispy chicken"
+      ]
+    },
+    {
+      "key": "chipotle-crispy-corn-tortilla",
+      "name": "Crispy Corn Tortilla",
+      "portions": [
+        {
+          "grams": 28.3,
+          "label": "2 tacos",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 18,
+            "cholesterolMg": null,
+            "fatG": 6,
+            "fiberG": 2,
+            "kcal": 140,
+            "proteinG": 2,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 42.5,
+          "label": "1.5 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 29,
+            "cholesterolMg": null,
+            "fatG": 9,
+            "fiberG": 3,
+            "kcal": 200,
+            "proteinG": 3,
+            "satFatG": 1,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        }
+      ],
+      "removalKeys": [
+        "crispy corn tortilla"
+      ]
+    },
+    {
+      "key": "chipotle-fajita-veggies",
+      "name": "Fajita Veggies",
+      "portions": [
+        {
+          "grams": 70.9,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 5,
+            "cholesterolMg": null,
+            "fatG": 0,
+            "fiberG": 1,
+            "kcal": 20,
+            "proteinG": 1,
+            "satFatG": 0,
+            "sodiumMg": 150,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        }
+      ],
+      "removalKeys": [
+        "fajita veggies"
+      ]
+    },
+    {
+      "key": "chipotle-flour-tortilla",
+      "name": "Flour Tortilla",
+      "portions": [
+        {
+          "grams": null,
+          "label": "burrito",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 50,
+            "cholesterolMg": null,
+            "fatG": 9,
+            "fiberG": 3,
+            "kcal": 320,
+            "proteinG": 8,
+            "satFatG": 0.5,
+            "sodiumMg": 600,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": null,
+          "label": "family",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 830,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 28.3,
+          "label": "taco",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 13,
+            "cholesterolMg": null,
+            "fatG": 2.5,
+            "fiberG": 0.5,
+            "kcal": 80,
+            "proteinG": 2,
+            "satFatG": 0,
+            "sodiumMg": 160,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "2 tacos",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 27,
+            "cholesterolMg": null,
+            "fatG": 5,
+            "fiberG": 1,
+            "kcal": 170,
+            "proteinG": 5,
+            "satFatG": 0,
+            "sodiumMg": 320,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 85,
+          "label": "3 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 40,
+            "cholesterolMg": null,
+            "fatG": 8,
+            "fiberG": 2,
+            "kcal": 250,
+            "proteinG": 7,
+            "satFatG": 0.5,
+            "sodiumMg": 480,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        }
+      ],
+      "removalKeys": [
+        "flour tortilla"
+      ]
+    },
+    {
+      "key": "chipotle-fresh-tomato-salsa",
+      "name": "Fresh Tomato Salsa",
+      "portions": [
+        {
+          "grams": 170.1,
+          "label": "large",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 40,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 99.2,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 4,
+            "cholesterolMg": null,
+            "fatG": 0,
+            "fiberG": 1,
+            "kcal": 25,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 550,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        }
+      ],
+      "removalKeys": [
+        "fresh tomato salsa"
+      ]
+    },
+    {
+      "key": "chipotle-guacamole",
+      "name": "Guacamole",
+      "portions": [
+        {
+          "grams": 113.4,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 8,
+            "cholesterolMg": null,
+            "fatG": 22,
+            "fiberG": 6,
+            "kcal": 230,
+            "proteinG": 2,
+            "satFatG": 3.5,
+            "sodiumMg": 370,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 113.4,
+          "label": "side",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 8,
+            "cholesterolMg": null,
+            "fatG": 22,
+            "fiberG": 6,
+            "kcal": 230,
+            "proteinG": 2,
+            "satFatG": 3.5,
+            "sodiumMg": 370,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 226.8,
+          "label": "large",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 16,
+            "cholesterolMg": null,
+            "fatG": 44,
+            "fiberG": 12,
+            "kcal": 460,
+            "proteinG": 4,
+            "satFatG": 7,
+            "sodiumMg": 740,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "kids",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": null,
+            "fatG": 11,
+            "fiberG": 3,
+            "kcal": 110,
+            "proteinG": 1,
+            "satFatG": 1.5,
+            "sodiumMg": 190,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "kids quesadilla",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": null,
+            "fatG": 11,
+            "fiberG": 3,
+            "kcal": 110,
+            "proteinG": 1,
+            "satFatG": 1.5,
+            "sodiumMg": 190,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        }
+      ],
+      "removalKeys": [
+        "guacamole"
+      ]
+    },
+    {
+      "key": "chipotle-pinto-beans",
+      "name": "Pinto Beans",
+      "portions": [
+        {
+          "grams": 113.4,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 21,
+            "cholesterolMg": null,
+            "fatG": 1.5,
+            "fiberG": 8,
+            "kcal": 130,
+            "proteinG": 8,
+            "satFatG": 0,
+            "sodiumMg": 210,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 680.4,
+          "label": "family",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 780,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        }
+      ],
+      "removalKeys": [
+        "pinto beans"
+      ]
+    },
+    {
+      "key": "chipotle-pollo-asado",
+      "name": "Pollo Asado",
+      "portions": [
+        {
+          "grams": 113.4,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": null,
+            "fatG": 7,
+            "fiberG": 0,
+            "kcal": 180,
+            "proteinG": 29,
+            "satFatG": 3,
+            "sodiumMg": 350,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 226.8,
+          "label": "extra",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 10,
+            "cholesterolMg": null,
+            "fatG": 19,
+            "fiberG": 2,
+            "kcal": 350,
+            "proteinG": 43,
+            "satFatG": 3.5,
+            "sodiumMg": 1290,
+            "sugarG": 5,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 141.7,
+          "label": "side",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 4,
+            "cholesterolMg": null,
+            "fatG": 8,
+            "fiberG": 0,
+            "kcal": 220,
+            "proteinG": 37,
+            "satFatG": 3.5,
+            "sodiumMg": 440,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": null,
+          "label": "taco",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": null,
+            "fatG": 2,
+            "fiberG": 0,
+            "kcal": 60,
+            "proteinG": 10,
+            "satFatG": 1,
+            "sodiumMg": 115,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "kids",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": null,
+            "fatG": 3.5,
+            "fiberG": 0,
+            "kcal": 90,
+            "proteinG": 15,
+            "satFatG": 1.5,
+            "sodiumMg": 170,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "kids quesadilla",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": null,
+            "fatG": 3.5,
+            "fiberG": 0,
+            "kcal": 90,
+            "proteinG": 15,
+            "satFatG": 1.5,
+            "sodiumMg": 170,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 680.4,
+          "label": "family",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 17,
+            "cholesterolMg": null,
+            "fatG": 39,
+            "fiberG": 0,
+            "kcal": 1060,
+            "proteinG": 176,
+            "satFatG": 17,
+            "sodiumMg": 2090,
+            "sugarG": 9,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        }
+      ],
+      "removalKeys": [
+        "pollo asado"
+      ]
+    },
+    {
+      "key": "chipotle-queso-blanco",
+      "name": "Queso Blanco",
+      "portions": [
+        {
+          "grams": 56.7,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 4,
+            "cholesterolMg": null,
+            "fatG": 9,
+            "fiberG": 0,
+            "kcal": 120,
+            "proteinG": 5,
+            "satFatG": 6,
+            "sodiumMg": 250,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 113.4,
+          "label": "side",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 8,
+            "cholesterolMg": null,
+            "fatG": 18,
+            "fiberG": 0,
+            "kcal": 240,
+            "proteinG": 10,
+            "satFatG": 12,
+            "sodiumMg": 500,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 226.8,
+          "label": "large",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 14,
+            "cholesterolMg": null,
+            "fatG": 37,
+            "fiberG": 0,
+            "kcal": 480,
+            "proteinG": 20,
+            "satFatG": 23,
+            "sodiumMg": 980,
+            "sugarG": 5,
+            "transFatG": 1.5
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "kids",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 4,
+            "cholesterolMg": null,
+            "fatG": 9,
+            "fiberG": 0,
+            "kcal": 120,
+            "proteinG": 5,
+            "satFatG": 6,
+            "sodiumMg": 250,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        }
+      ],
+      "removalKeys": [
+        "queso blanco"
+      ]
+    },
+    {
+      "key": "chipotle-roasted-chili-corn-salsa",
+      "name": "Roasted Chili-Corn Salsa",
+      "portions": [
+        {
+          "grams": 170.1,
+          "label": "large",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 120,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 99.2,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 16,
+            "cholesterolMg": null,
+            "fatG": 1.5,
+            "fiberG": 3,
+            "kcal": 80,
+            "proteinG": 3,
+            "satFatG": 0,
+            "sodiumMg": 330,
+            "sugarG": 4,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        }
+      ],
+      "removalKeys": [
+        "roasted chili-corn salsa"
+      ]
+    },
+    {
+      "key": "chipotle-romaine-lettuce",
+      "name": "Romaine Lettuce",
+      "portions": [
+        {
+          "grams": 28.3,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": null,
+            "fatG": 0,
+            "fiberG": 1,
+            "kcal": 5,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 226.8,
+          "label": "family",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 40,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        }
+      ],
+      "removalKeys": [
+        "romaine lettuce"
+      ]
+    },
+    {
+      "key": "chipotle-smoked-brisket",
+      "name": "Smoked Brisket",
+      "portions": [
+        {
+          "grams": null,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 6,
+            "cholesterolMg": null,
+            "fatG": 27,
+            "fiberG": 0,
+            "kcal": 360,
+            "proteinG": 22,
+            "satFatG": 11,
+            "sodiumMg": 390,
+            "sugarG": 5,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 226.8,
+          "label": "extra",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 720,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": null,
+          "label": "taco",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": null,
+            "fatG": 9,
+            "fiberG": 0,
+            "kcal": 120,
+            "proteinG": 7.3,
+            "satFatG": 3.7,
+            "sodiumMg": 130,
+            "sugarG": 1.7,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "kids",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": null,
+            "fatG": 14,
+            "fiberG": 0,
+            "kcal": 180,
+            "proteinG": 11,
+            "satFatG": 6,
+            "sodiumMg": 190,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 14.2,
+          "label": "kids quesadilla",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": null,
+            "fatG": 3.5,
+            "fiberG": 0,
+            "kcal": 45,
+            "proteinG": 3,
+            "satFatG": 1.5,
+            "sodiumMg": 50,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 680.4,
+          "label": "family",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 2170,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": null,
+          "label": "half",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 180,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        }
+      ],
+      "removalKeys": [
+        "smoked brisket"
+      ]
+    },
+    {
+      "key": "chipotle-smoked-serrano-steak",
+      "name": "Smoked Serrano Steak",
+      "portions": [
+        {
+          "grams": 113.4,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": null,
+            "fatG": 7,
+            "fiberG": 1,
+            "kcal": 150,
+            "proteinG": 19,
+            "satFatG": 2.5,
+            "sodiumMg": 200,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 226.8,
+          "label": "extra",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 300,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 141.7,
+          "label": "side",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 4,
+            "cholesterolMg": null,
+            "fatG": 9,
+            "fiberG": 2,
+            "kcal": 190,
+            "proteinG": 23,
+            "satFatG": 3,
+            "sodiumMg": 500,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": null,
+          "label": "taco",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": null,
+            "fatG": 2.5,
+            "fiberG": 0,
+            "kcal": 50,
+            "proteinG": 6,
+            "satFatG": 0.5,
+            "sodiumMg": 130,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "kids",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": null,
+            "fatG": 3.5,
+            "fiberG": 1,
+            "kcal": 80,
+            "proteinG": 9,
+            "satFatG": 1,
+            "sodiumMg": 200,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "kids quesadilla",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": null,
+            "fatG": 3.5,
+            "fiberG": 1,
+            "kcal": 80,
+            "proteinG": 9,
+            "satFatG": 1,
+            "sodiumMg": 200,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 567,
+          "label": "family",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 19,
+            "cholesterolMg": null,
+            "fatG": 42,
+            "fiberG": 8,
+            "kcal": 910,
+            "proteinG": 111,
+            "satFatG": 14,
+            "sodiumMg": 2390,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "half",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 80,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        }
+      ],
+      "removalKeys": [
+        "smoked serrano steak"
+      ]
+    },
+    {
+      "key": "chipotle-sofritas",
+      "name": "Sofritas",
+      "portions": [
+        {
+          "grams": 113.4,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 9,
+            "cholesterolMg": null,
+            "fatG": 10,
+            "fiberG": 3,
+            "kcal": 150,
+            "proteinG": 8,
+            "satFatG": 1.5,
+            "sodiumMg": 560,
+            "sugarG": 5,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 226.8,
+          "label": "extra",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 300,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 113.4,
+          "label": "side",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 9,
+            "cholesterolMg": null,
+            "fatG": 10,
+            "fiberG": 3,
+            "kcal": 150,
+            "proteinG": 8,
+            "satFatG": 1.5,
+            "sodiumMg": 560,
+            "sugarG": 5,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": null,
+          "label": "taco",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": null,
+            "fatG": 3.3,
+            "fiberG": 1,
+            "kcal": 50,
+            "proteinG": 2.7,
+            "satFatG": 0.5,
+            "sodiumMg": 186.7,
+            "sugarG": 1.7,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "kids",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 5,
+            "cholesterolMg": null,
+            "fatG": 5,
+            "fiberG": 2,
+            "kcal": 70,
+            "proteinG": 4,
+            "satFatG": 1,
+            "sodiumMg": 280,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "kids quesadilla",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 5,
+            "cholesterolMg": null,
+            "fatG": 5,
+            "fiberG": 2,
+            "kcal": 70,
+            "proteinG": 4,
+            "satFatG": 1,
+            "sodiumMg": 280,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 680.4,
+          "label": "family",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 900,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": null,
+          "label": "half",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 75,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        }
+      ],
+      "removalKeys": [
+        "sofritas"
+      ]
+    },
+    {
+      "key": "chipotle-sour-cream",
+      "name": "Sour Cream",
+      "portions": [
+        {
+          "grams": 56.7,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": null,
+            "fatG": 9,
+            "fiberG": 0,
+            "kcal": 110,
+            "proteinG": 2,
+            "satFatG": 7,
+            "sodiumMg": 30,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 170.1,
+          "label": "large",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 330,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        }
+      ],
+      "removalKeys": [
+        "sour cream"
+      ]
+    },
+    {
+      "key": "chipotle-steak",
+      "name": "Steak",
+      "portions": [
+        {
+          "grams": 113.4,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": null,
+            "fatG": 6,
+            "fiberG": 1,
+            "kcal": 150,
+            "proteinG": 21,
+            "satFatG": 2.5,
+            "sodiumMg": 330,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 226.8,
+          "label": "extra",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 300,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 113.4,
+          "label": "side",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": null,
+            "fatG": 6,
+            "fiberG": 1,
+            "kcal": 150,
+            "proteinG": 21,
+            "satFatG": 2.5,
+            "sodiumMg": 330,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": null,
+          "label": "taco",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0.3,
+            "cholesterolMg": null,
+            "fatG": 2,
+            "fiberG": 0.3,
+            "kcal": 50,
+            "proteinG": 7,
+            "satFatG": 0.8,
+            "sodiumMg": 110,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "kids",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0.5,
+            "cholesterolMg": null,
+            "fatG": 3,
+            "fiberG": 0.5,
+            "kcal": 70,
+            "proteinG": 10,
+            "satFatG": 1.5,
+            "sodiumMg": 160,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "kids quesadilla",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0.5,
+            "cholesterolMg": null,
+            "fatG": 3,
+            "fiberG": 0.5,
+            "kcal": 70,
+            "proteinG": 10,
+            "satFatG": 1.5,
+            "sodiumMg": 160,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 680.4,
+          "label": "family",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 900,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": null,
+          "label": "half",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 75,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        }
+      ],
+      "removalKeys": [
+        "steak"
+      ]
+    },
+    {
+      "key": "chipotle-tomatillo-green-chili-salsa",
+      "name": "Tomatillo-Green Chili Salsa",
+      "portions": [
+        {
+          "grams": 170.1,
+          "label": "large",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 45,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 4,
+            "cholesterolMg": null,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 15,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 260,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        }
+      ],
+      "removalKeys": [
+        "tomatillo-green chili salsa"
+      ]
+    },
+    {
+      "key": "chipotle-tomatillo-red-chili-salsa",
+      "name": "Tomatillo-Red Chili Salsa",
+      "portions": [
+        {
+          "grams": 170.1,
+          "label": "large",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 90,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 56.7,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 4,
+            "cholesterolMg": null,
+            "fatG": 0,
+            "fiberG": 1,
+            "kcal": 30,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 500,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        }
+      ],
+      "removalKeys": [
+        "tomatillo-red chili salsa"
+      ]
+    },
+    {
+      "key": "chipotle-white-rice",
+      "name": "White Rice",
+      "portions": [
+        {
+          "grams": 113.4,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 40,
+            "cholesterolMg": null,
+            "fatG": 4,
+            "fiberG": 1,
+            "kcal": 210,
+            "proteinG": 4,
+            "satFatG": 0.5,
+            "sodiumMg": 350,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "calculator"
+        },
+        {
+          "grams": 680.4,
+          "label": "family",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": null,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 1260,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
+          },
+          "sourceId": "calculator"
+        }
+      ],
+      "removalKeys": [
+        "white rice"
+      ]
+    }
+  ],
+  "country": "US",
+  "items": [
+    {
+      "aliases": [],
+      "key": "chipotle-16-fl-oz-soda-iced-tea-kids",
+      "name": "16 fl oz Soda/Iced Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": null,
+        "cholesterolMg": null,
+        "fatG": null,
+        "fiberG": null,
+        "kcal": 220,
+        "proteinG": null,
+        "satFatG": null,
+        "sodiumMg": null,
+        "sugarG": null,
+        "transFatG": null
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "menu=kids"
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-2-large-chips-and-3-large-sides",
+      "name": "2 Large Chips & 3 Large Sides",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": null,
+        "cholesterolMg": null,
+        "fatG": null,
+        "fiberG": null,
+        "kcal": 1620,
+        "proteinG": null,
+        "satFatG": null,
+        "sodiumMg": null,
+        "sugarG": null,
+        "transFatG": null
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-apple-juice",
+      "name": "Apple Juice",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 60,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 240,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 10,
+        "sugarG": 52,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-blood-orange-sparkling-fruit-beverage",
+      "name": "Blood Orange Sparkling Fruit Beverage",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 33,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 120,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 29,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-bottled-water",
+      "name": "Bottled Water",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-chili-lime-chips",
+      "name": "Chili Lime Chips",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 68,
+        "cholesterolMg": null,
+        "fatG": 27,
+        "fiberG": 7,
+        "kcal": 550,
+        "proteinG": 9,
+        "satFatG": 3.5,
+        "sodiumMg": 780,
+        "sugarG": 3,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 113.4,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-chili-lime-chips-and-fresh-tomato-salsa",
+      "name": "Chili Lime Chips & Fresh Tomato Salsa",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": null,
+        "cholesterolMg": null,
+        "fatG": null,
+        "fiberG": null,
+        "kcal": 590,
+        "proteinG": null,
+        "satFatG": null,
+        "sodiumMg": null,
+        "sugarG": null,
+        "transFatG": null
+      },
+      "parts": [],
+      "servingG": 113.4,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-chili-lime-chips-and-guacamole",
+      "name": "Chili Lime Chips & Guacamole",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": null,
+        "cholesterolMg": null,
+        "fatG": null,
+        "fiberG": null,
+        "kcal": 780,
+        "proteinG": null,
+        "satFatG": null,
+        "sodiumMg": null,
+        "sugarG": null,
+        "transFatG": null
+      },
+      "parts": [],
+      "servingG": 113.4,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-chili-lime-chips-and-queso-blanco",
+      "name": "Chili Lime Chips & Queso Blanco",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": null,
+        "cholesterolMg": null,
+        "fatG": null,
+        "fiberG": null,
+        "kcal": 790,
+        "proteinG": null,
+        "satFatG": null,
+        "sodiumMg": null,
+        "sugarG": null,
+        "transFatG": null
+      },
+      "parts": [],
+      "servingG": 113.4,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-chili-lime-chips-and-roasted-chili-corn-salsa",
+      "name": "Chili Lime Chips & Roasted Chili-Corn Salsa",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": null,
+        "cholesterolMg": null,
+        "fatG": null,
+        "fiberG": null,
+        "kcal": 670,
+        "proteinG": null,
+        "satFatG": null,
+        "sodiumMg": null,
+        "sugarG": null,
+        "transFatG": null
+      },
+      "parts": [],
+      "servingG": 113.4,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-chili-lime-chips-and-tomatillo-green-chili-salsa",
+      "name": "Chili Lime Chips & Tomatillo-Green Chili Salsa",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": null,
+        "cholesterolMg": null,
+        "fatG": null,
+        "fiberG": null,
+        "kcal": 600,
+        "proteinG": null,
+        "satFatG": null,
+        "sodiumMg": null,
+        "sugarG": null,
+        "transFatG": null
+      },
+      "parts": [],
+      "servingG": 113.4,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-chili-lime-chips-and-tomatillo-red-chili-salsa",
+      "name": "Chili Lime Chips & Tomatillo-Red Chili Salsa",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": null,
+        "cholesterolMg": null,
+        "fatG": null,
+        "fiberG": null,
+        "kcal": 640,
+        "proteinG": null,
+        "satFatG": null,
+        "sodiumMg": null,
+        "sugarG": null,
+        "transFatG": null
+      },
+      "parts": [],
+      "servingG": 113.4,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-chips",
+      "name": "Chips",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 73,
+        "cholesterolMg": null,
+        "fatG": 25,
+        "fiberG": 7,
+        "kcal": 540,
+        "proteinG": 7,
+        "satFatG": 3.5,
+        "sodiumMg": 390,
+        "sugarG": 1,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 113.4,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-chips-and-fresh-tomato-salsa",
+      "name": "Chips & Fresh Tomato Salsa",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 74,
+        "cholesterolMg": null,
+        "fatG": 25,
+        "fiberG": 8,
+        "kcal": 565,
+        "proteinG": 7,
+        "satFatG": 3.5,
+        "sodiumMg": 940,
+        "sugarG": 2,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 212.6,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-chips-and-guacamole",
+      "name": "Chips & Guacamole",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 81,
+        "cholesterolMg": null,
+        "fatG": 47,
+        "fiberG": 13,
+        "kcal": 770,
+        "proteinG": 9,
+        "satFatG": 7,
+        "sodiumMg": 760,
+        "sugarG": 2,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 226.8,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-chips-and-queso",
+      "name": "Chips & Queso",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 82,
+        "cholesterolMg": null,
+        "fatG": 41,
+        "fiberG": 8,
+        "kcal": 770,
+        "proteinG": 20,
+        "satFatG": 15,
+        "sodiumMg": 790,
+        "sugarG": 3,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 226.8,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-chips-and-queso-blanco",
+      "name": "Chips & Queso Blanco",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 80,
+        "cholesterolMg": null,
+        "fatG": 43,
+        "fiberG": 7,
+        "kcal": 780,
+        "proteinG": 17,
+        "satFatG": 16,
+        "sodiumMg": 880,
+        "sugarG": 3,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 113.4,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-chips-and-roasted-chili-corn-salsa",
+      "name": "Chips & Roasted Chili-Corn Salsa",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 89,
+        "cholesterolMg": null,
+        "fatG": 27,
+        "fiberG": 10,
+        "kcal": 620,
+        "proteinG": 10,
+        "satFatG": 3.5,
+        "sodiumMg": 720,
+        "sugarG": 5,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 212.6,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-chips-and-tomatillo-green-chili-salsa",
+      "name": "Chips & Tomatillo-Green Chili Salsa",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 77,
+        "cholesterolMg": null,
+        "fatG": 25,
+        "fiberG": 7,
+        "kcal": 555,
+        "proteinG": 7,
+        "satFatG": 3.5,
+        "sodiumMg": 650,
+        "sugarG": 3,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 170.1,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-chips-and-tomatillo-red-chili-salsa",
+      "name": "Chips & Tomatillo-Red Chili Salsa",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 77,
+        "cholesterolMg": null,
+        "fatG": 25,
+        "fiberG": 8,
+        "kcal": 570,
+        "proteinG": 7,
+        "satFatG": 3.5,
+        "sodiumMg": 890,
+        "sugarG": 1,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 170.1,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-chips-kids",
+      "name": "Chips",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 18,
+        "cholesterolMg": null,
+        "fatG": 6,
+        "fiberG": 2,
+        "kcal": 140,
+        "proteinG": 2,
+        "satFatG": 1,
+        "sodiumMg": 95,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 28.3,
+      "sourceId": "calculator",
+      "variant": "menu=kids"
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-chocolate-milk",
+      "name": "Chocolate Milk",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 27,
+        "cholesterolMg": null,
+        "fatG": 2.5,
+        "fiberG": 1,
+        "kcal": 160,
+        "proteinG": 7,
+        "satFatG": 1.5,
+        "sodiumMg": 115,
+        "sugarG": 26,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-coke-zero",
+      "name": "Coke Zero",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 70,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-fruit-kids",
+      "name": "Fruit",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 9,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 1,
+        "kcal": 35,
+        "proteinG": 1,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 7,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 70.9,
+      "sourceId": "calculator",
+      "variant": "menu=kids"
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-haymaker-citrus-ginger",
+      "name": "Haymaker Citrus Ginger",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 6,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 25,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 5,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-haymaker-dragon-berry",
+      "name": "Haymaker Dragon Berry",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 5,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 25,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 5,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-honest-half-tea-half-lemonade",
+      "name": "Honest Half Tea Half Lemonade",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 25,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 100,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 15,
+        "sugarG": 25,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-honest-honey-green-tea",
+      "name": "Honest Honey Green Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 19,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 70,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 15,
+        "sugarG": 19,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-hubert-s-strawberry-lemonade",
+      "name": "Hubert's Strawberry Lemonade",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 30,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 120,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 26,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-jarritos-grapefruit",
+      "name": "Jarritos Grapefruit",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 34,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 140,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 25,
+        "sugarG": 35,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-jarritos-guava",
+      "name": "Jarritos Guava",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 26,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 110,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 5,
+        "sugarG": 26,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-jarritos-mango",
+      "name": "Jarritos Mango",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 35,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 140,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 10,
+        "sugarG": 35,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-kiju-lemonade",
+      "name": "Kiju Lemonade",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 38,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 150,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 30,
+        "sugarG": 34,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-kiju-orange-mango",
+      "name": "Kiju Orange Mango",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 42,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 1,
+        "kcal": 170,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 20,
+        "sugarG": 35,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-kiju-pomegranate-green-tea",
+      "name": "Kiju Pomegranate Green Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": null,
+        "cholesterolMg": null,
+        "fatG": null,
+        "fiberG": null,
+        "kcal": 70,
+        "proteinG": null,
+        "satFatG": null,
+        "sodiumMg": null,
+        "sugarG": null,
+        "transFatG": null
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-large-chili-lime-chips",
+      "name": "Large Chili Lime Chips",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 107,
+        "cholesterolMg": null,
+        "fatG": 36,
+        "fiberG": 2,
+        "kcal": 790,
+        "proteinG": 11,
+        "satFatG": 5,
+        "sodiumMg": 1180,
+        "sugarG": 5,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 170.1,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-large-chili-lime-chips-and-guacamole",
+      "name": "Large Chili Lime Chips & Guacamole",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": null,
+        "cholesterolMg": null,
+        "fatG": null,
+        "fiberG": null,
+        "kcal": 1290,
+        "proteinG": null,
+        "satFatG": null,
+        "sodiumMg": null,
+        "sugarG": null,
+        "transFatG": null
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-large-chili-lime-chips-and-queso-blanco",
+      "name": "Large Chili Lime Chips & Queso Blanco",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": null,
+        "cholesterolMg": null,
+        "fatG": null,
+        "fiberG": null,
+        "kcal": 1310,
+        "proteinG": null,
+        "satFatG": null,
+        "sodiumMg": null,
+        "sugarG": null,
+        "transFatG": null
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-large-chips",
+      "name": "Large Chips",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 110,
+        "cholesterolMg": null,
+        "fatG": 38,
+        "fiberG": 11,
+        "kcal": 810,
+        "proteinG": 11,
+        "satFatG": 5,
+        "sodiumMg": 590,
+        "sugarG": 2,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 170.1,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-large-chips-and-large-guacamole",
+      "name": "Large Chips & Large Guacamole",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 126,
+        "cholesterolMg": null,
+        "fatG": 82,
+        "fiberG": 23,
+        "kcal": 1270,
+        "proteinG": 15,
+        "satFatG": 12,
+        "sodiumMg": 1330,
+        "sugarG": 4,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 396.9,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-large-chips-and-large-queso-blanco",
+      "name": "Large Chips & Large Queso Blanco",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 124,
+        "cholesterolMg": null,
+        "fatG": 75,
+        "fiberG": 12,
+        "kcal": 1290,
+        "proteinG": 31,
+        "satFatG": 28,
+        "sodiumMg": 1570,
+        "sugarG": 7,
+        "transFatG": 1.5
+      },
+      "parts": [],
+      "servingG": 226.8,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-large-queso-and-large-chips",
+      "name": "Large Queso & Large Chips",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 127,
+        "cholesterolMg": null,
+        "fatG": 71,
+        "fiberG": 14,
+        "kcal": 1270,
+        "proteinG": 36,
+        "satFatG": 26,
+        "sodiumMg": 1390,
+        "sugarG": 7,
+        "transFatG": 0.5
+      },
+      "parts": [],
+      "servingG": 226.8,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-lemon-sparkling-fruit-beverage",
+      "name": "Lemon Sparkling Fruit Beverage",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 29,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 110,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 5,
+        "sugarG": 25,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-mexican-coca-cola",
+      "name": "Mexican Coca-Cola",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 39,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 150,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 85,
+        "sugarG": 39,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-mexican-sprite",
+      "name": "Mexican Sprite",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 40,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 160,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 105,
+        "sugarG": 40,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-milk",
+      "name": "Milk",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 12,
+        "cholesterolMg": null,
+        "fatG": 5,
+        "fiberG": 0,
+        "kcal": 130,
+        "proteinG": 8,
+        "satFatG": 3,
+        "sodiumMg": 120,
+        "sugarG": 12,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-mineragua-sparkling-water",
+      "name": "Mineragua Sparkling Water",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 35,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-moonshine-mint-and-honey",
+      "name": "Moonshine Mint & Honey",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 30,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 140,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 5,
+        "sugarG": 30,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-moonshine-original-sweet-tea",
+      "name": "Moonshine Original Sweet Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 30,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 140,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 5,
+        "sugarG": 30,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-open-water-still",
+      "name": "Open Water Still",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-orange-sparkling-fruit-beverage",
+      "name": "Orange Sparkling Fruit Beverage",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 33,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 130,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 30,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-organic-apple-juice",
+      "name": "Organic Apple Juice",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 22,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 90,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 15,
+        "sugarG": 20,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-organic-apple-juice-kids",
+      "name": "Organic Apple Juice",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 25,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 100,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 10,
+        "sugarG": 22,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "menu=kids"
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-organic-chocolate-milk-kids",
+      "name": "Organic Chocolate Milk",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 24,
+        "cholesterolMg": null,
+        "fatG": 3,
+        "fiberG": 1,
+        "kcal": 160,
+        "proteinG": 9,
+        "satFatG": 2,
+        "sodiumMg": 220,
+        "sugarG": 22,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "menu=kids"
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-organic-milk-kids",
+      "name": "Organic Milk",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 12,
+        "cholesterolMg": null,
+        "fatG": 2.5,
+        "fiberG": 0,
+        "kcal": 110,
+        "proteinG": 8,
+        "satFatG": 1.5,
+        "sodiumMg": 125,
+        "sugarG": 12,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "menu=kids"
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-peach-orange-juice",
+      "name": "Peach Orange Juice",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 64,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 260,
+        "proteinG": 2,
+        "satFatG": 0,
+        "sodiumMg": 60,
+        "sugarG": 64,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-pineapple-orange-banana-juice",
+      "name": "Pineapple Orange Banana Juice",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 68,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 280,
+        "proteinG": 2,
+        "satFatG": 0,
+        "sodiumMg": 60,
+        "sugarG": 66,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-pomegranate-cherry-juice",
+      "name": "Pomegranate Cherry Juice",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 58,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 240,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 60,
+        "sugarG": 54,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-poppi-orange",
+      "name": "Poppi Orange",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 9,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 3,
+        "kcal": 25,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 5,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-poppi-strawberry-lemon",
+      "name": "Poppi Strawberry Lemon",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 9,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 3,
+        "kcal": 30,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 5,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-san-pellegrino-blood-orange",
+      "name": "San Pellegrino Blood Orange",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 33,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 120,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 29,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-san-pellegrino-sparkling",
+      "name": "San Pellegrino Sparkling",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 20,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-smart-water",
+      "name": "Smart Water",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-spindrift-grapefruit",
+      "name": "Spindrift Grapefruit",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 4,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 15,
+        "proteinG": 0,
+        "satFatG": null,
+        "sodiumMg": 0,
+        "sugarG": 3,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-topo-chico-lime-water",
+      "name": "Topo Chico Lime Water",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 15,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "chipotle-topo-chico-mineral-water",
+      "name": "Topo Chico Mineral Water",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 15,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    }
+  ],
+  "route": "chrome",
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "contentHash": "1369a0643f140429efb401a683263614333ea77cf2a46aa370d483a52a7901b4",
+      "fetchedAt": "2026-12-02",
+      "generatedAt": null,
+      "id": "calculator",
+      "kind": "chrome",
+      "landingUrl": "https://www.chipotle.com/nutrition-calculator",
+      "sourceDate": null,
+      "url": "https://www.chipotle.com/nutrition-calculator"
+    }
+  ],
+  "spotChecks": [
+    {
+      "addParts": [
+        {
+          "componentKey": "chipotle-beef-barbacoa",
+          "portionLabel": "regular",
+          "quantity": 1
+        }
+      ],
+      "id": "barbacoa-regular",
+      "itemKey": null,
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 2,
+        "cholesterolMg": null,
+        "fatG": 7,
+        "fiberG": 1,
+        "kcal": 170,
+        "proteinG": 24,
+        "satFatG": 2.5,
+        "sodiumMg": 530,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-01",
+      "removeComponentKeys": [],
+      "where": "Chipotle's US nutrition PDF (US-Nutrition-Facts-Paper-Menu-3-2025.pdf, printed OCT-2024, sha256 b1836d0f), page 2, the row Barbacoa: a SECOND, older source"
+    },
+    {
+      "addParts": [
+        {
+          "componentKey": "chipotle-flour-tortilla",
+          "portionLabel": "burrito",
+          "quantity": 1
+        },
+        {
+          "componentKey": "chipotle-chicken",
+          "portionLabel": "regular",
+          "quantity": 1
+        },
+        {
+          "componentKey": "chipotle-black-beans",
+          "portionLabel": "regular",
+          "quantity": 1
+        },
+        {
+          "componentKey": "chipotle-fresh-tomato-salsa",
+          "portionLabel": "regular",
+          "quantity": 1
+        }
+      ],
+      "id": "chicken-burrito-build",
+      "itemKey": null,
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 76,
+        "cholesterolMg": null,
+        "fatG": 17.5,
+        "fiberG": 11,
+        "kcal": 655,
+        "proteinG": 48,
+        "satFatG": 3.5,
+        "sodiumMg": 1670,
+        "sugarG": 3,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-01",
+      "removeComponentKeys": [],
+      "where": "Chipotle's US nutrition PDF (US-Nutrition-Facts-Paper-Menu-3-2025.pdf, printed OCT-2024, sha256 b1836d0f), page 2, the rows Flour Tortilla (burrito), Chicken, Black Beans and Fresh Tomato Salsa summed by hand: a SECOND, older source"
+    },
+    {
+      "addParts": [],
+      "id": "chips-and-guacamole",
+      "itemKey": "chipotle-chips-and-guacamole",
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 81,
+        "cholesterolMg": null,
+        "fatG": 47,
+        "fiberG": 13,
+        "kcal": 770,
+        "proteinG": 9,
+        "satFatG": 7,
+        "sodiumMg": 760,
+        "sugarG": 2,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-01",
+      "removeComponentKeys": [],
+      "where": "Chipotle's US nutrition PDF (US-Nutrition-Facts-Paper-Menu-3-2025.pdf, printed OCT-2024, sha256 b1836d0f), page 2, the rows Chips (regular) and Guacamole (topping/side) summed by hand: a SECOND, older source"
+    },
+    {
+      "addParts": [
+        {
+          "componentKey": "chipotle-chicken",
+          "portionLabel": "extra",
+          "quantity": 1
+        }
+      ],
+      "id": "extra-chicken",
+      "itemKey": null,
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": null,
+        "cholesterolMg": null,
+        "fatG": null,
+        "fiberG": null,
+        "kcal": 360,
+        "proteinG": null,
+        "satFatG": null,
+        "sodiumMg": null,
+        "sugarG": null,
+        "transFatG": null
+      },
+      "observedAt": "2026-12-01",
+      "removeComponentKeys": [],
+      "where": "https://www.chipotle.com/nutrition-calculator, the row CMG-1116 Extra Chicken (360 kcal, every other cell 0), typed by hand from the saved read of 2026-12-01: a PARSE check of R3, not a second source"
+    },
+    {
+      "addParts": [
+        {
+          "componentKey": "chipotle-flour-tortilla",
+          "portionLabel": "taco",
+          "quantity": 1
+        }
+      ],
+      "id": "flour-tortilla-taco",
+      "itemKey": null,
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 13,
+        "cholesterolMg": null,
+        "fatG": 2.5,
+        "fiberG": null,
+        "kcal": 80,
+        "proteinG": 2,
+        "satFatG": 0,
+        "sodiumMg": 160,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-01",
+      "removeComponentKeys": [],
+      "where": "Chipotle's US nutrition PDF (US-Nutrition-Facts-Paper-Menu-3-2025.pdf, printed OCT-2024, sha256 b1836d0f), page 2, the row Flour Tortilla (taco); its fiber \"< 1\" is not compared: a SECOND, older source"
+    },
+    {
+      "addParts": [
+        {
+          "componentKey": "chipotle-queso-blanco",
+          "portionLabel": "large",
+          "quantity": 1
+        }
+      ],
+      "id": "queso-blanco-large",
+      "itemKey": null,
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 14,
+        "cholesterolMg": null,
+        "fatG": 37,
+        "fiberG": null,
+        "kcal": 480,
+        "proteinG": 20,
+        "satFatG": 23,
+        "sodiumMg": 980,
+        "sugarG": 5,
+        "transFatG": 1.5
+      },
+      "observedAt": "2026-12-01",
+      "removeComponentKeys": [],
+      "where": "Chipotle's US nutrition PDF (US-Nutrition-Facts-Paper-Menu-3-2025.pdf, printed OCT-2024, sha256 b1836d0f), page 2, the row Queso Blanco (large); its fiber \"<1\" is not compared: a SECOND, older source"
+    }
+  ]
+}
