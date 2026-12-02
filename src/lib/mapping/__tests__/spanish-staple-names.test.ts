@@ -139,6 +139,11 @@ const TARGETS: Array<[string, string]> = [
     ['los plátanos', 'bananas'],
     ['sopa de arroz', 'mexican rice'],
     ['una Sopa de Arroz', 'mexican rice'],
+    // s479 CALDO-CUP
+    ['caldo de pollo', 'chicken soup'],
+    ['un caldo de pollo', 'chicken soup'],
+    ['sopa de pollo', 'chicken soup'],
+    ['una Sopa de Pollo', 'chicken soup'],
 ];
 
 // Byte-identical: every one is a real English or Spanish line whose longer name must survive, or a
@@ -166,8 +171,8 @@ const CONTROLS: string[] = [
     'platano macho', 'platanos fritos', 'dos plátanos fritos', 'platano frito', 'chips de platano', 'pan de platano',
     'sopa', 'sopa de fideo', 'una sopa de fideo', 'sopa de arroz con pollo', 'arroz rojo', 'caldo', 'caldo de res',
     'caldo de pollo con arroz', 'consome de pollo', 'un tazon de caldo de pollo',
-    // The deploy-63 gate dropped `caldo de pollo` (the module header): it keeps its name, with or without a cup.
-    'caldo de pollo', 'un caldo de pollo', 'una taza de caldo de pollo', '1 taza de caldo de pollo',
+    // s479: the whole name only; a portion is the parser's to strip first (the mapper block below), and a longer soup keeps its name.
+    'una taza de caldo de pollo', '1 taza de caldo de pollo', 'sopa de pollo con fideos', 'sopa de pollo y arroz',
     'banana', 'bananas', 'plantain', 'mexican rice', 'chicken soup',
     // s475 S2f: `licuado de platano` waits for its record (the module header), so it keeps its name.
     'licuado de platano', 'un licuado de plátano',
@@ -255,6 +260,8 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['un plátano', 'banana'],
         ['2 plátanos', 'bananas'],
         ['sopa de arroz', 'mexican rice'],
+        ['caldo de pollo', 'chicken soup'],
+        ['sopa de pollo', 'chicken soup'],
     ])('solo line %s: every retrieval query, parsed.name and the normalize input read %s', async (line, english) => {
         await mapIngredientWithFallback(line);
         expect(queries().length).toBeGreaterThan(0);
@@ -284,6 +291,9 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['una taza de arroz con frijoles', 'rice and beans'],
         ['una taza de café con leche', 'cafe con leche'],
         ['una taza de sopa de arroz', 'mexican rice'],
+        ['una taza de caldo de pollo', 'chicken soup'],
+        ['1 taza de caldo de pollo', 'chicken soup'],
+        ['una taza de sopa de pollo', 'chicken soup'],
     ])('%s keeps the cup and retrieves %s', async (line, english) => {
         await mapIngredientWithFallback(line);
         const parsed = mockGatherCandidates.mock.calls.map((c) => c[1] as { name?: string; unit?: string } | null);
@@ -312,7 +322,6 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['platano macho', 'platano macho'],
         ['caldo de res', 'caldo de res'],
         ['un plato de caldo de pollo', 'un plato de caldo de pollo'],
-        ['caldo de pollo', 'caldo de pollo'],
     ])('control %s keeps its own name in retrieval', async (line, name) => {
         await mapIngredientWithFallback(line);
         expect(queries().length).toBeGreaterThan(0);
