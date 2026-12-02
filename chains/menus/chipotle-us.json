@@ -404,7 +404,7 @@
       "portions": [
         {
           "grams": 28.3,
-          "label": "kids quesadilla",
+          "label": "1 oz",
           "panel": {
             "addedSugarG": null,
             "carbsG": 1,
@@ -422,7 +422,7 @@
         },
         {
           "grams": 85,
-          "label": "regular",
+          "label": "3 oz",
           "panel": {
             "addedSugarG": null,
             "carbsG": 3,
@@ -1649,16 +1649,16 @@
           "label": "extra",
           "panel": {
             "addedSugarG": null,
-            "carbsG": 10,
+            "carbsG": null,
             "cholesterolMg": null,
-            "fatG": 19,
-            "fiberG": 2,
+            "fatG": null,
+            "fiberG": null,
             "kcal": 350,
-            "proteinG": 43,
-            "satFatG": 3.5,
-            "sodiumMg": 1290,
-            "sugarG": 5,
-            "transFatG": 0
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": null,
+            "sugarG": null,
+            "transFatG": null
           },
           "sourceId": "calculator"
         },
@@ -4199,6 +4199,33 @@
       "observedAt": "2026-12-01",
       "removeComponentKeys": [],
       "where": "Chipotle's US nutrition PDF (US-Nutrition-Facts-Paper-Menu-3-2025.pdf, printed OCT-2024, sha256 b1836d0f), page 2, the row Barbacoa: a SECOND, older source"
+    },
+    {
+      "addParts": [
+        {
+          "componentKey": "chipotle-cheese",
+          "portionLabel": "1 oz",
+          "quantity": 1
+        }
+      ],
+      "id": "cheese-1-oz",
+      "itemKey": null,
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 1,
+        "cholesterolMg": null,
+        "fatG": 8,
+        "fiberG": 0,
+        "kcal": 110,
+        "proteinG": 6,
+        "satFatG": 5,
+        "sodiumMg": 190,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-01",
+      "removeComponentKeys": [],
+      "where": "Chipotle's US nutrition PDF (US-Nutrition-Facts-Paper-Menu-3-2025.pdf, printed OCT-2024, sha256 b1836d0f), page 2, the row Cheese (1 oz): a SECOND, older source"
     },
     {
       "addParts": [

@@ -612,7 +612,8 @@ describe('parseGoldenSet', () => {
         // 63 since 2026-11-04: n-s445-02..04 total.calories bands (s445a).
         // 64 since 2026-11-05: n-s448-01 total band (s448a).
         // 66 since 2026-12-01: n-s476-01..02 total.calories bands (s476 A3).
-        expect(n(c => !!c.total)).toBe(66);
+        // 67 since 2026-12-01: n-s429-03's total.calories band [164, 340] (s477 A1: n-s429-03 `dos tamales de pollo` re-banded and promoted).
+        expect(n(c => !!c.total)).toBe(67);
         // 3 since 2026-08-25 (n-n1-01..03, A8 row 3 N1) — the FIRST live users of
         // `forbidName` in the nlp corpus. It was documented in _readme on 2026-07-25 and
         // implemented in run-eval, and this pin read 0 for a month: the parser was carrying
@@ -708,7 +709,8 @@ describe('parseGoldenSet', () => {
         // 39 since 2026-11-03: n-s424-06, n-s429-01 (MGR s438).
         // 43 since 2026-11-05: n-s448-01 (s448a).
         // 45 since 2026-12-01: n-s476-01..02 (s476 A3).
-        expect(text.filter(c => c.total).length).toBe(45);
+        // 46 since 2026-12-01: n-s429-03 (s477 A1: n-s429-03 `dos tamales de pollo` re-banded and promoted).
+        expect(text.filter(c => c.total).length).toBe(46);
         // 67 since 2026-11-03: n-s424-05, n-s429-05, n-s429-06 (MGR s438).
         expect(text.filter(c => typeof c.expectItems === 'number').length).toBe(67);
 
@@ -977,7 +979,8 @@ describe('structurallyBlindBands / goldenCoverage over the REAL corpus', () => {
         expect(cov.cases).toBe(334);
         expect(kind('grams')).toEqual({ kind: 'grams', asserted: 191, blind: 191 });
         // 37 since 2026-08-07: n-mq-34's total.calories band (see the count pin above).
-        expect(kind('total')).toEqual({ kind: 'total', asserted: 66, blind: 66 });
+        // 67 since 2026-12-01: n-s429-03's total.calories band (s477 A1: n-s429-03 `dos tamales de pollo` re-banded and promoted) — no grams move, it already had one.
+        expect(kind('total')).toEqual({ kind: 'total', asserted: 67, blind: 67 });
         expect(kind('expectItems')).toEqual({ kind: 'expectItems', asserted: 67, blind: 67 });
         // expectName is judgeable except on the segmenter-bound text lines
         const en = kind('expectName');

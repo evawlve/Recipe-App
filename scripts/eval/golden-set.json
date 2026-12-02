@@ -8369,11 +8369,17 @@
         ]
       ],
       "grams": [
-        160,
-        280
+        91,
+        189
       ],
-      "notes": "NOMINATION s429 (class 1/5: numeral lost). Measured 3/3 reads 2026-11-01: Tamales De Pollo fs_32829601 57 g = one tamale (fs_label_count; nf \"tamales de pollo\"). Truth: two chicken tamales, 160-280 g. Owner: sync-docs/reports/2026-11-01_s429-parser-loop-spanish-postdeploy12.md (mobile). Pinned knownIssue by MGR s438 on 2026-11-03 (deploy 15, elvl8mDB83vUPOnTc_4dv); bands assert TRUTH (reasoning from USDA / label servings, not measured); promotion is Diego's call and needs the arm that gates it.",
-      "knownIssue": true
+      "total": {
+        "calories": [
+          164,
+          340
+        ]
+      },
+      "notes": "NOMINATION s429 (class 1/5: numeral lost). Measured 3/3 reads 2026-11-01: Tamales De Pollo fs_32829601 57 g = one tamale (fs_label_count; nf \"tamales de pollo\"). Pinned knownIssue by MGR s438 on 2026-11-03 (deploy 15, elvl8mDB83vUPOnTc_4dv). RE-BANDED and PROMOTED 2026-12-01 (s477 A1; Diego's \"Defaults ok\" 2026-12-01 to the 91-189 g band, s476 c-notes 12:46): the old band [160, 280] cited no published weight (the s429 report's \"expect ~180-240 g\"). Truth (REASONING from published servings, not measured): FatSecret generic Tamale with Chicken fs_4844 = 70 g per tamale, 180 kcal/100 g, so two = 140 g / 252 kcal, +/-35% -> grams [91, 189], total.calories [164, 340]; the served record's own label fs_32829601 is \"2 tamales\" = 114 g. Both arms served 114 g / 230 kcal (fs_32829601): warm 14/14 nightlies 2026-11-18 -> 12-01, cold 6/6 in deploy 63's two-arm gate. One tamale (57 g / 115 kcal) fails both bands. Owner: sync-docs/reports/2026-12-01_s476-a-golden-promote-6.md (mobile).",
+      "knownIssue": false
     },
     {
       "id": "n-s429-04",

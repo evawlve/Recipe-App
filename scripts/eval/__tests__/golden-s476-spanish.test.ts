@@ -5,8 +5,9 @@ import { scoreNlpCase } from '../assertions';
  *   - n-s429-01 `dos huevos`, n-s429-02 `dos tortillas de harina`, n-s429-05 `pollo y arroz` leave knownIssue
  *     (warm PASS 12/12 nightlies 2026-11-20 -> 12-01, cold PASS 6/6 in deploy 62's two-arm gate);
  *   - n-s476-01 `media manzana` and n-s476-02 `cafe con leche` are new gating cases.
- * HELD: n-s429-03 `dos tamales de pollo` stays knownIssue (114 g, both arms, against its 160-280 g truth band), and
- * n-s429-06 `una manzana y un platano` stays knownIssue (Diego's hold; the platano call moves its second item).
+ * HELD: n-s429-06 `una manzana y un platano` stays knownIssue (Diego's hold; the platano call moves its second item).
+ * n-s429-03 `dos tamales de pollo` was held here and is promoted by s477 A1 with a corrected band: its receipt is
+ * golden-tamales-band.test.ts.
  *
  * CI does not run the golden (it hits a live API), and the pins==flags claims run only in the nightly doc-check.
  * These tests are the CI receipt: the flags and both baselines agree for the promoted and held ids, and each case
@@ -43,7 +44,7 @@ describe('s476: the promoted and the held Spanish pins agree with both known-iss
         expect(Object.keys(coldPins.cases)).not.toContain(id);
     });
 
-    it.each(['n-s429-03', 'n-s429-06'])('%s stays a known issue, pinned in both baselines', id => {
+    it.each(['n-s429-06'])('%s stays a known issue, pinned in both baselines', id => {
         expect(byId(id).knownIssue).toBe(true);
         expect(Object.keys(warmPins.cases)).toContain(id);
         expect(Object.keys(coldPins.cases)).toContain(id);
