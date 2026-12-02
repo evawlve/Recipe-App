@@ -66,7 +66,7 @@ import {
     AI_NUTRITION_BACKFILL_ENABLED, AI_NUTRITION_MAX_PER_REQUEST,
     AI_NUTRITION_HYDRATION_MAX_PER_REQUEST, MAPPING_ANALYSIS_TOP_N,
 } from './config';
-import { detectBrandInQuery } from './brand-detector';
+import { detectBrandInQuery, respellJoinedBrands } from './brand-detector';
 import { stripHomemadeDescriptor } from './homemade-descriptor';
 import { stripLeftoverDescriptor } from './leftover-descriptor';
 import { preserveDroppedBrand, brandReassertEvidence, repairDroppedBrand } from './quantity-word-brand';
@@ -2944,7 +2944,12 @@ export async function mapIngredientWithFallback(
     rawLine: string,
     options: MapIngredientOptions = {}
 ): Promise<FatsecretMappedIngredient | MapIngredientPendingResult | null> {
-    const served = await mapIngredientWithFallbackCore(rawLine, options);
+    // s479 W2: a joined brand (`coffeemate`) is respelled before ANY stage reads the line.
+    const served = await mapIngredientWithFallbackCore(respellJoinedBrands(rawLine), {
+        ...options,
+        ...(options.normalizedForm && { normalizedForm: respellJoinedBrands(options.normalizedForm) }),
+        ...(options.brand && { brand: respellJoinedBrands(options.brand) }),
+    });
     const fraction = readLeadingAmountHedge(rawLine);
     if (fraction == null || served == null || !('grams' in served)) return served;
     if (served.servingTier == null || isFloorTier(served.servingTier)) {

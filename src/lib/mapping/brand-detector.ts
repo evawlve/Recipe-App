@@ -481,6 +481,61 @@ export function detectBrandInQuery(rawLine: string): BrandDetectionResult {
 }
 
 /**
+ * A JOINED OR HYPHENATED BRAND IS THE SAME BRAND (s479 W2, 2026-12-01).
+ *
+ * `coffeemate zero sugar`, `redbull sugar free`, `greatvalue light mayo` and `chickfila sandwich` name a
+ * lexicon brand with its spaces taken out. Admission matches brand tokens literally, so a joined spelling
+ * loses the brand's records BEFORE the rerank: measured 2026-12-01 in the box's mapping-analysis log, the
+ * joined `coffeemate` and `redbull` modifier lines reached simpleRerank() with a pool of ONE, where `coffee mate
+ * zero sugar` had ten. A fold inside the scorer cannot move those lines. So the line is respelled once,
+ * at the mapper's door (mapIngredientWithFallback()), and every later stage (cache key, retrieval,
+ * admission, rerank, save gates) reads exactly what it reads today for the lexicon spelling.
+ *
+ * DIRECTION: ONE TYPED TOKEN becomes the lexicon spelling with the same letters. Several typed words are never
+ * joined (`coca cola` / `coca-cola`, `fair life` / `fairlife`, `smash burger` / Smashburger): a larger
+ * population, with false folds in it.
+ */
+
+/** Joined keys that are left as typed. */
+const KEEP_JOINED: ReadonlySet<string> = new Set([
+    // ordinary words (in /usr/share/dict/words, singular or plural): a cookout, a clubhouse sandwich; plus `jello`,
+    // the US word for the dessert whoever makes it
+    'alfresco', 'applejacks', 'bluebottle', 'bumblebee', 'cloverleaf', 'clubhouse', 'cookout', 'jello',
+    'sweetleaf', 'tiptop',
+    // ordinary phrases people write joined or hyphenated. Respelled, the phrase also DISPLACES a brand the line names:
+    // `starbucks sous-vide egg bites` read brand `sous vide` and picked a brandless record over Starbucks' own
+    'ballpark', 'blackangus', 'blackforest', 'noname', 'overthetop', 'sousvide', 'storebrand', 'usdachoice', 'yumyum', 'zestyitalian',
+    // brands our corpus itself writes joined or hyphenated more often than apart (OffFood + FatSecretFood "brandName", 2026-12-01)
+    'bullseye', 'livegfree', 'nutrigrain', 'sixstar', 'texaspete', 'thinkthin',
+]);
+
+/** `bars` is the letters of the lexicon entry `bar-s`; a key this short is a word first. */
+const MIN_JOINED_BRAND_LENGTH = 5;
+
+/**
+ * joined letters -> lexicon spelling. Only a spelling detectBrandInQuery() itself finds (`in n out` is in the
+ * lexicon, but its one-letter token never reaches the scan: `innout` becomes `in-n-out`); of two, the spaced one.
+ */
+const JOINED_BRANDS = new Map<string, string>();
+for (const brand of BRAND_SET) {
+    if (!/[\s-]/.test(brand) || /^\d/.test(brand)) continue; // a digit-led spelling (`365 everyday value`) would open the line with a quantity
+    const key = brand.replace(/[\s-]+/g, '');
+    if (key.length < MIN_JOINED_BRAND_LENGTH || BRAND_SET.has(key) || KEEP_JOINED.has(key)) continue;
+    if (detectBrandInQuery(brand).matchedBrand !== brand) continue;
+    const held = JOINED_BRANDS.get(key);
+    if (!held || (!/\s/.test(held) && /\s/.test(brand))) JOINED_BRANDS.set(key, brand);
+}
+
+/** Respell every joined or hyphenated lexicon brand in the text; the text itself when there is none. */
+export function respellJoinedBrands(text: string): string {
+    return text.replace(/[^\s,()[\]{}]+/g, token => {
+        const lower = token.toLowerCase();
+        if (BRAND_SET.has(lower)) return token;
+        return JOINED_BRANDS.get(lower.replace(/-/g, '')) ?? token;
+    });
+}
+
+/**
  * Convenience boolean — use when you only need the flag.
  */
 export function isBrandedIngredient(rawLine: string): boolean {

@@ -78,7 +78,7 @@ import {
     type AiNutritionEstimate,
     type RerankCandidate,
 } from '../../src/lib/mapping/simple-rerank';
-import { detectBrandInQuery } from '../../src/lib/mapping/brand-detector';
+import { detectBrandInQuery, respellJoinedBrands } from '../../src/lib/mapping/brand-detector';
 
 // ---------------------------------------------------------------- input shape
 
@@ -381,18 +381,20 @@ export function runJob(job: Job): JobResult {
     // The mapper's own adapter (`toRerankCandidate()`), so its FDC name repair is the shipped one.
     const cands = job.cands.map((c) => toRerankCandidate({ ...c, nutrition: c.nutrition || undefined }));
     const ref = fdcRef(cands);
-    const bd = detectBrandInQuery(job.raw);
-    const q = stripPrepModifiers(job.name);
-    const r = simpleRerank(q, cands, ref, job.raw, bd.isBranded, bd.matchedBrand ?? undefined, false);
+    // The mapper's door: mapIngredientWithFallback() respells a joined brand before any stage reads the line.
+    const raw = respellJoinedBrands(job.raw);
+    const bd = detectBrandInQuery(raw);
+    const q = stripPrepModifiers(respellJoinedBrands(job.name));
+    const r = simpleRerank(q, cands, ref, raw, bd.isBranded, bd.matchedBrand ?? undefined, false);
     const winner = r.winner ? r.winner.id : null;
 
     // The same line with the ORIGINAL line's brand detection pinned: separates
     // "the detector missed the brand" from "the scorer's own brand terms are
     // spelling-literal" (report §3 mechanism 5).
-    const bo = detectBrandInQuery(job.origRaw);
+    const bo = detectBrandInQuery(respellJoinedBrands(job.origRaw));
     let winnerFixedBrand = winner;
     if (bo.isBranded !== bd.isBranded || bo.matchedBrand !== bd.matchedBrand) {
-        const r2 = simpleRerank(q, cands, ref, job.raw, bo.isBranded, bo.matchedBrand ?? undefined, false);
+        const r2 = simpleRerank(q, cands, ref, raw, bo.isBranded, bo.matchedBrand ?? undefined, false);
         winnerFixedBrand = r2.winner ? r2.winner.id : null;
     }
 
