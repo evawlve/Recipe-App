@@ -28,6 +28,9 @@
  *     BYOProtein and Included 'family'; Rice and Beans 'regular', or 'family' at 24 oz; a name starting "Side of " is
  *     'side', "Large Side of " or "Large " is 'large'; Toppings 'regular'; Addon and the tortilla rows by id (ADDONS,
  *     TORTILLAS). The component is the filling (primaryFillingName) or the name less those words; "Cheese Only" is Cheese.
+ *     CHEESE is labelled by the weight its row prints ('1 oz', '3 oz'), never 'regular': the Toppings row is 3 oz / 330 kcal
+ *     where Chipotle's PDF prints 1 oz / 110 for a burrito, and the kids quesadilla's 1 oz row is that PDF row cell for cell.
+ *     A cheese row without a weight in oz throws; the family meal's cheese (Included) stays 'family'.
  *  R7 DROPPED on purpose: ExtraPortion, a second extra table that disagrees with ExtraProtein on three fillings (a 4 oz
  *     regular panel where ExtraProtein prints the 8 oz extra); the rows in DROPS, each with its reason.
  *  R8 Rows landing on one component portion must agree: equal panels are one portion; a kcal-only row (R3) beside a full
@@ -40,8 +43,11 @@
  *     name, variant menu=kids, key + "-kids". Drinks are volumes: servingG null. Key "chipotle-" + slugify(name) + suffix;
  *     a second row with the same key and the same panel is that item; a different panel throws. No availability marks.
  *  R11 sourceDate and generatedAt null (the calculator prints no date): freshness falls back to the read date. Spot checks,
- *     FULL label: five typed by hand from the October 2024 PDF's text (a SECOND, older source; cholesterol is not compared
+ *     FULL label: six typed by hand from the October 2024 PDF's text (a SECOND, older source; cholesterol is not compared
  *     because the calculator serves none, and a PDF "< 1" is not compared), and one kcal-only PARSE check of R3.
+ *  R12 COPIED. A row that carries another filling's numbers in every cell but its calories (Extra Pollo Asado prints Extra
+ *     Chicken Tinga's: 43 g protein and 1290 mg sodium, where its own 4 oz row prints 29 g and 350 mg) keeps its kcal and
+ *     every other field is null, as in R3. If a later read no longer shows the copy, the build throws: take the id out.
  * D3: nothing here is a source mark; chain rows carry none. Nothing imports the menu file.
  */
 import type { ChainComponent, ChainItem, ComponentPortion, Panel } from '../../../src/lib/chains/snapshot';
@@ -88,6 +94,8 @@ export const DROPS: Record<string, string> = {
   'CMG-5614': 'Half 1/2 Chipotle Honey Chicken carries the regular 4 oz panel (210 kcal), not a half',
   'CMG-5615': 'Half Chicken Tinga carries the regular 4 oz panel (200 kcal), not a half',
 };
+/** R12: rows that are a copy of another filling's row in every cell but the calories, by id: the row it copies. */
+export const COPIED: Record<string, string> = { 'CMG-1140': 'CMG-1134' };
 
 export type CalcRow = { id: string; name: string; filling: string; type: string; portion: string; panel: Panel; kcalOnly: boolean };
 
@@ -96,7 +104,23 @@ function numberOf(raw: string, where: string): number {
   return Number(raw);
 }
 
-/** R1-R5: the calculator's rows with their panels; placeholders dropped. */
+const samePanel = (a: Panel, b: Panel): boolean => PANEL_FIELDS.every((f) => a[f] === b[f]);
+
+/** R12: a copied row keeps its calories only; an id that no longer shows the copy throws. */
+function blankCopies(rows: CalcRow[]): void {
+  for (const [id, from] of Object.entries(COPIED)) {
+    const r = rows.find((q) => q.id === id);
+    if (!r) continue;
+    const source = rows.find((q) => q.id === from);
+    if (!source || r.kcalOnly || !samePanel({ ...r.panel, kcal: null }, { ...source.panel, kcal: null })) {
+      throw new Error(`chipotle-us: row ${id} no longer copies row ${from}: take it out of COPIED`);
+    }
+    r.panel = panelOf({ kcal: r.panel.kcal });
+    r.kcalOnly = true;
+  }
+}
+
+/** R1-R5, R12: the calculator's rows with their panels; placeholders dropped. */
 export function readCalculator(tsv: string): CalcRow[] {
   const lines = tsv.split('\n');
   if (lines[lines.length - 1] === '') lines.pop();
@@ -125,6 +149,7 @@ export function readCalculator(tsv: string): CalcRow[] {
       });
     rows.push({ id: c.itemId, name: c.itemName.trim(), filling: c.primaryFillingName.trim(), type: c.itemType, portion: c.portion, panel, kcalOnly });
   }
+  blankCopies(rows);
   return rows;
 }
 
@@ -145,6 +170,10 @@ export function slotOf(r: CalcRow): [string, string] | 'item' | null {
   if (ITEM_TYPES.has(r.type) || KIDS_TYPES.has(r.type) || DRINK_TYPES.has(r.type)) return 'item';
   if (r.type === 'ExtraPortion') return null;
   const filling = r.filling === 'Cheese Only' ? 'Cheese' : r.filling;
+  if ((filling || r.name) === 'Cheese' && r.type !== 'Included') {
+    if (gramsOf(r.portion) === null) throw new Error(`chipotle-us: cheese row ${r.id} prints no weight in oz ("${r.portion}")`);
+    return ['Cheese', r.portion];
+  }
   if (ENTREES.has(r.type)) {
     if (singleTaco(r)) return [filling, 'taco'];
     return [filling, 'regular'];
@@ -165,8 +194,6 @@ export function slotOf(r: CalcRow): [string, string] | 'item' | null {
   if ((r.type === 'Rice' || r.type === 'Beans') && r.portion === '24 oz') return [r.name, 'family'];
   return [r.name, 'regular'];
 }
-
-const samePanel = (a: Panel, b: Panel): boolean => PANEL_FIELDS.every((f) => a[f] === b[f]);
 
 type Slot = { name: string; label: string; rows: CalcRow[] };
 
@@ -216,6 +243,9 @@ const SPOT: [string, string | null, [string, string, number][], Partial<Panel>, 
   ['flour-tortilla-taco', null, [['flour-tortilla', 'taco', 1]],
     { kcal: 80, fatG: 2.5, satFatG: 0, transFatG: 0, sodiumMg: 160, carbsG: 13, sugarG: 0, proteinG: 2 },
     `${PDF}, the row Flour Tortilla (taco); its fiber "< 1" is not compared: a SECOND, older source`],
+  ['cheese-1-oz', null, [['cheese', '1 oz', 1]],
+    { kcal: 110, fatG: 8, satFatG: 5, transFatG: 0, sodiumMg: 190, carbsG: 1, fiberG: 0, sugarG: 0, proteinG: 6 },
+    `${PDF}, the row Cheese (1 oz): a SECOND, older source`],
   ['extra-chicken', null, [['chicken', 'extra', 1]], { kcal: 360 },
     'https://www.chipotle.com/nutrition-calculator, the row CMG-1116 Extra Chicken (360 kcal, every other cell 0), typed by hand from the saved read of 2026-12-01: a PARSE check of R3, not a second source'],
 ];
