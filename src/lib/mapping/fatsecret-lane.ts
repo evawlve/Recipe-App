@@ -242,7 +242,7 @@ function positionScore(index: number, query: string, hit: FatSecretFoodSummary):
     return base;
 }
 
-function toUnifiedCandidate(
+export function toUnifiedCandidate(
     hit: FatSecretFoodSummary,
     index: number,
     query: string
