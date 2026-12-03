@@ -756,6 +756,33 @@ const PROCESSED_MEAT_SKIP_TERMS = [
     'patty', 'patties', 'sausage', 'hot dog', 'jerky',
 ];
 
+/**
+ * A soup or a stew is a DISH, not plain meat, whatever meat it names (s479 CALDO-CUP). PLAIN_MEAT_QUERIES is a SUBSTRING
+ * test, so `chicken soup` read as plain chicken: every real chicken soup (3 to 8 g carbs per 100 g, its noodles and
+ * vegetables) was charged 0.25 or 0.40, and a record whose panel is not a soup's was not. With OFF Lew's & Son "Chicken
+ * Soup" (97 kcal, 15.9 g protein, 2 g carbs) in the pool it won 1.116 to 0.916 and a cup billed 232 kcal; a 20 kcal "Beef
+ * stew" and a 24 kcal "Chicken Stew" won the same way. So the check is waived when all four hold:
+ *   - the QUERY is the dish: no cut of meat and no `dumplings` follows the word. `beef stew meat`, `stew beef`, `beef soup bones`
+ *     stay meat; `chicken soup dumplings` are dumplings (17 g carbs), and a "Chicken Dumpling Soup" would pass them.
+ *   - the CANDIDATE is named one too. Without this arm a brand-narrowed pool (`Homemade Beef Stew`: a cutlet and a jerky)
+ *     cleared the confidence floor and billed the jerky.
+ *   - its panel is a served soup's, at most SOUP_MAX_CARBS_PER_100G and SOUP_MAX_KCAL_PER_100G: a dry mix or a noodle pack (46 to
+ *     75 g carbs) is still charged, and so is a protein or bone-broth powder (5 to 15 g carbs, 320 to 440 kcal).
+ *   - it is not `cream of ...`: there the charge keeps a condensed can behind the served soup (a cup would double).
+ * Closed at soup and stew. The whole-query rule for every dish (`orange chicken`, `chicken caesar salad`) was built and HELD
+ * (2026-10-25, 86743c1c): it moved chain dishes to other brands. `chili` is out (a flavour and two brand names); `broth`,
+ * `stock` and `bouillon` are out (near zero carbs when served, so the check is right about them).
+ */
+const SOUP_DISH_QUERY = /\b(?:soups?|stews?)\b(?!\s+(?:dumplings?|meats?|bones?|beef|pork|lamb|veal|chicken|turkey|cubes?|chunks?)\b)/i;
+const SOUP_DISH_NAME = /\b(?:soups?|stews?)\b(?!\s+dumplings?\b)/i;
+const SOUP_MAX_CARBS_PER_100G = 15;
+const SOUP_MAX_KCAL_PER_100G = 250;
+
+function isServedSoup(query: string, name: string, panel: { kcal: number; carbs: number }): boolean {
+    return SOUP_DISH_QUERY.test(query) && !/\bcream of\b/i.test(query) && SOUP_DISH_NAME.test(name)
+        && panel.carbs <= SOUP_MAX_CARBS_PER_100G && panel.kcal <= SOUP_MAX_KCAL_PER_100G;
+}
+
 function getProcessedMeatPenalty(query: string, candidate: RerankCandidate): number {
     const queryLower = query.toLowerCase();
 
@@ -771,6 +798,7 @@ function getProcessedMeatPenalty(query: string, candidate: RerankCandidate): num
 
     // Plain meat has 0-1g carbs/100g. Anything >2g is processed/seasoned.
     const carbsPer100g = candidate.nutrition.carbs;
+    if (isServedSoup(query, candidate.name, candidate.nutrition)) return 0;
     if (carbsPer100g > 2) {
         logger.debug('getProcessedMeatPenalty.fired', {
             query,
