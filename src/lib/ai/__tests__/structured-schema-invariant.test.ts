@@ -53,6 +53,7 @@ import {
     EDIBLE_YIELD_SCHEMA,
 } from '@/lib/ai/ambiguous-serving-estimator';
 import { NLP_SPLIT_SCHEMA } from '@/lib/nlp/ai-segmenter';
+import { PHRASE_SUGGEST_SCHEMA } from '@/lib/nlp/phrase-suggest';
 import { VERDICT_SCHEMA as CACHE_VALIDATOR_SCHEMA } from '@/lib/mapping/cache-validator';
 
 type StructuredSchema = {
@@ -81,6 +82,7 @@ const ALL_SCHEMAS: StructuredSchema[] = [
     EDIBLE_YIELD_SCHEMA,
     NLP_SPLIT_SCHEMA,
     CACHE_VALIDATOR_SCHEMA,
+    PHRASE_SUGGEST_SCHEMA,
 ];
 
 // ============================================================

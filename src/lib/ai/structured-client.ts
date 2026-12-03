@@ -190,6 +190,7 @@ const CONCURRENCY_LIMITS: Record<StructuredLlmPurpose, number> = {
     simplify: 5,  // AI ingredient simplification fallback
     nutrition: 3,  // AI nutrition generation (rare, uses more capable model)
     cache_validate: 2,  // async post-save review flag (capable model, off the request path)
+    suggest: 3,  // /api/nlp/suggest-phrases: its own slots, so a tap on Suggest never queues a food log
 };
 
 const limiters: Record<StructuredLlmPurpose, Semaphore> = {
@@ -201,6 +202,7 @@ const limiters: Record<StructuredLlmPurpose, Semaphore> = {
     simplify: new Semaphore(CONCURRENCY_LIMITS.simplify),
     nutrition: new Semaphore(CONCURRENCY_LIMITS.nutrition),
     cache_validate: new Semaphore(CONCURRENCY_LIMITS.cache_validate),
+    suggest: new Semaphore(CONCURRENCY_LIMITS.suggest),
 };
 
 // ============================================================
@@ -924,6 +926,8 @@ export interface AiCallMetrics {
     nutrition: number;
     /** Count of async post-save cache-validation calls */
     cache_validate: number;
+    /** Count of phrase suggestion calls */
+    suggest: number;
     /** Total LLM calls made */
     total: number;
     /** Count of LLM calls skipped by normalize gate */
@@ -942,6 +946,7 @@ let sessionMetrics: AiCallMetrics = {
     simplify: 0,
     nutrition: 0,
     cache_validate: 0,
+    suggest: 0,
     total: 0,
     skippedByGate: 0,
     cacheHits: 0,
@@ -967,6 +972,7 @@ export function resetAiCallMetrics(): void {
         simplify: 0,
         nutrition: 0,
         cache_validate: 0,
+        suggest: 0,
         total: 0,
         skippedByGate: 0,
         cacheHits: 0,
@@ -1020,6 +1026,7 @@ export function getAiCallSummary(): string {
         `    - Simplify: ${m.simplify}`,
         `    - Nutrition: ${m.nutrition}`,
         `    - CacheValidate: ${m.cache_validate}`,
+        `    - Suggest: ${m.suggest}`,
         `  Skip Rate: ${skipRate}%`,
     ].join('\n');
 }
