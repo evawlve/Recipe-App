@@ -65,6 +65,7 @@ export type Adjustment = {
   kind: 'removed';
   component: string;
   clause: string;
+  /** whose panel was removed: always a USDA record (`fdc_<id>`), never the billed food */
   foodId: string;
   grams: number;
   nutrition: {
@@ -201,7 +202,7 @@ export function applyComponentSubtraction(input: SubtractionInput): SubtractionR
       kind: 'removed',
       component: key,
       clause,
-      foodId: row.fsId,
+      foodId: `fdc_${row.fdcId}`,
       grams: compGrams,
       nutrition: {
         calories: r1(d.calories * f), protein: r1(d.protein * f), carbs: r1(d.carbs * f),

@@ -29,10 +29,7 @@
     "unit": null
    },
    "expect": {
-    "subtracted": [
-     "mayo"
-    ],
-    "calories": 174.5
+    "skipped": "not_in_panel"
    }
   },
   {
@@ -66,7 +63,7 @@
     "subtracted": [
      "onion"
     ],
-    "calories": 224.6
+    "calories": 224.9
    }
   },
   {
@@ -100,7 +97,7 @@
     "subtracted": [
      "mayo"
     ],
-    "calories": 612.7
+    "calories": 576.2
    }
   },
   {
@@ -134,7 +131,7 @@
     "subtracted": [
      "mayo"
     ],
-    "calories": 612.7
+    "calories": 576.2
    }
   },
   {
@@ -168,7 +165,7 @@
     "subtracted": [
      "pickle"
     ],
-    "calories": 623.6
+    "calories": 623.3
    }
   },
   {
@@ -202,7 +199,7 @@
     "subtracted": [
      "mayo"
     ],
-    "calories": 332.7
+    "calories": 296.2
    }
   },
   {
@@ -236,7 +233,7 @@
     "subtracted": [
      "mayo"
     ],
-    "calories": 462.7
+    "calories": 426.2
    }
   },
   {
@@ -270,7 +267,7 @@
     "subtracted": [
      "pickle"
     ],
-    "calories": 418.6
+    "calories": 418.3
    }
   },
   {
@@ -336,7 +333,7 @@
     "subtracted": [
      "bacon"
     ],
-    "calories": 374.6
+    "calories": 372.4
    }
   },
   {
@@ -370,7 +367,7 @@
     "subtracted": [
      "mayo"
     ],
-    "calories": 412.7
+    "calories": 376.2
    }
   },
   {
@@ -436,7 +433,7 @@
     "subtracted": [
      "onion"
     ],
-    "calories": 313.1
+    "calories": 313.4
    }
   },
   {
@@ -502,7 +499,7 @@
     "subtracted": [
      "pickle"
     ],
-    "calories": 623.6
+    "calories": 623.3
    }
   },
   {
@@ -536,7 +533,7 @@
     "subtracted": [
      "mayo"
     ],
-    "calories": 332.7
+    "calories": 296.2
    }
   },
   {
@@ -570,7 +567,7 @@
     "subtracted": [
      "sour cream"
     ],
-    "calories": 467.9
+    "calories": 473.1
    }
   },
   {
@@ -732,7 +729,7 @@
     "subtracted": [
      "onion"
     ],
-    "calories": 128.5
+    "calories": 128.8
    }
   },
   {
@@ -766,7 +763,7 @@
     "subtracted": [
      "onion"
     ],
-    "calories": 493.5
+    "calories": 494.3
    }
   },
   {

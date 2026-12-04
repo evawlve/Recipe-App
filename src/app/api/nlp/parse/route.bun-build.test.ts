@@ -97,7 +97,7 @@ describe('/api/nlp/parse bun-replacing build (s459 MF-a)', () => {
     expect(mapIngredientWithFallback).toHaveBeenCalledTimes(1);
     expect(mapIngredientWithFallback.mock.calls[0][0]).toBe('burger king whopper lettuce wrap');
     expect(item.adjustments.map((a: { component: string }) => a.component)).toEqual(['bun']);
-    expect(item.nutrition.calories).toBeCloseTo(180, 0);
+    expect(item.nutrition.calories).toBeCloseTo(177.2, 1);
     expect(auditsNamed('nlp_parse.clause_subtraction')).toEqual([[
       'nlp_parse.clause_subtraction',
       { head: 'burger king whopper lettuce wrap', clause: 'no bun', subtracted: ['bun'], partSkips: [], skipped: null },

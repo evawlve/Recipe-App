@@ -32,7 +32,7 @@
         "subtracted": [
           "cheese"
         ],
-        "calories": 669.2
+        "calories": 663.1
       }
     },
     {
@@ -98,7 +98,7 @@
         "subtracted": [
           "mayo"
         ],
-        "calories": 332.7
+        "calories": 296.2
       }
     },
     {
@@ -132,7 +132,7 @@
         "subtracted": [
           "cheese"
         ],
-        "calories": 229.2
+        "calories": 223.1
       }
     },
     {
@@ -198,7 +198,7 @@
         "subtracted": [
           "mayo"
         ],
-        "calories": 612.7
+        "calories": 576.2
       }
     },
     {
@@ -232,7 +232,7 @@
         "subtracted": [
           "mayo"
         ],
-        "calories": 282.7
+        "calories": 246.2
       }
     },
     {
@@ -394,7 +394,7 @@
         "subtracted": [
           "sour cream"
         ],
-        "calories": 467.9
+        "calories": 473.1
       }
     },
     {
@@ -460,7 +460,7 @@
         "subtracted": [
           "spread"
         ],
-        "calories": 372.3
+        "calories": 369.4
       }
     },
     {
@@ -494,7 +494,7 @@
         "subtracted": [
           "whipped cream"
         ],
-        "calories": 184.3
+        "calories": 190.7
       },
       "note": "KNOWN WRONG, ACCEPTED (battery only): fs_131012626 is the Starbucks \"1 bottle\" ready-to-drink Frappuccino (210 kcal), which never had whip; the `frappuccino` carrier cannot tell it from a handcrafted cup. Queued with RM-b/RM-c carrier work."
     },
@@ -529,7 +529,7 @@
         "subtracted": [
           "pickle"
         ],
-        "calories": 698.6
+        "calories": 698.3
       }
     },
     {
@@ -563,7 +563,7 @@
         "subtracted": [
           "mayo"
         ],
-        "calories": 462.7
+        "calories": 426.2
       }
     },
     {
@@ -661,7 +661,7 @@
         "subtracted": [
           "cheese"
         ],
-        "calories": 669.2
+        "calories": 663.1
       }
     },
     {
@@ -759,7 +759,7 @@
         "subtracted": [
           "cheese"
         ],
-        "calories": 248.2
+        "calories": 242.1
       }
     },
     {
@@ -825,7 +825,7 @@
         "subtracted": [
           "mayo"
         ],
-        "calories": 214.7
+        "calories": 178.2
       }
     },
     {
@@ -989,7 +989,7 @@
         "subtracted": [
           "bacon"
         ],
-        "calories": 374.6
+        "calories": 372.4
       }
     },
     {
@@ -1023,7 +1023,7 @@
         "subtracted": [
           "mayo"
         ],
-        "calories": 452.7
+        "calories": 416.2
       }
     },
     {
@@ -1377,7 +1377,7 @@
         "subtracted": [
           "mayo"
         ],
-        "calories": 842.7
+        "calories": 806.2
       }
     },
     {
@@ -1475,7 +1475,7 @@
         "subtracted": [
           "onion"
         ],
-        "calories": 664.1
+        "calories": 664.4
       }
     },
     {
@@ -1544,7 +1544,7 @@
         "subtracted": [
           "mayo"
         ],
-        "calories": 612.7
+        "calories": 576.2
       }
     },
     {
@@ -1610,7 +1610,7 @@
         "subtracted": [
           "pickle"
         ],
-        "calories": 588.6
+        "calories": 588.3
       }
     },
     {
@@ -1644,7 +1644,7 @@
         "subtracted": [
           "bun"
         ],
-        "calories": 270
+        "calories": 267.2
       }
     },
     {
@@ -1678,7 +1678,7 @@
         "subtracted": [
           "pickle"
         ],
-        "calories": 418.6
+        "calories": 418.3
       }
     },
     {
@@ -1712,7 +1712,7 @@
         "subtracted": [
           "spread"
         ],
-        "calories": 332.3
+        "calories": 329.4
       }
     },
     {
@@ -1874,7 +1874,7 @@
         "subtracted": [
           "mayo"
         ],
-        "calories": 232.7
+        "calories": 196.2
       }
     },
     {
@@ -1908,7 +1908,7 @@
         "subtracted": [
           "mayo"
         ],
-        "calories": 192.7
+        "calories": 156.2
       }
     },
     {
@@ -1974,7 +1974,7 @@
         "subtracted": [
           "mayo"
         ],
-        "calories": 665.3
+        "calories": 592.3
       }
     },
     {
@@ -2008,7 +2008,7 @@
         "subtracted": [
           "mayo"
         ],
-        "calories": 612.7
+        "calories": 576.2
       }
     }
   ],
