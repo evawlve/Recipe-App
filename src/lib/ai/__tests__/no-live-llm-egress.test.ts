@@ -43,6 +43,7 @@ const ALL_PURPOSES: Record<StructuredLlmPurpose, true> = {
     simplify: true,
     nutrition: true,
     cache_validate: true,
+    suggest: true,
 };
 
 const ALL_PROVIDERS: Record<StructuredLlmProvider, true> = {

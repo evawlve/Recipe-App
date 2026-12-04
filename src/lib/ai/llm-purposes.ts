@@ -36,6 +36,7 @@ export const STRUCTURED_LLM_PURPOSES = [
     'simplify',
     'nutrition',
     'cache_validate',
+    'suggest',
 ] as const;
 
 export type StructuredLlmPurpose = typeof STRUCTURED_LLM_PURPOSES[number];
