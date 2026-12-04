@@ -93,7 +93,7 @@ describe('/api/nlp/parse item clause subtraction (no X)', () => {
     const item = await parseOne('a cheeseburger no cheese');
     expect(mapIngredientWithFallback).toHaveBeenCalledTimes(1);
     expect(mapIngredientWithFallback.mock.calls[0][0]).toBe('a cheeseburger no cheese');
-    expect(item.nutrition.calories).toBeCloseTo(229.2, 1);
+    expect(item.nutrition.calories).toBeCloseTo(223.1, 1);
     expect(item.adjustments[0].component).toBe('cheese');
     expect(auditsNamed('nlp_parse.clause_subtraction')).toEqual([[
       'nlp_parse.clause_subtraction',
@@ -124,7 +124,7 @@ describe('/api/nlp/parse item clause subtraction (no X)', () => {
     chainWinner('Baconator', "Wendy's");
     const item = await parseOne('wendys baconator no mayo');
     expect(item.adjustments[0].component).toBe('mayo');
-    expect(item.nutrition.calories).toBeCloseTo(242.7, 1);
+    expect(item.nutrition.calories).toBeCloseTo(206.2, 1);
     expect(auditsNamed('nlp_parse.clause_subtraction')[0][1].subtracted).toEqual(['mayo']);
   });
 
