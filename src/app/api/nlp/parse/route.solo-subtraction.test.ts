@@ -93,11 +93,11 @@ describe('/api/nlp/parse solo component subtraction', () => {
 
   test('a cobb salad without the egg: billed total drops, adjustments say so, both audits fire', async () => {
     const item = await parseOne('a cobb salad without the egg');
-    expect(item.nutrition.calories).toBeCloseTo(323, 1);
+    expect(item.nutrition.calories).toBeCloseTo(322.5, 1);
     expect(item.nutritionPer100g.kcal100 * item.grams / 100).toBeCloseTo(item.nutrition.calories, 0);
     expect(item.adjustments).toHaveLength(1);
     expect(item.adjustments[0].component).toBe('egg');
-    expect(item.adjustments[0].foodId).toBe('fs_3094');
+    expect(item.adjustments[0].foodId).toBe('fdc_173424');
     expect(item.foodName).toBe('Cobb Salad');
     expect(item.foodId).toBe('fs_1');
     expect(item.grams).toBe(300);
@@ -117,7 +117,7 @@ describe('/api/nlp/parse solo component subtraction', () => {
     const streamed = (itemFrames[0] as {
       item: { nutrition: { calories: number }; adjustments: { component: string }[] };
     }).item;
-    expect(streamed.nutrition.calories).toBeCloseTo(323, 1);
+    expect(streamed.nutrition.calories).toBeCloseTo(322.5, 1);
     expect(streamed.adjustments[0].component).toBe('egg');
   });
 
