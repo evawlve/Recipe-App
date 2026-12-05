@@ -58,9 +58,10 @@ import * as path from 'path';
 import { spawnSync } from 'child_process';
 import { tierD, type ParsedLine, type ServedItem } from './tier-d';
 import {
-    applyFilters, eventHours, formatLedgerRow, groupEvents, normLine, parseLedger, stamp,
+    applyFilters, eventHours, formatLedgerRow, groupEvents, normLine, parseLedger, splitFatSecretIdsOnly, stamp,
     type EventGroup, type LedgerEntry, type MelEvent, type ProbeWindow,
 } from './filters';
+import { fsIdsOnlyNotice, foodLabel } from '../../../src/lib/ops/fatsecret-ids-only';
 import {
     DEFAULT_EFFORT, DEFAULT_MODEL, generateLines, judgeRows, totals,
     type CallRecord, type JudgeArm, type JudgeConfig, type JudgeRow, type Verdict,
@@ -254,7 +255,9 @@ async function observe(): Promise<number> {
     const { kept, dropped } = applyFilters(events, {
         scriptStrings: loadScriptStrings(), sweepStrings: sweep, windows: loadWindows(), ledger: loadLedger(),
     });
-    const groups = groupEvents(kept);
+    // FatSecret ids only: an fs_ event with no name and no calories has no bill to judge. Counted, never screened.
+    const { judgeable, idsOnly } = splitFatSecretIdsOnly(kept);
+    const groups = groupEvents(judgeable);
 
     interface G { g: EventGroup; item: ServedItem; hits: ReturnType<typeof tierD>; jid: string | null }
     const gs: G[] = groups.map(g => {
@@ -294,6 +297,8 @@ async function observe(): Promise<number> {
     const fateOf = (id: string): string => {
         const d = dropped.find(x => x.event.id === id);
         if (d) return `DROPPED (${d.reason}${d.by ? `: ${d.by}` : ''})`;
+        const io = idsOnly.find(x => x.id === id);
+        if (io) return `NOT JUDGED (${io.foodId}: FatSecret ids only, no name or bill stored)`;
         const x = gs.find(y => y.g.events.some(e => e.id === id));
         if (!x) return events.some(e => e.id === id) ? 'read, not grouped (bug)' : 'NOT IN WINDOW';
         const f = flagged.find(ff => ff.line === x.g.rep.rawLine && ff.foodId === x.g.rep.foodId && ff.grams === x.g.rep.grams);
@@ -308,6 +313,7 @@ async function observe(): Promise<number> {
     out.push(`# Hard-case loop — Mode O (live traffic)`, '');
     out.push(`Ran ${ptStamp(now)} PDT · window **${sincePt} → ${untilPt}** PDT (\`noCache=false\`, non-sweep traffic — not "Diego's lines": MEL carries no user id) · box build \`${ok.buildId}\` · judge \`${cfg.arm} ${cfg.model}\``, '');
     out.push(`- events read: **${events.length}**; dropped: ${reasons.map(r => `${r} ${dropped.filter(d => d.reason === r).length}`).join(' · ')}; kept **${kept.length}** in **${groups.length}** groups (line × record × grams).`);
+    out.push(`- ${fsIdsOnlyNotice(idsOnly.length)} (${new Set(idsOnly.map(e => e.foodId)).size} distinct ids): neither Tier D nor the judge can read them, so they are not in the counts below.`);
     out.push(`- Tier D flagged **${failed.length}** group(s); passed ${passed.length}; no record ${noRecord.length} (a no-match writes a row with no food; a vanished item writes none, so "vanished" is Mode G only).`);
     out.push(`- judged **${rows.length}** (${sampled.length} Tier-D-flagged sample + ${rows.length - sampled.length} Tier-D-passed; caps: rows ${maxRows}, calls ${cfg.maxCalls}, ${cfg.rowsPerCall}/call, $${cfg.budgetPerCallUsd}/call)`
         + `${capDropped ? `; **${capDropped} left unjudged by the row cap**` : ''}${jr.unjudged.length ? `; **${jr.unjudged.length} left unjudged by the call cap**` : ''}.`);
@@ -321,7 +327,7 @@ async function observe(): Promise<number> {
     }
     if (traceSub) {
         out.push(`## Trace: events whose line contains "${traceSub}" (${traced.length})`, '',
-            table(['MEL id', 'PDT', 'line', 'food', 'g', 'fate'], traced.map(e => [e.id, e.pt, e.rawLine, e.foodName ?? '', String(e.grams ?? ''), fateOf(e.id)])));
+            table(['MEL id', 'PDT', 'line', 'food', 'g', 'fate'], traced.map(e => [e.id, e.pt, e.rawLine, foodLabel(e.foodName, e.foodId, ''), String(e.grams ?? ''), fateOf(e.id)])));
     }
     out.push(`## Lane A probe windows that dropped events`, '',
         table(['session', 'MEL id', 'PDT', 'line', 'g'], dropped.filter(d => d.reason === 'lane-a-probe').map(d => [d.by ?? '', d.event.id, d.event.pt, d.event.rawLine, String(d.event.grams ?? '')])));
@@ -330,11 +336,12 @@ async function observe(): Promise<number> {
     const mdText = out.join('\n');
     writeOut('observe', mdText, {
         ranAtPt: ptStamp(now), sincePt, untilPt, buildId: ok.buildId, judge: { arm: cfg.arm, model: cfg.model },
-        counts: { events: events.length, kept: kept.length, groups: groups.length, tierDFlagged: failed.length, judged: rows.length },
+        counts: { events: events.length, kept: kept.length, fsIdsOnly: idsOnly.length, groups: groups.length, tierDFlagged: failed.length, judged: rows.length },
         dropped: dropped.map(d => ({ id: d.event.id, pt: d.event.pt, line: d.event.rawLine, reason: d.reason, by: d.by })),
         flagged, review, calls: jr.calls, expect: expectIds.map(id => ({ id, fate: fateOf(id) })),
     }, val('--out') ?? path.join(REPO, 'sync-docs', 'adversary-latest.md'));
     for (const id of expectIds) console.log(`expect ${id}: ${fateOf(id)}`);
+    console.log(fsIdsOnlyNotice(idsOnly.length));
     console.log(`flags ${flagged.length} · review ${review.length} · judged ${rows.length} · calls ${t.calls} (${t.failed} failed)`);
 
     if (rows.length && t.failed === t.calls) return 2;
