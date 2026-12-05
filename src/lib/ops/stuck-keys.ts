@@ -22,6 +22,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
+import { foodLabel, fsIdsOnlyNotice, isFatSecretIdsOnlyRow } from './fatsecret-ids-only';
 
 /** Mirrors the FoodMapping cache-save gate (map-ingredient-with-fallback.ts, `confidence >= 0.85`). */
 export const STUCK_KEY_CONFIDENCE_GATE = 0.85;
@@ -193,7 +194,10 @@ function fmtDelta(delta: number): string {
 
 function fmtFoods(foods: StuckKeyFood[]): string {
     if (!foods.length) return '(never resolved)';
-    return foods.map(f => `${f.foodId} "${f.foodName ?? '?'}" ×${f.n}`).join('; ');
+    // An fs_ record stored as an id only (FatSecret ids only) prints its id once, never `"?"`.
+    return foods.map(f => (isFatSecretIdsOnlyRow(f)
+        ? `${foodLabel(f.foodName, f.foodId)} (ids only) ×${f.n}`
+        : `${f.foodId} "${f.foodName ?? '?'}" ×${f.n}`)).join('; ');
 }
 
 /**
@@ -229,5 +233,7 @@ export function formatStuckKeysSection(
         cell(r.sampleRawLine ?? ''),
         cell(fmtFoods(r.foods)),
     ]), ['key', 'events', 'max conf', 'avg latency', 'sample raw line', 'records seen (top)']));
+    const idsOnly = shown.reduce((n, r) => n + r.foods.filter(f => isFatSecretIdsOnlyRow(f)).length, 0);
+    if (idsOnly > 0) lines.push('', fsIdsOnlyNotice(idsOnly, 'records shown by id only'));
     return lines;
 }
