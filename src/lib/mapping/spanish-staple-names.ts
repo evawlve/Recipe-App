@@ -63,6 +63,18 @@
  * NOT here (record first): `licuado de platano` -> `banana smoothie`. The one English record, OFF "Banana Smoothie", carries a
  * protein-shake panel (1.35 g carbs, 7.5 g protein per 100 g), so `un licuado de platano` would trade today's 37 g of carbs for
  * 2.7 g. It waits for that record.
+ * s481 ES-ANSWER: SEAT 2, the whole-name tier read on the normalize model's ANSWER (rewriteSpanishStapleAnswer()). The seats
+ * above read what the user typed, so a wrapper the parser does not strip hides a member: `un plato de caldo de pollo`
+ * (`plato` is no unit and no article) reaches the Spanish normalize whole, the model answers `caldo de pollo` (AiNormalizeCache
+ * `ES:un plato de caldo de pollo`, 2026-11-09), and that answer went to retrieval untranslated: Campbell's "Caldo De Pollo" (a
+ * broth) 240 g / 8 kcal on deploy 67. Same shape as the zero-calorie seat 2 (`un vaso de agua` -> `agua`). The answer is
+ * rewritten only when it IS a member (whole name, one optional article) and the user's own line holds that member's words,
+ * so a model translation INTO a member the user never typed is left alone. Two members join with it, each the served record
+ * on deploy 67 against its English twin probed cold the same day: `quesadilla de queso` (OFF "Queso Quesadilla", a cheese,
+ * 28 g / 100 kcal; `cheese quesadilla` 167 g / 540 kcal) and `enchiladas rojas` (StarLite plant-based "Chick'n" enchiladas
+ * 55.5 g / 79 kcal; `red enchiladas` 128 g / 230 kcal). `una orden de enchiladas rojas` reaches its member only through seat 2.
+ * NOT here (s481): `caldo de res` (`beef vegetable soup` 245 g / 52 kcal, under a plate's band), `champurrado` (no English name;
+ * `chocolate atole` is a dry mix on the 100 g floor), `licuado de platano` (above: the record).
  * Pure and idempotent (the one output that is also an input, `cafe con leche`, maps to itself). Text with no match is returned byte-identical.
  * Deliberately NOT here, each measured cold on deploy 44 (s459 pd-luna): `pan` / `un pan` (a "Pan"
  * bread record, 375 kcal/100 g: the right food), `te` / `un te` (a Tea record), `cuernito` (also a
@@ -114,6 +126,9 @@ export const SPANISH_STAPLE_WHOLE_NAMES: Readonly<Record<string, string>> = {
     // s479 CALDO-CUP (Diego 2026-12-01): deploy 64, a cup today.
     'caldo de pollo': 'chicken soup', // OFF Campbell's "Caldo De Pollo" (a broth) 240 g / 8 kcal
     'sopa de pollo': 'chicken soup',  // OFF Maggi "Sopa sabor pollo fideos" (a dry pack) 120 g / 420 kcal
+    // s481 ES-ANSWER: deploy 67 (2026-12-05), the served record today; English twin probed cold the same day.
+    'quesadilla de queso': 'cheese quesadilla', // OFF "Queso Quesadilla" (a cheese) 28 g / 100 kcal; twin 167 g / 540 kcal
+    'enchiladas rojas': 'red enchiladas',       // StarLite plant-based "Enchiladas Chick'n Rojas" 55.5 g / 79 kcal; twin 128 g / 230 kcal
 };
 
 const ARTICLE = '(?:(?:un|una|unos|unas|el|la|los|las)\\s+)?';
@@ -157,4 +172,21 @@ export function rewriteSpanishStapleNames(text: string): string {
         .replace(LEADING_ARTICLE_BEFORE_PHRASE, '')
         .replace(PHRASE_ALL, (_m: string, a?: string, b?: string) =>
             ((a ?? b ?? '').toLowerCase().endsWith('s') ? 'croissants' : 'croissant'));
+}
+
+/**
+ * SEAT 2 (s481 ES-ANSWER): the whole-name tier on the normalize model's answer (normalized_name or canonical_base).
+ * `answer` is rewritten only when it is a member (one optional article) AND `line`, the user's own line, holds the
+ * member's words (folded, whole words); otherwise it is returned byte-identical. The phrase tier is not read here:
+ * it already rewrites the line wherever the phrase stands, so the model never sees one. See the module header.
+ */
+export function rewriteSpanishStapleAnswer(answer: string, line: string): string {
+    if (!answer) return answer;
+    const whole = fold(answer).match(WHOLE_NAME);
+    if (!whole) return answer;
+    const key = whole[1].toLowerCase().replace(/\s+/g, ' ');
+    const english = SPANISH_STAPLE_WHOLE_NAMES[key];
+    if (!english) return answer;
+    const typed = new RegExp(`(?:^|[^a-z0-9])${key.replace(/ /g, '\\s+')}(?:$|[^a-z0-9])`);
+    return typed.test(fold(line || '').toLowerCase()) ? english : answer;
 }
