@@ -66,7 +66,7 @@ import {
     AI_NUTRITION_BACKFILL_ENABLED, AI_NUTRITION_MAX_PER_REQUEST,
     AI_NUTRITION_HYDRATION_MAX_PER_REQUEST, MAPPING_ANALYSIS_TOP_N,
 } from './config';
-import { detectBrandInQuery, respellJoinedBrands } from './brand-detector';
+import { detectBrandInQuery, respellJoinedBrands, respellSpokenTripleZero } from './brand-detector';
 import { stripHomemadeDescriptor } from './homemade-descriptor';
 import { stripLeftoverDescriptor } from './leftover-descriptor';
 import { preserveDroppedBrand, brandReassertEvidence, repairDroppedBrand } from './quantity-word-brand';
@@ -2945,10 +2945,12 @@ export async function mapIngredientWithFallback(
     options: MapIngredientOptions = {}
 ): Promise<FatsecretMappedIngredient | MapIngredientPendingResult | null> {
     // s479 W2: a joined brand (`coffeemate`) is respelled before ANY stage reads the line.
-    const served = await mapIngredientWithFallbackCore(respellJoinedBrands(rawLine), {
+    // s480: so is a dictated `oikos 000` (`oikos triple zero`), which decides all three fields together.
+    const typed = respellSpokenTripleZero({ rawLine, normalizedForm: options.normalizedForm, brand: options.brand });
+    const served = await mapIngredientWithFallbackCore(respellJoinedBrands(typed.rawLine), {
         ...options,
-        ...(options.normalizedForm && { normalizedForm: respellJoinedBrands(options.normalizedForm) }),
-        ...(options.brand && { brand: respellJoinedBrands(options.brand) }),
+        normalizedForm: typed.normalizedForm && respellJoinedBrands(typed.normalizedForm),
+        brand: typed.brand && respellJoinedBrands(typed.brand),
     });
     const fraction = readLeadingAmountHedge(rawLine);
     if (fraction == null || served == null || !('grams' in served)) return served;

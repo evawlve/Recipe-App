@@ -536,6 +536,52 @@ export function respellJoinedBrands(text: string): string {
 }
 
 /**
+ * DICTATION WRITES "OIKOS TRIPLE ZERO" AS `oikos 000` (s480 OIKOS-000, 2026-12-03).
+ *
+ * Diego's phone, three tries: `One Oko 000`, `one Oko's 000`, `One oikos 000`. No `Triple Zero` record carries the
+ * token `000`, so admission drops them all; with `oko` no brand is found either. The line is read as the product it
+ * names once, at the mapper's door (mapIngredientWithFallback()), like a joined brand above, so it lands on the cache
+ * row `oikos triple zero` already has.
+ *
+ * ONLY BESIDE THE BRAND. A `000` on its own is a flour grade (`harina 000`) or the tail of a thousand (`1 000 g`), so
+ * the zeros must follow `oikos` directly, with no amount reading after them. `oko` / `oko's` are the two misspellings
+ * seen; they count as Oikos only before the zeros (or `triple 0`), never alone. `oikos triple 0` is left as typed: it
+ * already finds the product. Census 2026-12-03 over 17,109 logged lines and segment forms: `oko triple 0` moves (to the
+ * record it already picked) and nothing else.
+ */
+const HEARD_AS_OIKOS = `oko(?:['’]?s)?`;
+const ZEROS = String.raw`(?:000|0\s+0\s+0)`;
+const READS_AS_AMOUNT = String.raw`[.,]\d|\s*(?:%|(?:k?g|mg|ml|l|oz|lbs?|k?cal|grams?|ounces?|calories?)(?![\p{L}\p{N}]))`;
+const SPOKEN_TRIPLE_ZERO = new RegExp(
+    String.raw`(?<![\p{L}\p{N}])(?:oikos\s+${ZEROS}|${HEARD_AS_OIKOS}\s+(?:${ZEROS}|triple\s+(?:0|zero)))(?![\p{L}\p{N}]|${READS_AS_AMOUNT})`,
+    'giu',
+);
+const NAMES_OIKOS = new RegExp(String.raw`^\s*(?:oikos|${HEARD_AS_OIKOS})(?![\p{L}\p{N}])`, 'iu');
+/** A form made only of the pair's own words (`oikos`, `Oko`, `000`): the segmenter kept a piece of the product. */
+const PAIR_PIECES = new RegExp(String.raw`^(?:\s*(?:oikos|${HEARD_AS_OIKOS}|000|0|triple|zero)(?![\p{L}\p{N}]))+\s*$`, 'iu');
+
+/**
+ * The line with a dictated `oikos 000` read as `oikos triple zero`, and the segmenter's two fields to match. The LINE
+ * decides: when it does not move, all three come back as given. When it moves, a segmenter brand of `Oko` becomes
+ * `oikos` (left alone, preserveDroppedBrand() would put `Oko` back in front of the name), and a normalizedForm made of
+ * the pair's pieces only (`oikos`, which would name the plain yogurt, or `000`) is dropped, so the mapper names the food
+ * from the line. Any other form stays: it names the food the segmenter read (s481: a merged `one Oko 000 250 g of mixed
+ * berries` with the form `mixed berries` reads what its spelled-out twin reads, not a key holding `250 g`).
+ */
+export function respellSpokenTripleZero<T extends { rawLine: string; normalizedForm?: string; brand?: string }>(typed: T): T {
+    const read = (text: string) => text.replace(SPOKEN_TRIPLE_ZERO, 'oikos triple zero');
+    const rawLine = read(typed.rawLine);
+    if (rawLine === typed.rawLine) return typed;
+    const form = typed.normalizedForm && read(typed.normalizedForm);
+    return {
+        ...typed,
+        rawLine,
+        normalizedForm: form && (form !== typed.normalizedForm || !PAIR_PIECES.test(form)) ? form : undefined,
+        brand: typed.brand && NAMES_OIKOS.test(typed.brand) ? 'oikos' : typed.brand,
+    };
+}
+
+/**
  * Convenience boolean — use when you only need the flag.
  */
 export function isBrandedIngredient(rawLine: string): boolean {
