@@ -1,0 +1,392 @@
+/**
+ * The chain lane's pure reader (CHAIN-READER R1, s481): decide, from the TEXT THE USER TYPED for one item, whether
+ * it names one of the loaded chains and one of that chain's dishes, and build the parse wire item from the chain's
+ * own published row. Nothing here is wired into a route; the parse route's seat is a later row (R2, behind a flag).
+ *
+ * TYPED TEXT ONLY. `readChainLine()` takes the item's name as typed (`parseIngredientLine(rawText).name`) and never a
+ * brand field, so a brand added by `fillRestaurantBrand()`, the brand re-assert or the AI normalizer cannot make it
+ * fire: none of them edits rawText.
+ *
+ * WHAT FIRES. Only an `exact` (same token sequence) or `set` (same token set) match of the item name, after the
+ * chain's own name is removed from both sides. `subset` (the menu name carries words the user did not type) is
+ * reported and never fired: measured on 2026-12-05 it reaches catering trays (`chilis baby back ribs` -> 8,490 kcal)
+ * and the wrong dish (`chipotle corn salsa` -> chips). Two or more distinct dishes is `ambiguous` and never fires.
+ * A line that also names another restaurant chain is `other-chain` and never fires.
+ *
+ * SIZE. Kids rows drop unless `kid` was typed; a typed size or variant wins; otherwise the row with no variant, then
+ * the default size (`regular`, then `medium`); otherwise no fire (decision D-size, lead s481).
+ *
+ * FALL-THROUGH (`laneSkipReason()`): a removal clause (`no mayo`), a row whose protein, carbs or fat the chain does
+ * not publish, a weight with no published grams, any volume, and a piece count of a pack (`four nuggets`). The
+ * macros rule exists because the mobile card reads a null macro as 0 (`per100gFor()` in mobile
+ * `src/lib/parsed-to-staged.ts`): a kcal-only row (154 Taco Bell rows) would show 0 g protein on screen.
+ *
+ * WIRE. `chainWireItem()` gives the parse wire's item shape (mobile `plans/v1/api-contract.md` §API Response Types
+ * and "The parse wire and the staged card are on different scales"): `nutrition` and `grams` are the BILLED TOTAL,
+ * `nutritionPer100g` is per 100 g, `servingOptions[].grams` is one serving. Sodium is GRAMS on the wire, so the
+ * chain's milligrams are divided by 1,000. A field the chain does not publish stays null. With no published weight the
+ * grams are a placeholder (kcal / 2, the FatSecret macros-only precedent) and the item says `portionEstimated: true`.
+ * `source` is `'chain'` (decision D3, lead s481): the mobile renderer shows nothing for it.
+ *
+ * LOAD. `loadChainMenus()` reads every `chains/menus/*.json` once per process and directory. It fails CLOSED: a
+ * missing directory or any unreadable file gives an EMPTY index (no chain ever fires) with `error` set.
+ */
+import * as fs from 'fs';
+import * as path from 'path';
+import type { ChainItem, ChainSnapshot, Panel } from './snapshot';
+import { isRestaurantChain } from '../nlp/restaurant-brand-fill';
+import { itemRemovalClause, bunBuildClause, stripSoloRemoval } from '../nlp/negated-part-drop';
+import { parseIngredientLine } from '../parse/ingredient-line';
+import { normalizeUnitToken } from '../parse/unit';
+import { convertMass, type Unit } from '../units/unit-graph';
+
+type MenuRow = { item: ChainItem; tokens: string[] };
+export type ChainMenus = {
+  bySlug: Map<string, ChainSnapshot>;
+  rowsBySlug: Map<string, MenuRow[]>;
+  spellings: Array<{ slug: string; tokens: string[] }>;
+  error: string | null;
+};
+
+/** Extra spellings people type, by chain slug; the normalised chainName is always a spelling too. */
+export const CHAIN_SPELLINGS: Record<string, string[]> = {
+  'mcdonalds-us': ['mcdonalds', 'mcdonald', 'mcds', 'mcd', 'mcdonals', 'mc donalds', 'mc donald'],
+  'chick-fil-a-us': ['chick fil a', 'chickfila', 'chick fila', 'chik fil a', 'chic fil a'],
+  'taco-bell-us': ['taco bell', 'tacobell'],
+  'taco-johns-us': ['taco johns', 'taco john'],
+  'chipotle-us': ['chipotle'],
+  'popeyes-us': ['popeyes', 'popeye'],
+  'chilis-us': ['chilis'],
+  'applebees-us': ['applebees', 'applebee'],
+  'panda-express-us': ['panda express'],
+  'first-watch-us': ['first watch'],
+  'slim-chickens-us': ['slim chickens', 'slim chicken'],
+};
+
+const NUMBER_WORDS: Record<string, string> = {
+  one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9', ten: '10',
+  twelve: '12', twenty: '20', thirty: '30',
+};
+const COUNT_WORDS = new Set(['ct', 'count', 'piece', 'pieces', 'pc', 'pcs', 'pk', 'pack']);
+const STOP = new Set(['a', 'an', 'the', 'of', 'from', 'at', 'and', 'with', 'w', 'order', 'serving', 'servings', 'my', 'some', 'original', 'side']);
+
+export function normalise(s: string): string {
+  return s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/['‘’`]/g, '').replace(/[&+]/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function singular(t: string): string {
+  if (t.length > 4 && t.endsWith('ies')) return t.slice(0, -3) + 'y';
+  if (t.length > 3 && t.endsWith('s') && !t.endsWith('ss')) return t.slice(0, -1);
+  return t;
+}
+
+export function tokens(s: string): string[] {
+  return normalise(s).split(' ').filter(Boolean)
+    .map(t => NUMBER_WORDS[t] ?? t)
+    .map(t => (COUNT_WORDS.has(t) ? 'ct' : singular(t)))
+    .filter(t => !STOP.has(t));
+}
+
+function findSpan(hay: string[], needle: string[]): number {
+  outer: for (let i = 0; i + needle.length <= hay.length; i++) {
+    for (let j = 0; j < needle.length; j++) if (hay[i + j] !== needle[j]) continue outer;
+    return i;
+  }
+  return -1;
+}
+
+export const SIZE_WORDS = new Set(['small', 'regular', 'medium', 'large', 'kid', 'kids']);
+/** The default size when the user typed none (decision D-size: 'regular', then 'medium', else no fire). */
+export const DEFAULT_SIZES = ['regular', 'medium'];
+
+/** The index over a set of snapshots: spellings longest first, each item's name tokens computed once. */
+export function buildChainMenus(snaps: ChainSnapshot[]): ChainMenus {
+  const bySlug = new Map<string, ChainSnapshot>();
+  const spellings: ChainMenus['spellings'] = [];
+  for (const snap of snaps) {
+    bySlug.set(snap.chain, snap);
+    const all = new Set([normalise(snap.chainName), ...(CHAIN_SPELLINGS[snap.chain] ?? [])]);
+    for (const s of all) spellings.push({ slug: snap.chain, tokens: normalise(s).split(' ') });
+  }
+  spellings.sort((a, b) => b.tokens.length - a.tokens.length);
+  const rowsBySlug = new Map<string, MenuRow[]>();
+  for (const snap of snaps) {
+    const own = spellings.filter(x => x.slug === snap.chain);
+    rowsBySlug.set(snap.chain, snap.items.map(item => {
+      // The item's name minus the chain's own name ("Chick-fil-A Nuggets" -> "nugget"), size words removed.
+      let t = normalise(item.name).split(' ').filter(Boolean);
+      for (const s of own) {
+        const at = findSpan(t, s.tokens);
+        if (at >= 0) { t = [...t.slice(0, at), ...t.slice(at + s.tokens.length)]; break; }
+      }
+      return { item, tokens: tokens(t.join(' ')).filter(x => !SIZE_WORDS.has(x)) };
+    }));
+  }
+  return { bySlug, rowsBySlug, spellings, error: null };
+}
+
+export const DEFAULT_MENUS_DIR = path.join(process.cwd(), 'chains', 'menus');
+const loaded = new Map<string, ChainMenus>();
+/** Read every `<dir>/*.json` once per process. Fails closed: any error gives an empty index with `error` set. */
+export function loadChainMenus(dir: string = DEFAULT_MENUS_DIR): ChainMenus {
+  const key = path.resolve(dir);
+  const hit = loaded.get(key);
+  if (hit) return hit;
+  let menus: ChainMenus;
+  try {
+    const snaps = fs.readdirSync(key).filter(n => n.endsWith('.json')).sort()
+      .map(f => JSON.parse(fs.readFileSync(path.join(key, f), 'utf8')) as ChainSnapshot);
+    for (const s of snaps) {
+      if (typeof s?.chain !== 'string' || typeof s.chainName !== 'string' || !Array.isArray(s.items)) {
+        throw new Error(`not a chain snapshot: ${String(s?.chain)}`);
+      }
+    }
+    menus = buildChainMenus(snaps);
+  } catch (e) {
+    menus = { ...buildChainMenus([]), error: e instanceof Error ? e.message : String(e) };
+  }
+  loaded.set(key, menus);
+  return menus;
+}
+/** Tests only: forget every loaded directory. */
+export function clearChainMenusCache(): void { loaded.clear(); }
+
+export type ChainDecision =
+  | { kind: 'hit'; slug: string; item: ChainItem; strategy: 'exact' | 'set' | 'subset' }
+  | { kind: 'ambiguous'; slug: string; candidates: ChainItem[] }
+  | { kind: 'no-item'; slug: string; phrase: string[] }
+  | { kind: 'no-chain' }
+  | { kind: 'other-chain'; slug: string; other: string };
+
+const sizeOf = (i: ChainItem): string | null => {
+  const v = /(?:^|;)size=([^;]+)/.exec(i.variant ?? '')?.[1];
+  if (v) return v;
+  return normalise(i.name).split(' ').find(t => SIZE_WORDS.has(t)) ?? null;
+};
+/** Name minus size words: rows equal on it differ only by size. */
+const baseName = (i: ChainItem) => normalise(i.name).split(' ').filter(t => !SIZE_WORDS.has(t)).join(' ');
+
+/** Same-base rows: drop kids rows unless typed, prefer a variant/size the user typed, else the null variant, else the default size. */
+function pickVariant(cands: ChainItem[], typed: string[]): ChainItem[] {
+  const typedSet = new Set(typed);
+  let c = cands.filter(i => !/menu=kids/.test(i.variant ?? '') || typedSet.has('kid'));
+  const named = c.filter(i => (i.variant ?? '').split(';').filter(Boolean).some(kv => {
+    const v = tokens(kv.split('=')[1] ?? '');
+    return v.length > 0 && v.every(t => typedSet.has(t));
+  }) || (sizeOf(i) != null && typedSet.has(sizeOf(i)!)));
+  if (named.length) c = named;
+  const plain = c.filter(i => i.variant == null && sizeOf(i) == null);
+  if (plain.length) return plain;
+  if (c.length > 1) for (const d of DEFAULT_SIZES) { const m = c.filter(i => sizeOf(i) === d); if (m.length === 1) return m; }
+  return c;
+}
+
+export function matchItem(slug: string, phrase: string[], menus: ChainMenus): ChainDecision {
+  if (phrase.length === 0) return { kind: 'no-item', slug, phrase };
+  const rows = menus.rowsBySlug.get(slug) ?? [];
+  const key = (t: string[]) => t.join(' ');
+  const typedAll = phrase;
+  const bare = phrase.filter(t => !SIZE_WORDS.has(t));
+  if (bare.length === 0) return { kind: 'no-item', slug, phrase: typedAll };
+  const decide = (cands: MenuRow[], strategy: 'exact' | 'set' | 'subset'): ChainDecision | null => {
+    if (!cands.length) return null;
+    const names = new Set(cands.map(r => baseName(r.item)));
+    const picked = names.size === 1 ? pickVariant(cands.map(r => r.item), typedAll) : cands.map(r => r.item);
+    return picked.length === 1 ? { kind: 'hit', slug, item: picked[0], strategy } : { kind: 'ambiguous', slug, candidates: picked };
+  };
+  const e = decide(rows.filter(r => key(r.tokens) === key(bare)), 'exact');
+  if (e) return e;
+  const ps = new Set(bare);
+  const s = decide(rows.filter(r => r.tokens.length === ps.size && r.tokens.every(t => ps.has(t))), 'set');
+  if (s) return s;
+  const sub = rows.filter(r => bare.every(t => r.tokens.includes(t)));
+  if (sub.length) {
+    const min = Math.min(...sub.map(r => r.tokens.length));
+    const d = decide(sub.filter(r => r.tokens.length === min), 'subset');
+    if (d) return d;
+  }
+  return { kind: 'no-item', slug, phrase: bare };
+}
+
+/** Another restaurant chain named in the rest of the line (`jersey mike's chipotle cheese steak`), or null. */
+export function otherChainIn(rest: string[], slug: string, menus: ChainMenus): string | null {
+  const same = menus.spellings.filter(s => s.slug === slug).map(s => s.tokens.join(' '));
+  for (let n = 4; n >= 1; n--) for (let i = 0; i + n <= rest.length; i++) {
+    const g = rest.slice(i, i + n).join(' ');
+    if (same.some(x => g === x || g.startsWith(x + ' '))) continue;
+    if (isRestaurantChain(g)) return g;
+  }
+  return null;
+}
+
+/** `name` is `parseIngredientLine(rawText).name` when the line parsed, else rawText. Never a brand field. */
+export function readChainLine(name: string, menus: ChainMenus): ChainDecision {
+  const t = normalise(name).split(' ').filter(Boolean);
+  for (const s of menus.spellings) {
+    const at = findSpan(t, s.tokens);
+    if (at < 0) continue;
+    const rest = [...t.slice(0, at), ...t.slice(at + s.tokens.length)];
+    const other = otherChainIn(rest, s.slug, menus);
+    if (other) return { kind: 'other-chain', slug: s.slug, other };
+    return matchItem(s.slug, tokens(rest.join(' ')), menus);
+  }
+  return { kind: 'no-chain' };
+}
+
+/** Strategies the lane may fire on. `subset` is measured, never fired. */
+export const FIRING_STRATEGIES: ReadonlySet<string> = new Set(['exact', 'set']);
+
+export const CHAIN_ID_PREFIX = 'chain_';
+const CHAIN_ID_RE = /^chain_([a-z0-9-]+-[a-z]{2})_([a-z0-9-]+)$/;
+export function chainFoodId(slug: string, key: string): string { return `${CHAIN_ID_PREFIX}${slug}_${key}`; }
+export function parseChainFoodId(id: string): { slug: string; key: string } | null {
+  const m = CHAIN_ID_RE.exec(id);
+  return m ? { slug: m[1], key: m[2] } : null;
+}
+
+/** Grams of ONE item: the chain's own weight, else the placeholder kcal / 2 (the FatSecret macros-only precedent). */
+export function unitGrams(item: ChainItem): { grams: number; estimated: boolean } {
+  if (item.servingG != null && item.servingG > 0) return { grams: item.servingG, estimated: false };
+  return { grams: Math.max(1, (item.panel.kcal ?? 0) / 2), estimated: true };
+}
+
+const hasMacros = (p: Panel) => p.kcal != null && p.proteinG != null && p.carbsG != null && p.fatG != null;
+
+/**
+ * Why a hit must still fall through to today's pipeline, or null. `unitKind` is `normalizeUnitToken(unit).kind`.
+ *  - removal: the line carries a removal clause (`no mayo`); the chain's own `without` panel is a later row.
+ *  - macros-unpublished: the chain publishes no protein, carbs or fat for the row (the card would show 0 g).
+ *  - measured-no-grams / measured-volume: a weight with no published grams to convert it, or any volume.
+ *  - piece-count: `four nuggets` counts pieces of an item the chain sells as a pack (its name is plural).
+ */
+export function laneSkipReason(item: ChainItem, qty: number, unitKind: string | null, removal: boolean): string | null {
+  if (removal) return 'removal';
+  if (!hasMacros(item.panel)) return 'macros-unpublished';
+  if ((unitKind === 'mass' || unitKind === 'volume') && !(item.servingG && item.servingG > 0)) return 'measured-no-grams';
+  if (unitKind === 'volume') return 'measured-volume';
+  const head = normalise(item.name).split(' ').filter(t => !SIZE_WORDS.has(t)).pop() ?? '';
+  if (qty > 1 && Number.isInteger(qty) && head.endsWith('s') && !head.endsWith('ss')) return 'piece-count';
+  return null;
+}
+
+export type ChainWireItem = {
+  rawText: string;
+  foodName: string;
+  brandName: string;
+  foodId: string;
+  source: 'chain';
+  matchConfidence: number;
+  servingConfidence: number;
+  quantity: number;
+  unit: string;
+  grams: number;
+  nutrition: { calories: number; protein: number; carbs: number; fat: number; fiber: number | null; sugar: number | null; sodium: number | null };
+  nutritionPer100g: { kcal100: number; protein100: number; carbs100: number; fat100: number; fiber100: number | null; sugar100: number | null; sodium100: number | null };
+  servingOptions: Array<{ label: string; grams: number; type: 'weight' | 'count'; isDefault: boolean }>;
+  portionEstimated?: true;
+};
+
+const r1 = (v: number) => Number(v.toFixed(1));
+const r2 = (v: number) => Number(v.toFixed(2));
+/** The variant's values after the name: `Coleslaw (regular)`, `Latte (oat, medium, iced)`. */
+export function chainDisplayName(item: ChainItem): string {
+  const vals = (item.variant ?? '').split(';').filter(Boolean).map(kv => kv.split('=')[1] ?? '').filter(Boolean);
+  return vals.length ? `${item.name} (${vals.join(', ')})` : item.name;
+}
+
+/**
+ * The parse wire item for a fired hit. `qty` and `unit` are what the route bills (`parsed.qty`, `parsed.unit ?? ''`).
+ * Returns null for a row `laneSkipReason()` refuses on its panel or its unit (a defensive repeat, never a fire).
+ */
+export function chainWireItem(args: { rawText: string; slug: string; item: ChainItem; qty: number; unit: string; menus: ChainMenus }): ChainWireItem | null {
+  const { rawText, slug, item, qty, unit, menus } = args;
+  const p = item.panel;
+  if (p.kcal == null || p.proteinG == null || p.carbsG == null || p.fatG == null) return null;
+  const norm = unit ? normalizeUnitToken(unit) : null;
+  if (norm?.kind === 'volume') return null;
+  const ug = unitGrams(item);
+  let grams: number;
+  let factor: number;
+  if (norm?.kind === 'mass') {
+    if (ug.estimated) return null;
+    grams = convertMass(qty, norm.unit as Unit, 'g');
+    factor = grams / ug.grams;
+  } else {
+    grams = qty * ug.grams;
+    factor = qty;
+  }
+  const per100 = 100 / ug.grams;
+  const scaled = (v: number | null, scale: number, round: (n: number) => number) => (v == null ? null : round(v * scale));
+  // The chain publishes MILLIGRAMS; the wire carries GRAMS (api-contract "sodium is grams-or-null on every branch").
+  const sodiumG = p.sodiumMg == null ? null : p.sodiumMg / 1000;
+  const servingOptions: ChainWireItem['servingOptions'] = [{ label: '1 serving', grams: r1(ug.grams), type: 'count', isDefault: true }];
+  if (!ug.estimated) {
+    servingOptions.push({ label: '100 g', grams: 100, type: 'weight', isDefault: false });
+    servingOptions.push({ label: '1 oz', grams: convertMass(1, 'oz', 'g'), type: 'weight', isDefault: false });
+  }
+  return {
+    rawText,
+    foodName: chainDisplayName(item),
+    brandName: menus.bySlug.get(slug)?.chainName ?? slug,
+    foodId: chainFoodId(slug, item.key),
+    source: 'chain',
+    // An exact menu match of the chain's own row. The client's badge reads structure, never this number.
+    matchConfidence: 1,
+    servingConfidence: 1,
+    quantity: qty,
+    unit,
+    grams: r1(grams),
+    nutrition: {
+      calories: r1(p.kcal * factor),
+      protein: r1(p.proteinG * factor),
+      carbs: r1(p.carbsG * factor),
+      fat: r1(p.fatG * factor),
+      fiber: scaled(p.fiberG, factor, r1),
+      sugar: scaled(p.sugarG, factor, r1),
+      sodium: scaled(sodiumG, factor, v => Number(v.toFixed(3))),
+    },
+    nutritionPer100g: {
+      kcal100: r2(p.kcal * per100),
+      protein100: r2(p.proteinG * per100),
+      carbs100: r2(p.carbsG * per100),
+      fat100: r2(p.fatG * per100),
+      fiber100: scaled(p.fiberG, per100, r2),
+      sugar100: scaled(p.sugarG, per100, r2),
+      sodium100: scaled(sodiumG, per100, v => Number(v.toFixed(4))),
+    },
+    servingOptions,
+    ...(ug.estimated ? { portionEstimated: true as const } : {}),
+  };
+}
+
+export type ChainLaneResult = {
+  decision: ChainDecision;
+  qty: number;
+  unit: string;
+  name: string;
+  removal: string;
+  skip: string | null;
+  fires: boolean;
+  wire: ChainWireItem | null;
+};
+
+/**
+ * The whole lane decision for one typed line: parse it as the route does (`parsed.qty`, `parsed.unit ?? ''`), read the
+ * chain and the dish, apply the fall-through rules and build the wire item. The replay and the route seat (R2) call
+ * this one function, so what the replay measures is what the route would run.
+ */
+export function chainLaneDecision(rawText: string, menus: ChainMenus): ChainLaneResult {
+  const p = parseIngredientLine(rawText);
+  const qty = p?.qty ?? 1;
+  const unit = p?.unit ?? '';
+  const name = p?.name ?? rawText;
+  const removal = itemRemovalClause(rawText)?.clause ?? bunBuildClause(rawText)?.clause ?? stripSoloRemoval(rawText)?.clause ?? '';
+  const decision = readChainLine(name, menus);
+  if (decision.kind !== 'hit') return { decision, qty, unit, name, removal, skip: null, fires: false, wire: null };
+  const skip = laneSkipReason(decision.item, qty, unit ? normalizeUnitToken(unit).kind : null, removal !== '');
+  const wire = !skip && FIRING_STRATEGIES.has(decision.strategy)
+    ? chainWireItem({ rawText, slug: decision.slug, item: decision.item, qty, unit, menus })
+    : null;
+  return { decision, qty, unit, name, removal, skip, fires: wire != null, wire };
+}
