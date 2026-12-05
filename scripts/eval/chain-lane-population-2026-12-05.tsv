@@ -1,0 +1,239 @@
+chain	line	events	seedKind	winnerFoodId
+applebees-us	applebees boneless wings	200	golden	fs_69473528
+applebees-us	applebees bourbon street chicken	2	warm	fs_1695876
+applebees-us	applebees burger	1	other	fdc_174287
+applebees-us	applebees classic bacon cheeseburger	3	warm	off_601832447391739300
+applebees-us	applebees fiesta lime chicken	2	warm	fs_53384
+applebees-us	applebees oriental chicken salad	2	warm	fs_105534301
+applebees-us	applebees riblets	3	warm	off_6151845025350039093
+applebees-us	applebees three cheese chicken penne	3	warm	off_834522415446868163121631
+applebees-us	applebees wings	87	other	fs_69473528
+applebees-us	half order of applebees boneless wings	1	adversary	cmvgyeezu00rlpxl2ih3gprxs
+chick-fil-a-us	100g chick-fil-a sauce	1	none	off_0070200790247
+chick-fil-a-us	a chick fil a spicy chicken sandwich	1	none	off_2292934280780846864
+chick-fil-a-us	a chick-fil-a grilled chicken cool wrap	1	none	off_3737370114096583583
+chick-fil-a-us	a chick-fil-a large lemonade	1	none	fs_104059221
+chick-fil-a-us	a side of chick-fil-a sauce	2	none	off_0070200790247
+chick-fil-a-us	chick fil a milkshake	1	other	fs_84178582
+chick-fil-a-us	chick fil a nuggets	1	other	off_0064563687016
+chick-fil-a-us	chick fil a sandwich	4	other	off_2292934280780846864
+chick-fil-a-us	chick fil a spicy chicken sandwich	3	other	off_2292934280780846864
+chick-fil-a-us	chick fil a spicy deluxe sandwich	1	none	off_9403943557413
+chick-fil-a-us	chick fil a spicy sandwich	1	other	off_2292934280780846864
+chick-fil-a-us	chick fil a waffle fries	2	warm	off_728242385356408294
+chick-fil-a-us	chick-fil-a 12 count grilled nuggets	1	none	fs_68752654
+chick-fil-a-us	chick-fil-a 12 count nuggets	2	none	off_20643143464451322
+chick-fil-a-us	chick-fil-a 8 count nuggets	1	none	off_20643143464451322
+chick-fil-a-us	chick-fil-a chick-fil-a sauce	3	warm	off_0070200790247
+chick-fil-a-us	chick-fil-a chick-n-strips	3	warm	off_1832704449369864
+chick-fil-a-us	chick-fil-a chicken biscuit	1	warm	fs_68720420
+chick-fil-a-us	chick-fil-a chicken mini	1	warm	off_6541484139461061766673196
+chick-fil-a-us	chick-fil-a chicken minis	1	warm	fs_68720441
+chick-fil-a-us	chick-fil-a chicken sandwich	3	warm	fs_68721802
+chick-fil-a-us	chick-fil-a chicken spicy	1	warm	fs_32997402
+chick-fil-a-us	chick-fil-a deluxe sandwich	1	warm	off_9403943557413
+chick-fil-a-us	chick-fil-a grilled chicken sandwich	1	warm	off_23288831466334756320124
+chick-fil-a-us	chick-fil-a grilled nuggets	2	warm	off_20643143464451322
+chick-fil-a-us	chick-fil-a market salad	2	warm	fs_83706607
+chick-fil-a-us	chick-fil-a polynesian sauce	1	warm	off_0070200790247
+chick-fil-a-us	chick-fil-a sandwich	1	warm	off_2292934280780846864
+chick-fil-a-us	chick-fil-a spicy chicken sandwich	2	warm	fs_32997402
+chick-fil-a-us	chick-fil-a spicy deluxe sandwich	1	warm	off_81554412784441970
+chick-fil-a-us	chickfila 8 count nuggets	1	none	fs_68752649
+chick-fil-a-us	chickfila sandwich	1	warm	fdc_171409
+chick-fil-a-us	four chick-fil-a nuggets	1	none	off_20643143464451322
+chick-fil-a-us	half a chick-fil-a chicken sandwich	2	none	fs_68721802
+chick-fil-a-us	half a chick-fil-a cobb salad	1	none	off_902985614847977022176201
+chick-fil-a-us	medium waffle fries from chick-fil-a	3	adversary	off_5051873004843
+chick-fil-a-us	un sándwich de pollo picante de chick fil a	1	none	off_2292934280780846864
+chilis-us	chili's fajitas	3	other	off_221851143168568946897
+chilis-us	chilis baby back ribs	1	warm	off_0863602000089
+chilis-us	chilis chicken crispers	2	warm	fs_68882679
+chilis-us	chilis chips and salsa	1	other	off_0614156062791
+chilis-us	chilis fajitas	9	warm	fs_104702795
+chilis-us	chilis molten lava cake	2	warm	fs_104703621
+chilis-us	chilis queso	1	warm	off_0075049002261
+chilis-us	chilis sizzling fajitas grilled steak	1	other	fs_104702791
+chilis-us	chilis southwestern eggrolls	2	warm	off_0717854470810
+chilis-us	chilis triple dipper	2	warm	off_0062287000265
+chipotle-us	1 chicken chipotle burrito	1	none	off_3393977744423733154062300
+chipotle-us	1 chipotle chicken burrito	6	other	off_3393977744423733154062300
+chipotle-us	100g adobo chipotle in	1	none	off_5060709280016
+chipotle-us	100g chipotle mayo	1	none	fs_21153548
+chipotle-us	100g chipotle ranch	1	none	off_0854829006343
+chipotle-us	a chipotle barbacoa bowl	1	none	off_0845561003424
+chipotle-us	a chipotle chicken bowl	1	none	off_0233153816826
+chipotle-us	a chipotle chicken burrito	1	other	off_3393977744423733154062300
+chipotle-us	a chipotle steak burrito bowl	1	none	off_0074470082996
+chipotle-us	a quarter of a chipotle steak quesadilla	1	none	fs_47648498
+chipotle-us	a side of chipotle queso	3	adversary	off_0657978765211
+chipotle-us	a third of a chipotle carnitas burrito	2	none	fs_97306090
+chipotle-us	bowl burrito chicken chipotle	1	warm	off_3393977744423733154062300
+chipotle-us	burrito chicken chipotle	2	warm	off_3393977744423733154062300
+chipotle-us	chipotle black beans	1	warm	off_6183448995666479
+chipotle-us	chipotle bowl wth chicken	1	other	off_69749113341122221546915
+chipotle-us	chipotle brown rice	2	warm	off_296914474659615399887
+chipotle-us	chipotle burrito	2	other	off_5060470841423
+chipotle-us	chipotle carnitas bowl	1	other	off_3986715040940007038607
+chipotle-us	chipotle carnitas burrito	3	warm	fs_97306090
+chipotle-us	chipotle chicken al pastor	7	other	fs_71581726
+chipotle-us	chipotle chicken bowl	1	warm	off_3393977744423733154062300
+chipotle-us	chipotle chicken burrito	226	golden	off_3393977744423733154062300
+chipotle-us	chipotle chicken burrito bowl	217	golden	fs_137908742
+chipotle-us	chipotle chicken quesadilla	3	warm	off_0850034678351
+chipotle-us	chipotle chips	2	other	off_7810581744640169769442752
+chipotle-us	chipotle chips and guac	2	adversary	off_57269874424953285386
+chipotle-us	chipotle corn salsa	4	warm	fs_2507770
+chipotle-us	chipotle fajita veggies	1	warm	off_2790244089124198665
+chipotle-us	chipotle in adobo	1	other	off_0737452918200
+chipotle-us	chipotle kids quesadilla	2	warm	fs_47648498
+chipotle-us	chipotle lettuce	2	warm	off_284785438973737325517
+chipotle-us	chipotle mayo	1	warm	off_4061459997026
+chipotle-us	chipotle mild salsa	1	warm	off_20099992
+chipotle-us	chipotle peppers in adobo	2	warm	off_9421900732630
+chipotle-us	chipotle pinto beans	1	warm	off_55690044142821931461
+chipotle-us	chipotle queso blanco	8	warm	fs_104054519
+chipotle-us	chipotle ranch	1	warm	off_0041415077300
+chipotle-us	chipotle rice white	1	warm	off_740315544943781749644467
+chipotle-us	chipotle salad	2	warm	off_0030203460363
+chipotle-us	chipotle sofritas burrito bowl	1	none	off_0845561003424
+chipotle-us	chipotle sour cream	2	warm	off_45625308497695713284
+chipotle-us	chipotle steak burrito bowl	2	warm	off_0074470082996
+chipotle-us	chipotle tortilla on the side	4	warm	off_95687604629693010411
+chipotle-us	chipotle white rice	2	warm	off_740315544943781749644467
+chipotle-us	half a chipotle chicken burrito bowl	1	none	fs_137908742
+chipotle-us	half a chipotle steak burrito bowl	2	none	off_0074470082996
+chipotle-us	half a serving of chipotle white rice	1	none	off_740315544943781749644467
+chipotle-us	jersey mike's chipotle cheese steak	2	warm	fs_71870138
+chipotle-us	medio burrito de pollo de chipotle	1	none	off_00578226
+chipotle-us	three quarters of a chipotle chicken burrito	1	none	off_3393977744423733154062300
+first-watch-us	first watch avocado toast	2	warm	cmsah325302996xciox9rzacf
+first-watch-us	first watch chickichanga	2	warm	off_0850035371022
+first-watch-us	first watch million dollar bacon	85	golden	fs_25750174
+first-watch-us	first watch quinoa power bowl	2	warm	cmsah327r029l6xcis0xpyknv
+mcdonalds-us	a mcd's mcchicken	1	adversary	fs_7235522
+mcdonalds-us	a mcdonalds big mac	1	none	off_2940015586534
+mcdonalds-us	a mcdonalds hamburger	1	none	off_2793292469576815281
+mcdonalds-us	a mcdonalds mcchicken	1	none	off_00001917
+mcdonalds-us	a mcdonalds mcchicken with half an order of medium fries	2	adversary	off_00001917
+mcdonalds-us	a mcdonalds quarter pounder with cheese	1	none	fs_42331
+mcdonalds-us	a mcdonalds sausage mcmuffin with egg	1	none	fs_63542
+mcdonalds-us	a medium diet dr pepper from mcdonalds	2	adversary	cmvn5at6p014fkrn7uxndtoeg
+mcdonalds-us	cheese double mcdonald pounder quarter with	1	warm	fs_30240
+mcdonalds-us	egg mcdonald mcmuffin	1	warm	cmspo986q008oisls2y9kv8v4
+mcdonalds-us	fry mcdonald	1	warm	off_202277498898523310060
+mcdonalds-us	half a mcdonalds big mac	2	none	off_2940015586534
+mcdonalds-us	half a serving of mcdonald’s medium sized french fries	1	other	off_202277498898523310060
+mcdonalds-us	mcdonald's fries	5	other	off_202277498898523310060
+mcdonalds-us	mcdonalds 10 piece chicken mcnuggets	1	warm	off_73537758430876486071
+mcdonalds-us	mcdonalds 20 piece chicken mcnuggets	2	warm	off_73537758430876486071
+mcdonalds-us	mcdonalds apple pie	1	warm	off_2000000158608
+mcdonalds-us	mcdonalds bacon egg and cheese biscuit	2	warm	off_1658088498984961195
+mcdonalds-us	mcdonalds big mac	1	warm	off_2940015586534
+mcdonalds-us	mcdonalds cheeseburger	1	warm	off_2175706549873085900
+mcdonalds-us	mcdonalds double quarter pounder with cheese	1	warm	fs_30240
+mcdonalds-us	mcdonalds french fries	2	warm	off_202277498898523310060
+mcdonalds-us	mcdonalds fries	5	warm	off_2000000148096
+mcdonalds-us	mcdonalds hamburger	81	golden	off_2793292469576815281
+mcdonalds-us	mcdonalds hash brown	1	other	off_0074373005658
+mcdonalds-us	mcdonalds hotcakes	2	warm	cmsksfr2k018asdfrrux15ubl
+mcdonalds-us	mcdonalds hotcakes and sausage	1	none	fs_47072181
+mcdonalds-us	mcdonalds iced coffee	2	other	fs_103242611
+mcdonalds-us	mcdonalds mccafe latte	1	warm	off_1973435471387182277185
+mcdonalds-us	mcdonalds mccrispy	3	warm	off_0684742615113
+mcdonalds-us	mcdonalds mcdouble	4	warm	off_53244457542758458086
+mcdonalds-us	mcdonalds mcdouble no cheese	10	golden	fs_97921
+mcdonalds-us	mcdonalds mcrib	1	warm	cmsksfvcd018ysdfr214n3eyi
+mcdonalds-us	mcdonalds quarter pounder	1	other	off_5010251629818
+mcdonalds-us	mcdonalds sausage biscuit	1	warm	off_8451754998120117
+mcdonalds-us	mcdonalds sausage burrito	1	warm	off_18969754878573950841
+mcdonalds-us	mcdonalds sausage mcmuffin	1	other	off_498014340017728992
+mcdonalds-us	mcdonalds sausage mcmuffin with egg	2	warm	fs_63542
+mcdonalds-us	mcdonald’s fries	1	other	off_202277498898523310060
+mcdonalds-us	mcdonald’s oreo mcflurry regular	3	adversary	fs_10361068
+mcdonalds-us	medium fries from mcdonals	3	adversary	off_5000128820356
+mcdonalds-us	two mcdonalds hamburgers	1	none	cmv22bk1y01eh1quzqlul8pg0
+mcdonalds-us	two mcdonalds hash browns	1	none	off_483473974779044875135
+mcdonalds-us	un big mac de mcdonalds	1	none	off_2940015586534
+panda-express-us	a panda express beijing beef	1	none	off_193531745916646498666
+panda-express-us	a quarter serving of panda express fried rice	2	none	off_40338609423462881222548452
+panda-express-us	a third of a serving of panda express kung pao chicken	1	none	off_584579496652863754583
+panda-express-us	black pepper angus steak panda express	3	other	fs_107423217
+panda-express-us	half a serving of panda express angus beef	1	other	fs_107423526
+panda-express-us	half a serving of panda express chow mein	3	other	fs_51920
+panda-express-us	half a serving of panda express fried rice	1	none	off_40338609423462881222548452
+panda-express-us	half a serving of panda express honey sesame chicken breast	1	none	off_2000000150625
+panda-express-us	half a serving of panda express honey walnut shrimp	2	none	off_546167445427974035743821
+panda-express-us	half a serving of panda express orange chicken	3	none	off_554458661375747
+panda-express-us	half a serving of panda express teriyaki chicken	1	other	off_1917928479628913892337
+panda-express-us	one serving of panda express angus steak entree	7	other	fs_72690975
+panda-express-us	orden de pollo a la naranja de panda express	1	none	off_554458661375747
+panda-express-us	panda express beijing beef	7	warm	off_193531745916646498666
+panda-express-us	panda express bigger plate orange chicken	7	none	fs_107423469
+panda-express-us	panda express bigger plate orange chicken chow mein	1	none	fs_51920
+panda-express-us	panda express black pepper chicken	6	warm	off_452804241077319361
+panda-express-us	panda express broccoli beef	11	warm	off_2000000150615
+panda-express-us	panda express chow mein	18	warm	fs_51920
+panda-express-us	panda express fortune cookie	1	other	fs_72691091
+panda-express-us	panda express fried rice	1	warm	off_40338609423462881222548452
+panda-express-us	panda express honey walnut shrimp	2	warm	off_546167445427974035743821
+panda-express-us	panda express orange chicken	3	warm	off_554458661375747
+panda-express-us	panda express orange chicken plate	2	other	fs_4532802
+panda-express-us	panda express plate	1	other	off_2509809488347091
+panda-express-us	panda express string bean chicken breast	6	warm	off_2000000150635
+panda-express-us	panda express super greens	1	warm	fs_25704081
+panda-express-us	panda express teriyaki sauce	1	other	off_24141874495534884360
+popeyes-us	a popeyes classic chicken sandwich	1	none	fs_114710299
+popeyes-us	dos piezas de pollo de popeyes	1	none	fs_114710215
+popeyes-us	half a popeyes chicken sandwich	1	none	fs_114710299
+popeyes-us	popeyes 3 piece tenders	1	none	off_2203804689202364
+popeyes-us	popeyes biscuit	1	other	off_4272547084250956072
+popeyes-us	popeyes blackened chicken sandwich	2	warm	off_2086030814080905519
+popeyes-us	popeyes bonafide chicken	1	warm	off_280229244498369995861070
+popeyes-us	popeyes buttermilk biscuit	2	warm	cmskr93yz03e312uk67tuowyo
+popeyes-us	popeyes cajun fries	1	warm	off_76291820634196967100
+popeyes-us	popeyes chicken sandwich	6	warm	fs_114710299
+popeyes-us	popeyes chicken tenders	1	warm	off_23834842095166670262
+popeyes-us	popeyes classic chicken sandwich	1	warm	fs_114710299
+popeyes-us	popeyes coleslaw	2	warm	off_17185674341220224
+popeyes-us	popeyes mac and cheese	1	warm	off_8372503497851652937606
+popeyes-us	popeyes mashed potatoes	80	other	fs_74727395
+popeyes-us	popeyes mashed potatoes with cajun gravy	2	golden	off_57578846365005523
+popeyes-us	popeyes spicy chicken sandwich	1	warm	fs_114710307
+popeyes-us	popeyes two piece spicy chicken	1	none	off_280229244498369995861070
+popeyes-us	popeyes wings	1	warm	off_1222160474829598806029
+slim-chickens-us	slim chickens	1	warm	cmsl5jwmu02xd73uvsnrzqkti
+slim-chickens-us	slim chickens chicken sandwich	1	warm	off_5059977011668
+slim-chickens-us	slim chickens chicken tenders	1	warm	fs_119255551
+slim-chickens-us	slim chickens coleslaw	1	warm	off_9343079000177
+slim-chickens-us	slim chickens fries	2	warm	off_8710449916566
+slim-chickens-us	slim chickens mac and cheese	2	warm	fs_119255889
+slim-chickens-us	slim chickens texas toast	1	warm	fs_17178263
+slim-chickens-us	slim chickens wings	1	warm	fs_119255592
+taco-bell-us	a mexican pizza from taco bell	3	adversary	off_6167851048066382
+taco-bell-us	half a taco bell mexican pizza	1	none	off_6167851048066382
+taco-bell-us	taco bell baja blast freeze	5	warm	fs_104302958
+taco-bell-us	taco bell bean burrito	4	other	off_4632552064645704713431
+taco-bell-us	taco bell beefy 5 layer burrito	4	warm	off_11786429147979855512917
+taco-bell-us	taco bell burrito supreme	1	warm	off_72551258645841490134980
+taco-bell-us	taco bell cantina chicken bowl	1	none	fs_80380042
+taco-bell-us	taco bell chalupa	2	warm	fs_68994826
+taco-bell-us	taco bell chalupa supreme	6	warm	off_260842142829142163730
+taco-bell-us	taco bell cheesy gordita crunch	2	warm	off_60658674830895147473002
+taco-bell-us	taco bell cheesy gordita crunch no sauce	13	golden	off_60658674830895147473002
+taco-bell-us	taco bell crunch wrap	5	other	off_47911742573939869745
+taco-bell-us	taco bell crunchwrap supreme	3	warm	off_47911742573939869745
+taco-bell-us	taco bell crunchy taco	3	warm	off_5915602417616417858
+taco-bell-us	taco bell doritos locos tacos	1	warm	off_59775144061623959562
+taco-bell-us	taco bell fire sauce	1	warm	off_0021000070930
+taco-bell-us	taco bell mexican pizza	1	warm	off_6167851048066382
+taco-bell-us	taco bell nacho fries	1	other	off_6845000634810399548
+taco-bell-us	taco bell nachos bellgrande	88	golden	fs_124375163
+taco-bell-us	taco bell power menu bowl	2	warm	off_41011742784178466
+taco-bell-us	taco bell quesadilla	1	other	off_250454274867492802
+taco-bell-us	taco bell quesarito	1	warm	off_8198498444674976559486
+taco-bell-us	taco bell soft taco	12	warm	off_0068100906172
+taco-bell-us	taco bell soft taco supreme beef	1	other	fs_4655934
+taco-bell-us	taco tacobell	2	warm	off_0602050010840
+taco-bell-us	tacobell taco	1	other	off_0039779014413
+taco-bell-us	two taco bell crunchy tacos	1	none	off_5915602417616417858
