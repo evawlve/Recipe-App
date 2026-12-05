@@ -8,6 +8,7 @@ import { resolveCountTag, splitTrailingCountTag } from './count-tag';
 import { isDigitBrandToken, matchDigitBrandTokens } from '../mapping/digit-brands';
 import { detectBrandInQuery } from '../mapping/brand-detector';
 import { isIdentityWholePhrase } from '../mapping/normalization-rules';
+import { isSpanishLine, SPANISH_EXCLUDED_WORDS, SPANISH_MARKER_WORDS, SPANISH_STRONG_NOUNS } from '../mapping/spanish-detect';
 
 /**
  * Flavor/product words that mark "rocket" as part of a branded product name
@@ -393,6 +394,18 @@ const ES_HUNDREDS: Record<string, number> = {
   ochocientas: 800, novecientos: 900, novecientas: 900,
 };
 const SPANISH_COUNT_EXCLUDED: ReadonlySet<string> = new Set(['un', 'una', 'uno', 'siete', 'once', 'quince']);
+// s481 ES-NUMBERS: `once` (11) and `quince` (15) are excluded above because they are English words. They ARE the count when
+// BOTH hold: isSpanishLine() calls the line Spanish, and the word right after the count is a Spanish lexicon word (a STRONG
+// noun, a menu word, a marker): `once huevos`, `quince tortillas de harina`, `once piezas de pollo` (qty 1 before). The line gate
+// keeps `once upon a farm`, `quince paste`, `quince salsa`, `a quince` names; the next-word gate keeps `once upon a farm con avena`
+// (a Spanish line, but `upon` is not a Spanish word). `siete` stays excluded: it is ALSO the Siete brand, which
+// detectBrandInQuery() finds on every `siete ...` line, here and again in the mapper (queued, its own row).
+const SPANISH_COUNT_ENGLISH_TWINS: ReadonlySet<string> = new Set(['once', 'quince']);
+const SPANISH_LEXICON_NEXT: ReadonlySet<string> = new Set([...SPANISH_STRONG_NOUNS, ...SPANISH_EXCLUDED_WORDS, ...SPANISH_MARKER_WORDS]);
+/** `next` is the folded word right after the whole count (`once y media huevos`: `huevos`). */
+function englishTwinIsCount(next: string | undefined, line: string): boolean {
+  return SPANISH_LEXICON_NEXT.has(next ?? '') && isSpanishLine(line);
+}
 const SPANISH_COUNT_STOP_NEXT: ReadonlySet<string> = new Set(['de', 'del', 'y', 'o', 'con', 'sin', 'onza', 'onzas', 'litro', 'litros', 'plato', 'platos']);
 const SPANISH_COUNT_STOP_PAIRS: ReadonlySet<string> = new Set([
   'tres leches', 'tres leche', 'tres leched', 'tres leghes', 'tres estrellas', 'tres monjitas', 'tres amigos', 'tres marias',
@@ -429,7 +442,12 @@ function rewriteSpanishCountBeforeNoun(mergedTokens: string[], detectedBrand: st
   else if (f[0] === 'docena') { qty = 12; consumed = f[1] === 'de' ? 2 : 1; }
   else if (f[0] === 'un' && f[1] === 'par' && f[2] === 'de') { qty = 2; consumed = 3; }
   else if (f[0] === 'medio' || f[0] === 'media') { qty = 0.5; consumed = 1; }
-  else if (!SPANISH_COUNT_EXCLUDED.has(f[0])) { const r = readSpanishCount(mergedTokens); if (r) { qty = r.qty; consumed = r.consumed; } }
+  else if (!SPANISH_COUNT_EXCLUDED.has(f[0]) || SPANISH_COUNT_ENGLISH_TWINS.has(f[0])) {
+    const r = readSpanishCount(mergedTokens);
+    if (r && (!SPANISH_COUNT_ENGLISH_TWINS.has(f[0]) || englishTwinIsCount(f[r.consumed], mergedTokens.join(' ')))) {
+      qty = r.qty; consumed = r.consumed;
+    }
+  }
   if (qty === null || consumed >= mergedTokens.length) return;
   const next = f[consumed];
   if (!/^\p{L}/u.test(next) || SPANISH_COUNT_STOP_NEXT.has(next) || /^d['’]/.test(next)) return;
