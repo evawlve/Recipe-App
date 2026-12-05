@@ -14,6 +14,7 @@
  * this is the stricter side: `platano macho` is not offered to someone who typed `plátano macho`.
  */
 import { foldPhraseToken, phraseTokens } from './phrase-fold';
+import { MANY_BRAND_WORDS } from './phrase-suggest-common';
 
 export interface PhraseSuggestInput {
   name: string;
@@ -301,8 +302,16 @@ export function whyNotPhrase(raw: unknown, input: PhraseSuggestInput): PhraseDro
   const kind = kindOf(text, true);
   // `cookies and creme` is a flavour here, not a cookie: it opens an `X and Y` the food itself has.
   const opensAPair = (line: string): boolean => new RegExp(`(?:^| )${kind} (?:and|y) `).test(wordsOf(line.replace(/&/g, ' and ')).join(' '));
-  if (kind && opensAPair(text) && opensAPair(input.name)) return null;
-  if (kind && !src.brand.has(kind) && known.length > 0 && !known.some((k) => words.some((w) => soundsLike(w, k)))) return 'other_food';
+  const flavourPair = !!kind && opensAPair(text) && opensAPair(input.name);
+  if (!flavourPair && kind && !src.brand.has(kind) && known.length > 0 && !known.some((k) => words.some((w) => soundsLike(w, k)))) return 'other_food';
+
+  // THE SHELF (s481): flavour, kind and describing words only, so every brand's version answers to it (`teriyaki beef
+  // jerky`, `birthday cake protein bar`, `spicy nacho chips`). It needs the brand, or a word of the name that is this
+  // product's own: one no word list here knows AND that few brands use (`MANY_BRAND_WORDS`), such as `uncrustables`.
+  // Last, so every reason above keeps its phrases.
+  const brandHere = (w: string): boolean => (src.brand.has(w) && (wholeBrand || (isContent(w) && !isGeneric(w)))) || ownBrandWord(w);
+  const ownHere = (w: string): boolean => own.includes(w) && !MANY_BRAND_WORDS.has(standsFor(w, src) ?? w);
+  if (!words.some((w) => brandHere(w) || ownHere(w))) return 'too_broad';
   return null;
 }
 
