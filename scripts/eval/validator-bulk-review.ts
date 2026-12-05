@@ -22,6 +22,12 @@
  * keys (the save path appends them), so those rows go untupled (or, rarely,
  * borrow a discriminated line) — they are listed in untupled.tsv, not judged.
  *
+ * FATSECRET IDS ONLY (Diego 2026-12-03). A new event for an fs_ record stores its id
+ * but no name and no calories, so the WHERE below (grams and totalKcal NOT NULL) skips
+ * it. Those events are counted by a second SELECT (readFsIdsOnlyEvents) and printed as
+ * not judged; a row whose target has only such events is untupled as `fs_ids_only`,
+ * never as `no_event_for_target`. Nothing is looked up from FatSecret to fill the gap.
+ *
  * ORDER. Tupled rows run usedCount desc, then normalizedForm asc, so a capped
  * run covers the most-used keys first.
  *
@@ -43,6 +49,7 @@ import { collapseAdjacentDuplicateTokens } from '../../src/lib/mapping/cache-key
 import { mappingTargetId, pointerStatusOf } from './validator-triage-queue';
 import type { MappingPointer } from './validator-triage-queue';
 import type { CacheValidatorInput, CacheValidationOutcome } from '../../src/lib/mapping/cache-validator';
+import { fsIdsOnlyNotice } from '../../src/lib/ops/fatsecret-ids-only';
 
 // claude-sonnet-5 list price, claude-api price table cached 2026-11-03: $2 / $10 per MTok.
 export function usdFor(inTok: number, outTok: number): number {
@@ -126,6 +133,8 @@ export function rankSuspects<T extends { usedCount: number; normalizedForm: stri
 export interface BulkDeps {
     readMappings(): Promise<MappingPointer[]>;
     readEvents(): Promise<BulkEvent[]>;
+    /** Optional: per FoodMapping target, the fs_ events stored as ids only (no name, no calories) that readEvents skips. */
+    readFsIdsOnlyEvents?(): Promise<{ foodId: string; events: number }[]>;
     countVerdicts(): Promise<number>;
     validate(input: CacheValidatorInput, rawCacheKey: string, opts: { dryRun: boolean }): Promise<CacheValidationOutcome>;
     usage(): { promptTokens: number; completionTokens: number };
@@ -159,6 +168,10 @@ export async function runBulkReview(deps: BulkDeps, opts: BulkOpts): Promise<{ e
     const verdictRowsAtStart = await deps.countVerdicts();
     const mappings = await deps.readMappings();
     const events = await deps.readEvents();
+    const idsOnly = (await deps.readFsIdsOnlyEvents?.()) ?? [];
+    const idsOnlyTargets = new Set(idsOnly.map((x) => x.foodId));
+    const idsOnlyEvents = idsOnly.reduce((n, x) => n + x.events, 0);
+    log(fsIdsOnlyNotice(idsOnlyEvents));
     const byFood = new Map<string, BulkEvent[]>();
     for (const e of events) {
         const l = byFood.get(e.foodId);
@@ -169,7 +182,11 @@ export async function runBulkReview(deps: BulkDeps, opts: BulkOpts): Promise<{ e
     const items: Item[] = mappings.map((row) => {
         const foodId = mappingTargetId(row);
         const r = foodId == null ? ({ untupled: 'no_event_for_target' } as Untupled) : chooseBilledTuple(row, byFood.get(foodId) ?? []);
-        return 'untupled' in r ? { row, foodId, t: null, reason: r.untupled } : { row, foodId, t: r, reason: null };
+        if ('untupled' in r) {
+            const reason = r.untupled === 'no_event_for_target' && foodId != null && idsOnlyTargets.has(foodId) ? 'fs_ids_only' : r.untupled;
+            return { row, foodId, t: null, reason };
+        }
+        return { row, foodId, t: r, reason: null };
     });
     const tupled = rankSuspects(items.filter((i) => i.t).map((i) => ({ ...i, usedCount: i.row.usedCount, normalizedForm: i.row.normalizedForm })));
     const untupled = items.filter((i) => !i.t);
@@ -288,6 +305,8 @@ export async function runBulkReview(deps: BulkDeps, opts: BulkOpts): Promise<{ e
         fmRows: mappings.length,
         tupled: tupled.length,
         untupled: untupled.length,
+        fsIdsOnlyEvents: idsOnlyEvents,
+        fsIdsOnlyRows: untupled.filter((i) => i.reason === 'fs_ids_only').length,
         keyPhrase: tupled.filter((i) => i.t!.keyPhrase).length,
         byOutcome,
         llmCalls,
@@ -383,6 +402,16 @@ GROUP BY 1,2,3,4,5,6,7,8,9`);
                     servingTier: r.servingTier == null ? null : String(r.servingTier),
                     noCache: Boolean(r.noCache), lastSeen: new Date(r.lastSeen as string | Date),
                 }));
+            },
+            readFsIdsOnlyEvents: async () => {
+                // The events the WHERE above skips because an fs_ row stores no name and no calories (SELECT only).
+                const rows = await prisma.$queryRaw<Array<Record<string, unknown>>>(Prisma.sql`
+SELECT m."foodId" AS "foodId", count(*)::int AS events
+FROM "MappingEventLog" m
+WHERE left(m."foodId", 3) = 'fs_' AND coalesce(m."foodName", '') = '' AND m."totalKcal" IS NULL AND m."normalizedForm" IS NOT NULL
+  AND m."foodId" IN (SELECT COALESCE('off_'||"offBarcode", 'fdc_'||"fdcId"::text, 'fs_'||"fsId") FROM "FoodMapping")
+GROUP BY 1`);
+                return rows.map((r) => ({ foodId: String(r.foodId), events: Number(r.events) }));
             },
             countVerdicts: () => prisma.mappingValidationVerdict.count(),
             validate: (input, key, o) => cv.runCacheValidation(input, key, o),
