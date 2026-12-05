@@ -272,6 +272,7 @@ export async function POST(req: NextRequest) {
     const { rewriteExtraPortions } = await import('@/lib/nlp/extra-portion');
     const { fillRestaurantBrand } = await import('@/lib/nlp/restaurant-brand-fill');
     const { splitSpanishCon } = await import('@/lib/nlp/spanish-con-split');
+    const { splitAmountOfBoundaries } = await import('@/lib/nlp/amount-of-split');
     const { parseIngredientLine } = await import('@/lib/parse/ingredient-line');
     const { mapIngredientWithFallback } = await import('@/lib/mapping/map-ingredient-with-fallback');
     const {
@@ -467,6 +468,11 @@ export async function POST(req: NextRequest) {
         const cs = splitSpanishCon(items);
         items = capSplit(cs.items, 'spanish-con-split');
         if (cs.splits.length > 0) logger.info('nlp_parse.spanish_con_split', { count: cs.splits.length });
+        // s481 SPLIT-AMOUNT: `<food> 250 g of <food>` with no separator - the segmenter can merge the two foods or give the
+        // measure to the first one. `<measure> of` starts the next food. Right after the con split; the cache keeps its answer.
+        const ao = splitAmountOfBoundaries(lineKey, items);
+        items = capSplit(ao.items, 'amount-of-split');
+        if (ao.splits.length > 0) logger.info('nlp_parse.amount_of_split', { count: ao.splits.length, kinds: ao.splits.map(s => s.kind) });
 
         // A quantity written AFTER its food ("tuna salad, maybe a cup") folds onto that
         // item. Runs on every split, keyed by lineKey, AFTER the cache write above: the
