@@ -52,9 +52,9 @@ describe('who may ask', () => {
 
 describe('the answer', () => {
   test('the model proposes, the code decides', async () => {
-    says('raspberry lemonade fruit bar', 'fruit bar', 'raspberry lemonade', 'Lemonade Fruit Bars', 'pure organic');
+    says('raspberry lemonade fruit bar', 'fruit bar', 'raspberry lemonade', 'Pure Organic Lemonade Bars', 'pure organic');
     const { status, body, headers } = await ask(FOOD);
-    expect([status, body]).toEqual([200, { phrases: ['raspberry lemonade fruit bar', 'lemonade fruit bars'] }]);
+    expect([status, body]).toEqual([200, { phrases: ['pure organic lemonade bars'] }]);
     expect(headers.get('cache-control')).toBe('no-store');
   });
   test('none is safe: 200 with an empty list', async () => {

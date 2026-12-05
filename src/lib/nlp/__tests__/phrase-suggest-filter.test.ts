@@ -1,11 +1,13 @@
 import { filterPhrases, isPlainFood, MAX_PHRASES, whyNotPhrase, type PhraseSuggestInput } from '../phrase-suggest-filter';
+import { MANY_BRAND_WORDS } from '../phrase-suggest-common';
 import FOODS from './fixtures/phrase-suggest-foods.json';
 
 const food = (name: string, brand: string | null = null, typed: string | null = null): PhraseSuggestInput => ({ name, brand, typed });
 const inputOf = (f: (typeof FOODS)[number]): PhraseSuggestInput => food(f.name, f.brand || null, f.typed || null);
 
 /**
- * 78 foods with hand-written answers, each judged good or bad by reading. `misses` are the ones the rules get wrong TODAY,
+ * 97 foods with hand-written answers, each judged good or bad by reading. Set `live` (s481): what the live route let through
+ * for 19 Open Food Facts records, one call each on 2026-12-05; the shelf phrases of the s480 deploy-66 check are in their foods' `bad`. `misses` are the ones the rules get wrong TODAY,
  * pinned so that a rule change that moves one is seen: take it out of the list when it is fixed.
  */
 describe('the fixture of foods', () => {
@@ -22,11 +24,11 @@ describe('the fixture of foods', () => {
     expect(got).toEqual(expected);
   });
 
-  test('the size of the mistake: 7 of 156 good answers lost, 3 of 311 bad ones kept', () => {
+  test('the size of the mistake: 22 of 175 good answers lost, 7 of 339 bad ones kept', () => {
     const lost = FOODS.flatMap((f) => f.good.filter((p) => whyNotPhrase(p, inputOf(f))));
     const kept = FOODS.flatMap((f) => Object.keys(f.bad).filter((p) => !whyNotPhrase(p, inputOf(f))));
-    expect([lost.length, FOODS.flatMap((f) => f.good).length]).toEqual([7, 156]);
-    expect([kept.length, FOODS.flatMap((f) => Object.keys(f.bad)).length]).toEqual([3, 311]);
+    expect([lost.length, FOODS.flatMap((f) => f.good).length]).toEqual([22, 175]);
+    expect([kept.length, FOODS.flatMap((f) => Object.keys(f.bad)).length]).toEqual([7, 339]);
   });
 });
 
@@ -92,6 +94,32 @@ describe('another product never comes out', () => {
     expect(whyNotPhrase('cookies and creme quest', food('Cookies & Creme Protein Bar', 'Quest', 'quest cookies and cream bar'))).toBeNull();
     expect(whyNotPhrase('la croix pamplemousse', food('Sparkling Water, Pamplemousse', 'La Croix', 'la croix grapefruit'))).toBeNull();
     expect(whyNotPhrase("cap'n crunch berries", food("Cap'n Crunch\u00ae Berries", 'Captain Crunch\u00ae', 'captain crunch berries cereal'))).toBeNull();
+  });
+});
+
+/** THE SHELF (s481): a phrase every brand's version answers to logs this one for all of them. */
+describe('the shelf never comes out', () => {
+  test.each<[string, string, string, string]>([
+    ['Beef Jerky, Teriyaki', "Jack Link's", 'jack links jerky', 'teriyaki beef jerky'],
+    ['Birthday Cake Protein Bar', 'ONE', 'one bar birthday cake', 'birthday cake protein bar'],
+    ['Strawberry Banana Smoothie', 'Naked Juice', 'naked strawberry banana', 'strawberry banana smoothie'],
+    ['Spicy Nacho Tortilla Chips', 'Takis', 'takis spicy nacho', 'spicy nacho chips'],
+    ['Tortillas de Harina Integrales', 'Tía Rosa', 'tortillinas tía rosa integrales', 'harina integrales'],
+    ['Iced Brown Sugar Oatmilk Shaken Espresso', 'Starbucks', 'brown sugar shaken espresso', 'iced brown sugar oatmilk'],
+    ['Macaroni & Cheese, Spicy Jalapeno Cheddar', 'Kraft', 'kraft spicy jalapeno mac', 'spicy jalapeno macaroni and cheese'],
+  ])('%s (%s), typed "%s": not "%s"', (name, brand, typed, phrase) => {
+    expect(whyNotPhrase(phrase, food(name, brand, typed))).toBe('too_broad');
+  });
+  test('the brand, or a word of the name few brands use, keeps one', () => {
+    expect(whyNotPhrase('teriyaki jack links', food('Beef Jerky, Teriyaki', "Jack Link's", 'jack links jerky'))).toBeNull();
+    expect(whyNotPhrase('grape uncrustables', food('Uncrustables Peanut Butter & Grape Jelly Sandwich', "Smucker's", 'uncrustables grape'))).toBeNull();
+    expect(whyNotPhrase('emperador chocolate', food('Galletas Emperador Chocolate', 'Gamesa', 'galletas emperador de chocolate'))).toBeNull();
+    expect(whyNotPhrase('tacos at midnight chips', food('Tacos At Midnight Flavored Tortilla Chips', 'Doritos', 'doritos tacos at midnight'))).toBeNull();
+  });
+  test('MANY_BRAND_WORDS: ordinary words in, a product\'s own words out', () => {
+    expect(MANY_BRAND_WORDS.size).toBe(2013);
+    expect(['nacho', 'harina', 'oatmilk', 'teriyaki', 'jerky'].filter((w) => !MANY_BRAND_WORDS.has(w))).toEqual([]);
+    expect(['uncrustable', 'emperador', 'whopper', 'midnight', 'kirkland'].filter((w) => MANY_BRAND_WORDS.has(w))).toEqual([]);
   });
 });
 
