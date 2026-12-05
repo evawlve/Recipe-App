@@ -2078,6 +2078,56 @@
         "value": "1"
       },
       "verified": "2026-10-30"
+    },
+    {
+      "id": "chain-lane-wired",
+      "claim": "The chain lane's reader (src/lib/chains/reader.ts, backend #781) is WIRED into exactly one src/app file, the parse route (backend #788), behind CHAIN_LANE_ENABLED, which is OFF by default. Replaces the R1 proposal chain-reader-unwired, which read 0 before #788 merged.",
+      "ownerDoc": "mobile:plans/v1/api-contract.md#chain-lane",
+      "where": "backend",
+      "command": "grep -rl 'lib/chains/reader' src/app | wc -l",
+      "expect": {
+        "kind": "count",
+        "value": "1"
+      },
+      "note": "Guards a code shape someone has checked out (doc rule 7), not what the box serves. A second importer means a new seat for the chain answer; read it before re-dating.",
+      "verified": "2026-12-05"
+    },
+    {
+      "id": "chain-lane-default-off",
+      "claim": "The parse route runs the chain lane only when process.env.CHAIN_LANE_ENABLED is exactly 'true' (one gate; unset or any other value = off)",
+      "ownerDoc": "mobile:plans/v1/api-contract.md#chain-lane",
+      "where": "backend",
+      "command": "grep -c \"CHAIN_LANE_ENABLED === 'true'\" src/app/api/nlp/parse/route.ts",
+      "expect": {
+        "kind": "count",
+        "value": "1"
+      },
+      "verified": "2026-12-05"
+    },
+    {
+      "id": "chain-lane-env-example",
+      "claim": ".env.example ships CHAIN_LANE_ENABLED=false (the chain lane is off unless a deployment sets it)",
+      "ownerDoc": "mobile:plans/v1/api-contract.md#chain-lane",
+      "where": "backend",
+      "command": "grep -c '^CHAIN_LANE_ENABLED=false' .env.example",
+      "expect": {
+        "kind": "count",
+        "value": "1"
+      },
+      "verified": "2026-12-05"
+    },
+    {
+      "id": "chain-lane-off-on-box",
+      "claim": "The box's .env does not turn the chain lane on: no CHAIN_LANE_ENABLED=true line (flipping it is a flag flip on Diego's word; the api-contract's Chain lane section and this entry change together)",
+      "ownerDoc": "mobile:plans/v1/api-contract.md#chain-lane",
+      "where": "box",
+      "command": "grep -c '^CHAIN_LANE_ENABLED=true' /home/owner/Recipe-App/.env",
+      "expect": {
+        "kind": "count",
+        "value": "0"
+      },
+      "note": "grep -c prints 0 and exits 1 on no match; the checker reads stdout, so 0 is the passing reading. A missing .env prints nothing and FAILS (fail-closed).",
+      "verified": "2026-12-05"
     }
   ]
 }
