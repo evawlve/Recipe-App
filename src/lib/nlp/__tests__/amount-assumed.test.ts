@@ -26,10 +26,18 @@ describe('amountAssumedFor: true only when the line states no amount anywhere', 
     expect(assumed(line)).toBe(false);
   });
 
-  test.each(['siete huevos', 'once huevos', 'quince almendras', 'cuarto de pollo'])(
+  test.each(['siete huevos', 'cuarto de pollo'])(
     'stated, a Spanish amount word the parser reads as qty 1: %s',
     (line) => {
       expect(parseIngredientLine(line)?.qty).toBe(1);
+      expect(assumed(line)).toBe(false);
+    },
+  );
+
+  test.each([['once huevos', 11], ['quince almendras', 15]] as const)(
+    'stated, a Spanish count the parser reads since s481 ES-NUMBERS: %s',
+    (line, qty) => {
+      expect(parseIngredientLine(line)?.qty).toBe(qty);
       expect(assumed(line)).toBe(false);
     },
   );

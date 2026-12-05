@@ -17,7 +17,7 @@ import { normalizeUnitToken } from '@/lib/parse/unit';
  * chicken fingers`, `jersey mikes regular`): numbers, fractions, sizes, and portion or container measures.
  * Food nouns the unit table also holds (`egg`, `bar`, `breast`, `wing`, `strip`) are NOT here: `scrambled eggs`
  * and `granola bar` state no amount. The Spanish number words are listed whole because the parser reads only
- * some of them (`seis huevos` is qty 6; `siete huevos`, `once huevos`, `quince almendras` parse as qty 1).
+ * some of them (`seis huevos` is qty 6, `once huevos` qty 11 on a Spanish line; `siete huevos` and `cuarto de pollo` parse as qty 1).
  */
 const AMOUNT_WORDS = new Set([
   'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'dozen',
