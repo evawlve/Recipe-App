@@ -12,7 +12,7 @@ import { parseIngredientLine, type ParsedIngredient } from '../parse/ingredient-
 import { IDENTITY_QUALIFIERS } from '../parse/qualifiers';
 import { VOLUME_UNIT_ML, LARGE_VOLUME_UNIT_SPELLINGS, pickVolumeUnits } from '../units/volume-density';
 import { normalizeIngredientName, rewriteRegionalDishWords } from './normalization-rules';
-import { rewriteSpanishStapleNames } from './spanish-staple-names';
+import { rewriteSpanishStapleAnswer, rewriteSpanishStapleNames } from './spanish-staple-names';
 import { gatherCandidates, confidenceGate, assessConfidence, type UnifiedCandidate, type GatherOptions } from './gather-candidates';
 import { funnelReason, type FunnelStage, type FunnelSink } from './funnel';
 import {
@@ -1872,6 +1872,18 @@ async function mapIngredientWithFallbackCore(
                 normalizedName = normalizedName.replace(/\bcorn\b/gi, 'sweet corn');
             }
         }
+
+        // s481 ES-ANSWER: the Spanish whole-name table, seat 2, read on the model's ANSWER. A wrapper the parser
+        // does not strip (`un plato de`, `una orden de`) hides the member from the seats above, the model trims it
+        // and answers the Spanish member (`caldo de pollo`), and retrieval won a same-named broth. Rewritten only
+        // when the user's line holds the member's words; canonicalBase is the rerank query, so it moves with it.
+        // Runs after every rewrite above, before the zero-calorie seat 2 and the post-normalize cache read.
+        const spanishAnswer = rewriteSpanishStapleAnswer(normalizedName, trimmed);
+        if (spanishAnswer !== normalizedName) {
+            logger.info('mapping.spanish_staple_answer', { rawLine: trimmed, baseName, before: normalizedName, after: spanishAnswer });
+            normalizedName = spanishAnswer;
+        }
+        if (aiCanonicalBase) aiCanonicalBase = rewriteSpanishStapleAnswer(aiCanonicalBase, trimmed);
 
         // Step 1-WATER, seat 2: the same whole-name zero-calorie identity, read on the NORMALIZED name.
         // A line whose plain-water name only appears after the normalize step never reached seat 1:
