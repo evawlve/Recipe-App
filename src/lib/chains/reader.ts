@@ -220,6 +220,13 @@ export function otherChainIn(rest: string[], slug: string, menus: ChainMenus): s
   return null;
 }
 
+/** True when `text` spells chain `slug` (any of its spellings, as a whole-token span). The route's typed-text guard (R2). */
+export function chainSpelledIn(text: unknown, slug: string, menus: ChainMenus): boolean {
+  if (typeof text !== 'string') return false;
+  const t = normalise(text).split(' ').filter(Boolean);
+  return menus.spellings.some(s => s.slug === slug && findSpan(t, s.tokens) >= 0);
+}
+
 /** `name` is `parseIngredientLine(rawText).name` when the line parsed, else rawText. Never a brand field. */
 export function readChainLine(name: string, menus: ChainMenus): ChainDecision {
   const t = normalise(name).split(' ').filter(Boolean);
@@ -378,13 +385,16 @@ export type ChainLaneResult = {
  */
 export function chainLaneDecision(rawText: string, menus: ChainMenus): ChainLaneResult {
   const p = parseIngredientLine(rawText);
-  const qty = p?.qty ?? 1;
+  // The count the route BILLS, `qty x multiplier` (s481 SERVING-WORDS): `Half a big mac` parses as qty 1 x multiplier 0.5.
+  const qty = (p?.qty ?? 1) * (p?.multiplier ?? 1);
   const unit = p?.unit ?? '';
   const name = p?.name ?? rawText;
   const removal = itemRemovalClause(rawText)?.clause ?? bunBuildClause(rawText)?.clause ?? stripSoloRemoval(rawText)?.clause ?? '';
   const decision = readChainLine(name, menus);
   if (decision.kind !== 'hit') return { decision, qty, unit, name, removal, skip: null, fires: false, wire: null };
-  const skip = laneSkipReason(decision.item, qty, unit ? normalizeUnitToken(unit).kind : null, removal !== '');
+  // A count unit other than `serving` (a size word `large`, `slice`, `piece`) names a portion the row may not be: fall through (refute-reader-r2).
+  const nu = unit ? normalizeUnitToken(unit) : null;
+  const skip = nu?.kind === 'count' && nu.unit !== 'serving' ? 'unit-not-a-serving' : laneSkipReason(decision.item, qty, nu ? nu.kind : null, removal !== '');
   const wire = !skip && FIRING_STRATEGIES.has(decision.strategy)
     ? chainWireItem({ rawText, slug: decision.slug, item: decision.item, qty, unit, menus })
     : null;

@@ -23,7 +23,13 @@
  *   sweep-string    a rawLine the sweep itself sent in some 04:xx PDT hour of the lookback
  *                   (the flywheel's telemetry seeds are normalizedForm keys it re-sends as
  *                   lines; this reads them from MEL rather than re-deriving the sweep).
+ *
+ * After the filters, Mode O sets aside every event that resolved to a FatSecret record
+ * stored as an id only (splitFatSecretIdsOnly: no name and no calories, by Diego's
+ * 2026-12-03 ruling). Tier D and the judge cannot read a bill that is not there, so
+ * those events are COUNTED and printed as not judged, never screened as clean.
  */
+import { isFatSecretIdsOnlyRow } from '../../../src/lib/ops/fatsecret-ids-only';
 
 export interface MelEvent {
     id: string;
@@ -134,6 +140,14 @@ export function applyFilters(events: MelEvent[], f: FilterInputs): { kept: MelEv
         kept.push(ev);
     }
     return { kept, dropped };
+}
+
+/** Events Mode O can screen, and the fs_ events stored as ids only, which it counts but cannot judge. */
+export function splitFatSecretIdsOnly(events: MelEvent[]): { judgeable: MelEvent[]; idsOnly: MelEvent[] } {
+    const judgeable: MelEvent[] = [];
+    const idsOnly: MelEvent[] = [];
+    for (const ev of events) (isFatSecretIdsOnlyRow(ev) ? idsOnly : judgeable).push(ev);
+    return { judgeable, idsOnly };
 }
 
 /** One screened unit: every event of the same line resolving to the same record at the same grams. */

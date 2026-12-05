@@ -576,7 +576,7 @@ export async function POST(req: NextRequest) {
         rawLine: string; normalizedForm: string | null; cacheHit: string | null;
         cacheEscape: string | null; foodId: string | null; foodName: string | null;
         brandName: string | null; source: string | null; confidence: number | null;
-        servingTier: string | null; grams: number | null; totalKcal: number | null;
+        servingTier?: string | null; grams: number | null; totalKcal: number | null;
         latencyMs: number; noCache: boolean; segCacheHit: boolean | null;
         funnelStage: string | null; dropReason: string | null;
         userHash: string | null;
@@ -619,6 +619,55 @@ export async function POST(req: NextRequest) {
         // (grams / quantity) landed on `1 oz` instead of `1 DONUT (57 g)`.
         const qty = (parsed?.qty ?? 1) * (parsed?.multiplier ?? 1);
         const unit = parsed?.unit ?? '';
+
+        // s481 CHAIN-READER R2: the chain lane. OFF unless CHAIN_LANE_ENABLED is exactly 'true' (Vercel never sets it), and
+        // with it off this block reads one env var and nothing else. A typed chain dish (`mcdonalds big mac`) is answered
+        // from the chain's own published row and never reaches the mapper, the resolver, subtraction or any cache; anything
+        // the reader does not fire on falls through to the pipeline below unchanged. Not when the solo fast path stripped a
+        // removal clause: the head alone would fire and drop the clause (`mcdonalds big mac without pickles`). On free text
+        // the chain must be spelled in what the user sent, so a segmenter rewrite cannot make it fire. Owner: src/lib/chains/reader.ts.
+        if (process.env.CHAIN_LANE_ENABLED === 'true' && soloRemovedClause == null) {
+          const laneStart = Date.now();
+          const { chainLaneDecision, chainSpelledIn, loadChainMenus } = await import('@/lib/chains/reader');
+          const menus = loadChainMenus();
+          const lane = chainLaneDecision(rawText, menus);
+          const typed = Array.isArray(inputItems) || (lane.decision.kind === 'hit' && chainSpelledIn(text, lane.decision.slug, menus));
+          if (lane.wire && typed) {
+            const chainItem = lane.wire;
+            if (telemetryEnabled) {
+              // No servingTier (no serving cascade ran) and no normalizedForm (the mapper never keyed the line), so the
+              // nightly sweep's key queries, which all read `normalizedForm IS NOT NULL`, never count a chain line.
+              eventRows.push({
+                rawLine: rawText,
+                normalizedForm: null,
+                cacheHit: 'chain',
+                cacheEscape: null,
+                foodId: chainItem.foodId,
+                foodName: chainItem.foodName,
+                brandName: chainItem.brandName,
+                source: chainItem.source,
+                confidence: chainItem.matchConfidence,
+                grams: chainItem.grams,
+                totalKcal: chainItem.nutrition.calories,
+                latencyMs: Date.now() - laneStart,
+                noCache,
+                segCacheHit,
+                funnelStage: 'chain_hit',
+                dropReason: null,
+                userHash: melUserHash,
+              });
+            }
+            const chainAmountAssumed = amountAssumedFor(rawText, parsed);
+            return {
+              ...chainItem,
+              mealType,
+              ...(chainAmountAssumed ? { amountAssumed: true as const } : {}),
+              funnelStage: 'chain_hit' as const,
+              dropReason: undefined,
+              ...(debugEcho ? { cacheHit: 'chain' } : {}),
+            };
+          }
+        }
 
         const telemetry: import('@/lib/mapping/map-ingredient-with-fallback').MappingTelemetry = {};
         const mapStart = Date.now();
