@@ -5,10 +5,13 @@
  */
 import type { ChainAdapter } from '../lib/adapter';
 import applebees from './applebees-us';
+import arbys from './arbys-us';
 import chickFilA from './chick-fil-a-us';
 import chilis from './chilis-us';
 import chipotle from './chipotle-us';
+import elPolloLoco from './el-pollo-loco-us';
 import firstWatch from './first-watch-us';
+import ihop from './ihop-us';
 import pandaExpress from './panda-express-us';
 import popeyes from './popeyes-us';
 import slimChickens from './slim-chickens-us';
@@ -17,10 +20,13 @@ import tacoJohns from './taco-johns-us';
 
 export const ADAPTERS: Record<string, ChainAdapter> = {
   [applebees.chain]: applebees,
+  [arbys.chain]: arbys,
   [chickFilA.chain]: chickFilA,
   [chilis.chain]: chilis,
   [chipotle.chain]: chipotle,
+  [elPolloLoco.chain]: elPolloLoco,
   [firstWatch.chain]: firstWatch,
+  [ihop.chain]: ihop,
   [pandaExpress.chain]: pandaExpress,
   [popeyes.chain]: popeyes,
   [slimChickens.chain]: slimChickens,
