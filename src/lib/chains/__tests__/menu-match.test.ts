@@ -3,7 +3,7 @@ import * as os from 'os';
 import * as path from 'path';
 import {
   buildChainMenus, loadChainMenus, clearChainMenusCache, readChainLine, chainLaneDecision, chainWireItem,
-  laneSkipReason, chainFoodId, parseChainFoodId, unitGrams,
+  laneSkipReason, chainFoodId, parseChainFoodId, unitGrams, chainSpelledIn,
 } from '../reader';
 import type { ChainItem, ChainSnapshot, Panel } from '../snapshot';
 
@@ -204,5 +204,20 @@ describe('the real menus at this commit', () => {
   it('carries the chain\'s own grams when it publishes them, and a placeholder when not', () => {
     expect(unitGrams(menus.bySlug.get('mcdonalds-us')!.items.find(i => i.key === '200463')!)).toEqual({ grams: 216.6, estimated: false });
     expect(chainLaneDecision('popeyes biscuit', menus).wire!.portionEstimated).toBe(true);
+  });
+  it('bills qty x multiplier, as the route does (Half a = qty 1 x 0.5)', () => {
+    const w = chainLaneDecision('Half a mcdonalds big mac', menus).wire!;
+    expect([w.quantity, w.nutrition.calories]).toEqual([0.5, 290]);
+  });
+  it('a count unit other than serving falls through: a typed size word or a slice is not the row', () => {
+    for (const l of ['large popeyes cajun fries', '2 slices mcdonalds big mac', 'small chipotle chips']) expect([l, chainLaneDecision(l, menus).skip]).toEqual([l, 'unit-not-a-serving']);
+    expect(chainLaneDecision('1 serving of mcdonalds big mac', menus).wire!.nutrition.calories).toBe(580);
+  });
+  it('chainSpelledIn finds a chain spelling as whole tokens only', () => {
+    expect(chainSpelledIn('Two McDonalds big macs and a coke', 'mcdonalds-us', menus)).toBe(true);
+    expect(chainSpelledIn('a chick-fil-a sandwich', 'chick-fil-a-us', menus)).toBe(true);
+    expect(chainSpelledIn('a big mac and fries', 'mcdonalds-us', menus)).toBe(false);
+    expect(chainSpelledIn('mcdonaldsland cookies', 'mcdonalds-us', menus)).toBe(false);
+    expect(chainSpelledIn(undefined, 'mcdonalds-us', menus)).toBe(false);
   });
 });
