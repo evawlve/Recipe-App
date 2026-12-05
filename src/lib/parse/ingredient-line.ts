@@ -402,9 +402,25 @@ const SPANISH_COUNT_EXCLUDED: ReadonlySet<string> = new Set(['un', 'una', 'uno',
 // detectBrandInQuery() finds on every `siete ...` line, here and again in the mapper (queued, its own row).
 const SPANISH_COUNT_ENGLISH_TWINS: ReadonlySet<string> = new Set(['once', 'quince']);
 const SPANISH_LEXICON_NEXT: ReadonlySet<string> = new Set([...SPANISH_STRONG_NOUNS, ...SPANISH_EXCLUDED_WORDS, ...SPANISH_MARKER_WORDS]);
+// s481 ES-PLURALS: after 11 or 15 the noun is PLURAL, and the lexicon above is mostly singular, so `once naranjas`, `quince pepinos`,
+// `once pechugas de pollo`, `once galletitas` and `once huevos.` still read qty 1. A trailing `.`/`!`/`?` is dropped, and a word
+// outside the lexicon still counts when it is a Spanish-only noun: itself, its diminutive (`galletitas` -> `galletas`) or its
+// `-s` singular (`naranjas` -> `naranja`) is a STRONG noun or in SPANISH_COUNT_NOUNS. The line gate then counts THAT word as a
+// STRONG noun (isSpanishLine(line, word)), so `once naranjas` is a Spanish line and `once naranjas and coffee` is not.
+// Menu words are never folded (`once tacos`, `once tamales`, `quince tostadas` stay qty 1), nor English-shared ones (`once mangos`).
+// SPANISH_COUNT_NOUNS are Spanish-only foods the detector does not list; here they only license the count. Moving them into
+// SPANISH_STRONG_NOUNS would change the mapper's Spanish routing of every line that holds them: a spanish-detect row, not this one.
+const SPANISH_COUNT_NOUNS: readonly string[] = ['alitas', 'mandarinas', 'pasas', 'aceitunas', 'nopales', 'totopos', 'claras'];
+const SPANISH_ONLY_NOUNS: ReadonlySet<string> = new Set([...SPANISH_STRONG_NOUNS, ...SPANISH_COUNT_NOUNS]);
+function isSpanishOnlyNoun(w: string): boolean {
+  const dim = w.replace(/it([oa]s?)$/u, '$1');
+  return [w, dim].some((x) => SPANISH_ONLY_NOUNS.has(x) || (x.endsWith('s') && SPANISH_ONLY_NOUNS.has(x.slice(0, -1))));
+}
 /** `next` is the folded word right after the whole count (`once y media huevos`: `huevos`). */
 function englishTwinIsCount(next: string | undefined, line: string): boolean {
-  return SPANISH_LEXICON_NEXT.has(next ?? '') && isSpanishLine(line);
+  const w = (next ?? '').replace(/[.!?]+$/u, '');
+  if (SPANISH_LEXICON_NEXT.has(w)) return isSpanishLine(line);
+  return isSpanishOnlyNoun(w) && isSpanishLine(line, w);
 }
 const SPANISH_COUNT_STOP_NEXT: ReadonlySet<string> = new Set(['de', 'del', 'y', 'o', 'con', 'sin', 'onza', 'onzas', 'litro', 'litros', 'plato', 'platos']);
 const SPANISH_COUNT_STOP_PAIRS: ReadonlySet<string> = new Set([

@@ -102,11 +102,15 @@ function tokens(line: string): string[] {
   return s.split(/\s+/).filter(Boolean);
 }
 
-export function isSpanishLine(line: string): boolean {
+/**
+ * `alsoStrong` (folded lowercase, one word): counted as a STRONG noun for this call only. The parser passes the plural
+ * Spanish-only noun after `once`/`quince` (s481 ES-PLURALS: `once naranjas`). Absent (every mapper caller), the rule is unchanged.
+ */
+export function isSpanishLine(line: string, alsoStrong?: string): boolean {
   if (!line) return false;
   const t = tokens(line).filter((x) => !EXCLUDED.has(x));
   const markers = new Set(t.filter((x) => MARKERS.has(x)));
-  const strong = new Set(t.filter((x) => STRONG.has(x)));
+  const strong = new Set(t.filter((x) => STRONG.has(x) || (alsoStrong !== undefined && x === alsoStrong)));
   const hasShared = t.some((x) => SHARED.has(x));
   const strongMarker = Array.from(markers).some((m) => !WEAK.has(m));
   if (markers.size > 0 && strong.size > 0) return true;
