@@ -28,6 +28,7 @@ import { isNoSaveTester } from '@/lib/nlp/nosave-testers';
 import { isPourOntoSecondFood, restoreLeadingPour } from '@/lib/parse/loose-measures';
 import { maskKeptDishNames } from '@/lib/nlp/kept-dish-names';
 import { cookingStateFor } from '@/lib/nlp/cooking-state';
+import { amountAssumedFor } from '@/lib/nlp/amount-assumed';
 import { displayFdcName } from '@/lib/search/display-fdc-name';
 // Pure (no imports), so static is free. The per-request input bounds and their 413 copy.
 import {
@@ -612,7 +613,11 @@ export async function POST(req: NextRequest) {
         const normalizedForm = item.normalizedForm;
 
         const parsed = parseIngredientLine(rawText);
-        const qty = parsed?.qty ?? 1;
+        // s481 SERVING-WORDS: the count the line BILLS, `qty x multiplier`, the same product every serving
+        // builder bills from. `Half a donut` parses as qty 1 x multiplier 0.5 (`half a donut` as qty 0.5), and
+        // sending `qty` alone told the app 1 while `grams` was half of one, so its per-unit weight
+        // (grams / quantity) landed on `1 oz` instead of `1 DONUT (57 g)`.
+        const qty = (parsed?.qty ?? 1) * (parsed?.multiplier ?? 1);
         const unit = parsed?.unit ?? '';
 
         const telemetry: import('@/lib/mapping/map-ingredient-with-fallback').MappingTelemetry = {};
@@ -841,6 +846,8 @@ export async function POST(req: NextRequest) {
           rawText, foodName: mapped.foodName, source: standardSource,
           kcal100: nutritionPer100g.kcal100, brandName: mapped.brandName ?? null,
         });
+        // s481 SERVING-WORDS: whether the line stated any amount. Wire only: nothing here bills.
+        const amountAssumed = amountAssumedFor(rawText, parsed);
 
         return {
           rawText,
@@ -902,6 +909,9 @@ export async function POST(req: NextRequest) {
           // and the plan that named the field, 2026-08-17_ultracode-execution-plan-2.md Lane D.
           ...(portionProvenance ? { portionProvenance } : {}),
           ...(cookingState ? { cookingState } : {}),
+          // OMITTED when the line stated an amount (the portionProvenance convention above), so an
+          // app build that predates it reads every row exactly as before. Owner: amount-assumed.ts.
+          ...(amountAssumed ? { amountAssumed: true as const } : {}),
           // Funnel taxonomy (sprint F1) — diagnostic class IDs, additive. Lets
           // offline warm batches (scripts/eval/warm-cache.ts) read each seed's
           // funnel outcome straight off the response instead of re-deriving it
