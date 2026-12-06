@@ -1,0 +1,2854 @@
+{
+  "chain": "cava-us",
+  "chainName": "CAVA",
+  "components": [
+    {
+      "key": "cava-arugula",
+      "name": "Arugula",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": 0,
+            "fatG": 0.5,
+            "fiberG": 1,
+            "kcal": 20,
+            "proteinG": 2,
+            "satFatG": 0,
+            "sodiumMg": 25,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "arugula"
+      ]
+    },
+    {
+      "key": "cava-avocado",
+      "name": "Avocado",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 6,
+            "cholesterolMg": 0,
+            "fatG": 10,
+            "fiberG": 4,
+            "kcal": 110,
+            "proteinG": 1,
+            "satFatG": 1.5,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "avocado"
+      ]
+    },
+    {
+      "key": "cava-baby-spinach",
+      "name": "Baby Spinach",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 2,
+            "kcal": 20,
+            "proteinG": 3,
+            "satFatG": 0,
+            "sodiumMg": 70,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "baby spinach"
+      ]
+    },
+    {
+      "key": "cava-balsamic-date-vinaigrette",
+      "name": "Balsamic Date Vinaigrette",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 7,
+            "cholesterolMg": 0,
+            "fatG": 4,
+            "fiberG": 1,
+            "kcal": 60,
+            "proteinG": 0,
+            "satFatG": 0.5,
+            "sodiumMg": 250,
+            "sugarG": 5,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "balsamic date vinaigrette"
+      ]
+    },
+    {
+      "key": "cava-black-lentils",
+      "name": "Black Lentils",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 37,
+            "cholesterolMg": 0,
+            "fatG": 7,
+            "fiberG": 15,
+            "kcal": 270,
+            "proteinG": 18,
+            "satFatG": 1,
+            "sodiumMg": 520,
+            "sugarG": 3,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "kids",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 18,
+            "cholesterolMg": 0,
+            "fatG": 3.5,
+            "fiberG": 7,
+            "kcal": 130,
+            "proteinG": 9,
+            "satFatG": 0,
+            "sodiumMg": 260,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "black lentils"
+      ]
+    },
+    {
+      "key": "cava-braised-lamb",
+      "name": "Braised Lamb",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": 65,
+            "fatG": 12,
+            "fiberG": 1,
+            "kcal": 210,
+            "proteinG": 24,
+            "satFatG": 6,
+            "sodiumMg": 450,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "kids",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 30,
+            "fatG": 6,
+            "fiberG": 0,
+            "kcal": 110,
+            "proteinG": 12,
+            "satFatG": 3,
+            "sodiumMg": 230,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "braised lamb"
+      ]
+    },
+    {
+      "key": "cava-brown-rice",
+      "name": "Brown Rice",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 48,
+            "cholesterolMg": 0,
+            "fatG": 10,
+            "fiberG": 5,
+            "kcal": 310,
+            "proteinG": 7,
+            "satFatG": 2,
+            "sodiumMg": 770,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "kids",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 24,
+            "cholesterolMg": 0,
+            "fatG": 5,
+            "fiberG": 2,
+            "kcal": 150,
+            "proteinG": 3,
+            "satFatG": 1,
+            "sodiumMg": 390,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "brown rice"
+      ]
+    },
+    {
+      "key": "cava-crazy-feta",
+      "name": "Crazy Feta",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 15,
+            "fatG": 6,
+            "fiberG": 0,
+            "kcal": 70,
+            "proteinG": 4,
+            "satFatG": 3,
+            "sodiumMg": 230,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "crazy feta"
+      ]
+    },
+    {
+      "key": "cava-crumbled-feta",
+      "name": "Crumbled Feta",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": 10,
+            "fatG": 2.5,
+            "fiberG": 0,
+            "kcal": 35,
+            "proteinG": 3,
+            "satFatG": 1.5,
+            "sodiumMg": 125,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "crumbled feta"
+      ]
+    },
+    {
+      "key": "cava-falafel",
+      "name": "Falafel",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 24,
+            "cholesterolMg": 0,
+            "fatG": 26,
+            "fiberG": 5,
+            "kcal": 350,
+            "proteinG": 6,
+            "satFatG": 2,
+            "sodiumMg": 810,
+            "sugarG": 3,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "kids",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 12,
+            "cholesterolMg": 0,
+            "fatG": 13,
+            "fiberG": 2,
+            "kcal": 170,
+            "proteinG": 3,
+            "satFatG": 1,
+            "sodiumMg": 400,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "falafel"
+      ]
+    },
+    {
+      "key": "cava-fiery-broccoli",
+      "name": "Fiery Broccoli",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": 0,
+            "fatG": 2.5,
+            "fiberG": 1,
+            "kcal": 35,
+            "proteinG": 1,
+            "satFatG": 0,
+            "sodiumMg": 170,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "fiery broccoli"
+      ]
+    },
+    {
+      "key": "cava-fire-roasted-corn",
+      "name": "Fire-Roasted Corn",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 5,
+            "cholesterolMg": 0,
+            "fatG": 2.5,
+            "fiberG": 1,
+            "kcal": 45,
+            "proteinG": 1,
+            "satFatG": 0,
+            "sodiumMg": 105,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "fire-roasted corn"
+      ]
+    },
+    {
+      "key": "cava-garlic-dressing",
+      "name": "Garlic Dressing",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": 0,
+            "fatG": 20,
+            "fiberG": 0,
+            "kcal": 180,
+            "proteinG": 0,
+            "satFatG": 1.5,
+            "sodiumMg": 90,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "garlic dressing"
+      ]
+    },
+    {
+      "key": "cava-glazed-salmon",
+      "name": "Glazed Salmon",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 5,
+            "cholesterolMg": 90,
+            "fatG": 23,
+            "fiberG": 0,
+            "kcal": 320,
+            "proteinG": 23,
+            "satFatG": 3.5,
+            "sodiumMg": 630,
+            "sugarG": 5,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "glazed salmon"
+      ]
+    },
+    {
+      "key": "cava-greek-goddess",
+      "name": "Greek Goddess",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": 5,
+            "fatG": 3,
+            "fiberG": 0,
+            "kcal": 35,
+            "proteinG": 2,
+            "satFatG": 1.5,
+            "sodiumMg": 115,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "greek goddess"
+      ]
+    },
+    {
+      "key": "cava-greek-vinaigrette",
+      "name": "Greek Vinaigrette",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 0,
+            "fatG": 14,
+            "fiberG": 0,
+            "kcal": 130,
+            "proteinG": 0,
+            "satFatG": 2,
+            "sodiumMg": 230,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "greek vinaigrette"
+      ]
+    },
+    {
+      "key": "cava-grilled-chicken",
+      "name": "Grilled Chicken",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": 150,
+            "fatG": 13,
+            "fiberG": 1,
+            "kcal": 250,
+            "proteinG": 28,
+            "satFatG": 3,
+            "sodiumMg": 670,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "kids",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 75,
+            "fatG": 7,
+            "fiberG": 1,
+            "kcal": 120,
+            "proteinG": 14,
+            "satFatG": 1.5,
+            "sodiumMg": 330,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "grilled chicken"
+      ]
+    },
+    {
+      "key": "cava-grilled-steak",
+      "name": "Grilled Steak",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 85,
+            "fatG": 9,
+            "fiberG": 0,
+            "kcal": 170,
+            "proteinG": 23,
+            "satFatG": 3,
+            "sodiumMg": 280,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "kids",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": 40,
+            "fatG": 4.5,
+            "fiberG": 0,
+            "kcal": 90,
+            "proteinG": 11,
+            "satFatG": 1.5,
+            "sodiumMg": 140,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "grilled steak"
+      ]
+    },
+    {
+      "key": "cava-harissa",
+      "name": "Harissa",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 5,
+            "cholesterolMg": 0,
+            "fatG": 6,
+            "fiberG": 1,
+            "kcal": 70,
+            "proteinG": 1,
+            "satFatG": 1,
+            "sodiumMg": 250,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "harissa"
+      ]
+    },
+    {
+      "key": "cava-harissa-honey-chicken",
+      "name": "Harissa Honey Chicken",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 7,
+            "cholesterolMg": 135,
+            "fatG": 14,
+            "fiberG": 2,
+            "kcal": 260,
+            "proteinG": 26,
+            "satFatG": 3,
+            "sodiumMg": 670,
+            "sugarG": 3,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "kids",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 4,
+            "cholesterolMg": 65,
+            "fatG": 7,
+            "fiberG": 1,
+            "kcal": 130,
+            "proteinG": 13,
+            "satFatG": 1.5,
+            "sodiumMg": 340,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "harissa honey chicken"
+      ]
+    },
+    {
+      "key": "cava-hot-harissa-vinaigrette",
+      "name": "Hot Harissa Vinaigrette",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 0,
+            "fatG": 7,
+            "fiberG": 0,
+            "kcal": 70,
+            "proteinG": 0,
+            "satFatG": 1,
+            "sodiumMg": 270,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "hot harissa vinaigrette"
+      ]
+    },
+    {
+      "key": "cava-hummus",
+      "name": "Hummus",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 4,
+            "cholesterolMg": 0,
+            "fatG": 2.5,
+            "fiberG": 2,
+            "kcal": 50,
+            "proteinG": 2,
+            "satFatG": 0,
+            "sodiumMg": 90,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "hummus"
+      ]
+    },
+    {
+      "key": "cava-kalamata-olives",
+      "name": "Kalamata Olives",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": 0,
+            "fatG": 3,
+            "fiberG": 2,
+            "kcal": 35,
+            "proteinG": 0,
+            "satFatG": 0.5,
+            "sodiumMg": 360,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "kalamata olives"
+      ]
+    },
+    {
+      "key": "cava-kids-pita-chips",
+      "name": "Kids Pita Chips",
+      "portions": [
+        {
+          "grams": null,
+          "label": "kids",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 20,
+            "cholesterolMg": 0,
+            "fatG": 4,
+            "fiberG": 2,
+            "kcal": 140,
+            "proteinG": 5,
+            "satFatG": 0.5,
+            "sodiumMg": 310,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "kids pita chips"
+      ]
+    },
+    {
+      "key": "cava-lemon-herb-tahini",
+      "name": "Lemon Herb Tahini",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 4,
+            "cholesterolMg": 0,
+            "fatG": 6,
+            "fiberG": 2,
+            "kcal": 70,
+            "proteinG": 2,
+            "satFatG": 1,
+            "sodiumMg": 140,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "lemon herb tahini"
+      ]
+    },
+    {
+      "key": "cava-persian-cucumber",
+      "name": "Persian Cucumber",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 0,
+            "fatG": 1,
+            "fiberG": 0,
+            "kcal": 15,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 110,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "persian cucumber"
+      ]
+    },
+    {
+      "key": "cava-pickled-onions",
+      "name": "Pickled Onions",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 5,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 20,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 4,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "pickled onions"
+      ]
+    },
+    {
+      "key": "cava-power-greens",
+      "name": "Power Greens",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 4,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 2,
+            "kcal": 30,
+            "proteinG": 2,
+            "satFatG": 0,
+            "sodiumMg": 35,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "power greens"
+      ]
+    },
+    {
+      "key": "cava-red-pepper-hummus",
+      "name": "Red Pepper Hummus",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 5,
+            "cholesterolMg": 0,
+            "fatG": 1.5,
+            "fiberG": 2,
+            "kcal": 40,
+            "proteinG": 2,
+            "satFatG": 0,
+            "sodiumMg": 105,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "red pepper hummus"
+      ]
+    },
+    {
+      "key": "cava-roasted-eggplant",
+      "name": "Roasted Eggplant",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": 0,
+            "fatG": 5,
+            "fiberG": 1,
+            "kcal": 50,
+            "proteinG": 0,
+            "satFatG": 0.5,
+            "sodiumMg": 160,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "roasted eggplant"
+      ]
+    },
+    {
+      "key": "cava-roasted-vegetables",
+      "name": "Roasted Vegetables",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 14,
+            "cholesterolMg": 0,
+            "fatG": 4.5,
+            "fiberG": 5,
+            "kcal": 100,
+            "proteinG": 3,
+            "satFatG": 0.5,
+            "sodiumMg": 600,
+            "sugarG": 5,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "kids",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 7,
+            "cholesterolMg": 0,
+            "fatG": 2,
+            "fiberG": 3,
+            "kcal": 50,
+            "proteinG": 2,
+            "satFatG": 0,
+            "sodiumMg": 300,
+            "sugarG": 3,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "roasted vegetables"
+      ]
+    },
+    {
+      "key": "cava-romaine",
+      "name": "Romaine",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 4,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 3,
+            "kcal": 20,
+            "proteinG": 1,
+            "satFatG": 0,
+            "sodiumMg": 10,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "romaine"
+      ]
+    },
+    {
+      "key": "cava-saffron-basmati-rice",
+      "name": "Saffron Basmati Rice",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 54,
+            "cholesterolMg": 0,
+            "fatG": 7,
+            "fiberG": 2,
+            "kcal": 290,
+            "proteinG": 5,
+            "satFatG": 1,
+            "sodiumMg": 770,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "kids",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 27,
+            "cholesterolMg": 0,
+            "fatG": 3.5,
+            "fiberG": 1,
+            "kcal": 150,
+            "proteinG": 3,
+            "satFatG": 0.5,
+            "sodiumMg": 390,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "saffron basmati rice"
+      ]
+    },
+    {
+      "key": "cava-salt-brined-pickles",
+      "name": "Salt-Brined Pickles",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 5,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 180,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "salt-brined pickles"
+      ]
+    },
+    {
+      "key": "cava-shredded-romaine",
+      "name": "Shredded Romaine",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 5,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "shredded romaine"
+      ]
+    },
+    {
+      "key": "cava-skhug",
+      "name": "Skhug",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 0,
+            "fatG": 9,
+            "fiberG": 0,
+            "kcal": 80,
+            "proteinG": 0,
+            "satFatG": 1,
+            "sodiumMg": 150,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "skhug"
+      ]
+    },
+    {
+      "key": "cava-spicy-lamb-meatballs",
+      "name": "Spicy Lamb Meatballs",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": 90,
+            "fatG": 21,
+            "fiberG": 1,
+            "kcal": 300,
+            "proteinG": 24,
+            "satFatG": 8,
+            "sodiumMg": 680,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "kids",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": 45,
+            "fatG": 11,
+            "fiberG": 0,
+            "kcal": 150,
+            "proteinG": 12,
+            "satFatG": 4,
+            "sodiumMg": 340,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "spicy lamb meatballs"
+      ]
+    },
+    {
+      "key": "cava-sumac-cabbage-slaw",
+      "name": "Sumac Cabbage Slaw",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": 0,
+            "fatG": 1.5,
+            "fiberG": 1,
+            "kcal": 30,
+            "proteinG": 1,
+            "satFatG": 0,
+            "sodiumMg": 170,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "sumac cabbage slaw"
+      ]
+    },
+    {
+      "key": "cava-super-greens",
+      "name": "Super Greens",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 6,
+            "cholesterolMg": 0,
+            "fatG": 0.5,
+            "fiberG": 4,
+            "kcal": 35,
+            "proteinG": 3,
+            "satFatG": 0,
+            "sodiumMg": 35,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "super greens"
+      ]
+    },
+    {
+      "key": "cava-tomato-cucumber",
+      "name": "Tomato + Cucumber",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 5,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "tomato + cucumber"
+      ]
+    },
+    {
+      "key": "cava-tomato-onion",
+      "name": "Tomato + Onion",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": 0,
+            "fatG": 1.5,
+            "fiberG": 0,
+            "kcal": 20,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 125,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "tomato + onion"
+      ]
+    },
+    {
+      "key": "cava-tzatziki",
+      "name": "Tzatziki",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 10,
+            "fatG": 2.5,
+            "fiberG": 0,
+            "kcal": 30,
+            "proteinG": 2,
+            "satFatG": 1.5,
+            "sodiumMg": 60,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "tzatziki"
+      ]
+    },
+    {
+      "key": "cava-yogurt-dill",
+      "name": "Yogurt Dill",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 5,
+            "fatG": 2,
+            "fiberG": 0,
+            "kcal": 30,
+            "proteinG": 2,
+            "satFatG": 1,
+            "sodiumMg": 190,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "yogurt dill"
+      ]
+    }
+  ],
+  "country": "US",
+  "items": [
+    {
+      "aliases": [],
+      "key": "cava-1-milk",
+      "name": "1% Milk",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 12,
+        "cholesterolMg": 15,
+        "fatG": 2.5,
+        "fiberG": 0,
+        "kcal": 110,
+        "proteinG": 8,
+        "satFatG": 1.5,
+        "sodiumMg": 125,
+        "sugarG": 12,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "cava-black-tea-unsweetened-kids",
+      "name": "Black Tea Unsweetened",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 10,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "menu=kids"
+    },
+    {
+      "aliases": [],
+      "key": "cava-black-tea-unsweetened-large",
+      "name": "Black Tea Unsweetened",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 20,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=large"
+    },
+    {
+      "aliases": [],
+      "key": "cava-black-tea-unsweetened-small",
+      "name": "Black Tea Unsweetened",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 15,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=small"
+    },
+    {
+      "aliases": [],
+      "key": "cava-blueberry-lavender-kids",
+      "name": "Blueberry Lavender",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 27,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 110,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 10,
+        "sugarG": 25,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "menu=kids"
+    },
+    {
+      "aliases": [],
+      "key": "cava-blueberry-lavender-large",
+      "name": "Blueberry Lavender",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 50,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 190,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 15,
+        "sugarG": 46,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=large"
+    },
+    {
+      "aliases": [],
+      "key": "cava-blueberry-lavender-small",
+      "name": "Blueberry Lavender",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 36,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 140,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 10,
+        "sugarG": 34,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=small"
+    },
+    {
+      "aliases": [],
+      "key": "cava-chicken-rice-bowl",
+      "name": "Chicken + Rice Bowl",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 44,
+        "cholesterolMg": 165,
+        "fatG": 42,
+        "fiberG": 7,
+        "kcal": 700,
+        "proteinG": 40,
+        "satFatG": 10,
+        "sodiumMg": 1810,
+        "sugarG": 8,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "cava-chocolate-milk",
+      "name": "Chocolate Milk",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 22,
+        "cholesterolMg": 10,
+        "fatG": 2.5,
+        "fiberG": 0,
+        "kcal": 150,
+        "proteinG": 8,
+        "satFatG": 1.5,
+        "sodiumMg": 200,
+        "sugarG": 21,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "cava-classic-lemonade-ca-kids",
+      "name": "Classic Lemonade (CA)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 41,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 160,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 39,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "menu=kids"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "cava-classic-lemonade-ca-large",
+      "name": "Classic Lemonade (CA)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 75,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 290,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 71,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=large"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "cava-classic-lemonade-ca-small",
+      "name": "Classic Lemonade (CA)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 55,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 210,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 52,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=small"
+    },
+    {
+      "aliases": [],
+      "key": "cava-classic-lemonade-kids",
+      "name": "Classic Lemonade",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 52,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 200,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 50,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "menu=kids"
+    },
+    {
+      "aliases": [],
+      "key": "cava-classic-lemonade-large",
+      "name": "Classic Lemonade",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 95,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 360,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 91,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=large"
+    },
+    {
+      "aliases": [],
+      "key": "cava-classic-lemonade-small",
+      "name": "Classic Lemonade",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 69,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 260,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 66,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=small"
+    },
+    {
+      "aliases": [],
+      "key": "cava-cucumber-mint-lime-kids",
+      "name": "Cucumber Mint Lime",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 33,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 130,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 31,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "menu=kids"
+    },
+    {
+      "aliases": [],
+      "key": "cava-cucumber-mint-lime-large",
+      "name": "Cucumber Mint Lime",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 61,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 1,
+        "kcal": 240,
+        "proteinG": 1,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 57,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=large"
+    },
+    {
+      "aliases": [],
+      "key": "cava-cucumber-mint-lime-small",
+      "name": "Cucumber Mint Lime",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 44,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 180,
+        "proteinG": 1,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 41,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=small"
+    },
+    {
+      "aliases": [],
+      "key": "cava-falafel-crunch-bowl",
+      "name": "Falafel Crunch Bowl",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 88,
+        "cholesterolMg": 15,
+        "fatG": 56,
+        "fiberG": 18,
+        "kcal": 860,
+        "proteinG": 24,
+        "satFatG": 9,
+        "sodiumMg": 2210,
+        "sugarG": 13,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "cava-greek-chicken-pita",
+      "name": "Greek Chicken Pita",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 64,
+        "cholesterolMg": 170,
+        "fatG": 30,
+        "fiberG": 8,
+        "kcal": 720,
+        "proteinG": 48,
+        "satFatG": 9,
+        "sodiumMg": 2230,
+        "sugarG": 6,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "cava-greek-goddess-salmon-bowl",
+      "name": "Greek Goddess Salmon Bowl",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 57,
+        "cholesterolMg": 100,
+        "fatG": 40,
+        "fiberG": 7,
+        "kcal": 700,
+        "proteinG": 34,
+        "satFatG": 7,
+        "sodiumMg": 1800,
+        "sugarG": 15,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "cava-greek-goddess-steak-salad",
+      "name": "Greek Goddess Steak Salad",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 22,
+        "cholesterolMg": 110,
+        "fatG": 29,
+        "fiberG": 4,
+        "kcal": 470,
+        "proteinG": 34,
+        "satFatG": 9,
+        "sodiumMg": 1250,
+        "sugarG": 4,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "cava-greek-salad-bowl",
+      "name": "Greek Salad Bowl",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 19,
+        "cholesterolMg": 165,
+        "fatG": 40,
+        "fiberG": 8,
+        "kcal": 580,
+        "proteinG": 37,
+        "satFatG": 10,
+        "sodiumMg": 1810,
+        "sugarG": 5,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "cava-greyston-brownie",
+      "name": "Greyston Brownie",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 17,
+        "cholesterolMg": 45,
+        "fatG": 9,
+        "fiberG": 1,
+        "kcal": 150,
+        "proteinG": 2,
+        "satFatG": 6,
+        "sodiumMg": 10,
+        "sugarG": 13,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "cava-greyston-chocolate-chip-blondie",
+      "name": "Greyston Chocolate Chip Blondie",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 22,
+        "cholesterolMg": 35,
+        "fatG": 5,
+        "fiberG": 0,
+        "kcal": 140,
+        "proteinG": 2,
+        "satFatG": 3,
+        "sodiumMg": 10,
+        "sugarG": 16,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "cava-harissa-avocado-bowl",
+      "name": "Harissa Avocado Bowl",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 62,
+        "cholesterolMg": 155,
+        "fatG": 49,
+        "fiberG": 12,
+        "kcal": 830,
+        "proteinG": 41,
+        "satFatG": 12,
+        "sodiumMg": 2010,
+        "sugarG": 12,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "cava-harissa-bbq-pita-chips",
+      "name": "Harissa BBQ Pita Chips",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 43,
+        "cholesterolMg": 0,
+        "fatG": 10,
+        "fiberG": 5,
+        "kcal": 280,
+        "proteinG": 10,
+        "satFatG": 2,
+        "sodiumMg": 850,
+        "sugarG": 3,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "cava-honest-apple-juice",
+      "name": "Honest Apple Juice",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 9,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 35,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 15,
+        "sugarG": 8,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "cava-jasmine-green-tea-kids",
+      "name": "Jasmine Green Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 10,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "menu=kids"
+    },
+    {
+      "aliases": [],
+      "key": "cava-jasmine-green-tea-large",
+      "name": "Jasmine Green Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 20,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=large"
+    },
+    {
+      "aliases": [],
+      "key": "cava-jasmine-green-tea-small",
+      "name": "Jasmine Green Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 15,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=small"
+    },
+    {
+      "aliases": [],
+      "key": "cava-maine-root-diet-soda-fountain-kids",
+      "name": "Maine Root Diet Soda (Fountain)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 30,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "menu=kids"
+    },
+    {
+      "aliases": [],
+      "key": "cava-maine-root-diet-soda-fountain-large",
+      "name": "Maine Root Diet Soda (Fountain)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 50,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=large"
+    },
+    {
+      "aliases": [],
+      "key": "cava-maine-root-diet-soda-fountain-small",
+      "name": "Maine Root Diet Soda (Fountain)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 40,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=small"
+    },
+    {
+      "aliases": [],
+      "key": "cava-maine-root-soda-bottled",
+      "name": "Maine Root Soda (Bottled)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 35,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 145,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 35,
+        "sugarG": 35,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "cava-maine-root-soda-fountain-kids",
+      "name": "Maine Root Soda (Fountain)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 35,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 145,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 35,
+        "sugarG": 35,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "menu=kids"
+    },
+    {
+      "aliases": [],
+      "key": "cava-maine-root-soda-fountain-large",
+      "name": "Maine Root Soda (Fountain)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 60,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 270,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 60,
+        "sugarG": 60,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=large"
+    },
+    {
+      "aliases": [],
+      "key": "cava-maine-root-soda-fountain-small",
+      "name": "Maine Root Soda (Fountain)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 50,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 190,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 50,
+        "sugarG": 50,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=small"
+    },
+    {
+      "aliases": [],
+      "key": "cava-pita-chips",
+      "name": "Pita Chips",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 41,
+        "cholesterolMg": 0,
+        "fatG": 8,
+        "fiberG": 5,
+        "kcal": 280,
+        "proteinG": 10,
+        "satFatG": 1,
+        "sodiumMg": 630,
+        "sugarG": 2,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "cava-pomegranate-apple-kids",
+      "name": "Pomegranate Apple",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 34,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 1,
+        "kcal": 140,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 10,
+        "sugarG": 33,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "menu=kids"
+    },
+    {
+      "aliases": [],
+      "key": "cava-pomegranate-apple-large",
+      "name": "Pomegranate Apple",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 62,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 1,
+        "kcal": 250,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 25,
+        "sugarG": 60,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=large"
+    },
+    {
+      "aliases": [],
+      "key": "cava-pomegranate-apple-small",
+      "name": "Pomegranate Apple",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 45,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 1,
+        "kcal": 180,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 15,
+        "sugarG": 43,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=small"
+    },
+    {
+      "aliases": [],
+      "key": "cava-pomegranate-glazed-salmon-bowl",
+      "name": "Pomegranate Glazed Salmon Bowl",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 80,
+        "cholesterolMg": 105,
+        "fatG": 65,
+        "fiberG": 9,
+        "kcal": 1040,
+        "proteinG": 36,
+        "satFatG": 11,
+        "sodiumMg": 2120,
+        "sugarG": 11,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "cava-salmon-yogurt-dill-bowl",
+      "name": "Salmon + Yogurt Dill Bowl",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 49,
+        "cholesterolMg": 110,
+        "fatG": 43,
+        "fiberG": 5,
+        "kcal": 710,
+        "proteinG": 35,
+        "satFatG": 9,
+        "sodiumMg": 1870,
+        "sugarG": 10,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "cava-side-quarter-pita",
+      "name": "Side Quarter Pita",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 14,
+        "cholesterolMg": 0,
+        "fatG": 1.5,
+        "fiberG": 2,
+        "kcal": 80,
+        "proteinG": 3,
+        "satFatG": 0,
+        "sodiumMg": 180,
+        "sugarG": 1,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "cava-spicy-chicken-avocado-pita",
+      "name": "Spicy Chicken + Avocado Pita",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 80,
+        "cholesterolMg": 155,
+        "fatG": 48,
+        "fiberG": 13,
+        "kcal": 930,
+        "proteinG": 48,
+        "satFatG": 11,
+        "sodiumMg": 2290,
+        "sugarG": 13,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "cava-spicy-lamb-avocado-bowl",
+      "name": "Spicy Lamb + Avocado Bowl",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 49,
+        "cholesterolMg": 105,
+        "fatG": 52,
+        "fiberG": 17,
+        "kcal": 800,
+        "proteinG": 43,
+        "satFatG": 14,
+        "sodiumMg": 1670,
+        "sugarG": 11,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "cava-spindrift-grapefruit",
+      "name": "Spindrift Grapefruit",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 4,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 17,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 3,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "cava-spindrift-half-tea-half-lemon",
+      "name": "Spindrift Half Tea + Half Lemon",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 1,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 5,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "cava-spindrift-lemon",
+      "name": "Spindrift Lemon",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 1,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 3,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "cava-spindrift-raspberry-lime",
+      "name": "Spindrift Raspberry Lime",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 1,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 5,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 1,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "cava-steak-feta-pita",
+      "name": "Steak + Feta Pita",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 68,
+        "cholesterolMg": 105,
+        "fatG": 42,
+        "fiberG": 9,
+        "kcal": 820,
+        "proteinG": 44,
+        "satFatG": 10,
+        "sodiumMg": 1800,
+        "sugarG": 9,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "cava-steak-harissa-bowl",
+      "name": "Steak + Harissa Bowl",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 39,
+        "cholesterolMg": 105,
+        "fatG": 35,
+        "fiberG": 7,
+        "kcal": 620,
+        "proteinG": 37,
+        "satFatG": 10,
+        "sodiumMg": 1830,
+        "sugarG": 7,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "cava-sweet-tea-kids",
+      "name": "Sweet Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 28,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 110,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 10,
+        "sugarG": 28,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "menu=kids"
+    },
+    {
+      "aliases": [],
+      "key": "cava-sweet-tea-large",
+      "name": "Sweet Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 51,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 200,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 20,
+        "sugarG": 51,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=large"
+    },
+    {
+      "aliases": [],
+      "key": "cava-sweet-tea-small",
+      "name": "Sweet Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 37,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 150,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 15,
+        "sugarG": 37,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=small"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "cava-whisked-apricot-honey-dmv",
+      "name": "Whisked! Apricot Honey (DMV)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 34,
+        "cholesterolMg": 40,
+        "fatG": 9,
+        "fiberG": 1,
+        "kcal": 220,
+        "proteinG": 3,
+        "satFatG": 6,
+        "sodiumMg": 150,
+        "sugarG": 19,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "cava-whisked-salted-dark-chocolate-oat-cookie",
+      "name": "Whisked! Salted Dark Chocolate Oat Cookie",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 31,
+        "cholesterolMg": 35,
+        "fatG": 13,
+        "fiberG": 3,
+        "kcal": 240,
+        "proteinG": 4,
+        "satFatG": 7,
+        "sodiumMg": 115,
+        "sugarG": 17,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "cava-whole-pita",
+      "name": "Whole Pita",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 54,
+        "cholesterolMg": 0,
+        "fatG": 6,
+        "fiberG": 6,
+        "kcal": 320,
+        "proteinG": 13,
+        "satFatG": 1,
+        "sodiumMg": 700,
+        "sugarG": 3,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": null
+    }
+  ],
+  "route": "pdf",
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "contentHash": "bdc9e53bee2fd3f16c5e88735a871a410e28ae5bd9c09108fd0a160445d41642",
+      "fetchedAt": "2026-12-06",
+      "generatedAt": null,
+      "id": "nutrition",
+      "kind": "pdf",
+      "landingUrl": "https://cava.com/nutrition",
+      "sourceDate": null,
+      "url": "https://assets.ctfassets.net/kugm9fp9ib18/Ki4gri5pvT2rtPcjBQPjR/c78bed9be8448e2ab700f440f6faa83e/KT6_26_AN_ANGUIDE_RETAIL_T_MKTAN11724.pdf"
+    }
+  ],
+  "spotChecks": [
+    {
+      "addParts": [
+        {
+          "componentKey": "cava-crazy-feta",
+          "portionLabel": "serving",
+          "quantity": 1
+        }
+      ],
+      "id": "crazy-feta-guide",
+      "itemKey": null,
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 1,
+        "cholesterolMg": 15,
+        "fatG": 6,
+        "fiberG": 0,
+        "kcal": 70,
+        "proteinG": 4,
+        "satFatG": 3,
+        "sodiumMg": 230,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-06",
+      "removeComponentKeys": [],
+      "where": "https://assets.ctfassets.net/kugm9fp9ib18/Ki4gri5pvT2rtPcjBQPjR/c78bed9be8448e2ab700f440f6faa83e/KT6_26_AN_ANGUIDE_RETAIL_T_MKTAN11724.pdf, the row Crazy Feta®, DIPS + SPREADS, page 2, typed by hand from the prep seat's own PDFKit read of the PDF on 2026-12-06: a PARSE check, not a second source"
+    },
+    {
+      "addParts": [],
+      "id": "greek-goddess-steak-salad-guide",
+      "itemKey": "cava-greek-goddess-steak-salad",
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 22,
+        "cholesterolMg": 110,
+        "fatG": 29,
+        "fiberG": 4,
+        "kcal": 470,
+        "proteinG": 34,
+        "satFatG": 9,
+        "sodiumMg": 1250,
+        "sugarG": 4,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-06",
+      "removeComponentKeys": [],
+      "where": "https://assets.ctfassets.net/kugm9fp9ib18/Ki4gri5pvT2rtPcjBQPjR/c78bed9be8448e2ab700f440f6faa83e/KT6_26_AN_ANGUIDE_RETAIL_T_MKTAN11724.pdf, the row Greek Goddess Steak Salad, CURATED BOWLS, page 1, typed by hand from the prep seat's own PDFKit read of the PDF on 2026-12-06: a PARSE check, not a second source"
+    },
+    {
+      "addParts": [
+        {
+          "componentKey": "cava-grilled-chicken",
+          "portionLabel": "serving",
+          "quantity": 1
+        }
+      ],
+      "id": "grilled-chicken-guide",
+      "itemKey": null,
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 3,
+        "cholesterolMg": 150,
+        "fatG": 13,
+        "fiberG": 1,
+        "kcal": 250,
+        "proteinG": 28,
+        "satFatG": 3,
+        "sodiumMg": 670,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-06",
+      "removeComponentKeys": [],
+      "where": "https://assets.ctfassets.net/kugm9fp9ib18/Ki4gri5pvT2rtPcjBQPjR/c78bed9be8448e2ab700f440f6faa83e/KT6_26_AN_ANGUIDE_RETAIL_T_MKTAN11724.pdf, the row Grilled Chicken, MAINS, page 1, typed by hand from the prep seat's own PDFKit read of the PDF on 2026-12-06: a PARSE check, not a second source"
+    },
+    {
+      "addParts": [],
+      "id": "harissa-avocado-bowl-guide",
+      "itemKey": "cava-harissa-avocado-bowl",
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 62,
+        "cholesterolMg": 155,
+        "fatG": 49,
+        "fiberG": 12,
+        "kcal": 830,
+        "proteinG": 41,
+        "satFatG": 12,
+        "sodiumMg": 2010,
+        "sugarG": 12,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-06",
+      "removeComponentKeys": [],
+      "where": "https://assets.ctfassets.net/kugm9fp9ib18/Ki4gri5pvT2rtPcjBQPjR/c78bed9be8448e2ab700f440f6faa83e/KT6_26_AN_ANGUIDE_RETAIL_T_MKTAN11724.pdf, the row Harissa Avocado Bowl, CURATED BOWLS, page 1, typed by hand from the prep seat's own PDFKit read of the PDF on 2026-12-06: a PARSE check, not a second source"
+    },
+    {
+      "addParts": [
+        {
+          "componentKey": "cava-grilled-chicken",
+          "portionLabel": "kids",
+          "quantity": 1
+        }
+      ],
+      "id": "kids-chicken-guide",
+      "itemKey": null,
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 1,
+        "cholesterolMg": 75,
+        "fatG": 7,
+        "fiberG": 1,
+        "kcal": 120,
+        "proteinG": 14,
+        "satFatG": 1.5,
+        "sodiumMg": 330,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-06",
+      "removeComponentKeys": [],
+      "where": "https://assets.ctfassets.net/kugm9fp9ib18/Ki4gri5pvT2rtPcjBQPjR/c78bed9be8448e2ab700f440f6faa83e/KT6_26_AN_ANGUIDE_RETAIL_T_MKTAN11724.pdf, the row Kids Chicken, KIDS MEAL, page 1, typed by hand from the prep seat's own PDFKit read of the PDF on 2026-12-06: a PARSE check, not a second source"
+    },
+    {
+      "addParts": [],
+      "id": "maine-root-diet-soda-fountain-small-guide",
+      "itemKey": "cava-maine-root-diet-soda-fountain-small",
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 40,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-06",
+      "removeComponentKeys": [],
+      "where": "https://assets.ctfassets.net/kugm9fp9ib18/Ki4gri5pvT2rtPcjBQPjR/c78bed9be8448e2ab700f440f6faa83e/KT6_26_AN_ANGUIDE_RETAIL_T_MKTAN11724.pdf, the row Maine Root Diet Soda (Fountain) - Small (16 oz) (printed over two lines), DRINKS*, page 3, typed by hand from the prep seat's own PDFKit read of the PDF on 2026-12-06: a PARSE check, not a second source"
+    },
+    {
+      "addParts": [],
+      "id": "spicy-chicken-avocado-pita-guide",
+      "itemKey": "cava-spicy-chicken-avocado-pita",
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 80,
+        "cholesterolMg": 155,
+        "fatG": 48,
+        "fiberG": 13,
+        "kcal": 930,
+        "proteinG": 48,
+        "satFatG": 11,
+        "sodiumMg": 2290,
+        "sugarG": 13,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-06",
+      "removeComponentKeys": [],
+      "where": "https://assets.ctfassets.net/kugm9fp9ib18/Ki4gri5pvT2rtPcjBQPjR/c78bed9be8448e2ab700f440f6faa83e/KT6_26_AN_ANGUIDE_RETAIL_T_MKTAN11724.pdf, the row Spicy Chicken + Avocado, CURATED PITAS, page 1, typed by hand from the prep seat's own PDFKit read of the PDF on 2026-12-06: a PARSE check, not a second source"
+    },
+    {
+      "addParts": [],
+      "id": "whisked-salted-dark-chocolate-oat-cookie-guide",
+      "itemKey": "cava-whisked-salted-dark-chocolate-oat-cookie",
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 31,
+        "cholesterolMg": 35,
+        "fatG": 13,
+        "fiberG": 3,
+        "kcal": 240,
+        "proteinG": 4,
+        "satFatG": 7,
+        "sodiumMg": 115,
+        "sugarG": 17,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-06",
+      "removeComponentKeys": [],
+      "where": "https://assets.ctfassets.net/kugm9fp9ib18/Ki4gri5pvT2rtPcjBQPjR/c78bed9be8448e2ab700f440f6faa83e/KT6_26_AN_ANGUIDE_RETAIL_T_MKTAN11724.pdf, the row Whisked! Salted Dark Chocolate Oat Cookie (printed over two lines), SIDES, page 2, typed by hand from the prep seat's own PDFKit read of the PDF on 2026-12-06: a PARSE check, not a second source"
+    }
+  ]
+}

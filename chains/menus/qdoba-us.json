@@ -1,0 +1,3387 @@
+{
+  "chain": "qdoba-us",
+  "chainName": "QDOBA",
+  "components": [
+    {
+      "key": "qdoba-apple-sauce-natural",
+      "name": "Apple Sauce, Natural",
+      "portions": [
+        {
+          "grams": 111,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 13,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 50,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 11,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "apple sauce natural"
+      ]
+    },
+    {
+      "key": "qdoba-bacon",
+      "name": "Bacon",
+      "portions": [
+        {
+          "grams": 28,
+          "label": "1 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 35,
+            "fatG": 8,
+            "fiberG": 0,
+            "kcal": 120,
+            "proteinG": 9,
+            "satFatG": 3.5,
+            "sodiumMg": 430,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 57,
+          "label": "2 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": 70,
+            "fatG": 17,
+            "fiberG": 0,
+            "kcal": 230,
+            "proteinG": 19,
+            "satFatG": 7,
+            "sodiumMg": 860,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "bacon"
+      ]
+    },
+    {
+      "key": "qdoba-black-beans",
+      "name": "Black Beans",
+      "portions": [
+        {
+          "grams": 113,
+          "label": "4 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 24,
+            "cholesterolMg": 0,
+            "fatG": 1,
+            "fiberG": 9,
+            "kcal": 140,
+            "proteinG": 9,
+            "satFatG": 0,
+            "sodiumMg": 330,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 57,
+          "label": "2 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 12,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 70,
+            "proteinG": 5,
+            "satFatG": 0,
+            "sodiumMg": 170,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "black beans"
+      ]
+    },
+    {
+      "key": "qdoba-brisket-birria",
+      "name": "Brisket Birria",
+      "portions": [
+        {
+          "grams": 99,
+          "label": "3.5 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": 50,
+            "fatG": 7,
+            "fiberG": 0,
+            "kcal": 140,
+            "proteinG": 15,
+            "satFatG": 3,
+            "sodiumMg": 450,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "brisket birria"
+      ]
+    },
+    {
+      "key": "qdoba-chicken-tinga",
+      "name": "Chicken Tinga",
+      "portions": [
+        {
+          "grams": 99,
+          "label": "3.5 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": 75,
+            "fatG": 10,
+            "fiberG": 0,
+            "kcal": 190,
+            "proteinG": 16,
+            "satFatG": 3,
+            "sodiumMg": 480,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "chicken tinga"
+      ]
+    },
+    {
+      "key": "qdoba-chile-corn-salsa",
+      "name": "Chile Corn Salsa",
+      "portions": [
+        {
+          "grams": 28,
+          "label": "1 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 5,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 25,
+            "proteinG": 1,
+            "satFatG": 0,
+            "sodiumMg": 75,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "chile corn salsa"
+      ]
+    },
+    {
+      "key": "qdoba-chile-crema",
+      "name": "Chile Crema",
+      "portions": [
+        {
+          "grams": 28,
+          "label": "1 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 10,
+            "fatG": 14,
+            "fiberG": 0,
+            "kcal": 130,
+            "proteinG": 0,
+            "satFatG": 2,
+            "sodiumMg": 290,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "chile crema"
+      ]
+    },
+    {
+      "key": "qdoba-chopped-cilantro",
+      "name": "Chopped Cilantro",
+      "portions": [
+        {
+          "grams": 3,
+          "label": "0.12 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "chopped cilantro"
+      ]
+    },
+    {
+      "key": "qdoba-chorizo",
+      "name": "Chorizo",
+      "portions": [
+        {
+          "grams": 43,
+          "label": "1.5 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": 25,
+            "fatG": 10,
+            "fiberG": 1,
+            "kcal": 130,
+            "proteinG": 7,
+            "satFatG": 4,
+            "sodiumMg": 410,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 85,
+          "label": "3 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 5,
+            "cholesterolMg": 55,
+            "fatG": 20,
+            "fiberG": 2,
+            "kcal": 260,
+            "proteinG": 14,
+            "satFatG": 8,
+            "sodiumMg": 820,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "chorizo"
+      ]
+    },
+    {
+      "key": "qdoba-cilantro-lime-rice",
+      "name": "Cilantro Lime Rice",
+      "portions": [
+        {
+          "grams": 113,
+          "label": "4 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 38,
+            "cholesterolMg": 0,
+            "fatG": 2.5,
+            "fiberG": 0,
+            "kcal": 190,
+            "proteinG": 3,
+            "satFatG": 0.5,
+            "sodiumMg": 390,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 57,
+          "label": "2 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 19,
+            "cholesterolMg": 0,
+            "fatG": 1.5,
+            "fiberG": 0,
+            "kcal": 90,
+            "proteinG": 2,
+            "satFatG": 0,
+            "sodiumMg": 190,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "cilantro lime rice"
+      ]
+    },
+    {
+      "key": "qdoba-citrus-vinaigrette",
+      "name": "Citrus Vinaigrette",
+      "portions": [
+        {
+          "grams": 43,
+          "label": "1.5 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 7,
+            "cholesterolMg": 0,
+            "fatG": 8,
+            "fiberG": 0,
+            "kcal": 100,
+            "proteinG": 0,
+            "satFatG": 0.5,
+            "sodiumMg": 330,
+            "sugarG": 5,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "citrus vinaigrette"
+      ]
+    },
+    {
+      "key": "qdoba-cotija-cheese",
+      "name": "Cotija Cheese",
+      "portions": [
+        {
+          "grams": 7,
+          "label": "0.25 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": 5,
+            "fatG": 2,
+            "fiberG": 0,
+            "kcal": 25,
+            "proteinG": 1,
+            "satFatG": 1.5,
+            "sodiumMg": 95,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "cotija cheese"
+      ]
+    },
+    {
+      "key": "qdoba-crispy-taco-shell",
+      "name": "Crispy Taco Shell",
+      "portions": [
+        {
+          "grams": 13,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 8,
+            "cholesterolMg": 0,
+            "fatG": 2.5,
+            "fiberG": 0,
+            "kcal": 60,
+            "proteinG": 1,
+            "satFatG": 0.5,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "crispy taco shell"
+      ]
+    },
+    {
+      "key": "qdoba-crunchy-tortilla-shell",
+      "name": "Crunchy Tortilla Shell",
+      "portions": [
+        {
+          "grams": 73,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 41,
+            "cholesterolMg": 0,
+            "fatG": 22,
+            "fiberG": 0,
+            "kcal": 390,
+            "proteinG": 7,
+            "satFatG": 4.5,
+            "sodiumMg": 150,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "crunchy tortilla shell"
+      ]
+    },
+    {
+      "key": "qdoba-eggs",
+      "name": "Eggs",
+      "portions": [
+        {
+          "grams": 170,
+          "label": "6 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": 600,
+            "fatG": 16,
+            "fiberG": 0,
+            "kcal": 230,
+            "proteinG": 19,
+            "satFatG": 4.5,
+            "sodiumMg": 440,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "eggs"
+      ]
+    },
+    {
+      "key": "qdoba-fajita-veggies",
+      "name": "Fajita Veggies",
+      "portions": [
+        {
+          "grams": 57,
+          "label": "2 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": 0,
+            "fatG": 3,
+            "fiberG": 1,
+            "kcal": 40,
+            "proteinG": 1,
+            "satFatG": 0,
+            "sodiumMg": 115,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "fajita veggies"
+      ]
+    },
+    {
+      "key": "qdoba-flour-tortilla",
+      "name": "Flour Tortilla",
+      "portions": [
+        {
+          "grams": 24,
+          "label": "5.5 inch",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 12,
+            "cholesterolMg": 0,
+            "fatG": 1.5,
+            "fiberG": 0,
+            "kcal": 70,
+            "proteinG": 2,
+            "satFatG": 0.5,
+            "sodiumMg": 170,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 71,
+          "label": "10 inch",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 36,
+            "cholesterolMg": 0,
+            "fatG": 5,
+            "fiberG": 0,
+            "kcal": 210,
+            "proteinG": 6,
+            "satFatG": 2,
+            "sodiumMg": 490,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 102,
+          "label": "12.5 inch",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 52,
+            "cholesterolMg": 0,
+            "fatG": 7,
+            "fiberG": 0,
+            "kcal": 300,
+            "proteinG": 8,
+            "satFatG": 2.5,
+            "sodiumMg": 760,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "flour tortilla"
+      ]
+    },
+    {
+      "key": "qdoba-grilled-adobo-chicken",
+      "name": "Grilled Adobo Chicken",
+      "portions": [
+        {
+          "grams": 99,
+          "label": "3.5 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": 90,
+            "fatG": 12,
+            "fiberG": 0,
+            "kcal": 190,
+            "proteinG": 19,
+            "satFatG": 3.5,
+            "sodiumMg": 440,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "grilled adobo chicken"
+      ]
+    },
+    {
+      "key": "qdoba-grilled-chicken",
+      "name": "Grilled Chicken",
+      "portions": [
+        {
+          "grams": 50,
+          "label": "1.75 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 45,
+            "fatG": 6,
+            "fiberG": 0,
+            "kcal": 90,
+            "proteinG": 10,
+            "satFatG": 1.5,
+            "sodiumMg": 220,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "grilled chicken"
+      ]
+    },
+    {
+      "key": "qdoba-grilled-steak",
+      "name": "Grilled Steak",
+      "portions": [
+        {
+          "grams": 99,
+          "label": "3.5 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 5,
+            "cholesterolMg": 85,
+            "fatG": 28,
+            "fiberG": 1,
+            "kcal": 360,
+            "proteinG": 20,
+            "satFatG": 10,
+            "sodiumMg": 600,
+            "sugarG": 1,
+            "transFatG": 1
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 50,
+          "label": "1.75 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": 40,
+            "fatG": 14,
+            "fiberG": 0,
+            "kcal": 180,
+            "proteinG": 10,
+            "satFatG": 5,
+            "sodiumMg": 300,
+            "sugarG": 1,
+            "transFatG": 0.5
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "grilled steak"
+      ]
+    },
+    {
+      "key": "qdoba-ground-beef",
+      "name": "Ground Beef",
+      "portions": [
+        {
+          "grams": 99,
+          "label": "3.5 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": 40,
+            "fatG": 10,
+            "fiberG": 1,
+            "kcal": 180,
+            "proteinG": 16,
+            "satFatG": 5,
+            "sodiumMg": 630,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "ground beef"
+      ]
+    },
+    {
+      "key": "qdoba-habanero-salsa",
+      "name": "Habanero Salsa",
+      "portions": [
+        {
+          "grams": 28,
+          "label": "1 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 1,
+            "kcal": 5,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 110,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "habanero salsa"
+      ]
+    },
+    {
+      "key": "qdoba-hand-crafted-guacamole",
+      "name": "Hand Crafted Guacamole",
+      "portions": [
+        {
+          "grams": 57,
+          "label": "2 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 5,
+            "cholesterolMg": 0,
+            "fatG": 8,
+            "fiberG": 3,
+            "kcal": 80,
+            "proteinG": 1,
+            "satFatG": 1,
+            "sodiumMg": 190,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 113,
+          "label": "4 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 9,
+            "cholesterolMg": 0,
+            "fatG": 15,
+            "fiberG": 7,
+            "kcal": 170,
+            "proteinG": 2,
+            "satFatG": 2,
+            "sodiumMg": 380,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "hand crafted guacamole"
+      ]
+    },
+    {
+      "key": "qdoba-hand-smashed-guac",
+      "name": "Hand Smashed Guac",
+      "portions": [
+        {
+          "grams": 28,
+          "label": "1 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": 0,
+            "fatG": 4,
+            "fiberG": 2,
+            "kcal": 40,
+            "proteinG": 1,
+            "satFatG": 0.5,
+            "sodiumMg": 95,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "hand smashed guac"
+      ]
+    },
+    {
+      "key": "qdoba-picante-ranch-dressing",
+      "name": "Picante Ranch Dressing",
+      "portions": [
+        {
+          "grams": 43,
+          "label": "1.5 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": 10,
+            "fatG": 10,
+            "fiberG": 0,
+            "kcal": 90,
+            "proteinG": 1,
+            "satFatG": 2.5,
+            "sodiumMg": 210,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "picante ranch dressing"
+      ]
+    },
+    {
+      "key": "qdoba-pickled-jalapenos",
+      "name": "Pickled Jalapenos",
+      "portions": [
+        {
+          "grams": 28,
+          "label": "1 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 15,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 90,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "pickled jalapenos"
+      ]
+    },
+    {
+      "key": "qdoba-pickled-red-onion",
+      "name": "Pickled Red Onion",
+      "portions": [
+        {
+          "grams": 23,
+          "label": "0.8 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 10,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 75,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "pickled red onion"
+      ]
+    },
+    {
+      "key": "qdoba-pico-de-gallo",
+      "name": "Pico de Gallo",
+      "portions": [
+        {
+          "grams": 28,
+          "label": "1 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 5,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 70,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "pico de gallo"
+      ]
+    },
+    {
+      "key": "qdoba-pinto-beans",
+      "name": "Pinto Beans",
+      "portions": [
+        {
+          "grams": 113,
+          "label": "4 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 23,
+            "cholesterolMg": 0,
+            "fatG": 1,
+            "fiberG": 9,
+            "kcal": 130,
+            "proteinG": 8,
+            "satFatG": 0,
+            "sodiumMg": 350,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 57,
+          "label": "2 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 12,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 70,
+            "proteinG": 4,
+            "satFatG": 0,
+            "sodiumMg": 180,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "pinto beans"
+      ]
+    },
+    {
+      "key": "qdoba-plant-based-impossible",
+      "name": "Plant-Based Impossible",
+      "portions": [
+        {
+          "grams": 88,
+          "label": "3.1 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 8,
+            "cholesterolMg": 0,
+            "fatG": 9,
+            "fiberG": 4,
+            "kcal": 170,
+            "proteinG": 13,
+            "satFatG": 4,
+            "sodiumMg": 350,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "plant-based impossible"
+      ]
+    },
+    {
+      "key": "qdoba-pork-carnitas",
+      "name": "Pork Carnitas",
+      "portions": [
+        {
+          "grams": 99,
+          "label": "3.5 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 45,
+            "fatG": 4.5,
+            "fiberG": 0,
+            "kcal": 100,
+            "proteinG": 14,
+            "satFatG": 2.5,
+            "sodiumMg": 570,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 57,
+          "label": "2 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": 25,
+            "fatG": 2.5,
+            "fiberG": 0,
+            "kcal": 60,
+            "proteinG": 8,
+            "satFatG": 1.5,
+            "sodiumMg": 320,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "pork carnitas"
+      ]
+    },
+    {
+      "key": "qdoba-queso-diablo",
+      "name": "Queso Diablo",
+      "portions": [
+        {
+          "grams": 57,
+          "label": "2 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": 15,
+            "fatG": 7,
+            "fiberG": 0,
+            "kcal": 90,
+            "proteinG": 2,
+            "satFatG": 5,
+            "sodiumMg": 320,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 113,
+          "label": "4 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 6,
+            "cholesterolMg": 35,
+            "fatG": 15,
+            "fiberG": 0,
+            "kcal": 180,
+            "proteinG": 5,
+            "satFatG": 10,
+            "sodiumMg": 650,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "queso diablo"
+      ]
+    },
+    {
+      "key": "qdoba-roasted-tomato-salsa",
+      "name": "Roasted Tomato Salsa",
+      "portions": [
+        {
+          "grams": 28,
+          "label": "1 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 5,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 210,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "roasted tomato salsa"
+      ]
+    },
+    {
+      "key": "qdoba-romaine-lettuce",
+      "name": "Romaine Lettuce",
+      "portions": [
+        {
+          "grams": 7,
+          "label": "0.25 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "romaine lettuce"
+      ]
+    },
+    {
+      "key": "qdoba-romaine-lettuce-for-salad",
+      "name": "Romaine Lettuce for Salad",
+      "portions": [
+        {
+          "grams": 99,
+          "label": "3.5 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 15,
+            "proteinG": 1,
+            "satFatG": 0,
+            "sodiumMg": 10,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "romaine lettuce for salad"
+      ]
+    },
+    {
+      "key": "qdoba-salsa-roja",
+      "name": "Salsa Roja",
+      "portions": [
+        {
+          "grams": 28,
+          "label": "1 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 5,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 110,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "salsa roja"
+      ]
+    },
+    {
+      "key": "qdoba-salsa-verde",
+      "name": "Salsa Verde",
+      "portions": [
+        {
+          "grams": 28,
+          "label": "1 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 5,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 240,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "salsa verde"
+      ]
+    },
+    {
+      "key": "qdoba-seasoned-brown-rice",
+      "name": "Seasoned Brown Rice",
+      "portions": [
+        {
+          "grams": 113,
+          "label": "4 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 36,
+            "cholesterolMg": 0,
+            "fatG": 1.5,
+            "fiberG": 2,
+            "kcal": 170,
+            "proteinG": 4,
+            "satFatG": 0,
+            "sodiumMg": 250,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 57,
+          "label": "2 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 18,
+            "cholesterolMg": 0,
+            "fatG": 1,
+            "fiberG": 1,
+            "kcal": 90,
+            "proteinG": 2,
+            "satFatG": 0,
+            "sodiumMg": 125,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "seasoned brown rice"
+      ]
+    },
+    {
+      "key": "qdoba-shredded-cheese",
+      "name": "Shredded Cheese",
+      "portions": [
+        {
+          "grams": 28,
+          "label": "1 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 30,
+            "fatG": 9,
+            "fiberG": 0,
+            "kcal": 110,
+            "proteinG": 7,
+            "satFatG": 5,
+            "sodiumMg": 180,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 14,
+          "label": "0.5 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": 15,
+            "fatG": 4.5,
+            "fiberG": 0,
+            "kcal": 60,
+            "proteinG": 3,
+            "satFatG": 2.5,
+            "sodiumMg": 90,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "shredded cheese"
+      ]
+    },
+    {
+      "key": "qdoba-side-black-beans-w-cheese",
+      "name": "Side (black beans w/ cheese)",
+      "portions": [
+        {
+          "grams": 77,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 13,
+            "cholesterolMg": 20,
+            "fatG": 7,
+            "fiberG": 0,
+            "kcal": 150,
+            "proteinG": 9,
+            "satFatG": 3.5,
+            "sodiumMg": 290,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "side black beans w/ cheese"
+      ]
+    },
+    {
+      "key": "qdoba-sour-cream",
+      "name": "Sour Cream",
+      "portions": [
+        {
+          "grams": 28,
+          "label": "1 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": 15,
+            "fatG": 5,
+            "fiberG": 0,
+            "kcal": 50,
+            "proteinG": 1,
+            "satFatG": 3,
+            "sodiumMg": 10,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "sour cream"
+      ]
+    },
+    {
+      "key": "qdoba-three-cheese-queso",
+      "name": "Three Cheese Queso",
+      "portions": [
+        {
+          "grams": 57,
+          "label": "2 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": 20,
+            "fatG": 8,
+            "fiberG": 0,
+            "kcal": 80,
+            "proteinG": 3,
+            "satFatG": 5,
+            "sodiumMg": 340,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 28,
+          "label": "1 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 10,
+            "fatG": 4,
+            "fiberG": 0,
+            "kcal": 40,
+            "proteinG": 1,
+            "satFatG": 2.5,
+            "sodiumMg": 170,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "three cheese queso"
+      ]
+    },
+    {
+      "key": "qdoba-tortilla-chips",
+      "name": "Tortilla Chips",
+      "portions": [
+        {
+          "grams": 113,
+          "label": "4 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 75,
+            "cholesterolMg": 0,
+            "fatG": 26,
+            "fiberG": 0,
+            "kcal": 560,
+            "proteinG": 7,
+            "satFatG": 4.5,
+            "sodiumMg": 220,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 57,
+          "label": "2 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 37,
+            "cholesterolMg": 0,
+            "fatG": 13,
+            "fiberG": 0,
+            "kcal": 280,
+            "proteinG": 3,
+            "satFatG": 2,
+            "sodiumMg": 110,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "tortilla chips"
+      ]
+    },
+    {
+      "key": "qdoba-tortilla-soup",
+      "name": "Tortilla Soup",
+      "portions": [
+        {
+          "grams": 113,
+          "label": "4 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 5,
+            "cholesterolMg": 0,
+            "fatG": 2,
+            "fiberG": 1,
+            "kcal": 30,
+            "proteinG": 1,
+            "satFatG": 0,
+            "sodiumMg": 580,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "tortilla soup"
+      ]
+    },
+    {
+      "key": "qdoba-tortilla-strips",
+      "name": "Tortilla Strips",
+      "portions": [
+        {
+          "grams": 14,
+          "label": "0.5 oz",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 8,
+            "cholesterolMg": 0,
+            "fatG": 4.5,
+            "fiberG": 1,
+            "kcal": 70,
+            "proteinG": 1,
+            "satFatG": 0,
+            "sodiumMg": 35,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "tortilla strips"
+      ]
+    }
+  ],
+  "country": "US",
+  "items": [
+    {
+      "aliases": [],
+      "key": "qdoba-barq-s-root-beer-large",
+      "name": "Barq's Root Beer",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 110,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 430,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 160,
+        "sugarG": 110,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=large"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-barq-s-root-beer-regular",
+      "name": "Barq's Root Beer",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 73,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 280,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 110,
+        "sugarG": 73,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=regular"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-caffeine-free-diet-coke-large",
+      "name": "Caffeine Free Diet Coke",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 100,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=large"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-caffeine-free-diet-coke-regular",
+      "name": "Caffeine Free Diet Coke",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 65,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=regular"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-cherry-coca-cola-large",
+      "name": "Cherry Coca-Cola",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 104,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 400,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 100,
+        "sugarG": 104,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=large"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-cherry-coca-cola-regular",
+      "name": "Cherry Coca-Cola",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 69,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 270,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 65,
+        "sugarG": 69,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=regular"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-chicken-queso-bowl",
+      "name": "Chicken Queso Bowl",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 74,
+        "cholesterolMg": 140,
+        "fatG": 33,
+        "fiberG": 1,
+        "kcal": 750,
+        "proteinG": 43,
+        "satFatG": 15,
+        "sodiumMg": 1820,
+        "sugarG": 4,
+        "transFatG": 0.5
+      },
+      "parts": [],
+      "servingG": 468,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-chicken-queso-burrito",
+      "name": "Chicken Queso Burrito",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 126,
+        "cholesterolMg": 140,
+        "fatG": 40,
+        "fiberG": 1,
+        "kcal": 1050,
+        "proteinG": 51,
+        "satFatG": 17,
+        "sodiumMg": 2580,
+        "sugarG": 6,
+        "transFatG": 0.5
+      },
+      "parts": [],
+      "servingG": 569,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-chocolate-chunk-cookie",
+      "name": "Chocolate Chunk Cookie",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 34,
+        "cholesterolMg": 0,
+        "fatG": 11,
+        "fiberG": 0,
+        "kcal": 250,
+        "proteinG": 3,
+        "satFatG": 5,
+        "sodiumMg": 180,
+        "sugarG": 21,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 57,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "availability": "limited",
+      "key": "qdoba-churro-chips-w-chocolate-sauce",
+      "name": "Churro Chips w/ Chocolate Sauce",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 72,
+        "cholesterolMg": 0,
+        "fatG": 14,
+        "fiberG": 3,
+        "kcal": 420,
+        "proteinG": 4,
+        "satFatG": 3,
+        "sodiumMg": 115,
+        "sugarG": 39,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 114,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-citrus-lime-chicken-salad",
+      "name": "Citrus Lime Chicken Salad",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 46,
+        "cholesterolMg": 90,
+        "fatG": 26,
+        "fiberG": 1,
+        "kcal": 520,
+        "proteinG": 31,
+        "satFatG": 4.5,
+        "sodiumMg": 1210,
+        "sugarG": 9,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 421,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-coca-cola-20oz",
+      "name": "Coca Cola",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 67,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 240,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 80,
+        "sugarG": 67,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-coca-cola-large",
+      "name": "Coca-Cola",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 100,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 360,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 120,
+        "sugarG": 100,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=large"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-coca-cola-regular",
+      "name": "Coca-Cola",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 67,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 240,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 80,
+        "sugarG": 67,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=regular"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-coca-cola-zero-large",
+      "name": "Coca-Cola Zero",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 100,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=large"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-coca-cola-zero-regular",
+      "name": "Coca-Cola Zero",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 65,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=regular"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-dasani-water-16-9oz",
+      "name": "Dasani Water",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=16.9oz"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-diet-coke-20oz",
+      "name": "Diet Coke",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 65,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-diet-coke-large",
+      "name": "Diet Coke",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 100,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=large"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-diet-coke-regular",
+      "name": "Diet Coke",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 65,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=regular"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-diet-dr-pepper-large",
+      "name": "Diet Dr. Pepper",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 140,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=large"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-diet-dr-pepper-regular",
+      "name": "Diet Dr. Pepper",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 95,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=regular"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-double-chocolate-brownie",
+      "name": "Double Chocolate Brownie",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 49,
+        "cholesterolMg": 0,
+        "fatG": 19,
+        "fiberG": 3,
+        "kcal": 390,
+        "proteinG": 6,
+        "satFatG": 4,
+        "sodiumMg": 150,
+        "sugarG": 36,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 91,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-double-protein-bowl-chicken",
+      "name": "Double Protein Bowl - Chicken",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 42,
+        "cholesterolMg": 180,
+        "fatG": 38,
+        "fiberG": 7,
+        "kcal": 690,
+        "proteinG": 51,
+        "satFatG": 9,
+        "sodiumMg": 1930,
+        "sugarG": 7,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 546,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-double-protein-bowl-steak",
+      "name": "Double Protein Bowl - Steak",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 47,
+        "cholesterolMg": 165,
+        "fatG": 71,
+        "fiberG": 7,
+        "kcal": 1030,
+        "proteinG": 52,
+        "satFatG": 23,
+        "sodiumMg": 2250,
+        "sugarG": 8,
+        "transFatG": 2.5
+      },
+      "parts": [],
+      "servingG": 553,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-dr-peppers-large",
+      "name": "Dr. Peppers",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 100,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 390,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 140,
+        "sugarG": 98,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=large"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-dr-peppers-regular",
+      "name": "Dr. Peppers",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 67,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 250,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 90,
+        "sugarG": 65,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=regular"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-fajita-vegan-bowl",
+      "name": "Fajita Vegan Bowl",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 79,
+        "cholesterolMg": 0,
+        "fatG": 16,
+        "fiberG": 8,
+        "kcal": 510,
+        "proteinG": 16,
+        "satFatG": 2.5,
+        "sodiumMg": 1380,
+        "sugarG": 7,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 482,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-fanta-orange-large",
+      "name": "Fanta Orange",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 110,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 410,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 135,
+        "sugarG": 110,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=large"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-fanta-orange-regular",
+      "name": "Fanta Orange",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 73,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 270,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 90,
+        "sugarG": 73,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=regular"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-gold-peak-black-ice-tea-unsweetened-16-9oz",
+      "name": "Gold Peak Black Ice Tea, Unsweetened",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=16.9oz"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-gold-peak-classic-blend-tea-large",
+      "name": "Gold Peak Classic Blend Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 4,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 15,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 40,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=large"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-gold-peak-classic-blend-tea-regular",
+      "name": "Gold Peak Classic Blend Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 3,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 10,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 25,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=regular"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-gold-peak-classic-sweet-tea-large",
+      "name": "Gold Peak Classic Sweet Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 61,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 230,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 25,
+        "sugarG": 58,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=large"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-gold-peak-classic-sweet-tea-regular",
+      "name": "Gold Peak Classic Sweet Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 41,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 160,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 15,
+        "sugarG": 39,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=regular"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-gold-peak-green-tea-16-9oz",
+      "name": "Gold Peak Green Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 38,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 150,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 38,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=16.9oz"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-gold-peak-peach-ice-tea-16-9oz",
+      "name": "Gold Peak Peach Ice Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 45,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 170,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 30,
+        "sugarG": 45,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=16.9oz"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-gold-peak-raspberry-ice-tea-16-9oz",
+      "name": "Gold Peak Raspberry Ice Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 48,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 190,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 30,
+        "sugarG": 48,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=16.9oz"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-gold-peak-southern-tea-large",
+      "name": "Gold Peak Southern Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 69,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 270,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 25,
+        "sugarG": 67,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=large"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-gold-peak-southern-tea-regular",
+      "name": "Gold Peak Southern Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 46,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 180,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 15,
+        "sugarG": 44,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=regular"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-hi-c-flashin-fruit-punch-large",
+      "name": "Hi-C Flashin Fruit Punch",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 111,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 400,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 70,
+        "sugarG": 111,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=large"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-hi-c-flashin-fruit-punch-regular",
+      "name": "Hi-C Flashin Fruit Punch",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 74,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 270,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 45,
+        "sugarG": 74,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=regular"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-honest-apple-juice-box-6oz",
+      "name": "Honest Apple Juice Box",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 10,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 40,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 15,
+        "sugarG": 9,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=6oz"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "qdoba-impossible-taco-salad",
+      "name": "Impossible Taco Salad",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 46,
+        "cholesterolMg": 30,
+        "fatG": 23,
+        "fiberG": 5,
+        "kcal": 510,
+        "proteinG": 31,
+        "satFatG": 10,
+        "sodiumMg": 1200,
+        "sugarG": 4,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 400,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-jarritos-mandarin-12-5oz",
+      "name": "Jarritos Mandarin",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 36,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 140,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 36,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=12.5oz"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-jarritos-mineragua-12-5oz",
+      "name": "Jarritos Mineragua",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 36,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=12.5oz"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-jarritos-pineapple-12-5oz",
+      "name": "Jarritos Pineapple",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 35,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 140,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 45,
+        "sugarG": 35,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=12.5oz"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-jarritos-strawberry-12-5oz",
+      "name": "Jarritos Strawberry",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 43,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 170,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 43,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=12.5oz"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-keto-bowl-brisket-birria",
+      "name": "Keto Bowl - Brisket Birria",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 14,
+        "cholesterolMg": 80,
+        "fatG": 24,
+        "fiberG": 4,
+        "kcal": 360,
+        "proteinG": 24,
+        "satFatG": 9,
+        "sodiumMg": 1140,
+        "sugarG": 4,
+        "transFatG": 0.5
+      },
+      "parts": [],
+      "servingG": 340,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-keto-bowl-chicken",
+      "name": "Keto Bowl - Chicken",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 12,
+        "cholesterolMg": 120,
+        "fatG": 29,
+        "fiberG": 5,
+        "kcal": 410,
+        "proteinG": 29,
+        "satFatG": 10,
+        "sodiumMg": 1120,
+        "sugarG": 3,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 340,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-keto-bowl-steak",
+      "name": "Keto Bowl - Steak",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 15,
+        "cholesterolMg": 115,
+        "fatG": 45,
+        "fiberG": 5,
+        "kcal": 580,
+        "proteinG": 30,
+        "satFatG": 17,
+        "sodiumMg": 1280,
+        "sugarG": 4,
+        "transFatG": 1.5
+      },
+      "parts": [],
+      "servingG": 340,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-mello-yello-large",
+      "name": "Mello Yello",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 117,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 440,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 120,
+        "sugarG": 117,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=large"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-mello-yello-regular",
+      "name": "Mello Yello",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 78,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 290,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 80,
+        "sugarG": 78,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=regular"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-mexican-coke-12oz",
+      "name": "Mexican Coke",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 39,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 150,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 85,
+        "sugarG": 39,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=12oz"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-milk-chocolate-lowfat-1-7oz-ca",
+      "name": "Milk, Chocolate lowfat 1%",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 22,
+        "cholesterolMg": 10,
+        "fatG": 2,
+        "fiberG": 0,
+        "kcal": 140,
+        "proteinG": 8,
+        "satFatG": 1,
+        "sodiumMg": 140,
+        "sugarG": 21,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=7oz;standards=ca"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-milk-chocolate-lowfat-1-8oz-fed",
+      "name": "Milk, Chocolate lowfat 1%",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 25,
+        "cholesterolMg": 15,
+        "fatG": 2.5,
+        "fiberG": 0,
+        "kcal": 160,
+        "proteinG": 9,
+        "satFatG": 1,
+        "sodiumMg": 160,
+        "sugarG": 24,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=8oz;standards=fed"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-milk-white-lowfat-1-7oz-ca",
+      "name": "Milk, White lowfat 1%",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 11,
+        "cholesterolMg": 10,
+        "fatG": 2,
+        "fiberG": 0,
+        "kcal": 90,
+        "proteinG": 7,
+        "satFatG": 1.5,
+        "sodiumMg": 95,
+        "sugarG": 11,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=7oz;standards=ca"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-milk-white-lowfat-1-8oz-fed",
+      "name": "Milk, White lowfat 1%",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 12,
+        "cholesterolMg": 10,
+        "fatG": 2.5,
+        "fiberG": 0,
+        "kcal": 100,
+        "proteinG": 8,
+        "satFatG": 1.5,
+        "sodiumMg": 105,
+        "sugarG": 12,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=8oz;standards=fed"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-minute-maid-kid-s-apple-juice-box-6oz",
+      "name": "Minute Maid Kid's Apple Juice Box",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 21,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 80,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 15,
+        "sugarG": 19,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=6oz"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-minute-maid-lemonade-hfcs-large",
+      "name": "Minute Maid Lemonade(HFCS)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 109,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 410,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 55,
+        "sugarG": 105,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=large"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-minute-maid-lemonade-hfcs-regular",
+      "name": "Minute Maid Lemonade(HFCS)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 72,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 280,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 35,
+        "sugarG": 70,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=regular"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-minute-maid-light-lemonade-large",
+      "name": "Minute Maid Light Lemonade",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 15,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 60,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 55,
+        "sugarG": 8,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=large"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-minute-maid-light-lemonade-regular",
+      "name": "Minute Maid Light Lemonade",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 10,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 40,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 40,
+        "sugarG": 5,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=regular"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-powerade-mountain-berry-blast-large",
+      "name": "POWERade Mountain Berry Blast",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 53,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 200,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 380,
+        "sugarG": 53,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=large"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-powerade-mountain-berry-blast-regular",
+      "name": "POWERade Mountain Berry Blast",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 35,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 130,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 250,
+        "sugarG": 35,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=regular"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-quesabirria-burrito",
+      "name": "Quesabirria Burrito",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 124,
+        "cholesterolMg": 100,
+        "fatG": 35,
+        "fiberG": 0,
+        "kcal": 980,
+        "proteinG": 46,
+        "satFatG": 17,
+        "sodiumMg": 2630,
+        "sugarG": 5,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 569,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-quesabirria-quesadilla",
+      "name": "Quesabirria Quesadilla",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 67,
+        "cholesterolMg": 210,
+        "fatG": 67,
+        "fiberG": 2,
+        "kcal": 1080,
+        "proteinG": 55,
+        "satFatG": 35,
+        "sodiumMg": 2440,
+        "sugarG": 6,
+        "transFatG": 2.5
+      },
+      "parts": [],
+      "servingG": 456,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "availability": "limited",
+      "key": "qdoba-queso-fundido-w-chips",
+      "name": "Queso Fundido w/ Chips",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 86,
+        "cholesterolMg": 85,
+        "fatG": 59,
+        "fiberG": 1,
+        "kcal": 930,
+        "proteinG": 24,
+        "satFatG": 24,
+        "sodiumMg": 1630,
+        "sugarG": 5,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 364,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-simply-orange-juice-11-5oz",
+      "name": "Simply Orange Juice",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 37,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 160,
+        "proteinG": 2,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 33,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=11.5oz"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-southwest-steak-burrito",
+      "name": "Southwest Steak Burrito",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 134,
+        "cholesterolMg": 90,
+        "fatG": 58,
+        "fiberG": 2,
+        "kcal": 1220,
+        "proteinG": 43,
+        "satFatG": 16,
+        "sodiumMg": 2480,
+        "sugarG": 6,
+        "transFatG": 1.5
+      },
+      "parts": [],
+      "servingG": 498,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-sprite-large",
+      "name": "Sprite",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 101,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 400,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 90,
+        "sugarG": 89,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=large"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-sprite-regular",
+      "name": "Sprite",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 67,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 260,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 60,
+        "sugarG": 59,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=regular"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-street-style-chicken-tacos-3-flour",
+      "name": "Street Style Chicken Tacos (3)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 48,
+        "cholesterolMg": 100,
+        "fatG": 28,
+        "fiberG": 5,
+        "kcal": 550,
+        "proteinG": 29,
+        "satFatG": 8,
+        "sodiumMg": 1720,
+        "sugarG": 5,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 311,
+      "sourceId": "nutrition",
+      "variant": "tortilla=flour"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-street-style-pork-carnitas-tacos-3-flour",
+      "name": "Street Style Pork Carnitas Tacos (3)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 40,
+        "cholesterolMg": 55,
+        "fatG": 13,
+        "fiberG": 1,
+        "kcal": 360,
+        "proteinG": 22,
+        "satFatG": 6,
+        "sodiumMg": 1510,
+        "sugarG": 2,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 238,
+      "sourceId": "nutrition",
+      "variant": "tortilla=flour"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-vitamin-water-power-c-20oz",
+      "name": "Vitamin Water Power C",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 27,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 100,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 27,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-vitamin-water-xxx-20oz",
+      "name": "Vitamin Water XXX",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 26,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 90,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 26,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "qdoba-vitamin-water-zero-squeezed-lemonade-20oz",
+      "name": "Vitamin Water Zero Squeezed Lemonade",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 4,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "nutrition",
+      "variant": "size=20oz"
+    }
+  ],
+  "route": "pdf",
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "contentHash": "1641bef2aee228eb7a30dc9d62a630041bbf99aabdbf23b42a2ff4d397e1e73a",
+      "fetchedAt": "2026-12-06",
+      "generatedAt": null,
+      "id": "nutrition",
+      "kind": "pdf",
+      "landingUrl": "https://www.qdoba.com/nutrition",
+      "sourceDate": "2026-01-01",
+      "url": "https://assets.ctfassets.net/0tc4847zqy12/bQFJBCmsAk4ww4qzdfAOm/43aa302d523214dcd4e395ec2207d81a/Nutrition_11.3.26__2_.pdf"
+    }
+  ],
+  "spotChecks": [
+    {
+      "addParts": [],
+      "id": "chicken-queso-bowl-guide",
+      "itemKey": "qdoba-chicken-queso-bowl",
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 74,
+        "cholesterolMg": 140,
+        "fatG": 33,
+        "fiberG": 1,
+        "kcal": 750,
+        "proteinG": 43,
+        "satFatG": 15,
+        "sodiumMg": 1820,
+        "sugarG": 4,
+        "transFatG": 0.5
+      },
+      "observedAt": "2026-12-06",
+      "removeComponentKeys": [],
+      "where": "https://assets.ctfassets.net/0tc4847zqy12/bQFJBCmsAk4ww4qzdfAOm/43aa302d523214dcd4e395ec2207d81a/Nutrition_11.3.26__2_.pdf, the row Chicken Queso Bowl, Signature Eats, page 1, typed by hand from the prep seat's own PDFKit read of the PDF on 2026-12-06: a PARSE check, not a second source"
+    },
+    {
+      "addParts": [],
+      "id": "coca-cola-large-guide",
+      "itemKey": "qdoba-coca-cola-large",
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 100,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 360,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 120,
+        "sugarG": 100,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-06",
+      "removeComponentKeys": [],
+      "where": "https://assets.ctfassets.net/0tc4847zqy12/bQFJBCmsAk4ww4qzdfAOm/43aa302d523214dcd4e395ec2207d81a/Nutrition_11.3.26__2_.pdf, the row Coca-Cola (Lrg), Fountain Beverages, page 3, typed by hand from the prep seat's own PDFKit read of the PDF on 2026-12-06: a PARSE check, not a second source"
+    },
+    {
+      "addParts": [],
+      "id": "double-chocolate-brownie-guide",
+      "itemKey": "qdoba-double-chocolate-brownie",
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 49,
+        "cholesterolMg": 0,
+        "fatG": 19,
+        "fiberG": 3,
+        "kcal": 390,
+        "proteinG": 6,
+        "satFatG": 4,
+        "sodiumMg": 150,
+        "sugarG": 36,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-06",
+      "removeComponentKeys": [],
+      "where": "https://assets.ctfassets.net/0tc4847zqy12/bQFJBCmsAk4ww4qzdfAOm/43aa302d523214dcd4e395ec2207d81a/Nutrition_11.3.26__2_.pdf, the row Double Chocolate Brownie (US), Dessert, page 4, typed by hand from the prep seat's own PDFKit read of the PDF on 2026-12-06: a PARSE check, not a second source"
+    },
+    {
+      "addParts": [
+        {
+          "componentKey": "qdoba-grilled-adobo-chicken",
+          "portionLabel": "3.5 oz",
+          "quantity": 1
+        }
+      ],
+      "id": "grilled-adobo-chicken-3-5-oz-guide",
+      "itemKey": null,
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 2,
+        "cholesterolMg": 90,
+        "fatG": 12,
+        "fiberG": 0,
+        "kcal": 190,
+        "proteinG": 19,
+        "satFatG": 3.5,
+        "sodiumMg": 440,
+        "sugarG": 1,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-06",
+      "removeComponentKeys": [],
+      "where": "https://assets.ctfassets.net/0tc4847zqy12/bQFJBCmsAk4ww4qzdfAOm/43aa302d523214dcd4e395ec2207d81a/Nutrition_11.3.26__2_.pdf, the row Grilled Adobo Chicken (3.5 oz.), Ingredients for Entrées, page 1, typed by hand from the prep seat's own PDFKit read of the PDF on 2026-12-06: a PARSE check, not a second source"
+    },
+    {
+      "addParts": [
+        {
+          "componentKey": "qdoba-hand-crafted-guacamole",
+          "portionLabel": "4 oz",
+          "quantity": 1
+        }
+      ],
+      "id": "hand-crafted-guacamole-4-oz-guide",
+      "itemKey": null,
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 9,
+        "cholesterolMg": 0,
+        "fatG": 15,
+        "fiberG": 7,
+        "kcal": 170,
+        "proteinG": 2,
+        "satFatG": 2,
+        "sodiumMg": 380,
+        "sugarG": 1,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-06",
+      "removeComponentKeys": [],
+      "where": "https://assets.ctfassets.net/0tc4847zqy12/bQFJBCmsAk4ww4qzdfAOm/43aa302d523214dcd4e395ec2207d81a/Nutrition_11.3.26__2_.pdf, the row Hand Crafted Guacamole (4 oz.), Ingredients for Entrées, page 1, typed by hand from the prep seat's own PDFKit read of the PDF on 2026-12-06: a PARSE check, not a second source"
+    },
+    {
+      "addParts": [],
+      "id": "impossible-taco-salad-guide",
+      "itemKey": "qdoba-impossible-taco-salad",
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 46,
+        "cholesterolMg": 30,
+        "fatG": 23,
+        "fiberG": 5,
+        "kcal": 510,
+        "proteinG": 31,
+        "satFatG": 10,
+        "sodiumMg": 1200,
+        "sugarG": 4,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-06",
+      "removeComponentKeys": [],
+      "where": "https://assets.ctfassets.net/0tc4847zqy12/bQFJBCmsAk4ww4qzdfAOm/43aa302d523214dcd4e395ec2207d81a/Nutrition_11.3.26__2_.pdf, the row Impossible Taco Salad *select locations only*, Signature Eats, page 1, typed by hand from the prep seat's own PDFKit read of the PDF on 2026-12-06: a PARSE check, not a second source"
+    },
+    {
+      "addParts": [],
+      "id": "queso-fundido-w-chips-guide",
+      "itemKey": "qdoba-queso-fundido-w-chips",
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 86,
+        "cholesterolMg": 85,
+        "fatG": 59,
+        "fiberG": 1,
+        "kcal": 930,
+        "proteinG": 24,
+        "satFatG": 24,
+        "sodiumMg": 1630,
+        "sugarG": 5,
+        "transFatG": 1
+      },
+      "observedAt": "2026-12-06",
+      "removeComponentKeys": [],
+      "where": "https://assets.ctfassets.net/0tc4847zqy12/bQFJBCmsAk4ww4qzdfAOm/43aa302d523214dcd4e395ec2207d81a/Nutrition_11.3.26__2_.pdf, the row Queso Fundido w/ Chips, Limited Time Offerings, page 2, typed by hand from the prep seat's own PDFKit read of the PDF on 2026-12-06: a PARSE check, not a second source"
+    },
+    {
+      "addParts": [],
+      "id": "southwest-steak-burrito-guide",
+      "itemKey": "qdoba-southwest-steak-burrito",
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 134,
+        "cholesterolMg": 90,
+        "fatG": 58,
+        "fiberG": 2,
+        "kcal": 1220,
+        "proteinG": 43,
+        "satFatG": 16,
+        "sodiumMg": 2480,
+        "sugarG": 6,
+        "transFatG": 1.5
+      },
+      "observedAt": "2026-12-06",
+      "removeComponentKeys": [],
+      "where": "https://assets.ctfassets.net/0tc4847zqy12/bQFJBCmsAk4ww4qzdfAOm/43aa302d523214dcd4e395ec2207d81a/Nutrition_11.3.26__2_.pdf, the row Southwest Steak Burrito, Signature Eats, page 2, typed by hand from the prep seat's own PDFKit read of the PDF on 2026-12-06: a PARSE check, not a second source"
+    }
+  ]
+}
