@@ -80,12 +80,26 @@ export function isQualifier(token: string): boolean {
 }
 
 /**
+ * `boneless` names a DIFFERENT FOOD on a line about wings: boneless wings are breaded white-meat bites, not wings
+ * with the bone taken out (Chili's prints `8 Count Boneless Wings - Buffalo` at 44 g carbs / 36 g protein, its bone-in
+ * row at 6 g / 74 g). Lifting it read `6 boneless wings` as `wings` (cache key `wing`, a raw bone-in wing record cold)
+ * and `chilis 16 count boneless wings nashville hot` as the bone-in chain row. On every other line (`boneless skinless
+ * chicken breast`, `boneless pork chop`) it says how the cut was trimmed and stays a qualifier, so those keys do not
+ * move. `bone-in` stays a qualifier everywhere: bone-in wings ARE wings. (s481 BONELESS-DROPPED)
+ */
+const WING_NOUNS = new Set(['wing', 'wings']);
+export function bonelessIsIdentity(tokens: string[]): boolean {
+  return tokens.some(t => WING_NOUNS.has(t.toLowerCase()));
+}
+
+/**
  * Extract qualifiers from tokens
  * Returns array of qualifier strings and the remaining tokens
  */
 export function extractQualifiers(tokens: string[]): { qualifiers: string[]; remainingTokens: string[] } {
   const qualifiers: string[] = [];
   const remaining: string[] = [];
+  const keepBoneless = bonelessIsIdentity(tokens);
   let i = 0;
 
   while (i < tokens.length) {
@@ -107,7 +121,7 @@ export function extractQualifiers(tokens: string[]): { qualifiers: string[]; rem
     if (foundMultiWord) continue;
 
     // Check single-word qualifier
-    if (isQualifier(tokens[i])) {
+    if (isQualifier(tokens[i]) && !(keepBoneless && tokens[i].toLowerCase() === 'boneless')) {
       qualifiers.push(tokens[i].toLowerCase());
       i++;
     } else {
