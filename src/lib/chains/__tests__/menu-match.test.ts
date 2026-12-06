@@ -3,7 +3,7 @@ import * as os from 'os';
 import * as path from 'path';
 import {
   buildChainMenus, loadChainMenus, clearChainMenusCache, readChainLine, chainLaneDecision, chainWireItem,
-  laneSkipReason, chainFoodId, parseChainFoodId, unitGrams, chainSpelledIn, normalise, pieFraction,
+  laneSkipReason, chainFoodId, parseChainFoodId, unitGrams, chainSpelledIn, normalise, pieFraction, servesOf,
 } from '../reader';
 import type { ChainItem, ChainSnapshot, Panel } from '../snapshot';
 
@@ -314,6 +314,41 @@ describe('slice or whole pie (s481 SLICE-VS-PIE)', () => {
   it('an explicit serving or a weight on a fraction row bills the printed serving, as before', () => {
     for (const [l, r] of [['1 serving of dominos meatzza', 'chain_dominos-us_dominos-meatzza-medium 420'], ['1 serving of dominos meatzza pizza', 'chain_dominos-us_dominos-meatzza-medium 420'],
       ['100g dominos meatzza', 'chain_dominos-us_dominos-meatzza-medium 278.1']]) expect([l, fire(l)]).toEqual([l, r]);
+  });
+});
+
+describe('shareables (s481 SHARE-PLATTER)', () => {
+  const menus = loadChainMenus(MENUS);
+  const fire = (line: string) => {
+    const r = chainLaneDecision(line, menus);
+    return r.wire ? `${r.wire.foodId} ${r.wire.nutrition.calories}` : `${r.decision.kind}${r.skip ? ':' + r.skip : ''}`;
+  };
+  const AE = 'chain_cheesecake-factory-us_cheesecake-factory-avocado-eggrolls';
+  it('servesOf reads only the printed Serves count', () => {
+    expect(servesOf(item('a', 'A', { variant: 'serves=2-4' }))).toBe('2-4');
+    expect(servesOf(item('b', 'B', { variant: 'diet=gluten free;serves=2' }))).toBe('2');
+    for (const v of ['serving=1/5 pizza', 'size=large', 'menu=kids', null]) expect([v, servesOf(item('c', 'C', { variant: v }))]).toEqual([v, null]);
+  });
+  it('a shareable with no word for the order, a serving or a piece count falls through', () => {
+    for (const [l, r] of [['cheesecake factory avocado eggrolls', 'hit:platter-unsaid'], ['1 cheesecake factory avocado eggroll', 'hit:platter-unsaid'],
+      ['1 serving of cheesecake factory avocado eggrolls', 'hit:platter-unsaid'], ['half a serving of cheesecake factory avocado eggrolls', 'hit:platter-unsaid'],
+      ['2 cheesecake factory avocado eggrolls', 'hit:platter-unsaid'], ['cheesecake factory factory nachos', 'hit:platter-unsaid'],
+      ['cheesecake factory sweet corn tamale cakes', 'hit:platter-unsaid']]) expect([l, fire(l)]).toEqual([l, r]);
+  });
+  it('the order, the platter or a share of it bills that share of the whole dish as printed', () => {
+    for (const [l, r] of [['an order of cheesecake factory avocado eggrolls', `${AE} 930`], ['a whole order of cheesecake factory avocado eggrolls', `${AE} 930`],
+      ['cheesecake factory avocado eggrolls platter', `${AE} 930`], ['half the order of cheesecake factory avocado eggrolls', `${AE} 465`],
+      ['half order of cheesecake factory avocado eggrolls', `${AE} 465`], ['2 orders of cheesecake factory avocado eggrolls', `${AE} 1860`],
+      ['the whole cheesecake factory avocado eggrolls', `${AE} 930`], ['the entire cheesecake factory avocado eggrolls', `${AE} 930`],
+      ['half cheesecake factory avocado eggrolls', `${AE} 465`], ['1/4 cheesecake factory avocado eggrolls', `${AE} 232.5`]]) expect([l, fire(l)]).toEqual([l, r]);
+    const w = chainLaneDecision('half order of cheesecake factory avocado eggrolls', menus).wire!;
+    expect([w.foodName, w.unit, w.quantity, w.servingOptions[0].label]).toEqual(['Avocado Eggrolls', '', 0.5, '1 order']);
+  });
+  it('the printed count is no variant to choose by, and moves no plate', () => {
+    expect(fire('an order of cheesecake factory sweet corn tamale cakes')).toBe('chain_cheesecake-factory-us_cheesecake-factory-sweet-corn-tamale-cakes 1340');
+    expect(fire('cheesecake factory chicken madeira')).toBe('chain_cheesecake-factory-us_cheesecake-factory-chicken-madeira 1300');
+    expect(fire('an order of cheesecake factory chicken madeira')).toBe('chain_cheesecake-factory-us_cheesecake-factory-chicken-madeira 1300');
+    expect(fire('dominos meatzza pizza')).toBe('chain_dominos-us_dominos-meatzza-medium 2100');
   });
 });
 

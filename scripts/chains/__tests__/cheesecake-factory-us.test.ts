@@ -92,7 +92,8 @@ describe('cheesecake-factory-us parse', () => {
     expect(byKey.get('cheesecake-factory-plain-omelette-gluten-free')?.variant).toBe('diet=gluten free');
   });
   it('a shareable keeps the whole dish; " - Serves 2-4" leaves the name once the per-guest column checks; a 12th column alone is read, not checked', () => {
-    expect(byKey.get('cheesecake-factory-avocado-eggrolls')).toMatchObject({ name: 'Avocado Eggrolls', variant: null, panel: { kcal: 930, proteinG: 14 } });
+    expect(byKey.get('cheesecake-factory-avocado-eggrolls')).toMatchObject({ name: 'Avocado Eggrolls', variant: 'serves=2-4', panel: { kcal: 930, proteinG: 14 } });
+    expect(byKey.get('cheesecake-factory-small-lettuce-wraps')?.variant).toBeNull();
     expect(byKey.get('cheesecake-factory-small-lettuce-wraps')?.panel.kcal).toBe(500);
     expect(() => parse(withRows('APPETIZERS', [['Avocado Eggrolls - Serves 2-4', '930 430 48 10 0 15 1300 111 14 38 14 300']]))).toThrow(/per serving 300 is not 930 \/ 4/);
     expect(() => parse(withRows('APPETIZERS', [['Avocado Eggrolls - Serves 2-4', '930 430 48 10 0 15 1300 111 14 38 14']]))).toThrow(/prints Serves but no per-serving column/);
