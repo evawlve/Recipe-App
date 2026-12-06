@@ -55,16 +55,27 @@ export type ChainMenus = {
 /** Extra spellings people type, by chain slug; the normalised chainName is always a spelling too. */
 export const CHAIN_SPELLINGS: Record<string, string[]> = {
   'mcdonalds-us': ['mcdonalds', 'mcdonald', 'mcds', 'mcd', 'mcdonals', 'mc donalds', 'mc donald'],
-  'chick-fil-a-us': ['chick fil a', 'chickfila', 'chick fila', 'chik fil a', 'chic fil a'],
-  'taco-bell-us': ['taco bell', 'tacobell'],
-  'taco-johns-us': ['taco johns', 'taco john'],
+  'chick-fil-a-us': ['chick fil a', 'chickfila', 'chick fila', 'chik fil a', 'chic fil a', 'chick fil as'],
+  'taco-bell-us': ['taco bell', 'tacobell', 'taco bells'],
+  'taco-johns-us': ['taco johns', 'taco john', 'tacojohns'],
   'chipotle-us': ['chipotle'],
   'popeyes-us': ['popeyes', 'popeye'],
   'chilis-us': ['chilis'],
   'applebees-us': ['applebees', 'applebee'],
-  'panda-express-us': ['panda express'],
-  'first-watch-us': ['first watch'],
-  'slim-chickens-us': ['slim chickens', 'slim chicken'],
+  'panda-express-us': ['panda express', 'pandaexpress'],
+  'first-watch-us': ['first watch', 'firstwatch'],
+  'slim-chickens-us': ['slim chickens', 'slim chicken', 'slimchickens'],
+  // s481 CHAIN-SPELLINGS: the five chains with no entry, and the no-space and possessive forms (`taco bell's` normalises
+  // to `taco bells`). None is in another chain's name or in any menu item's name, and none names another brand in the four
+  // brand lists, OffFood or FoodMapping (seat-chain-spell, 2026-12-05). Left out: `panda` (OffFood `hello panda`, `panda`),
+  // `moe` (OffFood `moe`; Moe's is `moes` once the apostrophe goes), `chipotles` (the pepper), `little caesar` (`a little
+  // caesar salad` is English), `5 guys` (the parser reads the 5 as a count), `kentucky fried chicken` (a KFC item's name
+  // holds it, so that row would re-key and `kfc nuggets meal` would fire the kids meal).
+  'kfc-us': ['kfc', 'kfcs'],
+  'moes-us': ['moes', 'moe s'],
+  'little-caesars-us': ['little caesars', 'littlecaesars'],
+  'five-guys-us': ['five guys', 'fiveguys'],
+  'del-taco-us': ['del taco', 'deltaco', 'del tacos'],
 };
 
 const NUMBER_WORDS: Record<string, string> = {
