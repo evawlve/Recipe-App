@@ -47,6 +47,16 @@
  * one, and no source prints how many: it falls through (`count-unsaid`, `pluralOfOnePiece()`). A typed count of 2 or
  * more bills that many pieces; the singular (`pizza hut breadstick`), `1 serving` and a weight bill as before.
  *
+ * VARIANT WORDS AND SLICES (s481 PIZZAHUT-SLICE-FIRE). A typed variant value (`hand tossed`, `thin n crispy`, `personal`,
+ * `gluten free`) names the row's variant, never a dish word: when the words as typed match no dish exactly or as a set,
+ * each row drops the typed words of its OWN variant values (a whole value, none of its words in the dish's name) and is
+ * matched again (`withoutOwnValues()`). Among same-dish rows the one with the MOST typed values wins (`pickVariant()`), so
+ * `large hand tossed` is the large hand-tossed row, never every large row plus every hand-tossed one. A size with no crust
+ * (`pizza hut large cheese slice`) stays ambiguous: no crust is guessed. A row printed as ONE SLICE (`serving=1 slice`,
+ * Pizza Hut) is what `a slice of ... pizza`, `2 slices of ...` and `... pizza slice` name: the line is read again without
+ * `pizza`/`pie` (never the chain's own `pizza hut`) and with `slice`, adopting only a firing hit on a slice row, and the
+ * unit `slice` then bills that many rows. A bare pizza still falls through: Pizza Hut prints no slices per pie.
+ *
  * FALL-THROUGH (`laneSkipReason()`): a removal clause (`no mayo`), a row whose protein, carbs or fat the chain does
  * not publish, a weight with no published grams, any volume, and a piece count of a pack (`four nuggets`). The
  * macros rule exists because the mobile card reads a null macro as 0 (`per100gFor()` in mobile
@@ -253,6 +263,22 @@ export function pieFraction(item: ChainItem): number | null {
   return Number.isInteger(n) && n >= 2 ? n : null;
 }
 
+/** True when the chain prints the row as ONE SLICE (`serving=1 slice`, Pizza Hut), s481 PIZZAHUT-SLICE-FIRE. */
+export function isSliceRow(item: ChainItem): boolean {
+  return /(?:^|;)serving=1 slice(?:;|$)/.test(item.variant ?? '');
+}
+
+/** `read`'s words minus those whose singular is in `drop`, never a word of a chain's own spelling (`pizza` in `pizza hut`). */
+function dropWords(read: string, drop: ReadonlySet<string>, menus: ChainMenus): string[] {
+  const t = normalise(read).split(' ').filter(Boolean);
+  const keep = new Set<number>();
+  for (const s of menus.spellings) {
+    const at = findSpan(t, s.tokens);
+    if (at >= 0) for (let i = at; i < at + s.tokens.length; i++) keep.add(i);
+  }
+  return t.filter((w, i) => keep.has(i) || !drop.has(singular(w)));
+}
+
 /** The printed "Serves a[-b]" of a shareable (`serves=2-4` -> '2-4'), else null. */
 export function servesOf(item: ChainItem): string | null {
   return /(?:^|;)serves=(\d+(?:-\d+)?)(?:;|$)/.exec(item.variant ?? '')?.[1] ?? null;
@@ -280,15 +306,36 @@ function pickVariant(cands: ChainItem[], typed: string[]): ChainItem[] {
   let c = cands.filter(i => !/menu=kids/.test(i.variant ?? '') || typedSet.has('kid'));
   // `serves=` is the printed count of a shareable, not a variant to choose by (s481 SHARE-PLATTER).
   const own = (i: ChainItem) => (i.variant ?? '').split(';').filter(kv => kv && !kv.startsWith('serves='));
-  const named = c.filter(i => own(i).some(kv => {
-    const v = tokens(kv.split('=')[1] ?? '');
-    return v.length > 0 && v.every(t => typedSet.has(t));
-  }) || (sizeOf(i) != null && typedSet.has(sizeOf(i)!)));
+  const said = (kv: string) => { const v = tokens(kv.split('=')[1] ?? ''); return v.length > 0 && v.every(t => typedSet.has(t)); };
+  // How many of the row's own values the words name; the rows naming the MOST win (s481 PIZZAHUT-SLICE-FIRE).
+  const score = (i: ChainItem) => own(i).filter(said).length || (sizeOf(i) != null && typedSet.has(sizeOf(i)!) ? 1 : 0);
+  const best = Math.max(0, ...c.map(score));
+  const named = best > 0 ? c.filter(i => score(i) === best) : [];
   if (named.length) c = named;
+  // Then the rows whose every value but the printed amount was typed (`personal pan` is the menu's, not the express kiosk's).
+  const whole = best > 0 ? c.filter(i => own(i).some(said) && own(i).every(kv => kv.startsWith('serving=') || said(kv))) : [];
+  if (whole.length) c = whole;
   const plain = c.filter(i => own(i).length === 0 && sizeOf(i) == null);
   if (plain.length) return plain;
   if (c.length > 1) for (const d of DEFAULT_SIZES) { const m = c.filter(i => sizeOf(i) === d); if (m.length === 1) return m; }
   return c;
+}
+
+/**
+ * `typed` minus each run of words that is one of the row's OWN variant values (`hand tossed` for `crust=hand tossed`,
+ * `thin n crispy` beside `Crispy Cup Pepperoni`), s481 PIZZAHUT-SLICE-FIRE. `serving=` and `serves=` are amounts, never
+ * read; size words are already out of `typed`, so a value of size words only (`kids`, `large`) removes nothing.
+ */
+function withoutOwnValues(row: MenuRow, typed: string[]): string[] {
+  let out = typed;
+  for (const kv of (row.item.variant ?? '').split(';')) {
+    const [k, v] = kv.split('=');
+    if (!v || k === 'serving' || k === 'serves') continue;
+    const vt = tokens(v).filter(t => !SIZE_WORDS.has(t));
+    const at = vt.length ? findSpan(out, vt) : -1;
+    if (at >= 0) out = [...out.slice(0, at), ...out.slice(at + vt.length)];
+  }
+  return out;
 }
 
 export function matchItem(slug: string, phrase: string[], menus: ChainMenus): ChainDecision {
@@ -310,6 +357,12 @@ export function matchItem(slug: string, phrase: string[], menus: ChainMenus): Ch
   // Same token SET on both sides: a row that repeats a word (`Sunjoy (1/2 Sweet Tea, 1/2 Lemonade)`) must not count it twice (s481 CHAIN-SIZE).
   const s = decide(rows.filter(r => new Set(r.tokens).size === ps.size && r.tokens.every(t => ps.has(t))), 'set');
   if (s) return s;
+  // s481 PIZZAHUT-SLICE-FIRE: no dish as typed, so read the row's own typed variant values out of the words, row by row.
+  const own = rows.map(r => ({ r, rest: withoutOwnValues(r, bare) })).filter(x => x.rest.length < bare.length);
+  const ve = decide(own.filter(x => key(x.r.tokens) === key(x.rest)).map(x => x.r), 'exact');
+  if (ve) return ve;
+  const vs = decide(own.filter(x => new Set(x.r.tokens).size === new Set(x.rest).size && x.r.tokens.every(t => x.rest.includes(t))).map(x => x.r), 'set');
+  if (vs) return vs;
   const sub = rows.filter(r => bare.every(t => r.tokens.includes(t)));
   if (sub.length) {
     const min = Math.min(...sub.map(r => r.tokens.length));
@@ -581,6 +634,16 @@ export function chainLaneDecision(rawText: string, menus: ChainMenus): ChainLane
     const again = readChainLine(normalise(read).split(' ').filter(w => !PLATTER_WORDS.has(singular(w))).join(' '), menus);
     if (again.kind === 'hit' && FIRING_STRATEGIES.has(again.strategy) && servesOf(again.item) != null) decision = again;
   }
+  // s481 PIZZAHUT-SLICE-FIRE: `a slice of pizza hut large hand tossed pepperoni pizza`, `... pepperoni pizza slice`. A slice
+  // row's name ends in `Slice` and carries no `pizza`: read the line again without `pizza`/`pie` and with `slice`,
+  // adopting only a firing hit on a row printed as one slice. A bare pizza names no slice and is never read this way.
+  const sliceUnit = nu?.kind === 'count' && nu.unit === 'slice';
+  if ((sliceUnit || tokens(read).includes('slice')) && !(decision.kind === 'hit' && isSliceRow(decision.item))) {
+    const words = dropWords(read, PIE_WORDS, menus);
+    const again = readChainLine([...words, ...(words.some(w => singular(w) === 'slice') ? [] : ['slice'])].join(' '), menus);
+    if (again.kind === 'hit' && FIRING_STRATEGIES.has(again.strategy) && isSliceRow(again.item)) decision = again;
+  }
+  const sliceOfRow = sliceUnit && decision.kind === 'hit' && isSliceRow(decision.item);
   if (decision.kind !== 'hit') return { decision, qty, unit, name, removal, skip: null, fires: false, wire: null };
   // A count unit other than `serving` or a size (`slice`, `piece`) names a portion the row may not be: fall through (refute-reader-r2).
   const pie = pieFraction(decision.item);
@@ -588,7 +651,8 @@ export function chainLaneDecision(rawText: string, menus: ChainMenus): ChainLane
   // s481 PIECES: `pizza hut breadsticks` names some sticks, never one; only a typed count of 2 or more bills them.
   const countUnsaid = !pie && !shareable && !servingUnit && nu?.kind !== 'mass' && !(Number.isInteger(qty) && qty >= 2)
     && pluralOfOnePiece(decision.item, read, decision.slug, menus);
-  const skip = nu?.kind === 'count' && nu.unit !== 'serving' && !sizeUnit && !(wholeUnit && (pie || shareable)) ? 'unit-not-a-serving'
+  // `a slice` / `2 slices` of a row printed as one slice is that many rows (s481 PIZZAHUT-SLICE-FIRE).
+  const skip = nu?.kind === 'count' && nu.unit !== 'serving' && !sizeUnit && !(wholeUnit && (pie || shareable)) && !sliceOfRow ? 'unit-not-a-serving'
     : pie && !pieTyped && !servingUnit && nu?.kind !== 'mass' ? 'pie-unsaid'
     : shareable && !platterNamed ? 'platter-unsaid'
     : sizeNotOnRow(decision.item, tokens(read)) ? 'size-not-on-menu'
@@ -597,7 +661,7 @@ export function chainLaneDecision(rawText: string, menus: ChainMenus): ChainLane
     : laneSkipReason(decision.item, shareable ? 1 : qty, nu && !sizeUnit && !wholeUnit ? nu.kind : null, removal !== '');
   const orderUnit = shareable && /^orders?$/.test(normalise(unit));
   const wire = !skip && FIRING_STRATEGIES.has(decision.strategy)
-    ? chainWireItem({ rawText, slug: decision.slug, item: decision.item, qty, unit: sizeUnit || wholeUnit || orderUnit ? '' : unit, menus, pie: pieTyped ? pie ?? 1 : 1 })
+    ? chainWireItem({ rawText, slug: decision.slug, item: decision.item, qty, unit: sizeUnit || wholeUnit || orderUnit || sliceOfRow ? '' : unit, menus, pie: pieTyped ? pie ?? 1 : 1 })
     : null;
   return { decision, qty, unit, name, removal, skip, fires: wire != null, wire };
 }
