@@ -9,7 +9,7 @@ import { logger } from '../logger';
 import { extractModifierConstraints, applyModifierConstraints, type ModifierConstraints, type ConstraintResult } from './modifier-constraints';
 import { COVERAGE_SPELLING_FOLD, detectGrainCookingContext, isExplicitCookedGrainVolumeLine } from './filter-candidates';
 import { DRY_GRAIN_PANEL_MIN_KCAL_PER_100G } from './estimate-state-guard';
-import { assessRankTimePlausibility, namesTypedDrinkBrand, nonAlcoholicDrinkReason, unsaidDietDrinkReason } from './macro-plausibility';
+import { assessRankTimePlausibility, isRegularDrinkRecord, namesTypedDrinkBrand, nonAlcoholicDrinkReason, unsaidDietDrinkReason } from './macro-plausibility';
 import { CAFE_CUP_SIZE_WORDS, isPreparedDrinkLine } from './drink-cup-size';
 import { isDenylistedOffRecord } from './corrupt-denylist';
 import { normalizeNameKey } from '../search/dedupe-candidates';
@@ -2271,13 +2271,15 @@ export function simpleRerank(
         return assessRankTimePlausibility(query, c.name, c.nutrition, rawLine).floorHit;
     };
     // s481 UNSAID-DIET: a diet / light / sugar-free variant of a typed drink brand that the line did not ask for joins the floor
-    // partition (unsaidDietDrinkReason() in macro-plausibility.ts), but ONLY when the pool also holds an unflagged, non-floor record
-    // of a typed brand: a diet-only brand (Zevia, Propel) is never sorted below another brand's regular drink.
+    // partition (unsaidDietDrinkReason() in macro-plausibility.ts), but ONLY when the pool also holds an unflagged, non-floor REGULAR
+    // DRINK of a typed brand (isRegularDrinkRecord(): s481 GUARD-DRINK-SHAPE; a food or a dry mix of the brand no longer counts):
+    // a diet-only brand (Zevia, Propel) is never sorted below another brand's regular drink.
     const unsaidDietFlagged = plausibilityPartitionActive
         ? candidates.filter(c => unsaidDietDrinkReason(query, c.name, c.brandName, c.nutrition?.per100g ? c.nutrition : null, rawLine) != null)
         : [];
     const unsaidDietDemoted = new Set<RerankCandidate>(unsaidDietFlagged.length > 0 && candidates.some(c => !unsaidDietFlagged.includes(c)
-        && namesTypedDrinkBrand(c.brandName, query, rawLine) && !isPlausibilityFloorHit(c)) ? unsaidDietFlagged : []);
+        && namesTypedDrinkBrand(c.brandName, query, rawLine) && isRegularDrinkRecord(c.name, c.brandName, c.nutrition?.per100g ? c.nutrition : null)
+        && !isPlausibilityFloorHit(c)) ? unsaidDietFlagged : []);
     const isRankFloorHit = (c: RerankCandidate): boolean => isPlausibilityFloorHit(c) || unsaidDietDemoted.has(c);
 
     // Same-brand variant precision (restaurant/QSR fix, Jul 2026): honor the
