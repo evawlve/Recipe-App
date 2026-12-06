@@ -451,3 +451,67 @@ describe('one piece is billed only when the words count it (s481 PIECES)', () =>
     expect(fire('panda express vegetable spring roll (2 rolls)')).toBe('chain_panda-express-us_panda-express-vegetable-spring-roll-2-rolls 240');
   });
 });
+
+describe('a chain name that is also a dish word (s481 CHIPOTLE-IN-NAME)', () => {
+  const menus = loadChainMenus(MENUS);
+  const fire = (line: string) => {
+    const r = chainLaneDecision(line, menus);
+    return r.wire ? `${r.wire.foodId} ${r.wire.nutrition.calories}` : `${r.decision.kind}${r.skip ? ':' + r.skip : ''}`;
+  };
+  const read = (line: string) => {
+    const d = readChainLine(line, menus);
+    return `${d.kind} ${'slug' in d ? d.slug : '-'}`;
+  };
+  it('a dish name that prints another chain reads its own chain and fires its own row', () => {
+    expect(fire('chilis honey chipotle big crispy chicken sandwich')).toBe('chain_chilis-us_chilis-honey-chipotle-big-crispy-chicken-sandwich 840');
+    expect(fire('subway chipotle philly wrap')).toBe('chain_subway-us_subway-chipotle-philly-wrap 700');
+    expect(fire('panera chipotle chicken egg and avo on artisan ciabatta')).toBe('chain_panera-us_panera-chipotle-chicken-egg-and-avo-on-artisan-ciabatta 600');
+    expect(fire('del taco chipotle crispy chicken taco')).toBe('chain_del-taco-us_del-taco-chipotle-crispy-chicken-taco 240');
+  });
+  it("every printed dish that carries another chain's name reads its own chain, never other-chain", () => {
+    let n = 0;
+    for (const [slug, s] of menus.bySlug) {
+      const words = [...(menus.dishWords.get(slug) ?? [])];
+      for (const it of s.items) {
+        if (!words.some(w => ` ${normalise(it.name)} `.includes(` ${w} `))) continue;
+        n++;
+        expect([it.name, read(`${s.chainName} ${it.name}`).split(' ')[1]]).toEqual([it.name, slug]);
+        expect([it.name, read(`${s.chainName} ${it.name}`).split(' ')[0]]).not.toEqual([it.name, 'other-chain']);
+      }
+    }
+    expect(n).toBe(42);
+  });
+  it('the dish words are read from the menus: chipotle, in eight chains', () => {
+    const got = [...menus.dishWords].filter(([, w]) => w.size > 0).map(([slug, w]) => `${slug}:${[...w].join(',')}`);
+    expect(got).toEqual([
+      'cheesecake-factory-us:chipotle', 'chilis-us:chipotle', 'del-taco-us:chipotle', 'el-pollo-loco-us:chipotle',
+      'panera-us:chipotle', 'subway-us:chipotle', 'taco-bell-us:chipotle', 'taco-johns-us:chipotle',
+    ]);
+  });
+  it('a chain word that is no dish of the line\'s chain still refuses; a loaded chain no brand list names counts', () => {
+    expect(fire("jersey mike's chipotle cheese steak")).toBe('other-chain');
+    expect(fire('wendys chipotle burger')).toBe('other-chain');
+    expect(fire('arbys chipotle chicken sandwich')).toBe('other-chain');
+    expect(read('chipotle burrito bowl from ihop')).toBe('other-chain chipotle-us');
+    expect(read('chipotle chicken from panera bread')).toBe('no-item panera-us');
+  });
+  it('chipotle the chain and chili the food read as before', () => {
+    expect(fire('chipotle chips')).toBe('chain_chipotle-us_chipotle-chips 540');
+    expect(fire('large chipotle chips')).toBe('chain_chipotle-us_chipotle-large-chips 810');
+    for (const l of ['chipotle mayo', 'chipotle burrito bowl']) expect([l, read(l)]).toEqual([l, 'no-item chipotle-us']);
+    for (const l of ['chili cheese fries', 'wendys chili', 'bowl of chili', 'sonic chili cheese coney', 'dairy queen chili dog']) {
+      expect([l, read(l)]).toEqual([l, 'no-chain -']);
+    }
+  });
+  it('the rule reads any menu, not a word list', () => {
+    const two = buildChainMenus([
+      { ...snap([item('alpha-burger', 'Alpha Burger')]), chain: 'alpha-us', chainName: 'Alpha' },
+      { ...snap([item('alpha-sauce-wrap', 'Alpha Sauce Wrap')]), chain: 'beta-us', chainName: 'Beta' },
+    ]);
+    expect(readChainLine('beta alpha sauce wrap', two)).toMatchObject({ kind: 'hit', slug: 'beta-us', strategy: 'exact' });
+    expect(readChainLine('alpha sauce wrap from beta', two)).toMatchObject({ kind: 'hit', slug: 'beta-us', strategy: 'exact' });
+    expect(readChainLine('alpha burger', two)).toMatchObject({ kind: 'hit', slug: 'alpha-us' });
+    // Both chains named, and only Beta prints Alpha: the line is Beta's, and it fires only on a Beta dish typed whole.
+    expect(readChainLine('beta burger from alpha', two)).toMatchObject({ kind: 'no-item', slug: 'beta-us' });
+  });
+});

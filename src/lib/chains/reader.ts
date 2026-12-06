@@ -13,6 +13,15 @@
  * and the wrong dish (`chipotle corn salsa` -> chips). Two or more distinct dishes is `ambiguous` and never fires.
  * A line that also names another restaurant chain is `other-chain` and never fires.
  *
+ * TWO CHAINS IN ONE LINE (s481 CHIPOTLE-IN-NAME). `chipotle` is a chain and a dish word: 42 rows of 8 other menus print
+ * it (`Honey Chipotle Crispy Crispers`, `Chipotle Philly`, `Chipotle Chicken Avo Melt`). A chain word printed inside one
+ * of chain A's own dish names is a DISH WORD of A (`dishWords`, built from the menus, never a list), so it does not make a
+ * line naming A `other-chain`. Every chain the line spells is tried in spelling order, and the first whose other chain
+ * words are all its dish words is the line's chain: `subway chipotle philly` is Subway's, `chilis honey chipotle
+ * crispers` Chili's. A loaded chain no brand list names (`panera`, `ihop`) is another chain too. `jersey mike's chipotle
+ * cheese steak` stays `other-chain`: no Chipotle dish prints `jersey mike`. `chili` the food is never a chain: the
+ * spelling is `chilis`, as typed.
+ *
  * SIZE. Kids rows drop unless `kid` was typed; a typed size or variant wins; otherwise the row with no variant, then
  * the default size (`regular`, then `medium`); otherwise no fire (decision D-size, lead s481). A TYPED size must be the
  * row's own (s481 CHAIN-SIZE, `sizeNotOnRow()`): a leading size word parses as the unit (`large popeyes cajun fries` ->
@@ -67,6 +76,8 @@ export type ChainMenus = {
   bySlug: Map<string, ChainSnapshot>;
   rowsBySlug: Map<string, MenuRow[]>;
   spellings: Array<{ slug: string; tokens: string[] }>;
+  /** By slug: another chain's word printed inside one of this chain's own dish names (`chipotle` for Chili's). */
+  dishWords: Map<string, Set<string>>;
   error: string | null;
 };
 
@@ -166,7 +177,33 @@ export function buildChainMenus(snaps: ChainSnapshot[]): ChainMenus {
       return { item, tokens: tokens(t.join(' ')).filter(x => !SIZE_WORDS.has(x)) };
     }));
   }
-  return { bySlug, rowsBySlug, spellings, error: null };
+  // s481 CHIPOTLE-IN-NAME: every other chain's word printed inside a dish name, as a whole-word span of the name as printed.
+  const dishWords = new Map<string, Set<string>>();
+  for (const snap of snaps) {
+    const words = new Set<string>();
+    for (const item of snap.items) {
+      const t = normalise(item.name).split(' ').filter(Boolean);
+      for (let i = 0; i < t.length; i++) {
+        const w = chainWordAt(t.slice(i, i + 4), spellings, snap.chain);
+        if (w) words.add(w);
+      }
+    }
+    dishWords.set(snap.chain, words);
+  }
+  return { bySlug, rowsBySlug, spellings, dishWords, error: null };
+}
+
+/**
+ * The chain word `g` STARTS with: its shortest leading span that is a restaurant chain (`isRestaurantChain()`) or another
+ * loaded chain's spelling, never chain `slug`'s own; null when it starts with none.
+ */
+function chainWordAt(g: string[], spellings: ChainMenus['spellings'], slug: string): string | null {
+  for (let k = 1; k <= g.length; k++) {
+    const h = g.slice(0, k).join(' ');
+    if (spellings.some(s => s.slug === slug && s.tokens.join(' ') === h)) return null;
+    if (isRestaurantChain(h) || spellings.some(s => s.slug !== slug && s.tokens.join(' ') === h)) return h;
+  }
+  return null;
 }
 
 export const DEFAULT_MENUS_DIR = path.join(process.cwd(), 'chains', 'menus');
@@ -282,13 +319,18 @@ export function matchItem(slug: string, phrase: string[], menus: ChainMenus): Ch
   return { kind: 'no-item', slug, phrase: bare };
 }
 
-/** Another restaurant chain named in the rest of the line (`jersey mike's chipotle cheese steak`), or null. */
+/**
+ * Another restaurant chain named in the rest of the line (`jersey mike's chipotle cheese steak`), or null. A loaded chain's
+ * spelling counts as a chain (`panera`); a chain word that is one of chain `slug`'s dish words does not (s481 CHIPOTLE-IN-NAME).
+ */
 export function otherChainIn(rest: string[], slug: string, menus: ChainMenus): string | null {
   const same = menus.spellings.filter(s => s.slug === slug).map(s => s.tokens.join(' '));
+  const dish = menus.dishWords.get(slug);
   for (let n = 4; n >= 1; n--) for (let i = 0; i + n <= rest.length; i++) {
     const g = rest.slice(i, i + n).join(' ');
     if (same.some(x => g === x || g.startsWith(x + ' '))) continue;
-    if (isRestaurantChain(g)) return g;
+    const w = chainWordAt(rest.slice(i, i + n), menus.spellings, slug);
+    if (w && !dish?.has(w)) return g;
   }
   return null;
 }
@@ -303,15 +345,20 @@ export function chainSpelledIn(text: unknown, slug: string, menus: ChainMenus): 
 /** `name` is `parseIngredientLine(rawText).name` when the line parsed, else rawText. Never a brand field. */
 export function readChainLine(name: string, menus: ChainMenus): ChainDecision {
   const t = normalise(name).split(' ').filter(Boolean);
+  // s481 CHIPOTLE-IN-NAME: each chain spelled in the line is tried, in spelling order; the first with no other chain wins.
+  const tried = new Set<string>();
+  let first: ChainDecision | null = null;
   for (const s of menus.spellings) {
+    if (tried.has(s.slug)) continue;
     const at = findSpan(t, s.tokens);
     if (at < 0) continue;
+    tried.add(s.slug);
     const rest = [...t.slice(0, at), ...t.slice(at + s.tokens.length)];
     const other = otherChainIn(rest, s.slug, menus);
-    if (other) return { kind: 'other-chain', slug: s.slug, other };
-    return matchItem(s.slug, tokens(rest.join(' ')), menus);
+    if (!other) return matchItem(s.slug, tokens(rest.join(' ')), menus);
+    if (!first) first = { kind: 'other-chain', slug: s.slug, other };
   }
-  return { kind: 'no-chain' };
+  return first ?? { kind: 'no-chain' };
 }
 
 /**
