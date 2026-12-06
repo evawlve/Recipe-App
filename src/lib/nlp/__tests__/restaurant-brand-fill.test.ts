@@ -171,6 +171,9 @@ describe('restaurant-brand-fill', () => {
     [['chipotle chips', 'Chipotle'], ['guac']],
     [['outback 8 oz sirloin', 'outback'], ['a baked potato'], ['steamed broccoli']],
     [['chick-fil-a 8 count nuggets', 'chick-fil-a'], ['a 20 oz lemonade'], ['3 slices of cheesecake']],
+    // s481 HALF-2-LITER: an article-led sized item keeps the order's fill (measuredAs() reads it as before sized-package.ts).
+    [['chick-fil-a chicken biscuit', 'chick-fil-a'], ['hash browns'], ['a 12 oz orange juice']],
+    [['outback bloomin onion', 'outback'], ['a 6 oz sirloin'], ['a baked potato']],
   ])('s459 FG: a restaurant order keeps its fill (%j ...)', (...rows: string[][]) => {
     const r = fillRestaurantBrand(rows.map(([t, b]) => it(t, b ?? '')));
     expect(r.fills).toBe(rows.length - 1);
@@ -200,6 +203,8 @@ describe('restaurant-brand-fill', () => {
     ['20 oz mountain dew', 'drink'], ['16oz latte', 'drink'], ['500 ml sprite', 'drink'],
     ['half an avocado', null], ['3 slices of pepperoni pizza', null], ['a serving of orange chicken', null],
     ['medium fries', null], ['8 count nuggets', null], ['a 20 oz lemonade', null], ['shredded cheddar', null],
+    // s481 HALF-2-LITER: article-led sized items read as before sized-package.ts (no measure).
+    ['a 12 oz orange juice', null], ['a 6 oz sirloin', null],
     ['', null],
   ])('s459 FG: measuredAs(%j) is %s', (t, want) => {
     expect(measuredAs(t as string)).toBe(want);

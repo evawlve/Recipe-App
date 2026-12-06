@@ -74,8 +74,9 @@ describe('CONTROLS: a size inside the name, English litre lines, water and agua 
     ["refresco de litro", {"qty":1,"multiplier":1,"unit":null,"rawUnit":null,"name":"refresco de litro","notes":null,"unitHint":null}],
     ["litro de leche", {"qty":1,"multiplier":1,"unit":null,"rawUnit":null,"name":"litro de leche","notes":null,"unitHint":null}],
     ["1 liter of water", {"qty":1,"multiplier":1,"unit":"l","rawUnit":"liter","name":"water","notes":null,"unitHint":null}],
-    ["a 2 liter of root beer", {"qty":1,"multiplier":1,"unit":null,"rawUnit":null,"name":"a 2 liter of root beer","notes":null,"unitHint":null}],
-    ["half a 2 liter of mountain dew", {"qty":0.5,"multiplier":1,"unit":null,"rawUnit":null,"name":"a 2 liter of mountain dew","notes":null,"unitHint":null}],
+    // s481 HALF-2-LITER (sized-package.ts): an article-led size is the amount, x the fraction before it.
+    ["a 2 liter of root beer", {"qty":2,"multiplier":1,"unit":"l","rawUnit":"l","name":"root beer","notes":null,"unitHint":null}],
+    ["half a 2 liter of mountain dew", {"qty":1,"multiplier":1,"unit":"l","rawUnit":"l","name":"mountain dew","notes":null,"unitHint":null}],
     ["a liter of chocolate milk", {"qty":1,"multiplier":1,"unit":"l","rawUnit":"liter","name":"chocolate milk","notes":null,"unitHint":null}],
     ["16 onzas de agua", {"qty":16,"multiplier":1,"unit":"oz","rawUnit":"onzas","name":"agua","notes":null,"unitHint":null}],
     ["agua de jamaica", {"qty":1,"multiplier":1,"unit":null,"rawUnit":null,"name":"agua de jamaica","notes":null,"unitHint":null}],
