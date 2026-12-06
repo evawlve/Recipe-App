@@ -79,6 +79,7 @@ import * as path from 'path';
 import { spawnSync } from 'child_process';
 import { PrismaClient } from '@prisma/client';
 import { assembleSeeds, runWarm, WarmResult, WarmRunReport } from './warm-cache';
+import { fsNotComparedNotice, IDS_ONLY_VALUE, isFatSecretId } from './fatsecret-eval-output';
 import {
     EvalGate, EvalRunEvidence, judgeEvalGate, sweepVerdict, WarmFacts,
 } from './flywheel-verdict';
@@ -224,26 +225,42 @@ interface StuckKeysRun {
     outPath: string | null;
 }
 
-async function runStuckKeysReport(ranAt: string, stamp: string): Promise<StuckKeysRun> {
+/**
+ * The stuck-keys report as it is written, printed and published. FatSecret ids only
+ * (Diego 2026-12-03): the event log's name of an `fs_` record is dropped and the id
+ * stands in its place, so the section prints `fs_N (ids only)` and the ids-only notice
+ * (formatStuckKeysSection). Keys, counts and the trend are untouched.
+ */
+export function redactStuckKeysReport(report: StuckKeysReport): StuckKeysReport {
+    return {
+        ...report,
+        rows: report.rows.map(r => ({
+            ...r,
+            foods: r.foods.map(f => (isFatSecretId(f.foodId) ? { ...f, foodName: null } : f)),
+        })),
+    };
+}
+
+export async function runStuckKeysReport(ranAt: string, stamp: string, resultsDir = RESULTS_DIR): Promise<StuckKeysRun> {
     const prisma = new PrismaClient();
     const since = new Date(Date.now() - DAYS * 24 * 3600 * 1000);
     let report: StuckKeysReport;
     try {
-        report = await collectStuckKeys(prisma, { since, windowDays: DAYS });
+        report = redactStuckKeysReport(await collectStuckKeys(prisma, { since, windowDays: DAYS }));
     } finally {
         await prisma.$disconnect().catch(() => {});
     }
 
     // Locate the previous report BEFORE writing this run's file (trend input).
-    const prev = findPreviousStuckReport(RESULTS_DIR);
+    const prev = findPreviousStuckReport(resultsDir);
     const trend = computeStuckTrend(report.count, prev);
 
     let outPath: string | null = null;
     if (report.ok) {
         // Zero rows is a valid (great) result and still worth a trend datapoint;
         // a failed query writes nothing so it can't fake an empty population.
-        fs.mkdirSync(RESULTS_DIR, { recursive: true });
-        outPath = path.join(RESULTS_DIR, `stuck-keys-${stamp}.json`);
+        fs.mkdirSync(resultsDir, { recursive: true });
+        outPath = path.join(resultsDir, `stuck-keys-${stamp}.json`);
         fs.writeFileSync(outPath, JSON.stringify({
             ranAt,
             windowDays: report.windowDays,
@@ -318,14 +335,25 @@ function segReplaySummaryLine(seg: SegReplayRun): string {
 // 3. Warm-report diff
 // ---------------------------------------------------------------------------
 
-interface WarmDiff {
+/**
+ * FatSecret ids only (Diego 2026-12-03): an `fs_` record's name, grams and kcal are
+ * FatSecret content, so the diff WRITES an `fs_` side by its id and its moved values
+ * as null; which seeds flip, drift or flap is decided exactly as before. A warm file
+ * written ids-only (warm-cache.ts redactWarmResult) has no grams or kcal for an `fs_`
+ * record: such a same-record seed is not compared, and is counted in fsNotCompared.
+ */
+export interface WarmDiff {
     previous: string | null;
     identityFlips: { seed: string; was: string; now: string }[];
-    kcalDrift: { seed: string; foodId: string; was: number; now: number }[];
-    gramsFlap: { seed: string; was: number; now: number }[];
+    kcalDrift: { seed: string; foodId: string; was: number | null; now: number | null }[];
+    gramsFlap: { seed: string; was: number | null; now: number | null }[];
     newErrors: string[];
     resolvedErrors: string[];
+    fsNotCompared: number;
 }
+
+const flipLabel = (r: WarmResult): string =>
+    (isFatSecretId(r.foodId) ? r.foodId : `${r.foodId} "${r.foodName}"`);
 
 function latestWarmReport(excludePath?: string): string | null {
     if (!fs.existsSync(RESULTS_DIR)) return null;
@@ -337,10 +365,10 @@ function latestWarmReport(excludePath?: string): string | null {
     return files[0] ?? null;
 }
 
-function diffWarmRuns(prevPath: string | null, current: WarmResult[]): WarmDiff {
+export function diffWarmRuns(prevPath: string | null, current: WarmResult[]): WarmDiff {
     const diff: WarmDiff = {
         previous: prevPath, identityFlips: [], kcalDrift: [], gramsFlap: [],
-        newErrors: [], resolvedErrors: [],
+        newErrors: [], resolvedErrors: [], fsNotCompared: 0,
     };
     if (!prevPath) return diff;
     const prev: WarmResult[] = JSON.parse(fs.readFileSync(prevPath, 'utf8')).results ?? [];
@@ -356,19 +384,21 @@ function diffWarmRuns(prevPath: string | null, current: WarmResult[]): WarmDiff 
         if (old.foodId !== cur.foodId) {
             diff.identityFlips.push({
                 seed: cur.seed,
-                was: `${old.foodId} "${old.foodName}"`,
-                now: `${cur.foodId} "${cur.foodName}"`,
+                was: flipLabel(old),
+                now: flipLabel(cur),
             });
             continue;
         }
         const oldK = old.per100g?.kcal, curK = cur.per100g?.kcal;
+        const fsRec = isFatSecretId(cur.foodId);
+        if (fsRec && [oldK, curK, old.grams, cur.grams].some(v => v == null)) diff.fsNotCompared++;
         if (typeof oldK === 'number' && typeof curK === 'number' && oldK > 0
             && Math.abs(curK - oldK) / oldK > 0.05) {
-            diff.kcalDrift.push({ seed: cur.seed, foodId: cur.foodId ?? '?', was: oldK, now: curK });
+            diff.kcalDrift.push({ seed: cur.seed, foodId: cur.foodId ?? '?', was: fsRec ? null : oldK, now: fsRec ? null : curK });
         }
         if (typeof old.grams === 'number' && typeof cur.grams === 'number' && old.grams > 0
             && Math.abs(cur.grams - old.grams) / old.grams > 0.25) {
-            diff.gramsFlap.push({ seed: cur.seed, was: old.grams, now: cur.grams });
+            diff.gramsFlap.push({ seed: cur.seed, was: fsRec ? null : old.grams, now: fsRec ? null : cur.grams });
         }
     }
     return diff;
@@ -609,11 +639,13 @@ function buildMarkdown(ranAt: string, telemetry: Telemetry, warm: WarmRunReport 
         lines.push(fmtTable(diff.identityFlips.map(f => [f.seed, f.was, f.now]), ['seed', 'was', 'now']));
         lines.push('');
         lines.push(`### kcal/100g drift >5% same record (${diff.kcalDrift.length})`);
-        lines.push(fmtTable(diff.kcalDrift.map(d => [d.seed, d.foodId, String(d.was), String(d.now)]),
+        const shown = (v: number | null) => (v == null ? IDS_ONLY_VALUE : String(v));
+        lines.push(fmtTable(diff.kcalDrift.map(d => [d.seed, d.foodId, shown(d.was), shown(d.now)]),
             ['seed', 'foodId', 'was', 'now']));
         lines.push('');
         lines.push(`### grams flap >25% (${diff.gramsFlap.length}) — AI serving-estimate stability watch`);
-        lines.push(fmtTable(diff.gramsFlap.map(d => [d.seed, String(d.was), String(d.now)]), ['seed', 'was g', 'now g']));
+        lines.push(fmtTable(diff.gramsFlap.map(d => [d.seed, shown(d.was), shown(d.now)]), ['seed', 'was g', 'now g']));
+        if (diff.fsNotCompared) lines.push(`\n${fsNotComparedNotice(diff.fsNotCompared, 'grams and kcal/100g')}`);
         if (diff.newErrors.length) lines.push(`\nNew errors: ${diff.newErrors.join(', ')}`);
         if (diff.resolvedErrors.length) lines.push(`Resolved errors: ${diff.resolvedErrors.join(', ')}`);
     }
@@ -755,7 +787,8 @@ async function main() {
         warm = await runWarm(seeds, { base: BASE, concurrency: CONCURRENCY });
         console.log('\n[3/4] Diffing vs previous warm report…');
         diff = diffWarmRuns(prevPath, warm.results);
-        console.log(`  flips ${diff.identityFlips.length}, kcal drift ${diff.kcalDrift.length}, grams flap ${diff.gramsFlap.length}, new errors ${diff.newErrors.length}`);
+        console.log(`  flips ${diff.identityFlips.length}, kcal drift ${diff.kcalDrift.length}, grams flap ${diff.gramsFlap.length}, new errors ${diff.newErrors.length}`
+            + `${diff.fsNotCompared ? `, fs_ not compared ${diff.fsNotCompared}` : ''}`);
     }
 
     let gate: EvalGate | null = null;

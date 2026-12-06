@@ -29,6 +29,7 @@ import { isNoSaveTester } from '@/lib/nlp/nosave-testers';
 import { isPourOntoSecondFood, restoreLeadingPour } from '@/lib/parse/loose-measures';
 import { maskKeptDishNames } from '@/lib/nlp/kept-dish-names';
 import { cookingStateFor } from '@/lib/nlp/cooking-state';
+import { amountAssumedFor } from '@/lib/nlp/amount-assumed';
 import { displayFdcName } from '@/lib/search/display-fdc-name';
 // Pure (no imports), so static is free. The per-request input bounds and their 413 copy.
 import {
@@ -272,6 +273,7 @@ export async function POST(req: NextRequest) {
     const { rewriteExtraPortions } = await import('@/lib/nlp/extra-portion');
     const { fillRestaurantBrand } = await import('@/lib/nlp/restaurant-brand-fill');
     const { splitSpanishCon } = await import('@/lib/nlp/spanish-con-split');
+    const { splitAmountOfBoundaries } = await import('@/lib/nlp/amount-of-split');
     const { parseIngredientLine } = await import('@/lib/parse/ingredient-line');
     const { mapIngredientWithFallback } = await import('@/lib/mapping/map-ingredient-with-fallback');
     const {
@@ -467,6 +469,11 @@ export async function POST(req: NextRequest) {
         const cs = splitSpanishCon(items);
         items = capSplit(cs.items, 'spanish-con-split');
         if (cs.splits.length > 0) logger.info('nlp_parse.spanish_con_split', { count: cs.splits.length });
+        // s481 SPLIT-AMOUNT: `<food> 250 g of <food>` with no separator - the segmenter can merge the two foods or give the
+        // measure to the first one. `<measure> of` starts the next food. Right after the con split; the cache keeps its answer.
+        const ao = splitAmountOfBoundaries(lineKey, items);
+        items = capSplit(ao.items, 'amount-of-split');
+        if (ao.splits.length > 0) logger.info('nlp_parse.amount_of_split', { count: ao.splits.length, kinds: ao.splits.map(s => s.kind) });
 
         // A quantity written AFTER its food ("tuna salad, maybe a cup") folds onto that
         // item. Runs on every split, keyed by lineKey, AFTER the cache write above: the
@@ -576,7 +583,7 @@ export async function POST(req: NextRequest) {
         rawLine: string; normalizedForm: string | null; cacheHit: string | null;
         cacheEscape: string | null; foodId: string | null; foodName: string | null;
         brandName: string | null; source: string | null; confidence: number | null;
-        servingTier: string | null; grams: number | null; totalKcal: number | null;
+        servingTier?: string | null; grams: number | null; totalKcal: number | null;
         latencyMs: number; noCache: boolean; segCacheHit: boolean | null;
         funnelStage: string | null; dropReason: string | null;
         userHash: string | null;
@@ -613,8 +620,61 @@ export async function POST(req: NextRequest) {
         const normalizedForm = item.normalizedForm;
 
         const parsed = parseIngredientLine(rawText);
-        const qty = parsed?.qty ?? 1;
+        // s481 SERVING-WORDS: the count the line BILLS, `qty x multiplier`, the same product every serving
+        // builder bills from. `Half a donut` parses as qty 1 x multiplier 0.5 (`half a donut` as qty 0.5), and
+        // sending `qty` alone told the app 1 while `grams` was half of one, so its per-unit weight
+        // (grams / quantity) landed on `1 oz` instead of `1 DONUT (57 g)`.
+        const qty = (parsed?.qty ?? 1) * (parsed?.multiplier ?? 1);
         const unit = parsed?.unit ?? '';
+
+        // s481 CHAIN-READER R2: the chain lane. OFF unless CHAIN_LANE_ENABLED is exactly 'true' (Vercel never sets it), and
+        // with it off this block reads one env var and nothing else. A typed chain dish (`mcdonalds big mac`) is answered
+        // from the chain's own published row and never reaches the mapper, the resolver, subtraction or any cache; anything
+        // the reader does not fire on falls through to the pipeline below unchanged. Not when the solo fast path stripped a
+        // removal clause: the head alone would fire and drop the clause (`mcdonalds big mac without pickles`). On free text
+        // the chain must be spelled in what the user sent, so a segmenter rewrite cannot make it fire. Owner: src/lib/chains/reader.ts.
+        if (process.env.CHAIN_LANE_ENABLED === 'true' && soloRemovedClause == null) {
+          const laneStart = Date.now();
+          const { chainLaneDecision, chainSpelledIn, loadChainMenus } = await import('@/lib/chains/reader');
+          const menus = loadChainMenus();
+          const lane = chainLaneDecision(rawText, menus);
+          const typed = Array.isArray(inputItems) || (lane.decision.kind === 'hit' && chainSpelledIn(text, lane.decision.slug, menus));
+          if (lane.wire && typed) {
+            const chainItem = lane.wire;
+            if (telemetryEnabled) {
+              // No servingTier (no serving cascade ran) and no normalizedForm (the mapper never keyed the line), so the
+              // nightly sweep's key queries, which all read `normalizedForm IS NOT NULL`, never count a chain line.
+              eventRows.push({
+                rawLine: rawText,
+                normalizedForm: null,
+                cacheHit: 'chain',
+                cacheEscape: null,
+                foodId: chainItem.foodId,
+                foodName: chainItem.foodName,
+                brandName: chainItem.brandName,
+                source: chainItem.source,
+                confidence: chainItem.matchConfidence,
+                grams: chainItem.grams,
+                totalKcal: chainItem.nutrition.calories,
+                latencyMs: Date.now() - laneStart,
+                noCache,
+                segCacheHit,
+                funnelStage: 'chain_hit',
+                dropReason: null,
+                userHash: melUserHash,
+              });
+            }
+            const chainAmountAssumed = amountAssumedFor(rawText, parsed);
+            return {
+              ...chainItem,
+              mealType,
+              ...(chainAmountAssumed ? { amountAssumed: true as const } : {}),
+              funnelStage: 'chain_hit' as const,
+              dropReason: undefined,
+              ...(debugEcho ? { cacheHit: 'chain' } : {}),
+            };
+          }
+        }
 
         const telemetry: import('@/lib/mapping/map-ingredient-with-fallback').MappingTelemetry = {};
         const mapStart = Date.now();
@@ -844,6 +904,8 @@ export async function POST(req: NextRequest) {
           rawText, foodName: mapped.foodName, source: standardSource,
           kcal100: nutritionPer100g.kcal100, brandName: mapped.brandName ?? null,
         });
+        // s481 SERVING-WORDS: whether the line stated any amount. Wire only: nothing here bills.
+        const amountAssumed = amountAssumedFor(rawText, parsed);
 
         return {
           rawText,
@@ -905,6 +967,9 @@ export async function POST(req: NextRequest) {
           // and the plan that named the field, 2026-08-17_ultracode-execution-plan-2.md Lane D.
           ...(portionProvenance ? { portionProvenance } : {}),
           ...(cookingState ? { cookingState } : {}),
+          // OMITTED when the line stated an amount (the portionProvenance convention above), so an
+          // app build that predates it reads every row exactly as before. Owner: amount-assumed.ts.
+          ...(amountAssumed ? { amountAssumed: true as const } : {}),
           // Funnel taxonomy (sprint F1) — diagnostic class IDs, additive. Lets
           // offline warm batches (scripts/eval/warm-cache.ts) read each seed's
           // funnel outcome straight off the response instead of re-deriving it

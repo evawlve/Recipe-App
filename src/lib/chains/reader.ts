@@ -14,7 +14,11 @@
  * A line that also names another restaurant chain is `other-chain` and never fires.
  *
  * SIZE. Kids rows drop unless `kid` was typed; a typed size or variant wins; otherwise the row with no variant, then
- * the default size (`regular`, then `medium`); otherwise no fire (decision D-size, lead s481).
+ * the default size (`regular`, then `medium`); otherwise no fire (decision D-size, lead s481). A TYPED size must be the
+ * row's own (s481 CHAIN-SIZE, `sizeNotOnRow()`): a leading size word parses as the unit (`large popeyes cajun fries` ->
+ * unit `large`), so `chainLaneDecision()` reads it back into the name; Spanish `chico`/`mediano`/`grande` are read only
+ * when the line found no dish with them in it (`Apple Grande`, `Topo Chico` are dishes); a size the menu does not have
+ * falls through (`size-not-on-menu`), never the default row.
  *
  * FALL-THROUGH (`laneSkipReason()`): a removal clause (`no mayo`), a row whose protein, carbs or fat the chain does
  * not publish, a weight with no published grams, any volume, and a piece count of a pack (`four nuggets`). The
@@ -51,16 +55,27 @@ export type ChainMenus = {
 /** Extra spellings people type, by chain slug; the normalised chainName is always a spelling too. */
 export const CHAIN_SPELLINGS: Record<string, string[]> = {
   'mcdonalds-us': ['mcdonalds', 'mcdonald', 'mcds', 'mcd', 'mcdonals', 'mc donalds', 'mc donald'],
-  'chick-fil-a-us': ['chick fil a', 'chickfila', 'chick fila', 'chik fil a', 'chic fil a'],
-  'taco-bell-us': ['taco bell', 'tacobell'],
-  'taco-johns-us': ['taco johns', 'taco john'],
+  'chick-fil-a-us': ['chick fil a', 'chickfila', 'chick fila', 'chik fil a', 'chic fil a', 'chick fil as'],
+  'taco-bell-us': ['taco bell', 'tacobell', 'taco bells'],
+  'taco-johns-us': ['taco johns', 'taco john', 'tacojohns'],
   'chipotle-us': ['chipotle'],
   'popeyes-us': ['popeyes', 'popeye'],
   'chilis-us': ['chilis'],
   'applebees-us': ['applebees', 'applebee'],
-  'panda-express-us': ['panda express'],
-  'first-watch-us': ['first watch'],
-  'slim-chickens-us': ['slim chickens', 'slim chicken'],
+  'panda-express-us': ['panda express', 'pandaexpress'],
+  'first-watch-us': ['first watch', 'firstwatch'],
+  'slim-chickens-us': ['slim chickens', 'slim chicken', 'slimchickens'],
+  // s481 CHAIN-SPELLINGS: the five chains with no entry, and the no-space and possessive forms (`taco bell's` normalises
+  // to `taco bells`). None is in another chain's name or in any menu item's name, and none names another brand in the four
+  // brand lists, OffFood or FoodMapping (seat-chain-spell, 2026-12-05). Left out: `panda` (OffFood `hello panda`, `panda`),
+  // `moe` (OffFood `moe`; Moe's is `moes` once the apostrophe goes), `chipotles` (the pepper), `little caesar` (`a little
+  // caesar salad` is English), `5 guys` (the parser reads the 5 as a count), `kentucky fried chicken` (a KFC item's name
+  // holds it, so that row would re-key and `kfc nuggets meal` would fire the kids meal).
+  'kfc-us': ['kfc', 'kfcs'],
+  'moes-us': ['moes', 'moe s'],
+  'little-caesars-us': ['little caesars', 'littlecaesars'],
+  'five-guys-us': ['five guys', 'fiveguys'],
+  'del-taco-us': ['del taco', 'deltaco', 'del tacos'],
 };
 
 const NUMBER_WORDS: Record<string, string> = {
@@ -99,6 +114,12 @@ function findSpan(hay: string[], needle: string[]): number {
 export const SIZE_WORDS = new Set(['small', 'regular', 'medium', 'large', 'kid', 'kids']);
 /** The default size when the user typed none (decision D-size: 'regular', then 'medium', else no fire). */
 export const DEFAULT_SIZES = ['regular', 'medium'];
+/** The sizes a typed word asks for (s481 CHAIN-SIZE). `kid` is the kids-menu axis, checked on its own. */
+export const ASKED_SIZES: ReadonlySet<string> = new Set(['small', 'medium', 'large', 'regular']);
+/** Size words the parser lifts into `qualifiers` (src/lib/parse/qualifiers.ts); read back into the line, so `tall` or `xl` blocks the match. */
+const SIZE_QUALIFIERS: ReadonlySet<string> = new Set(['small', 'medium', 'large', 'tall', 'jumbo', 'extra-large', 'xl']);
+/** Spanish size words (after `singular()`), read only on a second pass: `grande` and `chico` are also dish words. A Map, so `constructor` is no key. */
+export const SPANISH_SIZES: ReadonlyMap<string, string> = new Map([['chico', 'small'], ['chica', 'small'], ['mediano', 'medium'], ['mediana', 'medium'], ['grande', 'large']]);
 
 /** The index over a set of snapshots: spellings longest first, each item's name tokens computed once. */
 export function buildChainMenus(snaps: ChainSnapshot[]): ChainMenus {
@@ -167,6 +188,22 @@ const sizeOf = (i: ChainItem): string | null => {
 /** Name minus size words: rows equal on it differ only by size. */
 const baseName = (i: ChainItem) => normalise(i.name).split(' ').filter(t => !SIZE_WORDS.has(t)).join(' ');
 
+const isKidsRow = (i: ChainItem) => /menu=kids/.test(i.variant ?? '') || normalise(i.name).split(' ').some(t => t === 'kid' || t === 'kids');
+
+/**
+ * True when the typed words ask for a size this row is not (s481 CHAIN-SIZE): `kid` needs a kids row; one asked size
+ * needs the row's own size, where `regular` also takes a row with no size (the menu's plain row is its regular); two
+ * different asked sizes never fire. `typed` is `tokens()` of the line as read.
+ */
+export function sizeNotOnRow(item: ChainItem, typed: string[]): boolean {
+  if (typed.includes('kid') && !isKidsRow(item)) return true;
+  const asked = [...new Set(typed.filter(t => ASKED_SIZES.has(t)))];
+  if (asked.length === 0) return false;
+  if (asked.length > 1) return true;
+  const has = sizeOf(item);
+  return !(has === asked[0] || (asked[0] === 'regular' && has == null));
+}
+
 /** Same-base rows: drop kids rows unless typed, prefer a variant/size the user typed, else the null variant, else the default size. */
 function pickVariant(cands: ChainItem[], typed: string[]): ChainItem[] {
   const typedSet = new Set(typed);
@@ -198,7 +235,8 @@ export function matchItem(slug: string, phrase: string[], menus: ChainMenus): Ch
   const e = decide(rows.filter(r => key(r.tokens) === key(bare)), 'exact');
   if (e) return e;
   const ps = new Set(bare);
-  const s = decide(rows.filter(r => r.tokens.length === ps.size && r.tokens.every(t => ps.has(t))), 'set');
+  // Same token SET on both sides: a row that repeats a word (`Sunjoy (1/2 Sweet Tea, 1/2 Lemonade)`) must not count it twice (s481 CHAIN-SIZE).
+  const s = decide(rows.filter(r => new Set(r.tokens).size === ps.size && r.tokens.every(t => ps.has(t))), 'set');
   if (s) return s;
   const sub = rows.filter(r => bare.every(t => r.tokens.includes(t)));
   if (sub.length) {
@@ -218,6 +256,13 @@ export function otherChainIn(rest: string[], slug: string, menus: ChainMenus): s
     if (isRestaurantChain(g)) return g;
   }
   return null;
+}
+
+/** True when `text` spells chain `slug` (any of its spellings, as a whole-token span). The route's typed-text guard (R2). */
+export function chainSpelledIn(text: unknown, slug: string, menus: ChainMenus): boolean {
+  if (typeof text !== 'string') return false;
+  const t = normalise(text).split(' ').filter(Boolean);
+  return menus.spellings.some(s => s.slug === slug && findSpan(t, s.tokens) >= 0);
 }
 
 /** `name` is `parseIngredientLine(rawText).name` when the line parsed, else rawText. Never a brand field. */
@@ -378,15 +423,35 @@ export type ChainLaneResult = {
  */
 export function chainLaneDecision(rawText: string, menus: ChainMenus): ChainLaneResult {
   const p = parseIngredientLine(rawText);
-  const qty = p?.qty ?? 1;
+  // The count the route BILLS, `qty x multiplier` (s481 SERVING-WORDS): `Half a big mac` parses as qty 1 x multiplier 0.5.
+  const qty = (p?.qty ?? 1) * (p?.multiplier ?? 1);
   const unit = p?.unit ?? '';
   const name = p?.name ?? rawText;
   const removal = itemRemovalClause(rawText)?.clause ?? bunBuildClause(rawText)?.clause ?? stripSoloRemoval(rawText)?.clause ?? '';
-  const decision = readChainLine(name, menus);
+  const nu = unit ? normalizeUnitToken(unit) : null;
+  // s481 CHAIN-SIZE: the parser lifts a typed size out of the name, as the unit (`large popeyes cajun fries` -> unit `large`)
+  // or as a qualifier (`chick fil a small coca cola` -> qualifiers ['small']). Read it back, so it picks the row of that
+  // size exactly as `popeyes large cajun fries` does, and bill a plain count of the sized row.
+  const sizeUnit = nu?.kind === 'count' && ASKED_SIZES.has(nu.unit) ? nu.unit : null;
+  const lifted = (p?.qualifiers ?? []).filter(q => SIZE_QUALIFIERS.has(q));
+  let read = [...(sizeUnit ? [sizeUnit] : []), ...lifted, name].join(' ');
+  let decision = readChainLine(read, menus);
+  if (decision.kind === 'no-item') {
+    // Spanish sizes only when the words as typed found no dish: `taco johns apple grande` is a dish, `popeyes cajun fries grande` a size.
+    const words = normalise(read).split(' ').filter(Boolean);
+    const es = words.map(w => SPANISH_SIZES.get(singular(w)) ?? w);
+    if (es.some((w, i) => w !== words[i])) {
+      const again = readChainLine(es.join(' '), menus);
+      if (again.kind === 'hit') { read = es.join(' '); decision = again; }
+    }
+  }
   if (decision.kind !== 'hit') return { decision, qty, unit, name, removal, skip: null, fires: false, wire: null };
-  const skip = laneSkipReason(decision.item, qty, unit ? normalizeUnitToken(unit).kind : null, removal !== '');
+  // A count unit other than `serving` or a size (`slice`, `piece`) names a portion the row may not be: fall through (refute-reader-r2).
+  const skip = nu?.kind === 'count' && nu.unit !== 'serving' && !sizeUnit ? 'unit-not-a-serving'
+    : sizeNotOnRow(decision.item, tokens(read)) ? 'size-not-on-menu'
+    : laneSkipReason(decision.item, qty, nu && !sizeUnit ? nu.kind : null, removal !== '');
   const wire = !skip && FIRING_STRATEGIES.has(decision.strategy)
-    ? chainWireItem({ rawText, slug: decision.slug, item: decision.item, qty, unit, menus })
+    ? chainWireItem({ rawText, slug: decision.slug, item: decision.item, qty, unit: sizeUnit ? '' : unit, menus })
     : null;
   return { decision, qty, unit, name, removal, skip, fires: wire != null, wire };
 }

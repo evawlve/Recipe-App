@@ -67,6 +67,7 @@ import {
     AI_NUTRITION_HYDRATION_MAX_PER_REQUEST, MAPPING_ANALYSIS_TOP_N,
 } from './config';
 import { detectBrandInQuery, respellJoinedBrands, respellSpokenTripleZero } from './brand-detector';
+import { readNutrientClaim } from './nutrient-claim';
 import { stripHomemadeDescriptor } from './homemade-descriptor';
 import { stripLeftoverDescriptor } from './leftover-descriptor';
 import { preserveDroppedBrand, brandReassertEvidence, repairDroppedBrand } from './quantity-word-brand';
@@ -2958,7 +2959,9 @@ export async function mapIngredientWithFallback(
 ): Promise<FatsecretMappedIngredient | MapIngredientPendingResult | null> {
     // s479 W2: a joined brand (`coffeemate`) is respelled before ANY stage reads the line.
     // s480: so is a dictated `oikos 000` (`oikos triple zero`), which decides all three fields together.
-    const typed = respellSpokenTripleZero({ rawLine, normalizedForm: options.normalizedForm, brand: options.brand });
+    // s481 Q5: `a quest bar 21 g of protein` describes the bar; the claim is never the amount (the AI-parse fallback
+    // read 21 g of "protein") and never the food (the segmenter's form `protein`). Owner: nutrient-claim.ts.
+    const typed = readNutrientClaim(respellSpokenTripleZero({ rawLine, normalizedForm: options.normalizedForm, brand: options.brand }));
     const served = await mapIngredientWithFallbackCore(respellJoinedBrands(typed.rawLine), {
         ...options,
         normalizedForm: typed.normalizedForm && respellJoinedBrands(typed.normalizedForm),

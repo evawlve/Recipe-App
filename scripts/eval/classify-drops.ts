@@ -66,6 +66,8 @@ import {
     type FunnelRow,
     type FunnelRowInput,
 } from './failure-classes';
+import { foodLabel, fsIdsOnlyNotice, isFatSecretIdsOnlyRow } from '../../src/lib/ops/fatsecret-ids-only';
+import { isFatSecretId } from './fatsecret-eval-output';
 
 // ---------------------------------------------------------------------------
 // Input adapters
@@ -250,7 +252,7 @@ export interface ClassReport {
     incumbentUnknown: number;
     /** Raw dropReasons seen under this class — the promotion signal for residuals. */
     dropReasons: { dropReason: string; events: number }[];
-    examples: { rawLine: string; cacheKey: string; foodName: string | null; brandName: string | null; grams: number | null; totalKcal: number | null; confidence: number | null; dropReason: string | null }[];
+    examples: { rawLine: string; cacheKey: string; foodId: string | null; foodName: string | null; brandName: string | null; grams: number | null; totalKcal: number | null; confidence: number | null; dropReason: string | null }[];
 }
 
 /**
@@ -261,6 +263,12 @@ export interface ClassReport {
 export interface InputFidelityReport {
     /** Rows carrying a per-100g macro panel. 0 means --from-db (or a panel-less warm file). */
     rowsWithPanel: number;
+    /**
+     * fs_ rows stored as ids only (FatSecret ids only, Diego 2026-12-03): no name and no
+     * calories, so every identity arm and every bill arm is dark on them and the row can only
+     * read as a stage class. Counted so a "healthy" on them is never read as a finding.
+     */
+    fsIdsOnlyRows: number;
     /** Detector arms that cannot fire without a panel, straight from the registry. */
     inertDetectors: { classId: string; exemplar: string; why: string }[];
     /** Rows whose derived key needed an identity discriminator or a dup-collapse. */
@@ -329,6 +337,7 @@ function emptyClassReport(cls: FailureClass | null, classId: string): ClassRepor
  */
 export function measureInputFidelity(rows: FunnelRow[]): InputFidelityReport {
     const rowsWithPanel = rows.filter(r => r.kcalPer100g != null).length;
+    const fsIdsOnlyRows = rows.filter(r => isFatSecretIdsOnlyRow(r)).length;
     const fid = rows.map(r => ({ row: r, f: keyFidelityOf(r) }));
     const adjusted = fid.filter(x => x.f.discriminatorApplied);
     const tokenRows = fid.filter(x => x.f.carriesDiscriminatorToken);
@@ -348,6 +357,10 @@ export function measureInputFidelity(rows: FunnelRow[]): InputFidelityReport {
         warnings.push(`${rows.length - rowsWithPanel} of ${rows.length} row(s) carry no per-100g panel; `
             + 'Atwater-based detector arms cannot fire on those. See inputFidelity.inertDetectors.');
     }
+    if (fsIdsOnlyRows > 0) {
+        warnings.push(`${fsIdsOnlyNotice(fsIdsOnlyRows)} — the identity and bill arms cannot fire on them, `
+            + 'so their class comes from the stage and dropReason alone; a healthy class on them is NOT a finding.');
+    }
     if (tokenRows.length > 0 || adjusted.length > 0) {
         warnings.push(`KEY FIDELITY: ${adjusted.length} row(s) needed an identity discriminator or a dup-collapse `
             + `to reach the real FoodMapping key, and ${tokenRows.length} row(s) name white/yolk/cooked/whole. `
@@ -358,6 +371,7 @@ export function measureInputFidelity(rows: FunnelRow[]): InputFidelityReport {
 
     return {
         rowsWithPanel,
+        fsIdsOnlyRows,
         inertDetectors,
         discriminatorAdjustedRows: adjusted.length,
         discriminatorTokenRows: tokenRows.length,
@@ -398,13 +412,17 @@ export function aggregate(rows: FunnelRow[], opts: { inputLabel: string; example
         reasons.set(reasonKey, (reasons.get(reasonKey) ?? 0) + 1);
 
         if (report.examples.length < maxExamples) {
+            // FatSecret ids only (Diego 2026-12-03): an example is printed and written to
+            // --json, so an fs_ record keeps its id and never its name, brand, grams or calories.
+            const fsRec = isFatSecretId(row.foodId);
             report.examples.push({
                 rawLine: row.rawLine,
                 cacheKey: row.cacheKey,
-                foodName: row.foodName,
-                brandName: row.brandName,
-                grams: row.grams,
-                totalKcal: row.totalKcal,
+                foodId: row.foodId,
+                foodName: fsRec ? null : row.foodName,
+                brandName: fsRec ? null : row.brandName,
+                grams: fsRec ? null : row.grams,
+                totalKcal: fsRec ? null : row.totalKcal,
                 confidence: row.confidence,
                 dropReason: row.dropReason,
             });
@@ -509,7 +527,7 @@ function printReport(report: ClassifyReport): void {
         console.log(`\n  ${r.classId} raw dropReasons:`);
         for (const d of r.dropReasons.slice(0, 12)) console.log(`    ${lpad(d.events, 6)}  ${d.dropReason}`);
         for (const e of r.examples.slice(0, 5)) {
-            console.log(`      e.g. "${e.rawLine}" -> ${e.foodName ?? '(none)'}`
+            console.log(`      e.g. "${e.rawLine}" -> ${foodLabel(e.foodName, e.foodId, '(none)')}`
                 + `${e.brandName ? ` [${e.brandName}]` : ''} ${e.grams ?? '?'}g conf=${e.confidence ?? '?'}`);
         }
     }
@@ -518,7 +536,7 @@ function printReport(report: ClassifyReport): void {
         console.log(`\nUNCLASSIFIED (${report.unclassified.events} events, ${report.unclassified.distinctKeys} keys) — the true frontier:`);
         for (const d of report.unclassified.dropReasons.slice(0, 20)) console.log(`  ${lpad(d.events, 6)}  ${d.dropReason}`);
         for (const e of report.unclassified.examples) {
-            console.log(`    e.g. "${e.rawLine}" (key "${e.cacheKey}") -> ${e.foodName ?? '(none)'} ${e.grams ?? '?'}g`);
+            console.log(`    e.g. "${e.rawLine}" (key "${e.cacheKey}") -> ${foodLabel(e.foodName, e.foodId, '(none)')} ${e.grams ?? '?'}g`);
         }
     } else {
         console.log('\nUNCLASSIFIED: none.');

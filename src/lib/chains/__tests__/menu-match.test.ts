@@ -3,7 +3,7 @@ import * as os from 'os';
 import * as path from 'path';
 import {
   buildChainMenus, loadChainMenus, clearChainMenusCache, readChainLine, chainLaneDecision, chainWireItem,
-  laneSkipReason, chainFoodId, parseChainFoodId, unitGrams,
+  laneSkipReason, chainFoodId, parseChainFoodId, unitGrams, chainSpelledIn, normalise,
 } from '../reader';
 import type { ChainItem, ChainSnapshot, Panel } from '../snapshot';
 
@@ -77,6 +77,28 @@ describe('sizes and variants', () => {
     expect(hitKey('testburger kids nuggets')).toBe('exact:nuggets-kids');
     expect(hitKey('testburger fries')).toBe('exact:fries-regular');
     expect(hitKey('testburger kids fries')).toBe('exact:fries-kids');
+  });
+});
+
+describe('typed sizes (s481 CHAIN-SIZE)', () => {
+  const lane = (line: string) => {
+    const r = chainLaneDecision(line, FIXTURE);
+    return r.wire ? `${r.wire.foodId.split('_').pop()} ${r.wire.nutrition.calories}` : `${r.decision.kind}${r.skip ? ':' + r.skip : ''}`;
+  };
+  it('a typed size must be the row\'s own; regular also takes the plain row', () => {
+    expect(lane('large testburger fries')).toBe('fries-large 490');
+    expect(lane('medium testburger fries')).toBe('hit:size-not-on-menu');
+    expect(lane('regular testburger big stack')).toBe('big-stack 400');
+    expect(lane('small testburger big stack')).toBe('hit:size-not-on-menu');
+  });
+  it('kid needs a kids row', () => {
+    expect(lane('testburger kids fries')).toBe('fries-kids 200');
+    expect(lane('testburger kids big stack')).toBe('hit:size-not-on-menu');
+  });
+  it('a set match counts a word the row repeats once', () => {
+    const m = buildChainMenus([snap([item('half-half', 'Half Tea Half Lemonade')])]);
+    expect(readChainLine('testburger half tea lemonade', m).kind).toBe('hit');
+    expect(readChainLine('testburger tea half lemonade diet', m).kind).toBe('no-item');
   });
 });
 
@@ -204,5 +226,95 @@ describe('the real menus at this commit', () => {
   it('carries the chain\'s own grams when it publishes them, and a placeholder when not', () => {
     expect(unitGrams(menus.bySlug.get('mcdonalds-us')!.items.find(i => i.key === '200463')!)).toEqual({ grams: 216.6, estimated: false });
     expect(chainLaneDecision('popeyes biscuit', menus).wire!.portionEstimated).toBe(true);
+  });
+  it('bills qty x multiplier, as the route does (Half a = qty 1 x 0.5)', () => {
+    const w = chainLaneDecision('Half a mcdonalds big mac', menus).wire!;
+    expect([w.quantity, w.nutrition.calories]).toEqual([0.5, 290]);
+  });
+  it('a count unit other than serving or a size falls through: a slice is not the row', () => {
+    for (const l of ['2 slices mcdonalds big mac', '2 slices little caesars classic pepperoni pizza']) expect([l, chainLaneDecision(l, menus).skip]).toEqual([l, 'unit-not-a-serving']);
+    expect(chainLaneDecision('1 serving of mcdonalds big mac', menus).wire!.nutrition.calories).toBe(580);
+  });
+  it('a leading size word (parsed as the unit) picks the row of that size, as the same word inside the name does', () => {
+    expect(fire('large popeyes cajun fries')).toBe('chain_popeyes-us_popeyes-cajun-fries-large 740');
+    expect(fire('large chipotle chips')).toBe('chain_chipotle-us_chipotle-large-chips 810');
+    expect(fire('large del taco coca cola')).toBe('chain_del-taco-us_del-taco-coca-cola-large 370');
+    expect(fire('medium chick fil a waffle potato fries')).toBe('chain_chick-fil-a-us_medium-chick-fil-a-waffle-potato-fries 420');
+    const lead = chainLaneDecision('large popeyes cajun fries', menus).wire!;
+    const mid = chainLaneDecision('popeyes large cajun fries', menus).wire!;
+    expect(lead.unit).toBe('');
+    expect({ ...lead, rawText: '' }).toEqual({ ...mid, rawText: '' });
+  });
+  it('a size the parser lifts into qualifiers picks the row of that size, never the default', () => {
+    expect(fire('chick fil a small coca cola')).toBe('chain_chick-fil-a-us_small-coca-cola 130');
+    expect(fire('taco johns small brisk raspberry iced tea')).toBe('chain_taco-johns-us_taco-johns-brisk-raspberry-iced-tea-small 110');
+    expect(fire('taco johns dr pepper large')).toBe('chain_taco-johns-us_taco-johns-dr-pepper-large 470');
+  });
+  it('a typed size the menu does not have falls through, never the default row', () => {
+    for (const l of ['large panda express chow mein', 'medium popeyes cajun fries', 'small chipotle chips', 'large mcdonalds big mac',
+      'kids popeyes cajun fries', 'chick fil a xl coca cola', 'large slim chickens coke']) {
+      expect([l, chainLaneDecision(l, menus).fires]).toEqual([l, false]);
+    }
+    expect(fire('large panda express chow mein')).toBe('hit:size-not-on-menu');
+    expect(fire('regular chipotle chips')).toBe('chain_chipotle-us_chipotle-chips 540');
+  });
+  it('Spanish sizes are read only when the words as typed find no dish', () => {
+    expect(fire('popeyes cajun fries grande')).toBe('chain_popeyes-us_popeyes-cajun-fries-large 740');
+    expect(fire('taco johns apple grande')).toBe('chain_taco-johns-us_taco-johns-apple-grande 230');
+    expect(fire('chico popeyes coleslaw')).toBe('hit:size-not-on-menu');
+  });
+  it('chainSpelledIn finds a chain spelling as whole tokens only', () => {
+    expect(chainSpelledIn('Two McDonalds big macs and a coke', 'mcdonalds-us', menus)).toBe(true);
+    expect(chainSpelledIn('a chick-fil-a sandwich', 'chick-fil-a-us', menus)).toBe(true);
+    expect(chainSpelledIn('a big mac and fries', 'mcdonalds-us', menus)).toBe(false);
+    expect(chainSpelledIn('mcdonaldsland cookies', 'mcdonalds-us', menus)).toBe(false);
+    expect(chainSpelledIn(undefined, 'mcdonalds-us', menus)).toBe(false);
+  });
+});
+
+describe('chain spellings people type (s481 CHAIN-SPELLINGS)', () => {
+  const menus = loadChainMenus(MENUS);
+  const read = (line: string) => {
+    const r = chainLaneDecision(line, menus);
+    const d = r.decision;
+    return d.kind === 'no-chain' ? 'no-chain' : `${d.kind} ${d.slug}${r.wire ? ' ' + r.wire.nutrition.calories : ''}`;
+  };
+  it('a no-space or possessive form reaches its chain and fires the dish the full name fires', () => {
+    for (const [line, full] of [
+      ["taco bell's crunchwrap supreme", 'taco bell crunchwrap supreme'], ["chick-fil-a's nuggets", 'chick-fil-a nuggets'],
+      ['tacojohns potato oles', 'taco johns potato oles'], ['pandaexpress orange chicken', 'panda express orange chicken'],
+      ['firstwatch avocado toast', 'first watch avocado toast'], ['slimchickens coleslaw', 'slim chickens coleslaw'],
+      ["kfc's famous bowl", 'kfc famous bowl'], ['littlecaesars bbq caesar wings', 'little caesars bbq caesar wings'],
+      ['deltaco all-american burgertaco', 'del taco all-american burgertaco'], ["del taco's all-american burgertaco", 'del taco all-american burgertaco'],
+    ]) {
+      expect([line, read(line)]).toEqual([line, read(full)]);
+      expect(read(line)).not.toBe('no-chain');
+    }
+    expect(read("kfc's famous bowl")).toBe('hit kfc-us 590');
+    expect(chainSpelledIn("taco bell's crunchwrap supreme", 'taco-bell-us', menus)).toBe(true);
+  });
+  it("Moe's and Five Guys are read as typed, and fire nothing while their menus hold no items", () => {
+    for (const line of ["moe's queso", 'Moe’s queso', 'moes queso', 'moe s queso', 'queso from moes']) expect([line, read(line)]).toEqual([line, 'no-item moes-us']);
+    expect(read('fiveguys cheeseburger')).toBe('no-item five-guys-us');
+  });
+  it('a word that is not the chain is never read as one', () => {
+    for (const line of ['panda orange chicken', 'hello panda cookies', 'moe quesadilla', '2 chipotles in adobo', 'a little caesar salad',
+      'little caesar crazy bread', 'kentucky fried chicken famous bowl', '5 guys cheeseburger', 'guys pizza', 'del monte peaches']) {
+      expect([line, read(line)]).toEqual([line, 'no-chain']);
+    }
+  });
+  it("no spelling re-keys a menu row: KFC's kids meal still needs its own name typed", () => {
+    expect(read('kfc nuggets meal')).toBe('hit kfc-us');
+    expect(read('kfc kentucky fried chicken nuggets kids meal')).toBe('hit kfc-us 170');
+  });
+  it('only chipotle, a dish word too, sits in another chain\'s menu item names', () => {
+    const inOthers = new Set<string>();
+    for (const sp of menus.spellings) {
+      for (const [slug, s] of menus.bySlug) {
+        if (slug === sp.slug) continue;
+        for (const it of s.items) if (` ${normalise(it.name)} `.includes(` ${sp.tokens.join(' ')} `)) inOthers.add(sp.tokens.join(' '));
+      }
+    }
+    expect([...inOthers]).toEqual(['chipotle']);
   });
 });
