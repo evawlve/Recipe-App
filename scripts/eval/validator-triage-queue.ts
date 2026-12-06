@@ -34,6 +34,10 @@
  *   - n >= MIN_N (default 3) verdicts,
  *   - all n SUSPECT (k = n unanimity), and
  *   - identical `billedGrams` across all n.
+ * FatSecret is ids only (s481 B1b-NULLABLE): an `fs_` verdict written after
+ * migration 20261206160000 stores a null bill. A null is "not stored", never 0
+ * and never a different bill: it is left out of the identical-grams clause, so
+ * only the bills a row actually stored can disagree. Rendered as IDS_ONLY_VALUE.
  * Specified by mobile `sync-docs/reports/2026-08-14_validator-backlog-screen-
  * assessment.md` §5(2), which owns the rule and its costing.
  *
@@ -131,6 +135,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
+import { IDS_ONLY_VALUE } from './fatsecret-eval-output';
 
 // ---------------------------------------------------------------------------
 // The threshold
@@ -160,8 +165,9 @@ export interface VerdictRecord {
     axis: string;
     reason: string;
     model: string;
-    billedGrams: number;
-    billedKcal: number;
+    /** null on an fs_ row written after the B1b migration: FatSecret is ids only. */
+    billedGrams: number | null;
+    billedKcal: number | null;
     servingTier: string | null;
     createdAt: Date;
     /** Set ONLY by stamp-validator-reviewed.ts (granted write). null = nobody has looked. */
@@ -235,6 +241,8 @@ export interface PairGroup {
      * tolerance: "identical" is the specified predicate, and a tolerance would be
      * a second knob nobody has measured. More than one entry means the bill moved
      * between judgements, so the verdicts are not all about the same claim.
+     * A null (an fs_ row's bill, not stored) is never an entry: empty means no
+     * verdict on the pair stored a bill.
      */
     distinctBilledGrams: number[];
     /** axis -> count, over the SUSPECT verdicts only (an OK always carries 'none'). */
@@ -328,7 +336,7 @@ export function groupByPair(verdicts: VerdictRecord[]): PairGroup[] {
         let suspectCount = 0;
         const days = new Set<string>();
         for (const v of sorted) {
-            if (!distinctBilledGrams.includes(v.billedGrams)) distinctBilledGrams.push(v.billedGrams);
+            if (v.billedGrams !== null && !distinctBilledGrams.includes(v.billedGrams)) distinctBilledGrams.push(v.billedGrams);
             if (!phrases.includes(v.phrase)) phrases.push(v.phrase);
             if (v.verdict === 'SUSPECT') {
                 suspectCount++;
@@ -382,7 +390,7 @@ export function screenPair(group: PairGroup, minN: number = TRIAGE_MIN_N): Scree
         failReasons.push(`not unanimous: ${group.suspectCount}/${group.n} SUSPECT `
             + `(${group.okCount} OK) — a split panel is disagreement, not a finding`);
     }
-    if (group.distinctBilledGrams.length !== 1) {
+    if (group.distinctBilledGrams.length > 1) {
         failReasons.push(`billedGrams varies across the verdicts (${group.distinctBilledGrams.join(', ')}) `
             + '— the judgements are not about the same bill');
     }
@@ -418,8 +426,8 @@ export interface TriageCandidate {
     /** The record the verdicts judged. */
     foodId: string;
     n: number;
-    /** The single billedGrams every verdict agreed on — the rule guarantees exactly one. */
-    billedGrams: number;
+    /** The single billedGrams every verdict that stored one agreed on; null when none stored one (fs_). */
+    billedGrams: number | null;
     billedKcal: number[];
     servingTiers: (string | null)[];
     axisCounts: Record<string, number>;
@@ -651,8 +659,8 @@ export function buildTriageQueue(
             normalizedForm: g.normalizedForm,
             foodId: g.foodId,
             n: g.n,
-            billedGrams: g.distinctBilledGrams[0],
-            billedKcal: Array.from(new Set(g.verdicts.map(v => v.billedKcal))),
+            billedGrams: g.distinctBilledGrams[0] ?? null,
+            billedKcal: Array.from(new Set(g.verdicts.flatMap(v => (v.billedKcal === null ? [] : [v.billedKcal])))),
             servingTiers: Array.from(new Set(g.verdicts.map(v => v.servingTier))),
             axisCounts: g.axisCounts,
             phrases: g.phrases,
@@ -759,6 +767,16 @@ function fmtReview(r: ReviewSummary): string {
     return r.newSinceReview > 0 ? `${stamp}; RE-OPENED: ${r.newSinceReview} verdict(s) since` : stamp;
 }
 
+/** A bill as printed: an fs_ verdict's bill is not stored (null), so it prints as ids only, never "null". */
+export function fmtBill(grams: number | null, kcal: number[]): string {
+    return grams === null ? IDS_ONLY_VALUE : `${grams} g / ${kcal.join(', ')} kcal`;
+}
+
+/** The distinct stored bills of a pair; none stored (every verdict fs_) prints as ids only. */
+export function fmtGrams(grams: number[], sep: string, unit = ''): string {
+    return grams.length ? `${grams.join(sep)}${unit}` : IDS_ONLY_VALUE;
+}
+
 function fmtAxis(counts: Record<string, number>): string {
     const entries = Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
     return entries.length ? entries.map(([k, v]) => `${k} ${v}`).join(', ') : '—';
@@ -779,7 +797,7 @@ export function renderConsole(report: TriageQueueReport, opts: { all: boolean })
         console.log(`  [${tag}]${c.review.reviewed ? ' [REVIEWED]' : ''} ${c.normalizedForm}`);
         if (c.review.reviewedAt) console.log(`      ${fmtReview(c.review)}`);
         console.log(`      judged ${c.foodId} · ${c.n}/${c.n} SUSPECT over ${c.nights} night(s) · axis ${fmtAxis(c.axisCounts)}`);
-        console.log(`      billed ${c.billedGrams} g / ${c.billedKcal.join(', ')} kcal · tier ${c.servingTiers.map(t => t ?? 'null').join(', ')}`);
+        console.log(`      billed ${fmtBill(c.billedGrams, c.billedKcal)} · tier ${c.servingTiers.map(t => t ?? 'null').join(', ')}`);
         console.log(`      phrase (probe VERBATIM): ${c.phrases.map(p => JSON.stringify(p)).join(' | ')}`);
         if (c.pointerStatus !== 'live') {
             console.log(`      now points at: ${c.currentFoodId ?? '(none)'}`
@@ -798,7 +816,7 @@ export function renderConsole(report: TriageQueueReport, opts: { all: boolean })
         console.log(`    [${tag}]${m.review.reviewed ? ' [REVIEWED]' : ''} ${m.normalizedForm} → ${m.foodId}`
             + ` · ${m.suspectCount}/${m.n} SUSPECT (${Math.round(m.share * 100)}%) over ${m.nights} night(s)`
             + ` · axis ${fmtAxis(m.axisCounts)} · serves ${m.serves ?? 'n/a'}`);
-        console.log(`      billed ${m.distinctBilledGrams.join(' | ')} g · tier ${m.servingTiers.map(t => t ?? 'null').join(', ')}`
+        console.log(`      billed ${fmtGrams(m.distinctBilledGrams, ' | ', ' g')} · tier ${m.servingTiers.map(t => t ?? 'null').join(', ')}`
             + ` · phrase ${m.phrases.map(p => JSON.stringify(p)).join(' | ')}`);
         if (m.review.reviewedAt) console.log(`      ${fmtReview(m.review)}`);
         for (const r of m.notEmittedBecause) console.log(`      · not emitted: ${r}`);
@@ -843,7 +861,7 @@ export function renderMarkdown(report: TriageQueueReport): string {
         L.push('|---|---|---|---|---:|---:|---|---:|---|');
         for (const c of report.candidates) {
             L.push(`| ${c.pointerStatus} | ${c.review.reviewed ? `reviewed → ${c.review.disposition ?? '?'}` : 'open'} `
-                + `| \`${c.normalizedForm}\` | \`${c.foodId}\` | ${c.n} | ${c.billedGrams} `
+                + `| \`${c.normalizedForm}\` | \`${c.foodId}\` | ${c.n} | ${c.billedGrams ?? IDS_ONLY_VALUE} `
                 + `| ${fmtAxis(c.axisCounts)} | ${c.nights} | ${c.pointerStatus === 'live' ? '(unchanged)' : `\`${c.currentFoodId ?? 'none'}\``} |`);
         }
         L.push('');
@@ -853,7 +871,7 @@ export function renderMarkdown(report: TriageQueueReport): string {
             L.push(`- **${c.pointerStatus}** — ${c.note}`);
             if (c.review.reviewedAt) L.push(`- **${fmtReview(c.review)}**`);
             L.push(`- ${c.n}/${c.n} SUSPECT over ${c.nights} night(s), ${c.firstSeen} → ${c.lastSeen}`);
-            L.push(`- billed **${c.billedGrams} g / ${c.billedKcal.join(', ')} kcal**, tier ${c.servingTiers.map(t => t ?? 'null').join(', ')}`);
+            L.push(`- billed **${fmtBill(c.billedGrams, c.billedKcal)}**, tier ${c.servingTiers.map(t => t ?? 'null').join(', ')}`);
             L.push(`- axis: ${fmtAxis(c.axisCounts)}`);
             L.push(`- phrase (probe VERBATIM): ${c.phrases.map(p => `\`${p}\``).join(' | ')}`);
             L.push(`- judged by: ${c.models.join(', ')}`);
@@ -875,7 +893,7 @@ export function renderMarkdown(report: TriageQueueReport): string {
         L.push('|---|---|---|---|---:|---|---|---|---:|---:|---|');
         for (const m of report.majority) {
             L.push(`| ${m.pointerStatus} | ${m.review.reviewed ? `reviewed → ${m.review.disposition ?? '?'}` : 'open'} `
-                + `| \`${m.normalizedForm}\` | \`${m.foodId}\` | ${m.suspectCount}/${m.n} | ${m.distinctBilledGrams.join(' \\| ')} `
+                + `| \`${m.normalizedForm}\` | \`${m.foodId}\` | ${m.suspectCount}/${m.n} | ${fmtGrams(m.distinctBilledGrams, ' \\| ')} `
                 + `| ${fmtAxis(m.axisCounts)} | ${m.servingTiers.map(t => t ?? 'null').join(', ')} | ${m.serves ?? 'n/a'} | ${m.nights} `
                 + `| ${m.notEmittedBecause.join('; ')} |`);
         }

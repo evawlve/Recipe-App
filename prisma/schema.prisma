@@ -789,8 +789,8 @@ model MappingValidationVerdict {
   axis           String // 'none' | 'identity' | 'serving' | 'panel'
   reason         String
   model          String // result.model that judged (attributes fallback-tier verdicts)
-  billedGrams    Float
-  billedKcal     Float
+  billedGrams    Float? // null for an fs_ record: FatSecret is ids only (s481 B1b)
+  billedKcal     Float? // null for an fs_ record: FatSecret is ids only (s481 B1b)
   servingTier    String?
   reviewedAt     DateTime? // future triage queue
   reviewedBy     String?

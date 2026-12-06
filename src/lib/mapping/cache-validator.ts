@@ -101,9 +101,19 @@
  * record the verdict row stores FS_IDS_ONLY_TEXT where the model's `reason`
  * was: the reason quotes the record's name and the billed numbers. The prompt,
  * the verdict, the axis, the suppression lookup and the returned outcome are
- * unchanged (nothing reads a stored `reason` to decide anything). billedGrams
- * and billedKcal are NOT NULL and both key the suppression lookup, so they
- * still hold the bill until a migration Diego approves.
+ * unchanged (nothing reads a stored `reason` to decide anything).
+ *
+ * THE BILL IS IDS ONLY TOO (s481 B1b-NULLABLE, Diego 2026-12-06 "yes to db
+ * migration"). billedGrams and billedKcal are nullable since migration
+ * 20261206160000_mapping_validation_verdict_bill_nullable, and an `fs_` row
+ * stores null in both. The judge still sees the bill in its prompt, so the
+ * verdict is unchanged. findPriorVerdict() keys an `fs_` record on
+ * (normalizedForm, foodId, servingTier, model) WITHOUT the bill, so a prior
+ * row (old rows keep their numbers, new rows hold null) suppresses the same
+ * food whatever its bill. Accepted cost: a FatSecret bill that moves on the
+ * same food, tier and model is not re-judged (1 of 1,169 fs_ rows on the box
+ * was such a re-issue, measured 2026-12-06). Every other source keeps the
+ * whole billed tuple as its key.
  */
 
 import { prisma } from '@/lib/db';
@@ -259,8 +269,11 @@ async function findPriorVerdict(
             where: {
                 normalizedForm,
                 foodId: input.recordId,
-                billedGrams: input.billedGrams,
-                billedKcal: input.billedKcal,
+                // FatSecret is ids only: an fs_ row stores no bill, so the bill is
+                // not part of an fs_ record's key (see the header).
+                ...(isFatSecretId(input.recordId)
+                    ? {}
+                    : { billedGrams: input.billedGrams, billedKcal: input.billedKcal }),
                 servingTier: input.servingTier,
                 // The judging tier is part of the claim: a VALIDATOR_AI_MODEL
                 // upgrade re-judges every tuple exactly once instead of never.
@@ -396,8 +409,8 @@ export async function runCacheValidation(
                 axis,
                 reason: isFatSecretId(input.recordId) ? FS_IDS_ONLY_TEXT : reason,
                 model: result.model ?? 'unknown',
-                billedGrams: input.billedGrams,
-                billedKcal: input.billedKcal,
+                billedGrams: isFatSecretId(input.recordId) ? null : input.billedGrams,
+                billedKcal: isFatSecretId(input.recordId) ? null : input.billedKcal,
                 servingTier: input.servingTier,
             },
         });
