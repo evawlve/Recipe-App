@@ -79,6 +79,7 @@ import {
     type FunnelRowInput,
 } from './failure-classes';
 import { attachIncumbents, openPrisma, readFromDb, type PrismaLike } from './classify-drops';
+import { fsIdsOnlyNotice, isFatSecretIdsOnlyRow } from '../../src/lib/ops/fatsecret-ids-only';
 import type { ProbeCandidate, RetrievalProbe } from '../debug-retrieval-probe';
 import type { FilterTrace } from '../filter-trace-probe';
 
@@ -1479,6 +1480,15 @@ async function main(): Promise<void> {
         process.exitCode = 2;
         if (prisma) await prisma.$disconnect();
         return;
+    }
+
+    // FatSecret ids only (Diego 2026-12-03): a warm file written by warm-cache.ts after B1d-WARM (and an event
+    // row after B1a) keeps an fs_ record's id but no name, grams or panel. Every identity and bill arm is dark
+    // on such a row, so it reads as a residual or a dismissal: say so, never silently (classify-drops' sentence).
+    const fsIdsOnlyRows = rows.filter(r => isFatSecretIdsOnlyRow(r)).length;
+    if (fsIdsOnlyRows > 0) {
+        extraLog.push(`${fsIdsOnlyNotice(fsIdsOnlyRows)}: their identity and bill arms are dark, so a residual `
+            + 'class or a dismissal on them is NOT a finding.');
     }
 
     if (wantIncumbent) {
