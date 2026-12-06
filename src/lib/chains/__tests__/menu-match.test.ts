@@ -3,7 +3,7 @@ import * as os from 'os';
 import * as path from 'path';
 import {
   buildChainMenus, loadChainMenus, clearChainMenusCache, readChainLine, chainLaneDecision, chainWireItem,
-  laneSkipReason, chainFoodId, parseChainFoodId, unitGrams, chainSpelledIn,
+  laneSkipReason, chainFoodId, parseChainFoodId, unitGrams, chainSpelledIn, normalise,
 } from '../reader';
 import type { ChainItem, ChainSnapshot, Panel } from '../snapshot';
 
@@ -269,5 +269,52 @@ describe('the real menus at this commit', () => {
     expect(chainSpelledIn('a big mac and fries', 'mcdonalds-us', menus)).toBe(false);
     expect(chainSpelledIn('mcdonaldsland cookies', 'mcdonalds-us', menus)).toBe(false);
     expect(chainSpelledIn(undefined, 'mcdonalds-us', menus)).toBe(false);
+  });
+});
+
+describe('chain spellings people type (s481 CHAIN-SPELLINGS)', () => {
+  const menus = loadChainMenus(MENUS);
+  const read = (line: string) => {
+    const r = chainLaneDecision(line, menus);
+    const d = r.decision;
+    return d.kind === 'no-chain' ? 'no-chain' : `${d.kind} ${d.slug}${r.wire ? ' ' + r.wire.nutrition.calories : ''}`;
+  };
+  it('a no-space or possessive form reaches its chain and fires the dish the full name fires', () => {
+    for (const [line, full] of [
+      ["taco bell's crunchwrap supreme", 'taco bell crunchwrap supreme'], ["chick-fil-a's nuggets", 'chick-fil-a nuggets'],
+      ['tacojohns potato oles', 'taco johns potato oles'], ['pandaexpress orange chicken', 'panda express orange chicken'],
+      ['firstwatch avocado toast', 'first watch avocado toast'], ['slimchickens coleslaw', 'slim chickens coleslaw'],
+      ["kfc's famous bowl", 'kfc famous bowl'], ['littlecaesars bbq caesar wings', 'little caesars bbq caesar wings'],
+      ['deltaco all-american burgertaco', 'del taco all-american burgertaco'], ["del taco's all-american burgertaco", 'del taco all-american burgertaco'],
+    ]) {
+      expect([line, read(line)]).toEqual([line, read(full)]);
+      expect(read(line)).not.toBe('no-chain');
+    }
+    expect(read("kfc's famous bowl")).toBe('hit kfc-us 590');
+    expect(chainSpelledIn("taco bell's crunchwrap supreme", 'taco-bell-us', menus)).toBe(true);
+  });
+  it("Moe's and Five Guys are read as typed, and fire nothing while their menus hold no items", () => {
+    for (const line of ["moe's queso", 'Moe’s queso', 'moes queso', 'moe s queso', 'queso from moes']) expect([line, read(line)]).toEqual([line, 'no-item moes-us']);
+    expect(read('fiveguys cheeseburger')).toBe('no-item five-guys-us');
+  });
+  it('a word that is not the chain is never read as one', () => {
+    for (const line of ['panda orange chicken', 'hello panda cookies', 'moe quesadilla', '2 chipotles in adobo', 'a little caesar salad',
+      'little caesar crazy bread', 'kentucky fried chicken famous bowl', '5 guys cheeseburger', 'guys pizza', 'del monte peaches']) {
+      expect([line, read(line)]).toEqual([line, 'no-chain']);
+    }
+  });
+  it("no spelling re-keys a menu row: KFC's kids meal still needs its own name typed", () => {
+    expect(read('kfc nuggets meal')).toBe('hit kfc-us');
+    expect(read('kfc kentucky fried chicken nuggets kids meal')).toBe('hit kfc-us 170');
+  });
+  it('only chipotle, a dish word too, sits in another chain\'s menu item names', () => {
+    const inOthers = new Set<string>();
+    for (const sp of menus.spellings) {
+      for (const [slug, s] of menus.bySlug) {
+        if (slug === sp.slug) continue;
+        for (const it of s.items) if (` ${normalise(it.name)} `.includes(` ${sp.tokens.join(' ')} `)) inOthers.add(sp.tokens.join(' '));
+      }
+    }
+    expect([...inOthers]).toEqual(['chipotle']);
   });
 });
