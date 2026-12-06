@@ -1,4 +1,4 @@
-import panera, { BLANK_CELLS, COLUMNS, HEADER, PAGES, SIZES, leftOut, readGuide, segments } from '../adapters/panera-us';
+import panera, { BLANK_CELLS, COLUMNS, HEADER, PAGES, SIZES, leftOut, readGuide, segments, sliceName } from '../adapters/panera-us';
 import { CHAIN_FETCH_MAX_SOURCES } from '../lib/polite-fetch';
 
 // A small synthetic guide in the shape of pdf-text.ts's TSV of Panera's PDF (never a copy of the real one): 36 pages, each with
@@ -84,6 +84,17 @@ describe('panera-us parse', () => {
     expect(why).toEqual([['Broccoli Cheddar Soup - Group', 'group'], ['Agave Lemonade - Serves 4 - Group', 'group'], ['Catering Greek Salad - serves 10', 'catering']]);
     expect(items.some((i) => /group|catering|serves/.test(i.key))).toBe(false);
     expect(Object.keys(BLANK_CELLS)).toHaveLength(3);
+  });
+  it('N14: a loaf printed per slice is named for the slice (key unchanged); a spoonful of a retail tub is left out', () => {
+    expect(byKey.get('panera-classic-white-loaf')).toMatchObject({ name: 'Classic White Loaf Slice', servingG: 62 });
+    expect([sliceName('French Baguette', '2 oz (about 2 3/4 inch slice / 57g)'), sliceName('Breakfast Portion - Country Rustic Sourdough', '1 Slice'),
+      sliceName('Pastry - Cranberry Orange Loaf Slice', '1 Slice'), sliceName('Asiago Cheese Bagel', '1 Bagel')])
+      .toEqual(['French Baguette Slice', 'Breakfast Portion - Country Rustic Sourdough', 'Pastry - Cranberry Orange Loaf Slice', 'Asiago Cheese Bagel']);
+    const tub = row(1, 300, ['Plain Cream Cheese Spread - 8 oz'], '2 Tbsp', '80 70 8 5 0 25 100 1 0 1 1 N/A');
+    const cup = row(1, 280, ['Plain Cream Cheese Spread - 1.5 oz'], '1 Container', '110 100 11 7 0 35 130 2 0 1 2 N/A');
+    const withTub = parse([...GUIDE(), ...tub, ...cup]).items;
+    expect(withTub.map((i) => i.key).filter((k) => /cream-cheese/.test(k))).toEqual(['panera-plain-cream-cheese-spread-1-5-oz']);
+    expect(readGuide(tsv([...GUIDE(), ...tub])).filter((r) => leftOut(r) === 'tub').map((r) => r.name)).toEqual(['Plain Cream Cheese Spread - 8 oz']);
   });
   it('throws on a body that is not a pdf-text TSV, a run outside the pages, a changed header, a mixed line, numbers with no name, a name with no numbers, a cell under no column, two cells in one column, an odd or blank cell, more saturated than total fat, two panels on one key, a stale rule and two Effective dates', () => {
     const all = GUIDE();

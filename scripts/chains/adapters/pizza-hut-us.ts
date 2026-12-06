@@ -43,6 +43,12 @@
  *      that is not a build in the file throws.
  *  PH11 Spot checks: builds whose 2025 INM calculated panel, through `fdaRound`, still matches (a SECOND, older source),
  *      and pickers whose 2025 INM modifier panel does.
+ *  PH12 PIECES (s481 PIECES): a non-pizza row the file serves as ONE piece (serving 1 of PIECE_UNITS, the build's own
+ *      serving unit or the picked ingredient's) is named for that piece, so the chain lane's reader never bills one piece
+ *      for the whole: a name that already names it ("Breadstick", "Cinnamon Stick", "Fried Apple Pie") or prints "(1)"
+ *      is kept; a plural of it becomes singular ("Cinnabon Mini Rolls" -> "Cinnabon Mini Roll"); any other name gets
+ *      the piece ("The Ultimate Chocolate Chip Cookie Slice", "Triple Chocolate Brownie Square", "Garlic Bread Slice").
+ *      The key stays the printed name's. The file prints no pieces per order, so none is invented.
  * Nothing imports the menu file.
  */
 import type { ChainAvailability, ChainItem, Panel } from '../../../src/lib/chains/snapshot';
@@ -109,7 +115,7 @@ export const SOURCE_ERRORS: string[] = [];
 
 type CalcIngredient = Record<string, unknown> & { name: string };
 type CalcDefault = { ingredient_id: number | string; quantity: number; serving_size: number; serving_weight_grams: number };
-type CalcItem = { name: string; category_id: number | string };
+type CalcItem = { name: string; category_id: number | string; serving_unit_quantity?: unknown; serving_unit_name?: unknown };
 type Calculator = {
   mainDropdown?: Array<{ id: number | string; name: string; preview_only: unknown }>;
   items?: Record<string, CalcItem>;
@@ -147,6 +153,19 @@ export function pizzaRow(clean: string, category: string): { name: string; varia
   const specialty = clean.slice(0, at).replace(/ Pizza$/, '');
   const variant = [`crust=${cat.crust}`, ...(cat.menu ? [`menu=${cat.menu}`] : []), 'serving=1 slice', ...(cat.size ? [`size=${cat.size}`] : [])].join(';');
   return { name: `${specialty} Slice`, variant };
+}
+
+/** PH12: the serving units that are one piece of something. */
+export const PIECE_UNITS = ['slice', 'square', 'roll', 'stick', 'pie', 'piece'];
+/** PH12: a non-pizza name for the piece the file serves (`unit`, quantity `qty`); any other row keeps its name. */
+export function pieceName(name: string, qty: unknown, unit: unknown): string {
+  const u = String(unit ?? '').trim().toLowerCase();
+  if (qty !== 1 || !PIECE_UNITS.includes(u) || /\(1\)/.test(name)) return name;
+  const words = name.split(' ');
+  const last = words[words.length - 1];
+  if (words.some((w) => w.toLowerCase().endsWith(u))) return name;
+  if (last.toLowerCase() === `${u}s`) return [...words.slice(0, -1), last.slice(0, -1)].join(' ');
+  return `${name} ${u[0].toUpperCase()}${u.slice(1)}`;
 }
 
 export function readCalculator(body: string): Calculator {
@@ -257,7 +276,8 @@ const adapter: ChainAdapter = {
         const values: Partial<Panel> = { addedSugarG: null };
         for (const [cf, , field, rule] of CALC_FIELDS) values[field] = fdaRound(rule, sum[cf]);
         const own = limitedOf(clean);
-        const { name, variant } = category.name.startsWith('Pizza - ') ? pizzaRow(own.name, category.name) : nameAndVariant(own.name);
+        const { name, variant } = category.name.startsWith('Pizza - ') ? pizzaRow(own.name, category.name)
+          : nameAndVariant(pieceName(own.name, it.serving_unit_quantity, it.serving_unit_name));
         add({ key, name, aliases: [], variant, servingG: null, panel: panelOf(values), sourceId: CALC, parts }, own.limited || category.limited);
         continue;
       }
@@ -274,7 +294,7 @@ const adapter: ChainAdapter = {
         for (const [cf, , field, rule] of CALC_FIELDS) values[field] = fdaRound(rule, asNumber(g[cf], `ingredient ${clean} ${cf}`));
         const sw = typeof g.serving_weight === 'number' && g.serving_weight > 0 && isGrams(g) ? g.serving_weight : null;
         const own = limitedOf(clean);
-        const { name, variant } = nameAndVariant(own.name);
+        const { name, variant } = nameAndVariant(pieceName(own.name, g.serving_unit_quantity, g.serving_unit_name));
         add({ key: `pizza-hut-${slugify(clean)}`, name, aliases: [], variant, servingG: sw, panel: panelOf(values), sourceId: CALC, parts: [] }, own.limited || category.limited);
       }
     }

@@ -32,6 +32,12 @@
  * (`platterNamed`); a bare name, `1 serving` or a piece count falls through (`platter-unsaid`). No per-person panel is
  * derived from the range: the guide prints a per-guest kcal only, never the macros.
  *
+ * PIECES (s481 PIECES). A row printed as ONE PIECE is named for that piece in the singular (`Breadstick`; the adapters
+ * name a piece the source prints under a whole's name: `The Ultimate Chocolate Chip Cookie Slice`, `Kentucky Fried
+ * Nugget`). A line that types that word in the plural with no count (`pizza hut breadsticks`) names some pieces, never
+ * one, and no source prints how many: it falls through (`count-unsaid`, `pluralOfOnePiece()`). A typed count of 2 or
+ * more bills that many pieces; the singular (`pizza hut breadstick`), `1 serving` and a weight bill as before.
+ *
  * FALL-THROUGH (`laneSkipReason()`): a removal clause (`no mayo`), a row whose protein, carbs or fat the chain does
  * not publish, a weight with no published grams, any volume, and a piece count of a pack (`four nuggets`). The
  * macros rule exists because the mobile card reads a null macro as 0 (`per100gFor()` in mobile
@@ -308,6 +314,26 @@ export function readChainLine(name: string, menus: ChainMenus): ChainDecision {
   return { kind: 'no-chain' };
 }
 
+/**
+ * True when the typed words carry, in the PLURAL, the row's HEAD noun printed in the SINGULAR (`breadsticks` for
+ * `Breadstick - Cheese`, `nuggets` for `Kentucky Fried Nugget`): the line counts pieces of a one-piece row without
+ * saying how many (s481 PIECES). The head is the last word of the name's first " - " segment, parentheses dropped, so a
+ * plural modifier names the dish, not a count (`fajitas` for `Fajita Shrimp`). The chain's own spelling (`dominos`,
+ * `chilis`) and the size words (`kids`) are never a count.
+ */
+export function pluralOfOnePiece(item: ChainItem, read: string, slug: string, menus: ChainMenus): boolean {
+  let typed = normalise(read).split(' ').filter(Boolean);
+  for (const s of menus.spellings) {
+    if (s.slug !== slug) continue;
+    const at = findSpan(typed, s.tokens);
+    if (at >= 0) { typed = [...typed.slice(0, at), ...typed.slice(at + s.tokens.length)]; break; }
+  }
+  // A name that prints a count above one (`Vegetable Spring Roll (2 rolls)`, `8 ct Nuggets`) is the pack, never one piece.
+  if (/\b(?:[2-9]|\d{2,})\b/.test(normalise(item.name))) return false;
+  const head = normalise(item.name.split(' - ')[0].replace(/\([^)]*\)/g, ' ')).split(' ').filter(Boolean).pop();
+  return !!head && singular(head) === head && typed.some(w => w !== head && !SIZE_WORDS.has(w) && singular(w) === head);
+}
+
 /** Strategies the lane may fire on. `subset` is measured, never fired. */
 export const FIRING_STRATEGIES: ReadonlySet<string> = new Set(['exact', 'set']);
 
@@ -507,10 +533,14 @@ export function chainLaneDecision(rawText: string, menus: ChainMenus): ChainLane
   // A count unit other than `serving` or a size (`slice`, `piece`) names a portion the row may not be: fall through (refute-reader-r2).
   const pie = pieFraction(decision.item);
   const shareable = servesOf(decision.item) != null;
+  // s481 PIECES: `pizza hut breadsticks` names some sticks, never one; only a typed count of 2 or more bills them.
+  const countUnsaid = !pie && !shareable && !servingUnit && nu?.kind !== 'mass' && !(Number.isInteger(qty) && qty >= 2)
+    && pluralOfOnePiece(decision.item, read, decision.slug, menus);
   const skip = nu?.kind === 'count' && nu.unit !== 'serving' && !sizeUnit && !(wholeUnit && (pie || shareable)) ? 'unit-not-a-serving'
     : pie && !pieTyped && !servingUnit && nu?.kind !== 'mass' ? 'pie-unsaid'
     : shareable && !platterNamed ? 'platter-unsaid'
     : sizeNotOnRow(decision.item, tokens(read)) ? 'size-not-on-menu'
+    : countUnsaid ? 'count-unsaid'
     // `2 orders of ...` counts orders, never pieces: the piece-count rule reads qty 1 for a named shareable.
     : laneSkipReason(decision.item, shareable ? 1 : qty, nu && !sizeUnit && !wholeUnit ? nu.kind : null, removal !== '');
   const orderUnit = shareable && /^orders?$/.test(normalise(unit));

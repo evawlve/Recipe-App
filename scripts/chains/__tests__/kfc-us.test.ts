@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import kfc, { BUNDLES, CALC_FIELDS, PER_100G, SOURCE_ERRORS, cleanName, nameAndVariant } from '../adapters/kfc-us';
+import kfc, { BUNDLES, CALC_FIELDS, ONE_PIECE, PER_100G, SOURCE_ERRORS, cleanName, nameAndVariant, singularName } from '../adapters/kfc-us';
 import { CHAIN_FETCH_MAX_SOURCES } from '../lib/polite-fetch';
 import { slugify } from '../lib/text';
 import { checkSnapshot, newestFetchedAt, reportPasses, spotCheckKcal, type ChainSnapshot } from '../../../src/lib/chains/snapshot';
@@ -116,6 +116,13 @@ describe('kfc-us parse', () => {
     expect(kfc.spotChecks).toHaveLength(6);
     for (const sc of kfc.spotChecks) expect([sc.removeComponentKeys, sc.addParts, /a SECOND, older source/.test(sc.where)]).toEqual([[], [], true]);
   });
+  it('K10: a build of ONE ingredient at quantity 1 that the file names as one piece takes the singular name; the key stays the printed one', () => {
+    const one = parse(calculator([...BASE, { id: 307, name: 'Original Recipe&reg; Tenders', cat: 1, defaults: defs(def(11, 51)) }])).items;
+    expect(one.find((i) => i.key === 'kfc-original-recipe-tenders')).toMatchObject({ name: 'Original Recipe Tender', variant: null, panel: { kcal: 170 } });
+    expect(by.get('kfc-kfc-snacker')?.name).toBe('KFC Snacker');
+    expect([ONE_PIECE.test('Kentucky Fried Nuggets (1)'), ONE_PIECE.test('Original Recipe Tender (each)'), ONE_PIECE.test('Sweet Kernel Corn (Family)')]).toEqual([true, true, false]);
+    expect([singularName('Kentucky Fried Nuggets'), singularName('Biscuit'), singularName('Colonel Buttery Spread Glass')]).toEqual(['Kentucky Fried Nugget', 'Biscuit', 'Colonel Buttery Spread Glass']);
+  });
   it('the committed menu: 219 items, 57 components, 83 parts, page date 2026-11-30, every gate green and every spot check rebuilt to its observed kcal', () => {
     const snap = JSON.parse(fs.readFileSync(path.join(__dirname, '../../../chains/menus/kfc-us.json'), 'utf8')) as ChainSnapshot;
     expect([snap.items.length, snap.components.length, snap.items.reduce((n, i) => n + i.parts.length, 0)]).toEqual([219, 57, 83]);
@@ -124,6 +131,7 @@ describe('kfc-us parse', () => {
     const out = new Set([...SOURCE_ERRORS, ...[...BUNDLES, ...PER_100G].map((n) => `kfc-${slugify(n)}`)]);
     expect(snap.items.filter((i) => out.has(i.key))).toEqual([]);
     expect(snap.items.find((i) => i.key === 'kfc-original-recipe-chicken-breast')?.panel.kcal).toBe(390);
+    expect(['kfc-kentucky-fried-nuggets', 'kfc-original-recipe-tenders'].map((k) => snap.items.find((i) => i.key === k)?.name)).toEqual(['Kentucky Fried Nugget', 'Original Recipe Tender']);
     for (const sc of snap.spotChecks) expect([sc.id, spotCheckKcal(snap, sc)]).toEqual([sc.id, sc.observed.kcal]);
   });
 });

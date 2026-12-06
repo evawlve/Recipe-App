@@ -3197,7 +3197,7 @@
     {
       "aliases": [],
       "key": "kfc-kentucky-fried-nuggets",
-      "name": "Kentucky Fried Nuggets",
+      "name": "Kentucky Fried Nugget",
       "panel": {
         "addedSugarG": null,
         "carbsG": 1,
@@ -4964,7 +4964,7 @@
     {
       "aliases": [],
       "key": "kfc-original-recipe-tenders",
-      "name": "Original Recipe Tenders",
+      "name": "Original Recipe Tender",
       "panel": {
         "addedSugarG": null,
         "carbsG": 20,
