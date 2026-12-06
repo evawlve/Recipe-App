@@ -220,7 +220,7 @@ describe('the real menus at this commit', () => {
     expect(fire('four chick-fil-a nuggets')).toBe('hit:piece-count');
   });
   it('does not fire a subset trap or a kcal-only Taco Bell row', () => {
-    expect(fire('chilis baby back ribs')).toBe('hit');
+    expect(fire('chilis chicken fajitas')).toBe('hit');
     expect(fire('taco bell bean burrito')).toBe('hit:macros-unpublished');
   });
   it('carries the chain\'s own grams when it publishes them, and a placeholder when not', () => {
@@ -396,5 +396,21 @@ describe('chain spellings people type (s481 CHAIN-SPELLINGS)', () => {
       }
     }
     expect([...inOthers]).toEqual(['chipotle']);
+  });
+});
+
+describe("a Chili's party platter is not on the menu (s481 CHILIS-BIG-BARE)", () => {
+  const menus = loadChainMenus(MENUS);
+  const fire = (line: string) => {
+    const r = chainLaneDecision(line, menus);
+    return r.wire ? `${r.wire.foodId} ${r.wire.nutrition.calories}` : `${r.decision.kind}${r.skip ? ':' + r.skip : ''}`;
+  };
+  it('a plain name that billed a tray for 6-8 falls through, and a name the tray shared now reaches the restaurant dish', () => {
+    for (const line of ['chilis tostada chips with salsa', 'chilis quesadilla explosion salad', 'chilis cajun pasta with chicken',
+      'chilis texas size baby back ribs', 'chilis 48 count wings nashville hot', 'an order of chilis tostada chips with salsa']) {
+      expect([line, chainLaneDecision(line, menus).fires]).toEqual([line, false]);
+    }
+    expect(fire('chilis fajitas trio')).toBe('chain_chilis-us_chilis-fajita-trio 590');
+    expect(fire('chilis cajun pasta with grilled chicken')).toBe('chain_chilis-us_chilis-cajun-pasta-with-grilled-chicken 1160');
   });
 });

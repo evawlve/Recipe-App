@@ -402,358 +402,6 @@
     },
     {
       "aliases": [],
-      "key": "chilis-32-count-boneless-wings-buffalo",
-      "name": "32 Count Boneless Wings - Buffalo",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 165,
-        "cholesterolMg": 345,
-        "fatG": 174,
-        "fiberG": 11,
-        "kcal": 2780,
-        "proteinG": 139,
-        "satFatG": 30,
-        "sodiumMg": 12030,
-        "sugarG": 7,
-        "transFatG": 1
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-32-count-boneless-wings-honey-chipotle",
-      "name": "32 Count Boneless Wings - Honey Chipotle",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 390,
-        "cholesterolMg": 345,
-        "fatG": 162,
-        "fiberG": 11,
-        "kcal": 3530,
-        "proteinG": 138,
-        "satFatG": 28,
-        "sodiumMg": 8930,
-        "sugarG": 174,
-        "transFatG": 1
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-32-count-boneless-wings-house-bbq",
-      "name": "32 Count Boneless Wings - House BBQ",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 340,
-        "cholesterolMg": 345,
-        "fatG": 161,
-        "fiberG": 13,
-        "kcal": 3340,
-        "proteinG": 141,
-        "satFatG": 28,
-        "sodiumMg": 8540,
-        "sugarG": 170,
-        "transFatG": 0.5
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-32-count-boneless-wings-nashville-hot",
-      "name": "32 Count Boneless Wings - Nashville Hot",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 202,
-        "cholesterolMg": 350,
-        "fatG": 273,
-        "fiberG": 9,
-        "kcal": 3840,
-        "proteinG": 147,
-        "satFatG": 48,
-        "sodiumMg": 10900,
-        "sugarG": 18,
-        "transFatG": 2
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-32-count-wings-buffalo",
-      "name": "32 Count Wings - Buffalo",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 13,
-        "cholesterolMg": 1290,
-        "fatG": 204,
-        "fiberG": 2,
-        "kcal": 3050,
-        "proteinG": 291,
-        "satFatG": 35,
-        "sodiumMg": 11840,
-        "sugarG": 7,
-        "transFatG": 2
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-32-count-wings-honey-chipotle",
-      "name": "32 Count Wings - Honey Chipotle",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 230,
-        "cholesterolMg": 1290,
-        "fatG": 191,
-        "fiberG": 2,
-        "kcal": 3760,
-        "proteinG": 291,
-        "satFatG": 34,
-        "sodiumMg": 8510,
-        "sugarG": 168,
-        "transFatG": 2
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-32-count-wings-house-bbq",
-      "name": "32 Count Wings - House BBQ",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 200,
-        "cholesterolMg": 1290,
-        "fatG": 191,
-        "fiberG": 4,
-        "kcal": 3650,
-        "proteinG": 294,
-        "satFatG": 33,
-        "sodiumMg": 8420,
-        "sugarG": 181,
-        "transFatG": 1.5
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-32-count-wings-nashville-hot",
-      "name": "32 Count Wings - Nashville Hot",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 40,
-        "cholesterolMg": 1295,
-        "fatG": 279,
-        "fiberG": 0,
-        "kcal": 3850,
-        "proteinG": 298,
-        "satFatG": 49,
-        "sodiumMg": 9460,
-        "sugarG": 15,
-        "transFatG": 2.5
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-48-count-boneless-wings-buffalo",
-      "name": "48 Count Boneless Wings - Buffalo",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 251,
-        "cholesterolMg": 535,
-        "fatG": 285,
-        "fiberG": 17,
-        "kcal": 4400,
-        "proteinG": 209,
-        "satFatG": 49,
-        "sodiumMg": 18440,
-        "sugarG": 12,
-        "transFatG": 1.5
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-48-count-boneless-wings-honey-chipotle",
-      "name": "48 Count Boneless Wings - Honey Chipotle",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 587,
-        "cholesterolMg": 535,
-        "fatG": 266,
-        "fiberG": 17,
-        "kcal": 5520,
-        "proteinG": 209,
-        "satFatG": 46,
-        "sodiumMg": 13780,
-        "sugarG": 262,
-        "transFatG": 1.5
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-48-count-boneless-wings-house-bbq",
-      "name": "48 Count Boneless Wings - House BBQ",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 512,
-        "cholesterolMg": 535,
-        "fatG": 265,
-        "fiberG": 20,
-        "kcal": 5240,
-        "proteinG": 213,
-        "satFatG": 46,
-        "sodiumMg": 13200,
-        "sugarG": 257,
-        "transFatG": 1.5
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-48-count-boneless-wings-nashville-hot",
-      "name": "48 Count Boneless Wings - Nashville Hot",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 305,
-        "cholesterolMg": 545,
-        "fatG": 433,
-        "fiberG": 14,
-        "kcal": 5990,
-        "proteinG": 223,
-        "satFatG": 75,
-        "sodiumMg": 16740,
-        "sugarG": 29,
-        "transFatG": 3.5
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-48-count-wings-buffalo",
-      "name": "48 Count Wings - Buffalo",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 23,
-        "cholesterolMg": 1955,
-        "fatG": 329,
-        "fiberG": 3,
-        "kcal": 4800,
-        "proteinG": 438,
-        "satFatG": 57,
-        "sodiumMg": 18150,
-        "sugarG": 12,
-        "transFatG": 3
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-48-count-wings-honey-chipotle",
-      "name": "48 Count Wings - Honey Chipotle",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 348,
-        "cholesterolMg": 1955,
-        "fatG": 310,
-        "fiberG": 3,
-        "kcal": 5870,
-        "proteinG": 438,
-        "satFatG": 54,
-        "sodiumMg": 13150,
-        "sugarG": 254,
-        "transFatG": 3
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-48-count-wings-house-bbq",
-      "name": "48 Count Wings - House BBQ",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 302,
-        "cholesterolMg": 1955,
-        "fatG": 310,
-        "fiberG": 6,
-        "kcal": 5700,
-        "proteinG": 442,
-        "satFatG": 54,
-        "sodiumMg": 13020,
-        "sugarG": 273,
-        "transFatG": 3
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-48-count-wings-nashville-hot",
-      "name": "48 Count Wings - Nashville Hot",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 63,
-        "cholesterolMg": 1965,
-        "fatG": 442,
-        "fiberG": 0,
-        "kcal": 6000,
-        "proteinG": 448,
-        "satFatG": 77,
-        "sodiumMg": 14580,
-        "sugarG": 24,
-        "transFatG": 4.5
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
       "key": "chilis-8-count-boneless-wings-buffalo",
       "name": "8 Count Boneless Wings - Buffalo",
       "panel": {
@@ -922,72 +570,6 @@
         "sodiumMg": 2760,
         "sugarG": 6,
         "transFatG": 1
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-add-fresh-guacamole",
-      "name": "Add Fresh Guacamole",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 14,
-        "cholesterolMg": 0,
-        "fatG": 22,
-        "fiberG": 10,
-        "kcal": 240,
-        "proteinG": 3,
-        "satFatG": 3,
-        "sodiumMg": 790,
-        "sugarG": 2,
-        "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-add-skillet-queso",
-      "name": "Add Skillet Queso",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 16,
-        "cholesterolMg": 80,
-        "fatG": 32,
-        "fiberG": 1,
-        "kcal": 440,
-        "proteinG": 22,
-        "satFatG": 18,
-        "sodiumMg": 2640,
-        "sugarG": 8,
-        "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-add-southwest-queso",
-      "name": "Add Southwest Queso",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 12,
-        "cholesterolMg": 125,
-        "fatG": 38,
-        "fiberG": 0,
-        "kcal": 460,
-        "proteinG": 20,
-        "satFatG": 24,
-        "sodiumMg": 2050,
-        "sugarG": 6,
-        "transFatG": 0.5
       },
       "parts": [],
       "servingG": null,
@@ -1305,28 +887,6 @@
     },
     {
       "aliases": [],
-      "key": "chilis-avocado-ranch-8-fl-oz",
-      "name": "Avocado Ranch, 8 fl oz",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 14,
-        "cholesterolMg": 55,
-        "fatG": 72,
-        "fiberG": 5,
-        "kcal": 710,
-        "proteinG": 6,
-        "satFatG": 12,
-        "sodiumMg": 1400,
-        "sugarG": 6,
-        "transFatG": 1
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
       "key": "chilis-bacon-cheeseburger",
       "name": "Bacon Cheeseburger",
       "panel": {
@@ -1393,28 +953,6 @@
     },
     {
       "aliases": [],
-      "key": "chilis-bbq-sauce-house-4-fl-oz",
-      "name": "BBQ Sauce House, 4 fl oz",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 72,
-        "cholesterolMg": 0,
-        "fatG": 0,
-        "fiberG": 2,
-        "kcal": 280,
-        "proteinG": 1,
-        "satFatG": 0,
-        "sodiumMg": 1160,
-        "sugarG": 65,
-        "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
       "key": "chilis-big-crispy-chicken-sandwich",
       "name": "Big Crispy Chicken Sandwich",
       "panel": {
@@ -1429,28 +967,6 @@
         "sodiumMg": 1960,
         "sugarG": 10,
         "transFatG": 0.5
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-big-mouth-bites-12-count",
-      "name": "Big Mouth Bites, 12 Count",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 248,
-        "cholesterolMg": 590,
-        "fatG": 296,
-        "fiberG": 9,
-        "kcal": 4370,
-        "proteinG": 188,
-        "satFatG": 93,
-        "sodiumMg": 8420,
-        "sugarG": 65,
-        "transFatG": 8
       },
       "parts": [],
       "servingG": null,
@@ -1517,50 +1033,6 @@
         "sodiumMg": 260,
         "sugarG": 1,
         "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-blue-cheese-4-fl-oz",
-      "name": "Blue Cheese, 4 fl oz",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 3,
-        "cholesterolMg": 35,
-        "fatG": 71,
-        "fiberG": 0,
-        "kcal": 650,
-        "proteinG": 3,
-        "satFatG": 13,
-        "sodiumMg": 700,
-        "sugarG": 2,
-        "transFatG": 1
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-blue-cheese-8-fl-oz",
-      "name": "Blue Cheese, 8 fl oz",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 7,
-        "cholesterolMg": 75,
-        "fatG": 142,
-        "fiberG": 1,
-        "kcal": 1310,
-        "proteinG": 5,
-        "satFatG": 26,
-        "sodiumMg": 1400,
-        "sugarG": 4,
-        "transFatG": 2
       },
       "parts": [],
       "servingG": null,
@@ -1929,28 +1401,6 @@
     },
     {
       "aliases": [],
-      "key": "chilis-cajun-pasta-with-chicken",
-      "name": "Cajun Pasta with Chicken",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 251,
-        "cholesterolMg": 290,
-        "fatG": 116,
-        "fiberG": 17,
-        "kcal": 2600,
-        "proteinG": 135,
-        "satFatG": 44,
-        "sodiumMg": 7440,
-        "sugarG": 12,
-        "transFatG": 2
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
       "key": "chilis-cajun-pasta-with-grilled-chicken",
       "name": "Cajun Pasta with Grilled Chicken",
       "panel": {
@@ -2230,28 +1680,6 @@
         "sodiumMg": 230,
         "sugarG": 5,
         "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-citrus-balsamic-vinaigrette-8-fl-oz",
-      "name": "Citrus Balsamic Vinaigrette, 8 fl oz",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 29,
-        "cholesterolMg": 0,
-        "fatG": 134,
-        "fiberG": 1,
-        "kcal": 1310,
-        "proteinG": 1,
-        "satFatG": 20,
-        "sodiumMg": 1240,
-        "sugarG": 25,
-        "transFatG": 1
       },
       "parts": [],
       "servingG": null,
@@ -2859,28 +2287,6 @@
     },
     {
       "aliases": [],
-      "key": "chilis-crispy-style-crispers-12-count",
-      "name": "Crispy Style Crispers, 12 Count",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 114,
-        "cholesterolMg": 280,
-        "fatG": 153,
-        "fiberG": 6,
-        "kcal": 2370,
-        "proteinG": 136,
-        "satFatG": 26,
-        "sodiumMg": 7960,
-        "sugarG": 3,
-        "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
       "key": "chilis-dasani-water",
       "name": "Dasani Water",
       "panel": {
@@ -3434,94 +2840,6 @@
     },
     {
       "aliases": [],
-      "key": "chilis-fajitas-chicken",
-      "name": "Fajitas Chicken",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 43,
-        "cholesterolMg": 280,
-        "fatG": 29,
-        "fiberG": 9,
-        "kcal": 910,
-        "proteinG": 124,
-        "satFatG": 6,
-        "sodiumMg": 3810,
-        "sugarG": 19,
-        "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-fajitas-shrimp",
-      "name": "Fajitas Shrimp",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 41,
-        "cholesterolMg": 600,
-        "fatG": 27,
-        "fiberG": 6,
-        "kcal": 630,
-        "proteinG": 61,
-        "satFatG": 6,
-        "sodiumMg": 4820,
-        "sugarG": 19,
-        "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-fajitas-steak",
-      "name": "Fajitas Steak",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 48,
-        "cholesterolMg": 330,
-        "fatG": 53,
-        "fiberG": 6,
-        "kcal": 1100,
-        "proteinG": 113,
-        "satFatG": 16,
-        "sodiumMg": 3150,
-        "sugarG": 21,
-        "transFatG": 1.5
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-fajitas-trio",
-      "name": "Fajitas Trio",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 47,
-        "cholesterolMg": 605,
-        "fatG": 46,
-        "fiberG": 7,
-        "kcal": 1170,
-        "proteinG": 147,
-        "satFatG": 12,
-        "sodiumMg": 5500,
-        "sugarG": 21,
-        "transFatG": 1
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
       "atwaterExempt": "alcohol",
       "key": "chilis-flamingo-freeze",
       "name": "Flamingo Freeze",
@@ -3987,28 +3305,6 @@
     },
     {
       "aliases": [],
-      "key": "chilis-honey-chipotle-crispers-12-count",
-      "name": "Honey-Chipotle Crispers, 12 Count",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 309,
-        "cholesterolMg": 280,
-        "fatG": 153,
-        "fiberG": 8,
-        "kcal": 3130,
-        "proteinG": 136,
-        "satFatG": 26,
-        "sodiumMg": 10760,
-        "sugarG": 145,
-        "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
       "key": "chilis-honey-chipotle-crispy-crispers-4-count",
       "name": "Honey Chipotle Crispy Crispers, 4 Count",
       "panel": {
@@ -4089,50 +3385,6 @@
         "sodiumMg": 330,
         "sugarG": 10,
         "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-honey-mustard-4-fl-oz",
-      "name": "Honey Mustard, 4 fl oz",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 27,
-        "cholesterolMg": 50,
-        "fatG": 49,
-        "fiberG": 1,
-        "kcal": 550,
-        "proteinG": 2,
-        "satFatG": 8,
-        "sodiumMg": 890,
-        "sugarG": 25,
-        "transFatG": 0.5
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-honey-mustard-8-fl-oz",
-      "name": "Honey Mustard, 8 fl oz",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 54,
-        "cholesterolMg": 105,
-        "fatG": 98,
-        "fiberG": 1,
-        "kcal": 1090,
-        "proteinG": 4,
-        "satFatG": 16,
-        "sodiumMg": 1770,
-        "sugarG": 51,
-        "transFatG": 1.5
       },
       "parts": [],
       "servingG": null,
@@ -4229,28 +3481,6 @@
     },
     {
       "aliases": [],
-      "key": "chilis-house-salad-without-dressing",
-      "name": "House Salad without Dressing",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 98,
-        "cholesterolMg": 100,
-        "fatG": 57,
-        "fiberG": 11,
-        "kcal": 1060,
-        "proteinG": 43,
-        "satFatG": 22,
-        "sodiumMg": 2360,
-        "sugarG": 22,
-        "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
       "key": "chilis-house-side-salad-without-dressing",
       "name": "House Side Salad without Dressing",
       "panel": {
@@ -4264,50 +3494,6 @@
         "satFatG": 3,
         "sodiumMg": 290,
         "sugarG": 3,
-        "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-iced-tea-1-gallon",
-      "name": "Iced Tea, 1 gallon",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 11,
-        "cholesterolMg": 0,
-        "fatG": 0,
-        "fiberG": 0,
-        "kcal": 40,
-        "proteinG": 0,
-        "satFatG": 0,
-        "sodiumMg": 115,
-        "sugarG": 0,
-        "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-iced-tea-blackberry-1-gallon",
-      "name": "Iced Tea - Blackberry, 1 gallon",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 202,
-        "cholesterolMg": 0,
-        "fatG": 0,
-        "fiberG": 0,
-        "kcal": 820,
-        "proteinG": 0,
-        "satFatG": 0,
-        "sodiumMg": 105,
-        "sugarG": 188,
         "transFatG": 0
       },
       "parts": [],
@@ -4396,28 +3582,6 @@
         "satFatG": 0,
         "sodiumMg": 15,
         "sugarG": 17,
-        "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-iced-tea-mango-1-gallon",
-      "name": "Iced Tea - Mango, 1 gallon",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 209,
-        "cholesterolMg": 0,
-        "fatG": 0,
-        "fiberG": 0,
-        "kcal": 840,
-        "proteinG": 0,
-        "satFatG": 0,
-        "sodiumMg": 105,
-        "sugarG": 192,
         "transFatG": 0
       },
       "parts": [],
@@ -4550,50 +3714,6 @@
         "satFatG": 2.5,
         "sodiumMg": 830,
         "sugarG": 10,
-        "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-lemonade-1-gallon",
-      "name": "Lemonade, 1 gallon",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 439,
-        "cholesterolMg": 0,
-        "fatG": 0,
-        "fiberG": 0,
-        "kcal": 1570,
-        "proteinG": 0,
-        "satFatG": 0,
-        "sodiumMg": 520,
-        "sugarG": 418,
-        "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-lemonade-strawberry-1-gallon",
-      "name": "Lemonade - Strawberry, 1 gallon",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 522,
-        "cholesterolMg": 0,
-        "fatG": 0,
-        "fiberG": 9,
-        "kcal": 1910,
-        "proteinG": 2,
-        "satFatG": 0,
-        "sodiumMg": 460,
-        "sugarG": 485,
         "transFatG": 0
       },
       "parts": [],
@@ -5186,28 +4306,6 @@
     },
     {
       "aliases": [],
-      "key": "chilis-nashville-hot-crispers-12-count",
-      "name": "Nashville Hot Crispers, 12 Count",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 152,
-        "cholesterolMg": 285,
-        "fatG": 249,
-        "fiberG": 6,
-        "kcal": 3420,
-        "proteinG": 144,
-        "satFatG": 43,
-        "sodiumMg": 12530,
-        "sugarG": 15,
-        "transFatG": 1
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
       "key": "chilis-nashville-hot-crispy-crispers-4-count",
       "name": "Nashville Hot Crispy Crispers, 4 Count",
       "panel": {
@@ -5708,28 +4806,6 @@
     },
     {
       "aliases": [],
-      "key": "chilis-quesadilla-explosion-salad",
-      "name": "Quesadilla Explosion Salad",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 266,
-        "cholesterolMg": 585,
-        "fatG": 343,
-        "fiberG": 23,
-        "kcal": 5040,
-        "proteinG": 234,
-        "satFatG": 105,
-        "sodiumMg": 9410,
-        "sugarG": 64,
-        "transFatG": 2
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
       "key": "chilis-quesadilla-explosion-salad-with-crispers",
       "name": "Quesadilla Explosion Salad with Crispers",
       "panel": {
@@ -5862,28 +4938,6 @@
     },
     {
       "aliases": [],
-      "key": "chilis-ranch-8-fl-oz",
-      "name": "Ranch, 8 fl oz",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 11,
-        "cholesterolMg": 85,
-        "fatG": 94,
-        "fiberG": 0,
-        "kcal": 910,
-        "proteinG": 7,
-        "satFatG": 17,
-        "sodiumMg": 1570,
-        "sugarG": 8,
-        "transFatG": 1.5
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
       "key": "chilis-ranch-dressing-1-5-oz",
       "name": "Ranch Dressing, 1.5 oz",
       "panel": {
@@ -5898,28 +4952,6 @@
         "sodiumMg": 290,
         "sugarG": 2,
         "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-ranch-dressing-4-fl-oz",
-      "name": "Ranch Dressing, 4 fl oz",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 5,
-        "cholesterolMg": 40,
-        "fatG": 47,
-        "fiberG": 0,
-        "kcal": 450,
-        "proteinG": 3,
-        "satFatG": 8,
-        "sodiumMg": 790,
-        "sugarG": 4,
-        "transFatG": 0.5
       },
       "parts": [],
       "servingG": null,
@@ -6010,28 +5042,6 @@
         "sodiumMg": 580,
         "sugarG": 2,
         "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-santa-fe-8-fl-oz",
-      "name": "Santa Fe, 8 fl oz",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 14,
-        "cholesterolMg": 90,
-        "fatG": 130,
-        "fiberG": 2,
-        "kcal": 1220,
-        "proteinG": 3,
-        "satFatG": 20,
-        "sodiumMg": 3120,
-        "sugarG": 9,
-        "transFatG": 1
       },
       "parts": [],
       "servingG": null,
@@ -6172,28 +5182,6 @@
     },
     {
       "aliases": [],
-      "key": "chilis-side-cadi-black-beans-and-rice",
-      "name": "Side Cadi - Black Beans and Rice",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 189,
-        "cholesterolMg": 0,
-        "fatG": 20,
-        "fiberG": 22,
-        "kcal": 1080,
-        "proteinG": 37,
-        "satFatG": 3.5,
-        "sodiumMg": 3810,
-        "sugarG": 7,
-        "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
       "key": "chilis-side-corn-kernels",
       "name": "Side Corn Kernels",
       "panel": {
@@ -6295,28 +5283,6 @@
         "satFatG": 12,
         "sodiumMg": 1020,
         "sugarG": 3,
-        "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-side-fresh-fajita-toppings",
-      "name": "Side Fresh Fajita Toppings",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 25,
-        "cholesterolMg": 245,
-        "fatG": 81,
-        "fiberG": 3,
-        "kcal": 1060,
-        "proteinG": 61,
-        "satFatG": 48,
-        "sodiumMg": 2890,
-        "sugarG": 16,
         "transFatG": 0
       },
       "parts": [],
@@ -6539,28 +5505,6 @@
         "sodiumMg": 2830,
         "sugarG": 11,
         "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-southwestern-eggrolls-12-count",
-      "name": "Southwestern Eggrolls, 12 Count",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 324,
-        "cholesterolMg": 200,
-        "fatG": 161,
-        "fiberG": 32,
-        "kcal": 3170,
-        "proteinG": 109,
-        "satFatG": 41,
-        "sodiumMg": 8750,
-        "sugarG": 33,
-        "transFatG": 0.5
       },
       "parts": [],
       "servingG": null,
@@ -6856,28 +5800,6 @@
     },
     {
       "aliases": [],
-      "key": "chilis-td-big-mouth-bites-6-count",
-      "name": "TD Big Mouth Bites, 6 Count",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 127,
-        "cholesterolMg": 315,
-        "fatG": 172,
-        "fiberG": 4,
-        "kcal": 2410,
-        "proteinG": 96,
-        "satFatG": 50,
-        "sodiumMg": 4600,
-        "sugarG": 35,
-        "transFatG": 4.5
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
       "key": "chilis-td-bone-in-wings-buffalo",
       "name": "TD Bone-In Wings - Buffalo",
       "panel": {
@@ -6892,28 +5814,6 @@
         "sodiumMg": 1680,
         "sugarG": 2,
         "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-td-bone-in-wings-buffalo-16-count",
-      "name": "TD Bone-In Wings - Buffalo, 16 Count",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 9,
-        "cholesterolMg": 665,
-        "fatG": 125,
-        "fiberG": 1,
-        "kcal": 1750,
-        "proteinG": 147,
-        "satFatG": 22,
-        "sodiumMg": 6310,
-        "sugarG": 6,
-        "transFatG": 1
       },
       "parts": [],
       "servingG": null,
@@ -6944,28 +5844,6 @@
     },
     {
       "aliases": [],
-      "key": "chilis-td-bone-in-wings-honey-chipotle-16-count",
-      "name": "TD Bone-In Wings - Honey Chipotle, 16 Count",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 118,
-        "cholesterolMg": 665,
-        "fatG": 119,
-        "fiberG": 1,
-        "kcal": 2110,
-        "proteinG": 147,
-        "satFatG": 21,
-        "sodiumMg": 4650,
-        "sugarG": 86,
-        "transFatG": 1.5
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
       "key": "chilis-td-bone-in-wings-house-bbq",
       "name": "TD Bone-In Wings - House BBQ",
       "panel": {
@@ -6980,28 +5858,6 @@
         "sodiumMg": 1250,
         "sugarG": 24,
         "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-td-bone-in-wings-house-bbq-16-count",
-      "name": "TD Bone-In Wings - House BBQ, 16 Count",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 103,
-        "cholesterolMg": 665,
-        "fatG": 119,
-        "fiberG": 2,
-        "kcal": 2050,
-        "proteinG": 148,
-        "satFatG": 21,
-        "sodiumMg": 4600,
-        "sugarG": 92,
-        "transFatG": 1
       },
       "parts": [],
       "servingG": null,
@@ -7032,28 +5888,6 @@
     },
     {
       "aliases": [],
-      "key": "chilis-td-boneless-wings-buffalo-22-count",
-      "name": "TD Boneless Wings - Buffalo, 22 Count",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 115,
-        "cholesterolMg": 250,
-        "fatG": 134,
-        "fiberG": 8,
-        "kcal": 2050,
-        "proteinG": 96,
-        "satFatG": 23,
-        "sodiumMg": 8520,
-        "sugarG": 6,
-        "transFatG": 1
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
       "key": "chilis-td-boneless-wings-honey-chipotle",
       "name": "TD Boneless Wings - Honey-Chipotle",
       "panel": {
@@ -7068,28 +5902,6 @@
         "sodiumMg": 1570,
         "sugarG": 28,
         "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-td-boneless-wings-honey-chipotle-22-count",
-      "name": "TD Boneless Wings - Honey Chipotle, 22 Count",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 270,
-        "cholesterolMg": 250,
-        "fatG": 126,
-        "fiberG": 8,
-        "kcal": 2570,
-        "proteinG": 96,
-        "satFatG": 22,
-        "sodiumMg": 6380,
-        "sugarG": 121,
-        "transFatG": 1
       },
       "parts": [],
       "servingG": null,
@@ -7120,28 +5932,6 @@
     },
     {
       "aliases": [],
-      "key": "chilis-td-boneless-wings-house-bbq-22-count",
-      "name": "TD Boneless Wings - House BBQ, 22 Count",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 235,
-        "cholesterolMg": 250,
-        "fatG": 126,
-        "fiberG": 9,
-        "kcal": 2440,
-        "proteinG": 98,
-        "satFatG": 22,
-        "sodiumMg": 6120,
-        "sugarG": 118,
-        "transFatG": 0.5
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
       "key": "chilis-td-crispy-chicken-crispers-without-sauce",
       "name": "TD Crispy Chicken Crispers without Sauce",
       "panel": {
@@ -7155,28 +5945,6 @@
         "satFatG": 7,
         "sodiumMg": 1990,
         "sugarG": 1,
-        "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-td-crispy-style-crispers-12-count",
-      "name": "TD Crispy Style Crispers, 12 Count",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 114,
-        "cholesterolMg": 280,
-        "fatG": 153,
-        "fiberG": 6,
-        "kcal": 2370,
-        "proteinG": 136,
-        "satFatG": 26,
-        "sodiumMg": 7960,
-        "sugarG": 3,
         "transFatG": 0
       },
       "parts": [],
@@ -7200,28 +5968,6 @@
         "sodiumMg": 1780,
         "sugarG": 4,
         "transFatG": 1
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-td-fried-mozzarella-6-count",
-      "name": "TD Fried Mozzarella, 6 Count",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 108,
-        "cholesterolMg": 205,
-        "fatG": 109,
-        "fiberG": 10,
-        "kcal": 1790,
-        "proteinG": 95,
-        "satFatG": 53,
-        "sodiumMg": 5260,
-        "sugarG": 10,
-        "transFatG": 2.5
       },
       "parts": [],
       "servingG": null,
@@ -7296,28 +6042,6 @@
     },
     {
       "aliases": [],
-      "key": "chilis-td-honey-chipotle-crispers-12-count",
-      "name": "TD Honey-Chipotle Crispers, 12 Count",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 314,
-        "cholesterolMg": 320,
-        "fatG": 200,
-        "fiberG": 8,
-        "kcal": 3580,
-        "proteinG": 140,
-        "satFatG": 35,
-        "sodiumMg": 11540,
-        "sugarG": 149,
-        "transFatG": 1
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
       "key": "chilis-td-nashville-hot-chicken-crispers",
       "name": "TD Nashville Hot Chicken Crispers",
       "panel": {
@@ -7340,28 +6064,6 @@
     },
     {
       "aliases": [],
-      "key": "chilis-td-nashville-hot-crispers-12-count",
-      "name": "TD Nashville Hot Crispers, 12 Count",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 157,
-        "cholesterolMg": 325,
-        "fatG": 296,
-        "fiberG": 6,
-        "kcal": 3870,
-        "proteinG": 147,
-        "satFatG": 51,
-        "sodiumMg": 13320,
-        "sugarG": 19,
-        "transFatG": 2
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
       "key": "chilis-td-southwestern-eggrolls",
       "name": "TD Southwestern Eggrolls",
       "panel": {
@@ -7375,28 +6077,6 @@
         "satFatG": 8,
         "sodiumMg": 1550,
         "sugarG": 6,
-        "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-td-southwestern-eggrolls-6-count",
-      "name": "TD Southwestern Eggrolls, 6 Count",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 164,
-        "cholesterolMg": 105,
-        "fatG": 89,
-        "fiberG": 17,
-        "kcal": 1670,
-        "proteinG": 55,
-        "satFatG": 22,
-        "sodiumMg": 4550,
-        "sugarG": 17,
         "transFatG": 0
       },
       "parts": [],
@@ -7465,28 +6145,6 @@
         "sodiumMg": 2600,
         "sugarG": 4,
         "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-texas-size-baby-back-ribs",
-      "name": "Texas-Size Baby Back Ribs",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 288,
-        "cholesterolMg": 2265,
-        "fatG": 580,
-        "fiberG": 6,
-        "kcal": 8490,
-        "proteinG": 542,
-        "satFatG": 223,
-        "sodiumMg": 10870,
-        "sugarG": 262,
-        "transFatG": 2.5
       },
       "parts": [],
       "servingG": null,
@@ -7583,28 +6241,6 @@
     },
     {
       "aliases": [],
-      "key": "chilis-thousand-island-8-fl-oz",
-      "name": "Thousand Island, 8 fl oz",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 34,
-        "cholesterolMg": 105,
-        "fatG": 104,
-        "fiberG": 1,
-        "kcal": 1070,
-        "proteinG": 3,
-        "satFatG": 16,
-        "sodiumMg": 1960,
-        "sugarG": 32,
-        "transFatG": 0.5
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
       "atwaterExempt": "alcohol",
       "key": "chilis-tito-s-punch",
       "name": "Tito's Punch",
@@ -7651,28 +6287,6 @@
     },
     {
       "aliases": [],
-      "key": "chilis-tortillas-corn-12-each",
-      "name": "Tortillas Corn, 12 Each",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 133,
-        "cholesterolMg": 0,
-        "fatG": 11,
-        "fiberG": 14,
-        "kcal": 710,
-        "proteinG": 15,
-        "satFatG": 11,
-        "sodiumMg": 135,
-        "sugarG": 3,
-        "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
       "key": "chilis-tortillas-corn-4-each",
       "name": "Tortillas Corn, 4 Each",
       "panel": {
@@ -7695,28 +6309,6 @@
     },
     {
       "aliases": [],
-      "key": "chilis-tortillas-flour-12-each",
-      "name": "Tortillas Flour, 12 Each",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 172,
-        "cholesterolMg": 0,
-        "fatG": 41,
-        "fiberG": 5,
-        "kcal": 1180,
-        "proteinG": 25,
-        "satFatG": 21,
-        "sodiumMg": 2750,
-        "sugarG": 9,
-        "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
       "key": "chilis-tortillas-flour-4-each",
       "name": "Tortillas Flour, 4 Each",
       "panel": {
@@ -7730,28 +6322,6 @@
         "satFatG": 7,
         "sodiumMg": 920,
         "sugarG": 3,
-        "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "menu",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "chilis-tostada-chips-with-salsa",
-      "name": "Tostada Chips with Salsa",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 653,
-        "cholesterolMg": 0,
-        "fatG": 270,
-        "fiberG": 44,
-        "kcal": 5320,
-        "proteinG": 72,
-        "satFatG": 44,
-        "sodiumMg": 7060,
-        "sugarG": 14,
         "transFatG": 0
       },
       "parts": [],

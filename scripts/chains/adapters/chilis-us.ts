@@ -12,6 +12,9 @@
  *    stay in the name, variant null. NO identical-panel collapse: identical panels are often different foods (and one
  *    food under two menu names), so every published name keeps its own row. The same key twice is an error.
  *  - Items in the "Alcohol" tag or any of its children are atwaterExempt 'alcohol' (ethanol energy is not in P/C/F).
+ *  - Left out: every item in the "Party Platters" tag or its children (65 in the 2026-11-06 file; the tag prints "Party
+ *    Platters serve 6-8"), as Chick-fil-A's Trays menu is. Their names carry no size (`Quesadilla Explosion Salad` 5,040,
+ *    `Tostada Chips with Salsa` 5,320, `Fajitas Chicken` 910), so a plain line would bill a catering tray (s481 CHILIS-BIG-BARE).
  *  - SOURCE_ERRORS are left out, never fixed.
  *  - sourceDate null; generatedAt is the file's own `generatedAt`, date part.
  */
@@ -21,6 +24,7 @@ import { decodeEntities, num, panelOf, slugify } from '../lib/text';
 
 const SOURCE = 'menu';
 const ALCOHOL_TAG = 'Alcohol';
+const PARTY_TAG = 'Party Platters';
 // Left out, never "fixed": a published panel that contradicts itself.
 const SOURCE_ERRORS: Record<string, string> = {
   'Sub Black Bean Patty': '180 kcal published against 218 from its own protein, carbs and fat',
@@ -51,13 +55,14 @@ function readFile(body: string): NixFile {
   return data;
 }
 
-function alcoholIds(tags: NixTag[]): Set<string> {
+/** Ids of every item in the top-level tag named `tagName` or any of its children. */
+function tagIds(tags: NixTag[], tagName: string): Set<string> {
   const ids = new Set<string>();
   const addAll = (t: NixTag) => {
     for (const id of t.items ?? []) ids.add(String(id));
     for (const c of t.children ?? []) addAll(c);
   };
-  for (const t of tags) if (decodeEntities(t.name).trim() === ALCOHOL_TAG) addAll(t);
+  for (const t of tags) if (decodeEntities(t.name).trim() === tagName) addAll(t);
   return ids;
 }
 
@@ -78,11 +83,12 @@ const adapter: ChainAdapter = {
     // Rule Z: a base field that is 0 (or absent) on every active item is unpublished.
     const published = new Set<string>();
     for (const i of active) for (const f of [...Object.keys(FIELDS), 'servingWeight']) if ((i.nutrition?.[f] ?? 0) !== 0) published.add(f);
-    const alcohol = alcoholIds(data.tags ?? []);
+    const alcohol = tagIds(data.tags ?? [], ALCOHOL_TAG);
+    const party = tagIds(data.tags ?? [], PARTY_TAG);
     const items = new Map<string, ChainItem>();
     for (const i of active) {
       const name = cleanName(i.name);
-      if (SOURCE_ERRORS[name]) continue;
+      if (SOURCE_ERRORS[name] || party.has(String(i.id))) continue;
       const values: Partial<Panel> = {};
       for (const [f, field] of Object.entries(FIELDS)) values[field] = published.has(f) ? num(i.nutrition?.[f] ?? null) : null;
       const sw = published.has('servingWeight') ? num(i.nutrition?.servingWeight ?? null) : null;
