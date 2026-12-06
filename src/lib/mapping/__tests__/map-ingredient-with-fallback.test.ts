@@ -423,8 +423,6 @@ describe('mapIngredientWithFallback filtering', () => {
         const same: Array<[string, number, string?]> = [
             ['a liter of sparkling water', 1000],
             ['a glass of water', 237, 'water'],
-            ['1 btl water', 237],
-            ['a bottle of water', 237],
             ['16 oz water', 473.12],
             ['2 cups water', 474],
             ['1 cup of water', 237],
@@ -436,6 +434,38 @@ describe('mapIngredientWithFallback filtering', () => {
         ];
         for (const [line, grams, nf] of same) {
             const r = await run(line, nf);
+            expect(r?.foodId).toBe('water_default');
+            expect(r?.grams).toBeCloseTo(grams, 1);
+        }
+    });
+
+    it('bills a water bottle or can with no size as its single-serve container (s481 CONTAINER-NOUN)', async () => {
+        const run = (line: string) => mapIngredientWithFallback(line, { minConfidence: 0, skipFdc: true });
+        const move: Array<[string, number]> = [
+            ['a bottle of water', 500],
+            ['1 btl water', 500],
+            ['una botella de agua', 500],
+            ['2 bottles of water', 1000],
+            ['half a bottle of water', 250],
+            ['a bottle of sparkling water', 500],
+            ['a can of sparkling water', 355],
+        ];
+        for (const [line, grams] of move) {
+            const r = await run(line);
+            expect(r?.foodId).toBe('water_default');
+            expect(r?.kcal).toBe(0);
+            expect(r?.grams).toBeCloseTo(grams, 1);
+        }
+        // A sized container keeps its own size; a glass or no unit stays one cup.
+        const same: Array<[string, number]> = [
+            ['a 2 liter bottle of water', 2000],
+            ['a 16.9 oz bottle of water', 499.73],
+            ['a 500 ml bottle of water', 500],
+            ['1 glass of water', 237],
+            ['a cup of water', 237],
+        ];
+        for (const [line, grams] of same) {
+            const r = await run(line);
             expect(r?.foodId).toBe('water_default');
             expect(r?.grams).toBeCloseTo(grams, 1);
         }
