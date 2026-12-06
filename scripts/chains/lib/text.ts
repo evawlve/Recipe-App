@@ -8,7 +8,7 @@ import { PANEL_FIELDS } from '../../../src/lib/chains/snapshot';
 
 const NAMED: Record<string, string> = {
   amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', reg: '®', trade: '™', copy: '©',
-  rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', ndash: '–', mdash: '—', eacute: 'é', ntilde: 'ñ', frac12: '½',
+  rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', ndash: '–', mdash: '—', eacute: 'é', egrave: 'è', ntilde: 'ñ', frac12: '½',
 };
 
 export function decodeEntities(s: string): string {
