@@ -22,9 +22,12 @@ import kfc from './kfc-us';
 import littleCaesars from './little-caesars-us';
 import moes from './moes-us';
 import pandaExpress from './panda-express-us';
+import panera from './panera-us';
+import pizzaHut from './pizza-hut-us';
 import popeyes from './popeyes-us';
 import portillos from './portillos-us';
 import slimChickens from './slim-chickens-us';
+import subway from './subway-us';
 import tacoBell from './taco-bell-us';
 import tacoJohns from './taco-johns-us';
 
@@ -47,9 +50,12 @@ export const ADAPTERS: Record<string, ChainAdapter> = {
   [littleCaesars.chain]: littleCaesars,
   [moes.chain]: moes,
   [pandaExpress.chain]: pandaExpress,
+  [panera.chain]: panera,
+  [pizzaHut.chain]: pizzaHut,
   [popeyes.chain]: popeyes,
   [portillos.chain]: portillos,
   [slimChickens.chain]: slimChickens,
+  [subway.chain]: subway,
   [tacoBell.chain]: tacoBell,
   [tacoJohns.chain]: tacoJohns,
 };

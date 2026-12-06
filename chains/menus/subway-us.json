@@ -1,0 +1,5177 @@
+{
+  "chain": "subway-us",
+  "chainName": "Subway",
+  "components": [
+    {
+      "key": "subway-12-inch-wrap",
+      "name": "12-Inch Wrap",
+      "portions": [
+        {
+          "grams": 102,
+          "label": "1 bread",
+          "panel": {
+            "addedSugarG": 1,
+            "carbsG": 50,
+            "cholesterolMg": 0,
+            "fatG": 8,
+            "fiberG": 2,
+            "kcal": 300,
+            "proteinG": 8,
+            "satFatG": 1,
+            "sodiumMg": 580,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "12-inch wrap"
+      ]
+    },
+    {
+      "key": "subway-6-inch-artisan-flatbread",
+      "name": "6-Inch Artisan Flatbread",
+      "portions": [
+        {
+          "grams": 78,
+          "label": "1 bread",
+          "panel": {
+            "addedSugarG": 2,
+            "carbsG": 39,
+            "cholesterolMg": 0,
+            "fatG": 4,
+            "fiberG": 1,
+            "kcal": 220,
+            "proteinG": 6,
+            "satFatG": 1,
+            "sodiumMg": 380,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "6-inch artisan flatbread"
+      ]
+    },
+    {
+      "key": "subway-6-inch-artisan-italian-bread",
+      "name": "6-Inch Artisan Italian Bread",
+      "portions": [
+        {
+          "grams": 71,
+          "label": "1 bread",
+          "panel": {
+            "addedSugarG": 2,
+            "carbsG": 39,
+            "cholesterolMg": 0,
+            "fatG": 2,
+            "fiberG": 1,
+            "kcal": 210,
+            "proteinG": 8,
+            "satFatG": 1,
+            "sodiumMg": 380,
+            "sugarG": 3,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "6-inch artisan italian bread"
+      ]
+    },
+    {
+      "key": "subway-6-inch-hearty-multigrain-bread",
+      "name": "6-Inch Hearty Multigrain Bread",
+      "portions": [
+        {
+          "grams": 71,
+          "label": "1 bread",
+          "panel": {
+            "addedSugarG": 4,
+            "carbsG": 36,
+            "cholesterolMg": 0,
+            "fatG": 3,
+            "fiberG": 3,
+            "kcal": 200,
+            "proteinG": 9,
+            "satFatG": 0,
+            "sodiumMg": 350,
+            "sugarG": 4,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "6-inch hearty multigrain bread"
+      ]
+    },
+    {
+      "key": "subway-6-inch-italian-herbs-and-cheese-bread",
+      "name": "6-Inch Italian Herbs & Cheese Bread",
+      "portions": [
+        {
+          "grams": 82,
+          "label": "1 bread",
+          "panel": {
+            "addedSugarG": 2,
+            "carbsG": 42,
+            "cholesterolMg": 10,
+            "fatG": 5,
+            "fiberG": 2,
+            "kcal": 250,
+            "proteinG": 10,
+            "satFatG": 2,
+            "sodiumMg": 580,
+            "sugarG": 3,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "6-inch italian herbs & cheese bread"
+      ]
+    },
+    {
+      "key": "subway-6-inch-jalapeno-cheddar-bread",
+      "name": "6-Inch Jalapeño Cheddar Bread",
+      "portions": [
+        {
+          "grams": 82,
+          "label": "1 bread",
+          "panel": {
+            "addedSugarG": 2,
+            "carbsG": 39,
+            "cholesterolMg": 5,
+            "fatG": 5,
+            "fiberG": 2,
+            "kcal": 240,
+            "proteinG": 9,
+            "satFatG": 2,
+            "sodiumMg": 500,
+            "sugarG": 3,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "6-inch jalapeño cheddar bread"
+      ]
+    },
+    {
+      "key": "subway-9-inch-wrap-pocket",
+      "name": "9-Inch Wrap (Pocket)",
+      "portions": [
+        {
+          "grams": 52,
+          "label": "1 bread",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 26,
+            "cholesterolMg": 0,
+            "fatG": 3,
+            "fiberG": null,
+            "kcal": 150,
+            "proteinG": 4,
+            "satFatG": 1,
+            "sodiumMg": 340,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "9-inch wrap"
+      ]
+    },
+    {
+      "key": "subway-all-american-club-meats-ham-turkey-bacon",
+      "name": "All-American Club Meats (Ham, Turkey, Bacon)",
+      "portions": [
+        {
+          "grams": 72,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 1,
+            "carbsG": 2,
+            "cholesterolMg": 45,
+            "fatG": 7,
+            "fiberG": 0,
+            "kcal": 140,
+            "proteinG": 15,
+            "satFatG": 3,
+            "sodiumMg": 650,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "all-american club meats"
+      ]
+    },
+    {
+      "key": "subway-american",
+      "name": "American",
+      "portions": [
+        {
+          "grams": 23,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 1,
+            "cholesterolMg": 20,
+            "fatG": 7,
+            "fiberG": 0,
+            "kcal": 80,
+            "proteinG": 4,
+            "satFatG": 5,
+            "sodiumMg": 420,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "american"
+      ]
+    },
+    {
+      "key": "subway-avocado-sliced",
+      "name": "Avocado, Sliced",
+      "portions": [
+        {
+          "grams": 28,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 2,
+            "cholesterolMg": 0,
+            "fatG": 4,
+            "fiberG": 2,
+            "kcal": 45,
+            "proteinG": 1,
+            "satFatG": 1,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "avocado, sliced"
+      ]
+    },
+    {
+      "key": "subway-avocado-smashed",
+      "name": "Avocado, Smashed",
+      "portions": [
+        {
+          "grams": 35,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 3,
+            "cholesterolMg": 0,
+            "fatG": 6,
+            "fiberG": 2,
+            "kcal": 70,
+            "proteinG": 1,
+            "satFatG": 1,
+            "sodiumMg": 130,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "avocado, smashed"
+      ]
+    },
+    {
+      "key": "subway-bacon",
+      "name": "Bacon",
+      "portions": [
+        {
+          "grams": 15,
+          "label": "2 strips",
+          "panel": {
+            "addedSugarG": 1,
+            "carbsG": 1,
+            "cholesterolMg": 15,
+            "fatG": 6,
+            "fiberG": 0,
+            "kcal": 80,
+            "proteinG": 5,
+            "satFatG": 3,
+            "sodiumMg": 170,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "bacon"
+      ]
+    },
+    {
+      "key": "subway-baja-chipotle",
+      "name": "Baja Chipotle",
+      "portions": [
+        {
+          "grams": 14,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 1,
+            "cholesterolMg": 5,
+            "fatG": 7,
+            "fiberG": 0,
+            "kcal": 70,
+            "proteinG": 0,
+            "satFatG": 1,
+            "sodiumMg": 125,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "baja chipotle"
+      ]
+    },
+    {
+      "key": "subway-banana-peppers",
+      "name": "Banana Peppers",
+      "portions": [
+        {
+          "grams": 4,
+          "label": "3 rings",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 0,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 65,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "banana peppers"
+      ]
+    },
+    {
+      "key": "subway-bbq-sauce",
+      "name": "BBQ Sauce",
+      "portions": [
+        {
+          "grams": 14,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 5,
+            "carbsG": 6,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 25,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 115,
+            "sugarG": 5,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "bbq sauce"
+      ]
+    },
+    {
+      "key": "subway-black-forest-ham",
+      "name": "Black Forest Ham",
+      "portions": [
+        {
+          "grams": 57,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 1,
+            "carbsG": 2,
+            "cholesterolMg": 30,
+            "fatG": 2,
+            "fiberG": 0,
+            "kcal": 70,
+            "proteinG": 10,
+            "satFatG": 1,
+            "sodiumMg": 490,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "black forest ham"
+      ]
+    },
+    {
+      "key": "subway-cold-cut-combo-meats",
+      "name": "Cold Cut Combo Meats",
+      "portions": [
+        {
+          "grams": 64,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 1,
+            "cholesterolMg": 45,
+            "fatG": 8,
+            "fiberG": 0,
+            "kcal": 110,
+            "proteinG": 9,
+            "satFatG": 1,
+            "sodiumMg": 620,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "cold cut combo meats"
+      ]
+    },
+    {
+      "key": "subway-cucumbers",
+      "name": "Cucumbers",
+      "portions": [
+        {
+          "grams": 14,
+          "label": "3 slices",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 1,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "cucumbers"
+      ]
+    },
+    {
+      "key": "subway-egg-patty",
+      "name": "Egg Patty",
+      "portions": [
+        {
+          "grams": 85,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 2,
+            "cholesterolMg": 240,
+            "fatG": 15,
+            "fiberG": 0,
+            "kcal": 180,
+            "proteinG": 10,
+            "satFatG": 4,
+            "sodiumMg": 220,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "egg patty"
+      ]
+    },
+    {
+      "key": "subway-frank-s-redhot-buffalo-sauce",
+      "name": "Frank's RedHot Buffalo Sauce",
+      "portions": [
+        {
+          "grams": 14,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 1,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 440,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "frank's redhot buffalo sauce"
+      ]
+    },
+    {
+      "key": "subway-genoa-salami",
+      "name": "Genoa Salami",
+      "portions": [
+        {
+          "grams": 18,
+          "label": "3 slices",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 1,
+            "cholesterolMg": 20,
+            "fatG": 6,
+            "fiberG": 0,
+            "kcal": 70,
+            "proteinG": 3,
+            "satFatG": 3,
+            "sodiumMg": 260,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "genoa salami"
+      ]
+    },
+    {
+      "key": "subway-giardiniera",
+      "name": "Giardiniera",
+      "portions": [
+        {
+          "grams": 28,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 1,
+            "cholesterolMg": 0,
+            "fatG": 9,
+            "fiberG": 0,
+            "kcal": 80,
+            "proteinG": 0,
+            "satFatG": 2,
+            "sodiumMg": 340,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "giardiniera"
+      ]
+    },
+    {
+      "key": "subway-green-chiles",
+      "name": "Green Chiles",
+      "portions": [
+        {
+          "grams": 14,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 1,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": null,
+            "kcal": 5,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 95,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "green chiles"
+      ]
+    },
+    {
+      "key": "subway-green-peppers",
+      "name": "Green Peppers",
+      "portions": [
+        {
+          "grams": 7,
+          "label": "3 strips",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 0,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "green peppers"
+      ]
+    },
+    {
+      "key": "subway-grilled-chicken",
+      "name": "Grilled Chicken",
+      "portions": [
+        {
+          "grams": 71,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 1,
+            "cholesterolMg": 50,
+            "fatG": 2,
+            "fiberG": 0,
+            "kcal": 80,
+            "proteinG": 16,
+            "satFatG": 2,
+            "sodiumMg": 210,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "grilled chicken"
+      ]
+    },
+    {
+      "key": "subway-grilled-chicken-sweet-onion-teriyaki-glazed",
+      "name": "Grilled Chicken, Sweet Onion Teriyaki Glazed",
+      "portions": [
+        {
+          "grams": 85,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 7,
+            "carbsG": 9,
+            "cholesterolMg": 50,
+            "fatG": 2,
+            "fiberG": 0,
+            "kcal": 110,
+            "proteinG": 16,
+            "satFatG": 1,
+            "sodiumMg": 350,
+            "sugarG": 8,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "grilled chicken, sweet onion teriyaki glazed"
+      ]
+    },
+    {
+      "key": "subway-honey-mustard",
+      "name": "Honey Mustard",
+      "portions": [
+        {
+          "grams": 14,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 3,
+            "carbsG": 3,
+            "cholesterolMg": 5,
+            "fatG": 5,
+            "fiberG": 0,
+            "kcal": 60,
+            "proteinG": 0,
+            "satFatG": 1,
+            "sodiumMg": 125,
+            "sugarG": 3,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "honey mustard"
+      ]
+    },
+    {
+      "key": "subway-hot-honey-sauce",
+      "name": "Hot Honey Sauce",
+      "portions": [
+        {
+          "grams": 14,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 8,
+            "carbsG": 8,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 30,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 120,
+            "sugarG": 8,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "hot honey sauce"
+      ]
+    },
+    {
+      "key": "subway-jalapeno-peppers",
+      "name": "Jalapeno Peppers",
+      "portions": [
+        {
+          "grams": 4,
+          "label": "3 rings",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 0,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 70,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "jalapeno peppers"
+      ]
+    },
+    {
+      "key": "subway-lettuce",
+      "name": "Lettuce",
+      "portions": [
+        {
+          "grams": 21,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 0,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "lettuce"
+      ]
+    },
+    {
+      "key": "subway-mayonnaise",
+      "name": "Mayonnaise",
+      "portions": [
+        {
+          "grams": 14,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 0,
+            "cholesterolMg": 10,
+            "fatG": 11,
+            "fiberG": 0,
+            "kcal": 100,
+            "proteinG": 0,
+            "satFatG": 2,
+            "sodiumMg": 65,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "mayonnaise"
+      ]
+    },
+    {
+      "key": "subway-meatballs",
+      "name": "Meatballs",
+      "portions": [
+        {
+          "grams": 136,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 2,
+            "carbsG": 13,
+            "cholesterolMg": 35,
+            "fatG": 17,
+            "fiberG": 2,
+            "kcal": 250,
+            "proteinG": 12,
+            "satFatG": 7,
+            "sodiumMg": 700,
+            "sugarG": 4,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "meatballs"
+      ]
+    },
+    {
+      "key": "subway-mini-artisan-italian-bread",
+      "name": "Mini Artisan Italian Bread",
+      "portions": [
+        {
+          "grams": 57,
+          "label": "1 bread",
+          "panel": {
+            "addedSugarG": 2,
+            "carbsG": 30,
+            "cholesterolMg": 0,
+            "fatG": 2,
+            "fiberG": 1,
+            "kcal": 160,
+            "proteinG": 6,
+            "satFatG": 0,
+            "sodiumMg": 310,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "mini artisan italian bread"
+      ]
+    },
+    {
+      "key": "subway-mini-hearty-multigrain-bread",
+      "name": "Mini Hearty Multigrain Bread",
+      "portions": [
+        {
+          "grams": 47,
+          "label": "1 bread",
+          "panel": {
+            "addedSugarG": 2,
+            "carbsG": 24,
+            "cholesterolMg": 0,
+            "fatG": 2,
+            "fiberG": 2,
+            "kcal": 130,
+            "proteinG": 6,
+            "satFatG": 0,
+            "sodiumMg": 230,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "mini hearty multigrain bread"
+      ]
+    },
+    {
+      "key": "subway-monterey-cheddar-shredded",
+      "name": "Monterey Cheddar, Shredded",
+      "portions": [
+        {
+          "grams": 28,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 1,
+            "cholesterolMg": 25,
+            "fatG": 9,
+            "fiberG": 0,
+            "kcal": 110,
+            "proteinG": 7,
+            "satFatG": 5,
+            "sodiumMg": 170,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "monterey cheddar, shredded"
+      ]
+    },
+    {
+      "key": "subway-mustard-yellow",
+      "name": "Mustard, Yellow",
+      "portions": [
+        {
+          "grams": 14,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 1,
+            "cholesterolMg": 0,
+            "fatG": 1,
+            "fiberG": 0,
+            "kcal": 10,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 170,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "mustard, yellow"
+      ]
+    },
+    {
+      "key": "subway-mvp-parmesan-vinaigrette",
+      "name": "MVP Parmesan Vinaigrette",
+      "portions": [
+        {
+          "grams": 14,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 1,
+            "carbsG": 1,
+            "cholesterolMg": 0,
+            "fatG": 6,
+            "fiberG": 0,
+            "kcal": 60,
+            "proteinG": 0,
+            "satFatG": 1,
+            "sodiumMg": 140,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "mvp parmesan vinaigrette"
+      ]
+    },
+    {
+      "key": "subway-olive-oil-blend",
+      "name": "Olive Oil Blend",
+      "portions": [
+        {
+          "grams": 5,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 0,
+            "cholesterolMg": 0,
+            "fatG": 5,
+            "fiberG": 0,
+            "kcal": 45,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "olive oil blend"
+      ]
+    },
+    {
+      "key": "subway-olive-oil-blend-and-vinegar",
+      "name": "Olive Oil Blend & Vinegar",
+      "portions": [
+        {
+          "grams": 9,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 0,
+            "cholesterolMg": 0,
+            "fatG": 5,
+            "fiberG": 0,
+            "kcal": 45,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "olive oil blend & vinegar"
+      ]
+    },
+    {
+      "key": "subway-olives-black",
+      "name": "Olives, Black",
+      "portions": [
+        {
+          "grams": 3,
+          "label": "3 rings",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 0,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 20,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "olives, black"
+      ]
+    },
+    {
+      "key": "subway-onions",
+      "name": "Onions",
+      "portions": [
+        {
+          "grams": 7,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 1,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "onions"
+      ]
+    },
+    {
+      "key": "subway-oregano",
+      "name": "Oregano",
+      "portions": [
+        {
+          "grams": 0,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 0,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "oregano"
+      ]
+    },
+    {
+      "key": "subway-oven-roasted-turkey",
+      "name": "Oven-Roasted Turkey",
+      "portions": [
+        {
+          "grams": 57,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 1,
+            "cholesterolMg": 25,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 50,
+            "proteinG": 11,
+            "satFatG": 0,
+            "sodiumMg": 450,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "oven-roasted turkey"
+      ]
+    },
+    {
+      "key": "subway-parmesan-grated",
+      "name": "Parmesan Grated",
+      "portions": [
+        {
+          "grams": 1,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 0,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 5,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 25,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "parmesan grated"
+      ]
+    },
+    {
+      "key": "subway-pastrami",
+      "name": "Pastrami",
+      "portions": [
+        {
+          "grams": 113,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 1,
+            "carbsG": 2,
+            "cholesterolMg": 55,
+            "fatG": 29,
+            "fiberG": 0,
+            "kcal": 320,
+            "proteinG": 15,
+            "satFatG": 12,
+            "sodiumMg": 850,
+            "sugarG": 1,
+            "transFatG": 1
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "pastrami"
+      ]
+    },
+    {
+      "key": "subway-pepper-black",
+      "name": "Pepper, Black",
+      "portions": [
+        {
+          "grams": 0,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 0,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "pepper, black"
+      ]
+    },
+    {
+      "key": "subway-peppercorn-ranch",
+      "name": "Peppercorn Ranch",
+      "portions": [
+        {
+          "grams": 14,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 1,
+            "cholesterolMg": 5,
+            "fatG": 8,
+            "fiberG": 0,
+            "kcal": 80,
+            "proteinG": 0,
+            "satFatG": 2,
+            "sodiumMg": 100,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "peppercorn ranch"
+      ]
+    },
+    {
+      "key": "subway-pepperjack",
+      "name": "Pepperjack",
+      "portions": [
+        {
+          "grams": 28,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 1,
+            "cholesterolMg": 25,
+            "fatG": 8,
+            "fiberG": 0,
+            "kcal": 100,
+            "proteinG": 5,
+            "satFatG": 5,
+            "sodiumMg": 480,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "pepperjack"
+      ]
+    },
+    {
+      "key": "subway-pepperoni",
+      "name": "Pepperoni",
+      "portions": [
+        {
+          "grams": 18,
+          "label": "3 slices",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 1,
+            "cholesterolMg": 20,
+            "fatG": 7,
+            "fiberG": 0,
+            "kcal": 80,
+            "proteinG": 3,
+            "satFatG": 3,
+            "sodiumMg": 290,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "pepperoni"
+      ]
+    },
+    {
+      "key": "subway-pickles-crinkle",
+      "name": "Pickles, Crinkle",
+      "portions": [
+        {
+          "grams": 12,
+          "label": "3 chips",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 0,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 160,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "pickles, crinkle"
+      ]
+    },
+    {
+      "key": "subway-provolone",
+      "name": "Provolone",
+      "portions": [
+        {
+          "grams": 25,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 1,
+            "cholesterolMg": 20,
+            "fatG": 7,
+            "fiberG": 0,
+            "kcal": 90,
+            "proteinG": 6,
+            "satFatG": 4,
+            "sodiumMg": 220,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "provolone"
+      ]
+    },
+    {
+      "key": "subway-red-wine-vinegar",
+      "name": "Red Wine Vinegar",
+      "portions": [
+        {
+          "grams": 4,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 0,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "red wine vinegar"
+      ]
+    },
+    {
+      "key": "subway-roast-beef",
+      "name": "Roast Beef",
+      "portions": [
+        {
+          "grams": 71,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 2,
+            "carbsG": 2,
+            "cholesterolMg": 35,
+            "fatG": 2,
+            "fiberG": 0,
+            "kcal": 80,
+            "proteinG": 15,
+            "satFatG": 1,
+            "sodiumMg": 420,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "roast beef"
+      ]
+    },
+    {
+      "key": "subway-roasted-garlic-aioli",
+      "name": "Roasted Garlic Aioli",
+      "portions": [
+        {
+          "grams": 14,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 1,
+            "cholesterolMg": 5,
+            "fatG": 9,
+            "fiberG": 0,
+            "kcal": 80,
+            "proteinG": 0,
+            "satFatG": 2,
+            "sodiumMg": 150,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "roasted garlic aioli"
+      ]
+    },
+    {
+      "key": "subway-rotisserie-style-chicken",
+      "name": "Rotisserie-Style Chicken",
+      "portions": [
+        {
+          "grams": 71,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 0,
+            "cholesterolMg": 50,
+            "fatG": 4,
+            "fiberG": 0,
+            "kcal": 90,
+            "proteinG": 15,
+            "satFatG": 1,
+            "sodiumMg": 400,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "rotisserie-style chicken"
+      ]
+    },
+    {
+      "key": "subway-salt",
+      "name": "Salt",
+      "portions": [
+        {
+          "grams": 0,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 0,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 160,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "salt"
+      ]
+    },
+    {
+      "key": "subway-spinach-baby",
+      "name": "Spinach, Baby",
+      "portions": [
+        {
+          "grams": 7,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 0,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 5,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "spinach, baby"
+      ]
+    },
+    {
+      "key": "subway-steak-no-cheese",
+      "name": "Steak (no cheese)",
+      "portions": [
+        {
+          "grams": 71,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 1,
+            "carbsG": 2,
+            "cholesterolMg": 55,
+            "fatG": 5,
+            "fiberG": 0,
+            "kcal": 110,
+            "proteinG": 17,
+            "satFatG": 2,
+            "sodiumMg": 450,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "steak"
+      ]
+    },
+    {
+      "key": "subway-subway-club-meats-turkey-ham-roast-beef",
+      "name": "Subway Club Meats (Turkey, Ham, Roast Beef)",
+      "portions": [
+        {
+          "grams": 92,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 1,
+            "carbsG": 3,
+            "cholesterolMg": 45,
+            "fatG": 3,
+            "fiberG": 0,
+            "kcal": 100,
+            "proteinG": 17,
+            "satFatG": 1,
+            "sodiumMg": 690,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "subway club meats"
+      ]
+    },
+    {
+      "key": "subway-sweet-onion-teriyaki",
+      "name": "Sweet Onion Teriyaki",
+      "portions": [
+        {
+          "grams": 14,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 6,
+            "carbsG": 7,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 30,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 130,
+            "sugarG": 6,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "sweet onion teriyaki"
+      ]
+    },
+    {
+      "key": "subway-tomatoes",
+      "name": "Tomatoes",
+      "portions": [
+        {
+          "grams": 35,
+          "label": "3 wheels",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 1,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 5,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "tomatoes"
+      ]
+    },
+    {
+      "key": "subway-tuna",
+      "name": "Tuna",
+      "portions": [
+        {
+          "grams": 74,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 0,
+            "cholesterolMg": 40,
+            "fatG": 23,
+            "fiberG": 0,
+            "kcal": 250,
+            "proteinG": 12,
+            "satFatG": 2,
+            "sodiumMg": 310,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "tuna"
+      ]
+    },
+    {
+      "key": "subway-veggie-patty",
+      "name": "Veggie Patty",
+      "portions": [
+        {
+          "grams": 85,
+          "label": "6 inch sandwich",
+          "panel": {
+            "addedSugarG": 0,
+            "carbsG": 17,
+            "cholesterolMg": 0,
+            "fatG": 9,
+            "fiberG": 8,
+            "kcal": 170,
+            "proteinG": 6,
+            "satFatG": 1,
+            "sodiumMg": 320,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": [
+        "veggie patty"
+      ]
+    }
+  ],
+  "country": "US",
+  "items": [
+    {
+      "aliases": [],
+      "key": "subway-5-meat-italian-protein-bowl",
+      "name": "5 Meat Italian Protein Bowl",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 17,
+        "cholesterolMg": 220,
+        "fatG": 68,
+        "fiberG": 3,
+        "kcal": 930,
+        "proteinG": 65,
+        "satFatG": 23,
+        "sodiumMg": 3110,
+        "sugarG": 8,
+        "transFatG": 2
+      },
+      "parts": [],
+      "servingG": 521,
+      "sourceId": "nutrition",
+      "variant": "style=protein bowl"
+    },
+    {
+      "aliases": [],
+      "key": "subway-5-meat-italian-salad",
+      "name": "5 Meat Italian Salad",
+      "panel": {
+        "addedSugarG": 2,
+        "carbsG": 14,
+        "cholesterolMg": 120,
+        "fatG": 46,
+        "fiberG": 4,
+        "kcal": 600,
+        "proteinG": 34,
+        "satFatG": 13,
+        "sodiumMg": 1660,
+        "sugarG": 7,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 468,
+      "sourceId": "nutrition",
+      "variant": "style=salad"
+    },
+    {
+      "aliases": [],
+      "key": "subway-5-meat-italian-wrap",
+      "name": "5 Meat Italian Wrap",
+      "panel": {
+        "addedSugarG": 4,
+        "carbsG": 61,
+        "cholesterolMg": 190,
+        "fatG": 56,
+        "fiberG": 3,
+        "kcal": 1000,
+        "proteinG": 65,
+        "satFatG": 18,
+        "sodiumMg": 3350,
+        "sugarG": 7,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 459,
+      "sourceId": "nutrition",
+      "variant": "style=wrap"
+    },
+    {
+      "aliases": [],
+      "key": "subway-6-inch-5-meat-italian",
+      "name": "6-Inch 5 Meat Italian",
+      "panel": {
+        "addedSugarG": 4,
+        "carbsG": 46,
+        "cholesterolMg": 110,
+        "fatG": 36,
+        "fiberG": 2,
+        "kcal": 660,
+        "proteinG": 39,
+        "satFatG": 12,
+        "sodiumMg": 1910,
+        "sugarG": 6,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 300,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "subway-6-inch-all-american-club",
+      "name": "6-Inch All American Club",
+      "panel": {
+        "addedSugarG": 4,
+        "carbsG": 45,
+        "cholesterolMg": 75,
+        "fatG": 28,
+        "fiberG": 2,
+        "kcal": 540,
+        "proteinG": 28,
+        "satFatG": 10,
+        "sodiumMg": 1520,
+        "sugarG": 6,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 242,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-6-inch-b-l-t",
+      "name": "6-Inch B.L.T.",
+      "panel": {
+        "addedSugarG": 4,
+        "carbsG": 42,
+        "cholesterolMg": 40,
+        "fatG": 26,
+        "fiberG": 2,
+        "kcal": 480,
+        "proteinG": 18,
+        "satFatG": 7,
+        "sodiumMg": 800,
+        "sugarG": 5,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 171,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "subway-6-inch-b-m-t",
+      "name": "6-Inch B.M.T.",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 44,
+        "cholesterolMg": 80,
+        "fatG": 35,
+        "fiberG": 2,
+        "kcal": 590,
+        "proteinG": 26,
+        "satFatG": 12,
+        "sodiumMg": 1470,
+        "sugarG": 5,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 237,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-6-inch-bacon-egg-and-cheese-on-artisan-flatbread",
+      "name": "6-Inch Bacon, Egg & Cheese on Artisan Flatbread",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 43,
+        "cholesterolMg": 270,
+        "fatG": 28,
+        "fiberG": 2,
+        "kcal": 520,
+        "proteinG": 23,
+        "satFatG": 8,
+        "sodiumMg": 980,
+        "sugarG": 4,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 189,
+      "sourceId": "nutrition",
+      "variant": "bread=artisan flatbread"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-6-inch-bacon-egg-and-cheese-on-artisan-italian",
+      "name": "6-Inch Bacon, Egg & Cheese on Artisan Italian",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 43,
+        "cholesterolMg": 280,
+        "fatG": 30,
+        "fiberG": 2,
+        "kcal": 550,
+        "proteinG": 26,
+        "satFatG": 11,
+        "sodiumMg": 1200,
+        "sugarG": 4,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 193,
+      "sourceId": "nutrition",
+      "variant": "bread=artisan italian"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-6-inch-big-hot-pastrami",
+      "name": "6-Inch Big Hot Pastrami",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 43,
+        "cholesterolMg": 80,
+        "fatG": 38,
+        "fiberG": 2,
+        "kcal": 620,
+        "proteinG": 27,
+        "satFatG": 17,
+        "sodiumMg": 1990,
+        "sugarG": 5,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 232,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "subway-6-inch-black-forest-ham",
+      "name": "6-Inch Black Forest Ham",
+      "panel": {
+        "addedSugarG": 4,
+        "carbsG": 44,
+        "cholesterolMg": 55,
+        "fatG": 22,
+        "fiberG": 2,
+        "kcal": 480,
+        "proteinG": 25,
+        "satFatG": 7,
+        "sodiumMg": 1160,
+        "sugarG": 5,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 229,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-6-inch-black-forest-ham-egg-and-cheese-on-artisan-flatbread",
+      "name": "6-Inch Black Forest Ham, Egg & Cheese on Artisan Flatbread",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 44,
+        "cholesterolMg": 270,
+        "fatG": 23,
+        "fiberG": 2,
+        "kcal": 490,
+        "proteinG": 24,
+        "satFatG": 7,
+        "sodiumMg": 1120,
+        "sugarG": 4,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 210,
+      "sourceId": "nutrition",
+      "variant": "bread=artisan flatbread"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-6-inch-black-forest-ham-egg-and-cheese-on-artisan-italian",
+      "name": "6-Inch Black Forest Ham, Egg & Cheese on Artisan Italian",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 44,
+        "cholesterolMg": 280,
+        "fatG": 25,
+        "fiberG": 2,
+        "kcal": 510,
+        "proteinG": 27,
+        "satFatG": 9,
+        "sodiumMg": 1330,
+        "sugarG": 5,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 214,
+      "sourceId": "nutrition",
+      "variant": "bread=artisan italian"
+    },
+    {
+      "aliases": [],
+      "key": "subway-6-inch-black-forest-ham-fresh-fit",
+      "name": "6-Inch Black Forest Ham",
+      "panel": {
+        "addedSugarG": 5,
+        "carbsG": 42,
+        "cholesterolMg": 30,
+        "fatG": 5,
+        "fiberG": 4,
+        "kcal": 280,
+        "proteinG": 19,
+        "satFatG": 1,
+        "sodiumMg": 850,
+        "sugarG": 7,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 219,
+      "sourceId": "nutrition",
+      "variant": "menu=fresh fit"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-6-inch-buffalo-chicken",
+      "name": "6-Inch Buffalo Chicken",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 45,
+        "cholesterolMg": 80,
+        "fatG": 19,
+        "fiberG": 2,
+        "kcal": 460,
+        "proteinG": 29,
+        "satFatG": 7,
+        "sodiumMg": 1650,
+        "sugarG": 6,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 265,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "subway-6-inch-chicken-and-bacon-ranch",
+      "name": "6-Inch Chicken & Bacon Ranch",
+      "panel": {
+        "addedSugarG": 4,
+        "carbsG": 44,
+        "cholesterolMg": 105,
+        "fatG": 29,
+        "fiberG": 3,
+        "kcal": 580,
+        "proteinG": 35,
+        "satFatG": 10,
+        "sodiumMg": 1230,
+        "sugarG": 5,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 262,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "subway-6-inch-chipotle-philly",
+      "name": "6-Inch Chipotle Philly",
+      "panel": {
+        "addedSugarG": 4,
+        "carbsG": 44,
+        "cholesterolMg": 90,
+        "fatG": 22,
+        "fiberG": 2,
+        "kcal": 490,
+        "proteinG": 30,
+        "satFatG": 9,
+        "sodiumMg": 1440,
+        "sugarG": 5,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 198,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "subway-6-inch-cold-cut-combo",
+      "name": "6-Inch Cold Cut Combo",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 43,
+        "cholesterolMg": 75,
+        "fatG": 28,
+        "fiberG": 2,
+        "kcal": 520,
+        "proteinG": 24,
+        "satFatG": 8,
+        "sodiumMg": 1290,
+        "sugarG": 5,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 237,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-6-inch-egg-and-cheese-on-artisan-flatbread",
+      "name": "6-Inch Egg & Cheese on Artisan Flatbread",
+      "panel": {
+        "addedSugarG": 2,
+        "carbsG": 42,
+        "cholesterolMg": 250,
+        "fatG": 22,
+        "fiberG": 2,
+        "kcal": 440,
+        "proteinG": 18,
+        "satFatG": 6,
+        "sodiumMg": 810,
+        "sugarG": 3,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 174,
+      "sourceId": "nutrition",
+      "variant": "bread=artisan flatbread"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-6-inch-egg-and-cheese-on-artisan-italian",
+      "name": "6-Inch Egg & Cheese on Artisan Italian",
+      "panel": {
+        "addedSugarG": 2,
+        "carbsG": 42,
+        "cholesterolMg": 265,
+        "fatG": 24,
+        "fiberG": 2,
+        "kcal": 470,
+        "proteinG": 21,
+        "satFatG": 8,
+        "sodiumMg": 1020,
+        "sugarG": 4,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 178,
+      "sourceId": "nutrition",
+      "variant": "bread=artisan italian"
+    },
+    {
+      "aliases": [],
+      "key": "subway-6-inch-grilled-chicken",
+      "name": "6-Inch Grilled Chicken",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 43,
+        "cholesterolMg": 85,
+        "fatG": 24,
+        "fiberG": 3,
+        "kcal": 510,
+        "proteinG": 31,
+        "satFatG": 8,
+        "sodiumMg": 830,
+        "sugarG": 5,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 247,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "subway-6-inch-grilled-chicken-fresh-fit",
+      "name": "6-Inch Grilled Chicken",
+      "panel": {
+        "addedSugarG": 4,
+        "carbsG": 40,
+        "cholesterolMg": 50,
+        "fatG": 5,
+        "fiberG": 4,
+        "kcal": 300,
+        "proteinG": 26,
+        "satFatG": 1,
+        "sodiumMg": 570,
+        "sugarG": 6,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 233,
+      "sourceId": "nutrition",
+      "variant": "menu=fresh fit"
+    },
+    {
+      "aliases": [],
+      "key": "subway-6-inch-honey-mustard-chicken",
+      "name": "6-Inch Honey Mustard Chicken",
+      "panel": {
+        "addedSugarG": 6,
+        "carbsG": 47,
+        "cholesterolMg": 85,
+        "fatG": 20,
+        "fiberG": 3,
+        "kcal": 480,
+        "proteinG": 30,
+        "satFatG": 8,
+        "sodiumMg": 1240,
+        "sugarG": 8,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 259,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "subway-6-inch-meatball-marinara",
+      "name": "6-Inch Meatball Marinara",
+      "panel": {
+        "addedSugarG": 4,
+        "carbsG": 52,
+        "cholesterolMg": 55,
+        "fatG": 27,
+        "fiberG": 4,
+        "kcal": 550,
+        "proteinG": 26,
+        "satFatG": 12,
+        "sodiumMg": 1330,
+        "sugarG": 7,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 233,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "subway-6-inch-meatball-pepperoni",
+      "name": "6-Inch Meatball Pepperoni",
+      "panel": {
+        "addedSugarG": 5,
+        "carbsG": 56,
+        "cholesterolMg": 85,
+        "fatG": 37,
+        "fiberG": 4,
+        "kcal": 670,
+        "proteinG": 32,
+        "satFatG": 16,
+        "sodiumMg": 1820,
+        "sugarG": 7,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 262,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "subway-6-inch-oven-roasted-turkey",
+      "name": "6-Inch Oven-Roasted Turkey",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 42,
+        "cholesterolMg": 55,
+        "fatG": 22,
+        "fiberG": 3,
+        "kcal": 470,
+        "proteinG": 25,
+        "satFatG": 7,
+        "sodiumMg": 1120,
+        "sugarG": 5,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 229,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-6-inch-oven-roasted-turkey-and-ham",
+      "name": "6-Inch Oven-Roasted Turkey & Ham",
+      "panel": {
+        "addedSugarG": 4,
+        "carbsG": 41,
+        "cholesterolMg": 55,
+        "fatG": 22,
+        "fiberG": 4,
+        "kcal": 460,
+        "proteinG": 26,
+        "satFatG": 7,
+        "sodiumMg": 1110,
+        "sugarG": 6,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 230,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "subway-6-inch-oven-roasted-turkey-fresh-fit",
+      "name": "6-Inch Oven Roasted Turkey",
+      "panel": {
+        "addedSugarG": 4,
+        "carbsG": 40,
+        "cholesterolMg": 25,
+        "fatG": 4,
+        "fiberG": 4,
+        "kcal": 270,
+        "proteinG": 20,
+        "satFatG": 1,
+        "sodiumMg": 810,
+        "sugarG": 6,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 219,
+      "sourceId": "nutrition",
+      "variant": "menu=fresh fit"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-6-inch-pizza-sub",
+      "name": "6-Inch Pizza Sub",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 45,
+        "cholesterolMg": 60,
+        "fatG": 24,
+        "fiberG": 2,
+        "kcal": 480,
+        "proteinG": 21,
+        "satFatG": 10,
+        "sodiumMg": 1310,
+        "sugarG": 5,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 173,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "subway-6-inch-roast-beef",
+      "name": "6-Inch Roast Beef",
+      "panel": {
+        "addedSugarG": 4,
+        "carbsG": 44,
+        "cholesterolMg": 65,
+        "fatG": 22,
+        "fiberG": 2,
+        "kcal": 490,
+        "proteinG": 30,
+        "satFatG": 7,
+        "sodiumMg": 1100,
+        "sugarG": 6,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 244,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "subway-6-inch-roast-beef-fresh-fit",
+      "name": "6-Inch Roast Beef",
+      "panel": {
+        "addedSugarG": 5,
+        "carbsG": 42,
+        "cholesterolMg": 35,
+        "fatG": 4,
+        "fiberG": 4,
+        "kcal": 300,
+        "proteinG": 25,
+        "satFatG": 1,
+        "sodiumMg": 780,
+        "sugarG": 7,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 233,
+      "sourceId": "nutrition",
+      "variant": "menu=fresh fit"
+    },
+    {
+      "aliases": [],
+      "key": "subway-6-inch-rotisserie-style-chicken-fresh-fit",
+      "name": "6-Inch Rotisserie-Style Chicken",
+      "panel": {
+        "addedSugarG": 4,
+        "carbsG": 40,
+        "cholesterolMg": 50,
+        "fatG": 6,
+        "fiberG": 4,
+        "kcal": 310,
+        "proteinG": 24,
+        "satFatG": 2,
+        "sodiumMg": 750,
+        "sugarG": 6,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 233,
+      "sourceId": "nutrition",
+      "variant": "menu=fresh fit"
+    },
+    {
+      "aliases": [],
+      "key": "subway-6-inch-spicy-italian",
+      "name": "6-Inch Spicy Italian",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 44,
+        "cholesterolMg": 90,
+        "fatG": 43,
+        "fiberG": 3,
+        "kcal": 660,
+        "proteinG": 26,
+        "satFatG": 15,
+        "sodiumMg": 1660,
+        "sugarG": 5,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 236,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "subway-6-inch-steak-and-bacon",
+      "name": "6-Inch Steak & Bacon",
+      "panel": {
+        "addedSugarG": 4,
+        "carbsG": 44,
+        "cholesterolMg": 105,
+        "fatG": 30,
+        "fiberG": 2,
+        "kcal": 590,
+        "proteinG": 36,
+        "satFatG": 11,
+        "sodiumMg": 1280,
+        "sugarG": 5,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 213,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-6-inch-steak-egg-and-cheese-on-artisan-flatbread",
+      "name": "6-Inch Steak, Egg & Cheese on Artisan Flatbread",
+      "panel": {
+        "addedSugarG": 2,
+        "carbsG": 43,
+        "cholesterolMg": 280,
+        "fatG": 24,
+        "fiberG": 2,
+        "kcal": 500,
+        "proteinG": 27,
+        "satFatG": 7,
+        "sodiumMg": 1040,
+        "sugarG": 3,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 210,
+      "sourceId": "nutrition",
+      "variant": "bread=artisan flatbread"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-6-inch-steak-egg-and-cheese-on-artisan-italian",
+      "name": "6-Inch Steak, Egg & Cheese on Artisan Italian",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 43,
+        "cholesterolMg": 290,
+        "fatG": 26,
+        "fiberG": 2,
+        "kcal": 530,
+        "proteinG": 30,
+        "satFatG": 9,
+        "sodiumMg": 1250,
+        "sugarG": 4,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 214,
+      "sourceId": "nutrition",
+      "variant": "bread=artisan italian"
+    },
+    {
+      "aliases": [],
+      "key": "subway-6-inch-steak-philly",
+      "name": "6-Inch Steak Philly",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 43,
+        "cholesterolMg": 85,
+        "fatG": 25,
+        "fiberG": 2,
+        "kcal": 510,
+        "proteinG": 28,
+        "satFatG": 9,
+        "sodiumMg": 1320,
+        "sugarG": 5,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 192,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "subway-6-inch-subway-club",
+      "name": "6-Inch Subway Club",
+      "panel": {
+        "addedSugarG": 5,
+        "carbsG": 43,
+        "cholesterolMg": 75,
+        "fatG": 23,
+        "fiberG": 4,
+        "kcal": 500,
+        "proteinG": 31,
+        "satFatG": 8,
+        "sodiumMg": 1520,
+        "sugarG": 8,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 263,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "subway-6-inch-sweet-onion-chicken-teriyaki",
+      "name": "6-Inch Sweet Onion Chicken Teriyaki",
+      "panel": {
+        "addedSugarG": 16,
+        "carbsG": 55,
+        "cholesterolMg": 70,
+        "fatG": 11,
+        "fiberG": 4,
+        "kcal": 430,
+        "proteinG": 29,
+        "satFatG": 5,
+        "sodiumMg": 1250,
+        "sugarG": 20,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 256,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "subway-6-inch-tuna",
+      "name": "6-Inch Tuna",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 42,
+        "cholesterolMg": 60,
+        "fatG": 32,
+        "fiberG": 2,
+        "kcal": 560,
+        "proteinG": 27,
+        "satFatG": 9,
+        "sodiumMg": 920,
+        "sugarG": 4,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 233,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "subway-6-inch-veggie-delite",
+      "name": "6-Inch Veggie Delite",
+      "panel": {
+        "addedSugarG": 4,
+        "carbsG": 40,
+        "cholesterolMg": 20,
+        "fatG": 10,
+        "fiberG": 4,
+        "kcal": 310,
+        "proteinG": 16,
+        "satFatG": 5,
+        "sodiumMg": 580,
+        "sugarG": 6,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 188,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "subway-6-inch-veggie-delite-fresh-fit",
+      "name": "6-Inch Veggie Delite",
+      "panel": {
+        "addedSugarG": 4,
+        "carbsG": 40,
+        "cholesterolMg": 0,
+        "fatG": 3,
+        "fiberG": 4,
+        "kcal": 220,
+        "proteinG": 10,
+        "satFatG": 1,
+        "sodiumMg": 360,
+        "sugarG": 6,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 162,
+      "sourceId": "nutrition",
+      "variant": "menu=fresh fit"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-6-inch-veggie-patty",
+      "name": "6-Inch Veggie Patty",
+      "panel": {
+        "addedSugarG": 4,
+        "carbsG": 58,
+        "cholesterolMg": 20,
+        "fatG": 19,
+        "fiberG": 12,
+        "kcal": 470,
+        "proteinG": 19,
+        "satFatG": 6,
+        "sodiumMg": 1100,
+        "sugarG": 9,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 263,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "subway-6-inch-veggie-patty-fresh-fit",
+      "name": "6-Inch Veggie Patty",
+      "panel": {
+        "addedSugarG": 4,
+        "carbsG": 57,
+        "cholesterolMg": 0,
+        "fatG": 12,
+        "fiberG": 12,
+        "kcal": 390,
+        "proteinG": 16,
+        "satFatG": 2,
+        "sodiumMg": 680,
+        "sugarG": 8,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 247,
+      "sourceId": "nutrition",
+      "variant": "menu=fresh fit"
+    },
+    {
+      "aliases": [],
+      "key": "subway-all-american-club-protein-bowl",
+      "name": "All American Club Protein Bowl",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 15,
+        "cholesterolMg": 150,
+        "fatG": 52,
+        "fiberG": 3,
+        "kcal": 680,
+        "proteinG": 41,
+        "satFatG": 18,
+        "sodiumMg": 2320,
+        "sugarG": 9,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 405,
+      "sourceId": "nutrition",
+      "variant": "style=protein bowl"
+    },
+    {
+      "aliases": [],
+      "key": "subway-all-american-club-salad",
+      "name": "All American Club Salad",
+      "panel": {
+        "addedSugarG": 1,
+        "carbsG": 13,
+        "cholesterolMg": 80,
+        "fatG": 38,
+        "fiberG": 4,
+        "kcal": 470,
+        "proteinG": 23,
+        "satFatG": 11,
+        "sodiumMg": 1270,
+        "sugarG": 7,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 410,
+      "sourceId": "nutrition",
+      "variant": "style=salad"
+    },
+    {
+      "aliases": [],
+      "key": "subway-all-american-club-wrap",
+      "name": "All American Club Wrap",
+      "panel": {
+        "addedSugarG": 4,
+        "carbsG": 58,
+        "cholesterolMg": 115,
+        "fatG": 41,
+        "fiberG": 3,
+        "kcal": 770,
+        "proteinG": 43,
+        "satFatG": 12,
+        "sodiumMg": 2360,
+        "sugarG": 7,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 345,
+      "sourceId": "nutrition",
+      "variant": "style=wrap"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-applesauce",
+      "name": "Applesauce",
+      "panel": {
+        "addedSugarG": 0,
+        "carbsG": 16,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 3,
+        "kcal": 70,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 13,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 90,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-b-l-t-protein-bowl",
+      "name": "B.L.T. Protein Bowl",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 10,
+        "cholesterolMg": 85,
+        "fatG": 49,
+        "fiberG": 3,
+        "kcal": 560,
+        "proteinG": 22,
+        "satFatG": 13,
+        "sodiumMg": 880,
+        "sugarG": 7,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 276,
+      "sourceId": "nutrition",
+      "variant": "style=protein bowl"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-b-l-t-salad",
+      "name": "B.L.T. Salad",
+      "panel": {
+        "addedSugarG": 1,
+        "carbsG": 11,
+        "cholesterolMg": 50,
+        "fatG": 36,
+        "fiberG": 4,
+        "kcal": 420,
+        "proteinG": 13,
+        "satFatG": 9,
+        "sodiumMg": 540,
+        "sugarG": 6,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 345,
+      "sourceId": "nutrition",
+      "variant": "style=salad"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-b-l-t-wrap",
+      "name": "B.L.T. Wrap",
+      "panel": {
+        "addedSugarG": 4,
+        "carbsG": 54,
+        "cholesterolMg": 75,
+        "fatG": 44,
+        "fiberG": 3,
+        "kcal": 730,
+        "proteinG": 29,
+        "satFatG": 12,
+        "sodiumMg": 1340,
+        "sugarG": 5,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 232,
+      "sourceId": "nutrition",
+      "variant": "style=wrap"
+    },
+    {
+      "aliases": [],
+      "key": "subway-b-m-t-protein-bowl",
+      "name": "B.M.T. Protein Bowl",
+      "panel": {
+        "addedSugarG": 2,
+        "carbsG": 14,
+        "cholesterolMg": 160,
+        "fatG": 66,
+        "fiberG": 3,
+        "kcal": 800,
+        "proteinG": 38,
+        "satFatG": 22,
+        "sodiumMg": 2230,
+        "sugarG": 6,
+        "transFatG": 2
+      },
+      "parts": [],
+      "servingG": 394,
+      "sourceId": "nutrition",
+      "variant": "style=protein bowl"
+    },
+    {
+      "aliases": [],
+      "key": "subway-b-m-t-salad",
+      "name": "B.M.T. Salad",
+      "panel": {
+        "addedSugarG": 1,
+        "carbsG": 13,
+        "cholesterolMg": 85,
+        "fatG": 45,
+        "fiberG": 4,
+        "kcal": 530,
+        "proteinG": 21,
+        "satFatG": 13,
+        "sodiumMg": 1220,
+        "sugarG": 5,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 404,
+      "sourceId": "nutrition",
+      "variant": "style=salad"
+    },
+    {
+      "aliases": [],
+      "key": "subway-b-m-t-wrap",
+      "name": "B.M.T. Wrap",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 58,
+        "cholesterolMg": 130,
+        "fatG": 54,
+        "fiberG": 3,
+        "kcal": 870,
+        "proteinG": 38,
+        "satFatG": 17,
+        "sodiumMg": 2470,
+        "sugarG": 5,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 332,
+      "sourceId": "nutrition",
+      "variant": "style=wrap"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-bacon-egg-and-cheese-wrap",
+      "name": "Bacon, Egg & Cheese Wrap",
+      "panel": {
+        "addedSugarG": 2,
+        "carbsG": 57,
+        "cholesterolMg": 540,
+        "fatG": 56,
+        "fiberG": 2,
+        "kcal": 900,
+        "proteinG": 42,
+        "satFatG": 16,
+        "sodiumMg": 1790,
+        "sugarG": 5,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 325,
+      "sourceId": "nutrition",
+      "variant": "style=wrap"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-bacon-pizza",
+      "name": "Bacon Pizza",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 96,
+        "cholesterolMg": 65,
+        "fatG": 28,
+        "fiberG": 4,
+        "kcal": 780,
+        "proteinG": 34,
+        "satFatG": 12,
+        "sodiumMg": 1540,
+        "sugarG": 9,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 308,
+      "sourceId": "nutrition",
+      "variant": "size=8 inch"
+    },
+    {
+      "aliases": [],
+      "key": "subway-baja-chicken-protein-pocket",
+      "name": "Baja Chicken Protein Pocket",
+      "panel": {
+        "addedSugarG": 0,
+        "carbsG": 30,
+        "cholesterolMg": 70,
+        "fatG": 13,
+        "fiberG": 2,
+        "kcal": 330,
+        "proteinG": 24,
+        "satFatG": 5,
+        "sodiumMg": 750,
+        "sugarG": 2,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 184,
+      "sourceId": "nutrition",
+      "variant": "style=protein pocket"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-big-hot-pastrami-protein-bowl",
+      "name": "Big Hot Pastrami Protein Bowl",
+      "panel": {
+        "addedSugarG": 2,
+        "carbsG": 15,
+        "cholesterolMg": 155,
+        "fatG": 73,
+        "fiberG": 4,
+        "kcal": 870,
+        "proteinG": 40,
+        "satFatG": 32,
+        "sodiumMg": 3270,
+        "sugarG": 8,
+        "transFatG": 3
+      },
+      "parts": [],
+      "servingG": 512,
+      "sourceId": "nutrition",
+      "variant": "style=protein bowl"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-big-hot-pastrami-salad",
+      "name": "Big Hot Pastrami Salad",
+      "panel": {
+        "addedSugarG": 1,
+        "carbsG": 14,
+        "cholesterolMg": 80,
+        "fatG": 38,
+        "fiberG": 5,
+        "kcal": 470,
+        "proteinG": 23,
+        "satFatG": 16,
+        "sodiumMg": 1840,
+        "sugarG": 7,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 463,
+      "sourceId": "nutrition",
+      "variant": "style=salad"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-big-hot-pastrami-wrap",
+      "name": "Big Hot Pastrami Wrap",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 55,
+        "cholesterolMg": 135,
+        "fatG": 72,
+        "fiberG": 2,
+        "kcal": 1030,
+        "proteinG": 42,
+        "satFatG": 29,
+        "sodiumMg": 3040,
+        "sugarG": 5,
+        "transFatG": 2
+      },
+      "parts": [],
+      "servingG": 377,
+      "sourceId": "nutrition",
+      "variant": "style=wrap"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-black-forest-ham-egg-and-cheese-wrap",
+      "name": "Black Forest Ham, Egg & Cheese Wrap",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 58,
+        "cholesterolMg": 540,
+        "fatG": 46,
+        "fiberG": 2,
+        "kcal": 820,
+        "proteinG": 44,
+        "satFatG": 13,
+        "sodiumMg": 2060,
+        "sugarG": 5,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 366,
+      "sourceId": "nutrition",
+      "variant": "style=wrap"
+    },
+    {
+      "aliases": [],
+      "key": "subway-black-forest-ham-mini-sub-kids",
+      "name": "Black Forest Ham Mini Sub",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 28,
+        "cholesterolMg": 15,
+        "fatG": 3,
+        "fiberG": 3,
+        "kcal": 180,
+        "proteinG": 11,
+        "satFatG": 1,
+        "sodiumMg": 480,
+        "sugarG": 4,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 137,
+      "sourceId": "nutrition",
+      "variant": "menu=kids"
+    },
+    {
+      "aliases": [],
+      "key": "subway-black-forest-ham-protein-bowl",
+      "name": "Black Forest Ham Protein Bowl",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 13,
+        "cholesterolMg": 110,
+        "fatG": 41,
+        "fiberG": 3,
+        "kcal": 560,
+        "proteinG": 35,
+        "satFatG": 13,
+        "sodiumMg": 1610,
+        "sugarG": 6,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 380,
+      "sourceId": "nutrition",
+      "variant": "style=protein bowl"
+    },
+    {
+      "aliases": [],
+      "key": "subway-black-forest-ham-salad",
+      "name": "Black Forest Ham Salad",
+      "panel": {
+        "addedSugarG": 1,
+        "carbsG": 13,
+        "cholesterolMg": 65,
+        "fatG": 33,
+        "fiberG": 4,
+        "kcal": 410,
+        "proteinG": 20,
+        "satFatG": 9,
+        "sodiumMg": 910,
+        "sugarG": 6,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 397,
+      "sourceId": "nutrition",
+      "variant": "style=salad"
+    },
+    {
+      "aliases": [],
+      "key": "subway-black-forest-ham-wrap",
+      "name": "Black Forest Ham Wrap",
+      "panel": {
+        "addedSugarG": 4,
+        "carbsG": 58,
+        "cholesterolMg": 85,
+        "fatG": 30,
+        "fiberG": 3,
+        "kcal": 630,
+        "proteinG": 35,
+        "satFatG": 8,
+        "sodiumMg": 1850,
+        "sugarG": 6,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 318,
+      "sourceId": "nutrition",
+      "variant": "style=wrap"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-broccoli-cheddar-soup",
+      "name": "Broccoli Cheddar Soup",
+      "panel": {
+        "addedSugarG": 0,
+        "carbsG": 16,
+        "cholesterolMg": 45,
+        "fatG": 13,
+        "fiberG": null,
+        "kcal": 200,
+        "proteinG": 9,
+        "satFatG": 8,
+        "sodiumMg": 960,
+        "sugarG": 7,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 227,
+      "sourceId": "nutrition",
+      "variant": "size=8oz"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-buffalo-chicken-protein-bowl",
+      "name": "Buffalo Chicken Protein Bowl",
+      "panel": {
+        "addedSugarG": 1,
+        "carbsG": 14,
+        "cholesterolMg": 115,
+        "fatG": 21,
+        "fiberG": 3,
+        "kcal": 380,
+        "proteinG": 35,
+        "satFatG": 4,
+        "sodiumMg": 2420,
+        "sugarG": 6,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 414,
+      "sourceId": "nutrition",
+      "variant": "style=protein bowl"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-buffalo-chicken-salad",
+      "name": "Buffalo Chicken Salad",
+      "panel": {
+        "addedSugarG": 1,
+        "carbsG": 18,
+        "cholesterolMg": 160,
+        "fatG": 34,
+        "fiberG": 4,
+        "kcal": 540,
+        "proteinG": 44,
+        "satFatG": 13,
+        "sodiumMg": 2590,
+        "sugarG": 9,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 536,
+      "sourceId": "nutrition",
+      "variant": "style=salad"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-buffalo-chicken-wrap",
+      "name": "Buffalo Chicken Wrap",
+      "panel": {
+        "addedSugarG": 2,
+        "carbsG": 58,
+        "cholesterolMg": 130,
+        "fatG": 26,
+        "fiberG": 3,
+        "kcal": 640,
+        "proteinG": 45,
+        "satFatG": 8,
+        "sodiumMg": 2580,
+        "sugarG": 6,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 385,
+      "sourceId": "nutrition",
+      "variant": "style=wrap"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-cheese-pizza",
+      "name": "Cheese Pizza",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 95,
+        "cholesterolMg": 50,
+        "fatG": 22,
+        "fiberG": 4,
+        "kcal": 700,
+        "proteinG": 29,
+        "satFatG": 9,
+        "sodiumMg": 1370,
+        "sugarG": 8,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 293,
+      "sourceId": "nutrition",
+      "variant": "size=8 inch"
+    },
+    {
+      "aliases": [],
+      "key": "subway-chicken-and-bacon-ranch-protein-bowl",
+      "name": "Chicken & Bacon Ranch Protein Bowl",
+      "panel": {
+        "addedSugarG": 2,
+        "carbsG": 14,
+        "cholesterolMg": 205,
+        "fatG": 55,
+        "fiberG": 4,
+        "kcal": 760,
+        "proteinG": 55,
+        "satFatG": 20,
+        "sodiumMg": 1740,
+        "sugarG": 7,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 445,
+      "sourceId": "nutrition",
+      "variant": "style=protein bowl"
+    },
+    {
+      "aliases": [],
+      "key": "subway-chicken-and-bacon-ranch-salad",
+      "name": "Chicken & Bacon Ranch Salad",
+      "panel": {
+        "addedSugarG": 2,
+        "carbsG": 14,
+        "cholesterolMg": 110,
+        "fatG": 36,
+        "fiberG": 5,
+        "kcal": 490,
+        "proteinG": 30,
+        "satFatG": 11,
+        "sodiumMg": 1010,
+        "sugarG": 7,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 430,
+      "sourceId": "nutrition",
+      "variant": "style=salad"
+    },
+    {
+      "aliases": [],
+      "key": "subway-chicken-and-bacon-ranch-wrap",
+      "name": "Chicken & Bacon Ranch Wrap",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 57,
+        "cholesterolMg": 170,
+        "fatG": 45,
+        "fiberG": 4,
+        "kcal": 840,
+        "proteinG": 55,
+        "satFatG": 14,
+        "sodiumMg": 1990,
+        "sugarG": 6,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 379,
+      "sourceId": "nutrition",
+      "variant": "style=wrap"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-chicken-noodle-soup",
+      "name": "Chicken Noodle Soup",
+      "panel": {
+        "addedSugarG": 0,
+        "carbsG": 6,
+        "cholesterolMg": 15,
+        "fatG": 3,
+        "fiberG": null,
+        "kcal": 70,
+        "proteinG": 7,
+        "satFatG": 1,
+        "sodiumMg": 1160,
+        "sugarG": 1,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 227,
+      "sourceId": "nutrition",
+      "variant": "size=8oz"
+    },
+    {
+      "aliases": [],
+      "key": "subway-chipotle-philly-protein-bowl",
+      "name": "Chipotle Philly Protein Bowl",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 15,
+        "cholesterolMg": 175,
+        "fatG": 41,
+        "fiberG": 4,
+        "kcal": 600,
+        "proteinG": 46,
+        "satFatG": 17,
+        "sodiumMg": 2170,
+        "sugarG": 7,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 415,
+      "sourceId": "nutrition",
+      "variant": "style=protein bowl"
+    },
+    {
+      "aliases": [],
+      "key": "subway-chipotle-philly-salad",
+      "name": "Chipotle Philly Salad",
+      "panel": {
+        "addedSugarG": 2,
+        "carbsG": 14,
+        "cholesterolMg": 95,
+        "fatG": 29,
+        "fiberG": 5,
+        "kcal": 400,
+        "proteinG": 25,
+        "satFatG": 10,
+        "sodiumMg": 1250,
+        "sugarG": 7,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 415,
+      "sourceId": "nutrition",
+      "variant": "style=salad"
+    },
+    {
+      "aliases": [],
+      "key": "subway-chipotle-philly-wrap",
+      "name": "Chipotle Philly Wrap",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 56,
+        "cholesterolMg": 145,
+        "fatG": 32,
+        "fiberG": 3,
+        "kcal": 700,
+        "proteinG": 47,
+        "satFatG": 11,
+        "sodiumMg": 2090,
+        "sugarG": 5,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 300,
+      "sourceId": "nutrition",
+      "variant": "style=wrap"
+    },
+    {
+      "aliases": [],
+      "key": "subway-chocolate-chip-cookie",
+      "name": "Chocolate Chip Cookie",
+      "panel": {
+        "addedSugarG": 18,
+        "carbsG": 30,
+        "cholesterolMg": 10,
+        "fatG": 10,
+        "fiberG": null,
+        "kcal": 210,
+        "proteinG": 2,
+        "satFatG": 5,
+        "sodiumMg": 120,
+        "sugarG": 18,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 45,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "subway-cold-cut-combo-protein-bowl",
+      "name": "Cold Cut Combo Protein Bowl",
+      "panel": {
+        "addedSugarG": 1,
+        "carbsG": 11,
+        "cholesterolMg": 150,
+        "fatG": 53,
+        "fiberG": 3,
+        "kcal": 650,
+        "proteinG": 33,
+        "satFatG": 15,
+        "sodiumMg": 1870,
+        "sugarG": 5,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 394,
+      "sourceId": "nutrition",
+      "variant": "style=protein bowl"
+    },
+    {
+      "aliases": [],
+      "key": "subway-cold-cut-combo-salad",
+      "name": "Cold Cut Combo Salad",
+      "panel": {
+        "addedSugarG": 0,
+        "carbsG": 11,
+        "cholesterolMg": 85,
+        "fatG": 38,
+        "fiberG": 4,
+        "kcal": 460,
+        "proteinG": 19,
+        "satFatG": 10,
+        "sodiumMg": 1040,
+        "sugarG": 5,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 404,
+      "sourceId": "nutrition",
+      "variant": "style=salad"
+    },
+    {
+      "aliases": [],
+      "key": "subway-cold-cut-combo-wrap",
+      "name": "Cold Cut Combo Wrap",
+      "panel": {
+        "addedSugarG": 2,
+        "carbsG": 55,
+        "cholesterolMg": 120,
+        "fatG": 42,
+        "fiberG": 3,
+        "kcal": 720,
+        "proteinG": 33,
+        "satFatG": 10,
+        "sodiumMg": 2110,
+        "sugarG": 4,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 332,
+      "sourceId": "nutrition",
+      "variant": "style=wrap"
+    },
+    {
+      "aliases": [],
+      "key": "subway-double-chocolate-cookie",
+      "name": "Double Chocolate Cookie",
+      "panel": {
+        "addedSugarG": 19,
+        "carbsG": 29,
+        "cholesterolMg": 15,
+        "fatG": 9,
+        "fiberG": 1,
+        "kcal": 210,
+        "proteinG": 2,
+        "satFatG": 5,
+        "sodiumMg": 125,
+        "sugarG": 20,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 45,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-egg-and-cheese-wrap",
+      "name": "Egg & Cheese Wrap",
+      "panel": {
+        "addedSugarG": 1,
+        "carbsG": 55,
+        "cholesterolMg": 505,
+        "fatG": 44,
+        "fiberG": 2,
+        "kcal": 740,
+        "proteinG": 32,
+        "satFatG": 12,
+        "sodiumMg": 1440,
+        "sugarG": 3,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 295,
+      "sourceId": "nutrition",
+      "variant": "style=wrap"
+    },
+    {
+      "aliases": [],
+      "key": "subway-grilled-chicken-protein-bowl",
+      "name": "Grilled Chicken Protein Bowl",
+      "panel": {
+        "addedSugarG": 0,
+        "carbsG": 11,
+        "cholesterolMg": 170,
+        "fatG": 44,
+        "fiberG": 3,
+        "kcal": 620,
+        "proteinG": 48,
+        "satFatG": 15,
+        "sodiumMg": 950,
+        "sugarG": 6,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 415,
+      "sourceId": "nutrition",
+      "variant": "style=protein bowl"
+    },
+    {
+      "aliases": [],
+      "key": "subway-grilled-chicken-salad",
+      "name": "Grilled Chicken Salad",
+      "panel": {
+        "addedSugarG": 0,
+        "carbsG": 12,
+        "cholesterolMg": 95,
+        "fatG": 34,
+        "fiberG": 4,
+        "kcal": 450,
+        "proteinG": 26,
+        "satFatG": 9,
+        "sodiumMg": 580,
+        "sugarG": 5,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 415,
+      "sourceId": "nutrition",
+      "variant": "style=salad"
+    },
+    {
+      "aliases": [],
+      "key": "subway-grilled-chicken-wrap",
+      "name": "Grilled Chicken Wrap",
+      "panel": {
+        "addedSugarG": 1,
+        "carbsG": 55,
+        "cholesterolMg": 135,
+        "fatG": 31,
+        "fiberG": 3,
+        "kcal": 680,
+        "proteinG": 48,
+        "satFatG": 9,
+        "sodiumMg": 1240,
+        "sugarG": 5,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 349,
+      "sourceId": "nutrition",
+      "variant": "style=wrap"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-ham-and-jack-slider",
+      "name": "Ham & Jack Slider",
+      "panel": {
+        "addedSugarG": 2,
+        "carbsG": 21,
+        "cholesterolMg": 20,
+        "fatG": 4,
+        "fiberG": null,
+        "kcal": 160,
+        "proteinG": 10,
+        "satFatG": 2,
+        "sodiumMg": 550,
+        "sugarG": 2,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 71,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-hash-browns",
+      "name": "Hash Browns",
+      "panel": {
+        "addedSugarG": 0,
+        "carbsG": 24,
+        "cholesterolMg": 0,
+        "fatG": 9,
+        "fiberG": 3,
+        "kcal": 190,
+        "proteinG": 3,
+        "satFatG": 3,
+        "sodiumMg": 600,
+        "sugarG": 1,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 108,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "subway-honey-mustard-chicken-protein-bowl",
+      "name": "Honey Mustard Chicken Protein Bowl",
+      "panel": {
+        "addedSugarG": 7,
+        "carbsG": 18,
+        "cholesterolMg": 170,
+        "fatG": 36,
+        "fiberG": 4,
+        "kcal": 570,
+        "proteinG": 45,
+        "satFatG": 14,
+        "sodiumMg": 1770,
+        "sugarG": 11,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 438,
+      "sourceId": "nutrition",
+      "variant": "style=protein bowl"
+    },
+    {
+      "aliases": [],
+      "key": "subway-honey-mustard-chicken-salad",
+      "name": "Honey Mustard Chicken Salad",
+      "panel": {
+        "addedSugarG": 6,
+        "carbsG": 18,
+        "cholesterolMg": 90,
+        "fatG": 24,
+        "fiberG": 5,
+        "kcal": 370,
+        "proteinG": 25,
+        "satFatG": 8,
+        "sodiumMg": 1050,
+        "sugarG": 11,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 426,
+      "sourceId": "nutrition",
+      "variant": "style=salad"
+    },
+    {
+      "aliases": [],
+      "key": "subway-honey-mustard-chicken-wrap",
+      "name": "Honey Mustard Chicken Wrap",
+      "panel": {
+        "addedSugarG": 5,
+        "carbsG": 58,
+        "cholesterolMg": 135,
+        "fatG": 29,
+        "fiberG": 4,
+        "kcal": 670,
+        "proteinG": 45,
+        "satFatG": 9,
+        "sodiumMg": 1830,
+        "sugarG": 7,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 361,
+      "sourceId": "nutrition",
+      "variant": "style=wrap"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-italian-spice-slider",
+      "name": "Italian Spice Slider",
+      "panel": {
+        "addedSugarG": 2,
+        "carbsG": 21,
+        "cholesterolMg": 30,
+        "fatG": 15,
+        "fiberG": null,
+        "kcal": 250,
+        "proteinG": 9,
+        "satFatG": 5,
+        "sodiumMg": 740,
+        "sugarG": 2,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 72,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "subway-italian-trio-protein-pocket",
+      "name": "Italian Trio Protein Pocket",
+      "panel": {
+        "addedSugarG": 1,
+        "carbsG": 32,
+        "cholesterolMg": 80,
+        "fatG": 29,
+        "fiberG": 2,
+        "kcal": 480,
+        "proteinG": 22,
+        "satFatG": 10,
+        "sodiumMg": 1580,
+        "sugarG": 2,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 192,
+      "sourceId": "nutrition",
+      "variant": "style=protein pocket"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-little-cheesesteak-slider",
+      "name": "Little Cheesesteak Slider",
+      "panel": {
+        "addedSugarG": 2,
+        "carbsG": 21,
+        "cholesterolMg": 20,
+        "fatG": 7,
+        "fiberG": 1,
+        "kcal": 180,
+        "proteinG": 8,
+        "satFatG": 3,
+        "sodiumMg": 450,
+        "sugarG": 2,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 71,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-loaded-baked-potato-soup-with-bacon",
+      "name": "Loaded Baked Potato Soup with Bacon",
+      "panel": {
+        "addedSugarG": 0,
+        "carbsG": 17,
+        "cholesterolMg": 45,
+        "fatG": 14,
+        "fiberG": 1,
+        "kcal": 200,
+        "proteinG": 9,
+        "satFatG": 7,
+        "sodiumMg": 910,
+        "sugarG": 4,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 227,
+      "sourceId": "nutrition",
+      "variant": "size=8oz"
+    },
+    {
+      "aliases": [],
+      "key": "subway-meatball-marinara-protein-bowl-with-mvp-parmesan-vinaigrette",
+      "name": "Meatball Marinara Protein Bowl with MVP Parmesan Vinaigrette",
+      "panel": {
+        "addedSugarG": 6,
+        "carbsG": 36,
+        "cholesterolMg": 115,
+        "fatG": 63,
+        "fiberG": 8,
+        "kcal": 850,
+        "proteinG": 40,
+        "satFatG": 24,
+        "sodiumMg": 2250,
+        "sugarG": 14,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 541,
+      "sourceId": "nutrition",
+      "variant": "style=protein bowl"
+    },
+    {
+      "aliases": [],
+      "key": "subway-meatball-marinara-salad-with-mvp-parmesan-vinaigrette",
+      "name": "Meatball Marinara Salad with MVP Parmesan Vinaigrette",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 25,
+        "cholesterolMg": 60,
+        "fatG": 38,
+        "fiberG": 7,
+        "kcal": 520,
+        "proteinG": 22,
+        "satFatG": 13,
+        "sodiumMg": 1310,
+        "sugarG": 10,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 478,
+      "sourceId": "nutrition",
+      "variant": "style=salad"
+    },
+    {
+      "aliases": [],
+      "key": "subway-meatball-marinara-wrap",
+      "name": "Meatball Marinara Wrap",
+      "panel": {
+        "addedSugarG": 5,
+        "carbsG": 76,
+        "cholesterolMg": 95,
+        "fatG": 50,
+        "fiberG": 7,
+        "kcal": 890,
+        "proteinG": 39,
+        "satFatG": 18,
+        "sodiumMg": 2230,
+        "sugarG": 10,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 401,
+      "sourceId": "nutrition",
+      "variant": "style=wrap"
+    },
+    {
+      "aliases": [],
+      "key": "subway-meatball-pepperoni-protein-bowl-with-mvp-parmesan-vinaigrette",
+      "name": "Meatball Pepperoni Protein Bowl with MVP Parmesan Vinaigrette",
+      "panel": {
+        "addedSugarG": 6,
+        "carbsG": 38,
+        "cholesterolMg": 155,
+        "fatG": 77,
+        "fiberG": 8,
+        "kcal": 1010,
+        "proteinG": 46,
+        "satFatG": 29,
+        "sodiumMg": 2830,
+        "sugarG": 14,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 577,
+      "sourceId": "nutrition",
+      "variant": "style=protein bowl"
+    },
+    {
+      "aliases": [],
+      "key": "subway-meatball-pepperoni-salad-with-mvp-parmesan-vinaigrette",
+      "name": "Meatball Pepperoni Salad with MVP Parmesan Vinaigrette",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 25,
+        "cholesterolMg": 75,
+        "fatG": 46,
+        "fiberG": 7,
+        "kcal": 600,
+        "proteinG": 25,
+        "satFatG": 16,
+        "sodiumMg": 1600,
+        "sugarG": 10,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 496,
+      "sourceId": "nutrition",
+      "variant": "style=salad"
+    },
+    {
+      "aliases": [],
+      "key": "subway-meatball-pepperoni-wrap",
+      "name": "Meatball Pepperoni Wrap",
+      "panel": {
+        "addedSugarG": 5,
+        "carbsG": 77,
+        "cholesterolMg": 130,
+        "fatG": 64,
+        "fiberG": 7,
+        "kcal": 1050,
+        "proteinG": 45,
+        "satFatG": 24,
+        "sodiumMg": 2820,
+        "sugarG": 11,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 436,
+      "sourceId": "nutrition",
+      "variant": "style=wrap"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-meatball-pizza",
+      "name": "Meatball Pizza",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 98,
+        "cholesterolMg": 70,
+        "fatG": 31,
+        "fiberG": 5,
+        "kcal": 810,
+        "proteinG": 35,
+        "satFatG": 13,
+        "sodiumMg": 1590,
+        "sugarG": 8,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 330,
+      "sourceId": "nutrition",
+      "variant": "size=8 inch"
+    },
+    {
+      "aliases": [],
+      "key": "subway-naturally-flavored-raspberry-cheesecake-cookie",
+      "name": "Naturally Flavored Raspberry Cheesecake Cookie",
+      "panel": {
+        "addedSugarG": 15,
+        "carbsG": 29,
+        "cholesterolMg": 15,
+        "fatG": 9,
+        "fiberG": 0,
+        "kcal": 210,
+        "proteinG": 2,
+        "satFatG": 5,
+        "sodiumMg": 115,
+        "sugarG": 16,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 45,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "subway-oatmeal-raisin-cookie",
+      "name": "Oatmeal Raisin Cookie",
+      "panel": {
+        "addedSugarG": 10,
+        "carbsG": 30,
+        "cholesterolMg": 15,
+        "fatG": 8,
+        "fiberG": 1,
+        "kcal": 200,
+        "proteinG": 3,
+        "satFatG": 4,
+        "sodiumMg": 110,
+        "sugarG": 16,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 45,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "subway-oven-roasted-turkey-mini-sub-kids",
+      "name": "Oven Roasted Turkey Mini Sub",
+      "panel": {
+        "addedSugarG": 2,
+        "carbsG": 27,
+        "cholesterolMg": 15,
+        "fatG": 2,
+        "fiberG": 3,
+        "kcal": 170,
+        "proteinG": 12,
+        "satFatG": 0,
+        "sodiumMg": 460,
+        "sugarG": 4,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 137,
+      "sourceId": "nutrition",
+      "variant": "menu=kids"
+    },
+    {
+      "aliases": [],
+      "key": "subway-oven-roasted-turkey-protein-bowl",
+      "name": "Oven-Roasted Turkey Protein Bowl",
+      "panel": {
+        "addedSugarG": 1,
+        "carbsG": 10,
+        "cholesterolMg": 110,
+        "fatG": 40,
+        "fiberG": 3,
+        "kcal": 540,
+        "proteinG": 37,
+        "satFatG": 12,
+        "sodiumMg": 1540,
+        "sugarG": 5,
+        "transFatG": 2
+      },
+      "parts": [],
+      "servingG": 380,
+      "sourceId": "nutrition",
+      "variant": "style=protein bowl"
+    },
+    {
+      "aliases": [],
+      "key": "subway-oven-roasted-turkey-salad",
+      "name": "Oven-Roasted Turkey Salad",
+      "panel": {
+        "addedSugarG": 1,
+        "carbsG": 11,
+        "cholesterolMg": 65,
+        "fatG": 32,
+        "fiberG": 4,
+        "kcal": 400,
+        "proteinG": 20,
+        "satFatG": 8,
+        "sodiumMg": 870,
+        "sugarG": 5,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 397,
+      "sourceId": "nutrition",
+      "variant": "style=salad"
+    },
+    {
+      "aliases": [],
+      "key": "subway-oven-roasted-turkey-wrap",
+      "name": "Oven-Roasted Turkey Wrap",
+      "panel": {
+        "addedSugarG": 2,
+        "carbsG": 54,
+        "cholesterolMg": 80,
+        "fatG": 28,
+        "fiberG": 3,
+        "kcal": 610,
+        "proteinG": 37,
+        "satFatG": 7,
+        "sodiumMg": 1780,
+        "sugarG": 4,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 318,
+      "sourceId": "nutrition",
+      "variant": "style=wrap"
+    },
+    {
+      "aliases": [],
+      "key": "subway-peppercorn-ranch-chicken-protein-pocket",
+      "name": "Peppercorn Ranch Chicken Protein Pocket",
+      "panel": {
+        "addedSugarG": 0,
+        "carbsG": 30,
+        "cholesterolMg": 70,
+        "fatG": 13,
+        "fiberG": 2,
+        "kcal": 330,
+        "proteinG": 24,
+        "satFatG": 5,
+        "sodiumMg": 800,
+        "sugarG": 2,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 190,
+      "sourceId": "nutrition",
+      "variant": "style=protein pocket"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-pepperoni-pizza",
+      "name": "Pepperoni Pizza",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 96,
+        "cholesterolMg": 70,
+        "fatG": 29,
+        "fiberG": 5,
+        "kcal": 780,
+        "proteinG": 33,
+        "satFatG": 12,
+        "sodiumMg": 1660,
+        "sugarG": 8,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 311,
+      "sourceId": "nutrition",
+      "variant": "size=8 inch"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-pizza-sub-protein-bowl",
+      "name": "Pizza Sub Protein Bowl",
+      "panel": {
+        "addedSugarG": 2,
+        "carbsG": 17,
+        "cholesterolMg": 115,
+        "fatG": 44,
+        "fiberG": 4,
+        "kcal": 580,
+        "proteinG": 29,
+        "satFatG": 19,
+        "sodiumMg": 1910,
+        "sugarG": 8,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 366,
+      "sourceId": "nutrition",
+      "variant": "style=protein bowl"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-pizza-sub-salad",
+      "name": "Pizza Sub Salad",
+      "panel": {
+        "addedSugarG": 1,
+        "carbsG": 14,
+        "cholesterolMg": 60,
+        "fatG": 23,
+        "fiberG": 5,
+        "kcal": 320,
+        "proteinG": 17,
+        "satFatG": 10,
+        "sodiumMg": 990,
+        "sugarG": 7,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 376,
+      "sourceId": "nutrition",
+      "variant": "style=salad"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-pizza-sub-wrap",
+      "name": "Pizza Sub Wrap",
+      "panel": {
+        "addedSugarG": 2,
+        "carbsG": 57,
+        "cholesterolMg": 95,
+        "fatG": 43,
+        "fiberG": 3,
+        "kcal": 730,
+        "proteinG": 28,
+        "satFatG": 15,
+        "sodiumMg": 2090,
+        "sugarG": 4,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 240,
+      "sourceId": "nutrition",
+      "variant": "style=wrap"
+    },
+    {
+      "aliases": [],
+      "key": "subway-roast-beef-protein-bowl",
+      "name": "Roast Beef Protein Bowl",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 14,
+        "cholesterolMg": 125,
+        "fatG": 40,
+        "fiberG": 3,
+        "kcal": 590,
+        "proteinG": 46,
+        "satFatG": 13,
+        "sodiumMg": 1480,
+        "sugarG": 7,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 408,
+      "sourceId": "nutrition",
+      "variant": "style=protein bowl"
+    },
+    {
+      "aliases": [],
+      "key": "subway-roast-beef-salad",
+      "name": "Roast Beef Salad",
+      "panel": {
+        "addedSugarG": 2,
+        "carbsG": 13,
+        "cholesterolMg": 70,
+        "fatG": 32,
+        "fiberG": 4,
+        "kcal": 430,
+        "proteinG": 25,
+        "satFatG": 8,
+        "sodiumMg": 840,
+        "sugarG": 6,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 411,
+      "sourceId": "nutrition",
+      "variant": "style=salad"
+    },
+    {
+      "aliases": [],
+      "key": "subway-roast-beef-wrap",
+      "name": "Roast Beef Wrap",
+      "panel": {
+        "addedSugarG": 4,
+        "carbsG": 58,
+        "cholesterolMg": 100,
+        "fatG": 29,
+        "fiberG": 3,
+        "kcal": 670,
+        "proteinG": 46,
+        "satFatG": 8,
+        "sodiumMg": 1720,
+        "sugarG": 7,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 346,
+      "sourceId": "nutrition",
+      "variant": "style=wrap"
+    },
+    {
+      "aliases": [],
+      "key": "subway-spicy-italian-protein-bowl",
+      "name": "Spicy Italian Protein Bowl",
+      "panel": {
+        "addedSugarG": 1,
+        "carbsG": 13,
+        "cholesterolMg": 180,
+        "fatG": 82,
+        "fiberG": 3,
+        "kcal": 930,
+        "proteinG": 37,
+        "satFatG": 28,
+        "sodiumMg": 2540,
+        "sugarG": 5,
+        "transFatG": 2
+      },
+      "parts": [],
+      "servingG": 389,
+      "sourceId": "nutrition",
+      "variant": "style=protein bowl"
+    },
+    {
+      "aliases": [],
+      "key": "subway-spicy-italian-salad",
+      "name": "Spicy Italian Salad",
+      "panel": {
+        "addedSugarG": 0,
+        "carbsG": 13,
+        "cholesterolMg": 100,
+        "fatG": 53,
+        "fiberG": 4,
+        "kcal": 600,
+        "proteinG": 21,
+        "satFatG": 16,
+        "sodiumMg": 1410,
+        "sugarG": 5,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 404,
+      "sourceId": "nutrition",
+      "variant": "style=salad"
+    },
+    {
+      "aliases": [],
+      "key": "subway-spicy-italian-wrap",
+      "name": "Spicy Italian Wrap",
+      "panel": {
+        "addedSugarG": 2,
+        "carbsG": 58,
+        "cholesterolMg": 150,
+        "fatG": 70,
+        "fiberG": 3,
+        "kcal": 1010,
+        "proteinG": 37,
+        "satFatG": 23,
+        "sodiumMg": 2780,
+        "sugarG": 4,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 326,
+      "sourceId": "nutrition",
+      "variant": "style=wrap"
+    },
+    {
+      "aliases": [],
+      "key": "subway-steak-and-bacon-protein-bowl",
+      "name": "Steak & Bacon Protein Bowl",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 16,
+        "cholesterolMg": 195,
+        "fatG": 50,
+        "fiberG": 4,
+        "kcal": 720,
+        "proteinG": 54,
+        "satFatG": 19,
+        "sodiumMg": 1680,
+        "sugarG": 7,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 430,
+      "sourceId": "nutrition",
+      "variant": "style=protein bowl"
+    },
+    {
+      "aliases": [],
+      "key": "subway-steak-and-bacon-salad",
+      "name": "Steak & Bacon Salad",
+      "panel": {
+        "addedSugarG": 2,
+        "carbsG": 15,
+        "cholesterolMg": 115,
+        "fatG": 37,
+        "fiberG": 5,
+        "kcal": 510,
+        "proteinG": 32,
+        "satFatG": 12,
+        "sodiumMg": 1070,
+        "sugarG": 7,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 430,
+      "sourceId": "nutrition",
+      "variant": "style=salad"
+    },
+    {
+      "aliases": [],
+      "key": "subway-steak-and-bacon-wrap",
+      "name": "Steak & Bacon Wrap",
+      "panel": {
+        "addedSugarG": 4,
+        "carbsG": 58,
+        "cholesterolMg": 180,
+        "fatG": 46,
+        "fiberG": 3,
+        "kcal": 880,
+        "proteinG": 58,
+        "satFatG": 15,
+        "sodiumMg": 2100,
+        "sugarG": 6,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 330,
+      "sourceId": "nutrition",
+      "variant": "style=wrap"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-steak-egg-and-cheese-wrap",
+      "name": "Steak, Egg & Cheese Wrap",
+      "panel": {
+        "addedSugarG": 2,
+        "carbsG": 57,
+        "cholesterolMg": 560,
+        "fatG": 48,
+        "fiberG": 2,
+        "kcal": 860,
+        "proteinG": 48,
+        "satFatG": 14,
+        "sodiumMg": 1890,
+        "sugarG": 4,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 366,
+      "sourceId": "nutrition",
+      "variant": "style=wrap"
+    },
+    {
+      "aliases": [],
+      "key": "subway-steak-philly-protein-bowl",
+      "name": "Steak Philly Protein Bowl",
+      "panel": {
+        "addedSugarG": 2,
+        "carbsG": 14,
+        "cholesterolMg": 170,
+        "fatG": 47,
+        "fiberG": 3,
+        "kcal": 630,
+        "proteinG": 43,
+        "satFatG": 16,
+        "sodiumMg": 1940,
+        "sugarG": 7,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 403,
+      "sourceId": "nutrition",
+      "variant": "style=protein bowl"
+    },
+    {
+      "aliases": [],
+      "key": "subway-steak-philly-salad",
+      "name": "Steak Philly Salad",
+      "panel": {
+        "addedSugarG": 1,
+        "carbsG": 13,
+        "cholesterolMg": 95,
+        "fatG": 35,
+        "fiberG": 4,
+        "kcal": 450,
+        "proteinG": 24,
+        "satFatG": 10,
+        "sodiumMg": 1070,
+        "sugarG": 6,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 409,
+      "sourceId": "nutrition",
+      "variant": "style=salad"
+    },
+    {
+      "aliases": [],
+      "key": "subway-steak-philly-wrap",
+      "name": "Steak Philly Wrap",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 56,
+        "cholesterolMg": 140,
+        "fatG": 35,
+        "fiberG": 3,
+        "kcal": 710,
+        "proteinG": 46,
+        "satFatG": 11,
+        "sodiumMg": 1970,
+        "sugarG": 5,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 295,
+      "sourceId": "nutrition",
+      "variant": "style=wrap"
+    },
+    {
+      "aliases": [],
+      "key": "subway-subway-club-protein-bowl",
+      "name": "Subway Club Protein Bowl",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 16,
+        "cholesterolMg": 135,
+        "fatG": 20,
+        "fiberG": 3,
+        "kcal": 410,
+        "proteinG": 45,
+        "satFatG": 11,
+        "sodiumMg": 2270,
+        "sugarG": 9,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 418,
+      "sourceId": "nutrition",
+      "variant": "style=protein bowl"
+    },
+    {
+      "aliases": [],
+      "key": "subway-subway-club-salad",
+      "name": "Subway Club Salad",
+      "panel": {
+        "addedSugarG": 2,
+        "carbsG": 14,
+        "cholesterolMg": 85,
+        "fatG": 33,
+        "fiberG": 4,
+        "kcal": 440,
+        "proteinG": 25,
+        "satFatG": 9,
+        "sodiumMg": 1300,
+        "sugarG": 7,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 430,
+      "sourceId": "nutrition",
+      "variant": "style=salad"
+    },
+    {
+      "aliases": [],
+      "key": "subway-subway-club-wrap",
+      "name": "Subway Club Wrap",
+      "panel": {
+        "addedSugarG": 4,
+        "carbsG": 59,
+        "cholesterolMg": 120,
+        "fatG": 31,
+        "fiberG": 3,
+        "kcal": 700,
+        "proteinG": 48,
+        "satFatG": 9,
+        "sodiumMg": 2440,
+        "sugarG": 8,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 386,
+      "sourceId": "nutrition",
+      "variant": "style=wrap"
+    },
+    {
+      "aliases": [],
+      "key": "subway-sweet-onion-chicken-teriyaki-protein-bowl",
+      "name": "Sweet Onion Chicken Teriyaki Protein Bowl",
+      "panel": {
+        "addedSugarG": 26,
+        "carbsG": 40,
+        "cholesterolMg": 140,
+        "fatG": 18,
+        "fiberG": 3,
+        "kcal": 470,
+        "proteinG": 42,
+        "satFatG": 10,
+        "sodiumMg": 1850,
+        "sugarG": 33,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 432,
+      "sourceId": "nutrition",
+      "variant": "style=protein bowl"
+    },
+    {
+      "aliases": [],
+      "key": "subway-sweet-onion-chicken-teriyaki-salad",
+      "name": "Sweet Onion Chicken Teriyaki Salad",
+      "panel": {
+        "addedSugarG": 19,
+        "carbsG": 33,
+        "cholesterolMg": 70,
+        "fatG": 10,
+        "fiberG": 4,
+        "kcal": 300,
+        "proteinG": 23,
+        "satFatG": 5,
+        "sodiumMg": 1090,
+        "sugarG": 25,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 423,
+      "sourceId": "nutrition",
+      "variant": "style=salad"
+    },
+    {
+      "aliases": [],
+      "key": "subway-sweet-onion-chicken-teriyaki-wrap",
+      "name": "Sweet Onion Chicken Teriyaki Wrap",
+      "panel": {
+        "addedSugarG": 21,
+        "carbsG": 77,
+        "cholesterolMg": 120,
+        "fatG": 18,
+        "fiberG": 3,
+        "kcal": 630,
+        "proteinG": 44,
+        "satFatG": 6,
+        "sodiumMg": 1830,
+        "sugarG": 25,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 372,
+      "sourceId": "nutrition",
+      "variant": "style=wrap"
+    },
+    {
+      "aliases": [],
+      "key": "subway-tuna-protein-bowl",
+      "name": "Tuna Protein Bowl",
+      "panel": {
+        "addedSugarG": 0,
+        "carbsG": 9,
+        "cholesterolMg": 115,
+        "fatG": 61,
+        "fiberG": 3,
+        "kcal": 730,
+        "proteinG": 39,
+        "satFatG": 16,
+        "sodiumMg": 1120,
+        "sugarG": 4,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 387,
+      "sourceId": "nutrition",
+      "variant": "style=protein bowl"
+    },
+    {
+      "aliases": [],
+      "key": "subway-tuna-salad",
+      "name": "Tuna Salad",
+      "panel": {
+        "addedSugarG": 0,
+        "carbsG": 10,
+        "cholesterolMg": 60,
+        "fatG": 31,
+        "fiberG": 4,
+        "kcal": 400,
+        "proteinG": 21,
+        "satFatG": 8,
+        "sodiumMg": 600,
+        "sugarG": 5,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 387,
+      "sourceId": "nutrition",
+      "variant": "style=salad"
+    },
+    {
+      "aliases": [],
+      "key": "subway-tuna-wrap",
+      "name": "Tuna Wrap",
+      "panel": {
+        "addedSugarG": 1,
+        "carbsG": 53,
+        "cholesterolMg": 95,
+        "fatG": 61,
+        "fiberG": 3,
+        "kcal": 910,
+        "proteinG": 39,
+        "satFatG": 12,
+        "sodiumMg": 1430,
+        "sugarG": 4,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 339,
+      "sourceId": "nutrition",
+      "variant": "style=wrap"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-turkey-and-ham-protein-bowl",
+      "name": "Turkey & Ham Protein Bowl",
+      "panel": {
+        "addedSugarG": 1,
+        "carbsG": 12,
+        "cholesterolMg": 110,
+        "fatG": 40,
+        "fiberG": 3,
+        "kcal": 540,
+        "proteinG": 36,
+        "satFatG": 13,
+        "sodiumMg": 1570,
+        "sugarG": 6,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 380,
+      "sourceId": "nutrition",
+      "variant": "style=protein bowl"
+    },
+    {
+      "aliases": [],
+      "key": "subway-turkey-and-ham-protein-pocket",
+      "name": "Turkey & Ham Protein Pocket",
+      "panel": {
+        "addedSugarG": 3,
+        "carbsG": 32,
+        "cholesterolMg": 50,
+        "fatG": 11,
+        "fiberG": 2,
+        "kcal": 320,
+        "proteinG": 21,
+        "satFatG": 4,
+        "sodiumMg": 1260,
+        "sugarG": 4,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 193,
+      "sourceId": "nutrition",
+      "variant": "style=protein pocket"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-turkey-and-ham-salad",
+      "name": "Turkey & Ham Salad",
+      "panel": {
+        "addedSugarG": 1,
+        "carbsG": 12,
+        "cholesterolMg": 65,
+        "fatG": 32,
+        "fiberG": 4,
+        "kcal": 400,
+        "proteinG": 20,
+        "satFatG": 8,
+        "sodiumMg": 890,
+        "sugarG": 6,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 397,
+      "sourceId": "nutrition",
+      "variant": "style=salad"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-turkey-and-ham-wrap",
+      "name": "Turkey & Ham Wrap",
+      "panel": {
+        "addedSugarG": 2,
+        "carbsG": 56,
+        "cholesterolMg": 80,
+        "fatG": 28,
+        "fiberG": 3,
+        "kcal": 620,
+        "proteinG": 36,
+        "satFatG": 7,
+        "sodiumMg": 1810,
+        "sugarG": 5,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 318,
+      "sourceId": "nutrition",
+      "variant": "style=wrap"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-turkey-slider",
+      "name": "Turkey Slider",
+      "panel": {
+        "addedSugarG": 0,
+        "carbsG": 20,
+        "cholesterolMg": 30,
+        "fatG": 12,
+        "fiberG": 1,
+        "kcal": 230,
+        "proteinG": 12,
+        "satFatG": 4,
+        "sodiumMg": 690,
+        "sugarG": 2,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 88,
+      "sourceId": "nutrition",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "subway-veggie-delite-mini-sub-kids",
+      "name": "Veggie Delite Mini Sub",
+      "panel": {
+        "addedSugarG": 2,
+        "carbsG": 27,
+        "cholesterolMg": 0,
+        "fatG": 2,
+        "fiberG": 3,
+        "kcal": 140,
+        "proteinG": 6,
+        "satFatG": 0,
+        "sodiumMg": 240,
+        "sugarG": 4,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 108,
+      "sourceId": "nutrition",
+      "variant": "menu=kids"
+    },
+    {
+      "aliases": [],
+      "key": "subway-veggie-delite-salad",
+      "name": "Veggie Delite Salad",
+      "panel": {
+        "addedSugarG": 0,
+        "carbsG": 10,
+        "cholesterolMg": 20,
+        "fatG": 8,
+        "fiberG": 4,
+        "kcal": 140,
+        "proteinG": 9,
+        "satFatG": 4,
+        "sodiumMg": 290,
+        "sugarG": 5,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 313,
+      "sourceId": "nutrition",
+      "variant": "style=salad"
+    },
+    {
+      "aliases": [],
+      "key": "subway-veggie-delite-wrap",
+      "name": "Veggie Delite Wrap",
+      "panel": {
+        "addedSugarG": 1,
+        "carbsG": 54,
+        "cholesterolMg": 20,
+        "fatG": 15,
+        "fiberG": 3,
+        "kcal": 400,
+        "proteinG": 15,
+        "satFatG": 5,
+        "sodiumMg": 810,
+        "sugarG": 4,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 219,
+      "sourceId": "nutrition",
+      "variant": "style=wrap"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-veggie-patty-protein-bowl",
+      "name": "Veggie Patty Protein Bowl",
+      "panel": {
+        "addedSugarG": 0,
+        "carbsG": 44,
+        "cholesterolMg": 45,
+        "fatG": 33,
+        "fiberG": 19,
+        "kcal": 540,
+        "proteinG": 22,
+        "satFatG": 10,
+        "sodiumMg": 1540,
+        "sugarG": 10,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 404,
+      "sourceId": "nutrition",
+      "variant": "style=protein bowl"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-veggie-patty-salad",
+      "name": "Veggie Patty Salad",
+      "panel": {
+        "addedSugarG": 0,
+        "carbsG": 28,
+        "cholesterolMg": 20,
+        "fatG": 17,
+        "fiberG": 12,
+        "kcal": 300,
+        "proteinG": 13,
+        "satFatG": 5,
+        "sodiumMg": 810,
+        "sugarG": 8,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 395,
+      "sourceId": "nutrition",
+      "variant": "style=salad"
+    },
+    {
+      "aliases": [],
+      "availability": "regional",
+      "key": "subway-veggie-patty-wrap",
+      "name": "Veggie Patty Wrap",
+      "panel": {
+        "addedSugarG": 1,
+        "carbsG": 88,
+        "cholesterolMg": 20,
+        "fatG": 33,
+        "fiberG": 19,
+        "kcal": 740,
+        "proteinG": 25,
+        "satFatG": 7,
+        "sodiumMg": 1650,
+        "sugarG": 9,
+        "transFatG": 1
+      },
+      "parts": [],
+      "servingG": 379,
+      "sourceId": "nutrition",
+      "variant": "style=wrap"
+    },
+    {
+      "aliases": [],
+      "key": "subway-white-chip-macadamia-nut-cookie",
+      "name": "White Chip Macadamia Nut Cookie",
+      "panel": {
+        "addedSugarG": 17,
+        "carbsG": 28,
+        "cholesterolMg": 15,
+        "fatG": 10,
+        "fiberG": null,
+        "kcal": 210,
+        "proteinG": 2,
+        "satFatG": 5,
+        "sodiumMg": 125,
+        "sugarG": 17,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 45,
+      "sourceId": "nutrition",
+      "variant": null
+    }
+  ],
+  "route": "pdf",
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "contentHash": "622f436514d829ac7ebc55d8332bd762e5f17a2b760e84addcb4b6b0ab6f6690",
+      "fetchedAt": "2026-12-06",
+      "generatedAt": null,
+      "id": "nutrition",
+      "kind": "pdf",
+      "landingUrl": "https://www.subway.com/en-us/menunutrition/nutrition",
+      "sourceDate": "2026-10-01",
+      "url": "https://media.subway.com/dam/urn:aaid:aem:f20a4541-8c88-496b-940d-4aa8318cae26/original/as/us-nutrition-en.pdf"
+    }
+  ],
+  "spotChecks": [
+    {
+      "addParts": [],
+      "id": "6-inch-egg-and-cheese-on-artisan-flatbread-guide",
+      "itemKey": "subway-6-inch-egg-and-cheese-on-artisan-flatbread",
+      "observed": {
+        "addedSugarG": 2,
+        "carbsG": 42,
+        "cholesterolMg": 250,
+        "fatG": 22,
+        "fiberG": 2,
+        "kcal": 440,
+        "proteinG": 18,
+        "satFatG": 6,
+        "sodiumMg": 810,
+        "sugarG": 3,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-06",
+      "removeComponentKeys": [],
+      "where": "https://media.subway.com/dam/urn:aaid:aem:f20a4541-8c88-496b-940d-4aa8318cae26/original/as/us-nutrition-en.pdf, the row 6\" Egg & Cheese, Egg Patty on 6\" Artisan Flatbread **, page 3, typed by hand from the prep seat's own PDFKit read of the PDF on 2026-12-06: a PARSE check, not a second source"
+    },
+    {
+      "addParts": [],
+      "id": "6-inch-steak-philly-guide",
+      "itemKey": "subway-6-inch-steak-philly",
+      "observed": {
+        "addedSugarG": 3,
+        "carbsG": 43,
+        "cholesterolMg": 85,
+        "fatG": 25,
+        "fiberG": 2,
+        "kcal": 510,
+        "proteinG": 28,
+        "satFatG": 9,
+        "sodiumMg": 1320,
+        "sugarG": 5,
+        "transFatG": 1
+      },
+      "observedAt": "2026-12-06",
+      "removeComponentKeys": [],
+      "where": "https://media.subway.com/dam/urn:aaid:aem:f20a4541-8c88-496b-940d-4aa8318cae26/original/as/us-nutrition-en.pdf, the row 6\" Steak Philly, 6\" Sandwiches / Cheesesteaks, page 1, typed by hand from the prep seat's own PDFKit read of the PDF on 2026-12-06: a PARSE check, not a second source"
+    },
+    {
+      "addParts": [],
+      "id": "b-m-t-protein-bowl-guide",
+      "itemKey": "subway-b-m-t-protein-bowl",
+      "observed": {
+        "addedSugarG": 2,
+        "carbsG": 14,
+        "cholesterolMg": 160,
+        "fatG": 66,
+        "fiberG": 3,
+        "kcal": 800,
+        "proteinG": 38,
+        "satFatG": 22,
+        "sodiumMg": 2230,
+        "sugarG": 6,
+        "transFatG": 2
+      },
+      "observedAt": "2026-12-06",
+      "removeComponentKeys": [],
+      "where": "https://media.subway.com/dam/urn:aaid:aem:f20a4541-8c88-496b-940d-4aa8318cae26/original/as/us-nutrition-en.pdf, the row B.M.T.®, PROTEIN BOWLS / Italians, page 2, typed by hand from the prep seat's own PDFKit read of the PDF on 2026-12-06: a PARSE check, not a second source"
+    },
+    {
+      "addParts": [],
+      "id": "black-forest-ham-mini-sub-kids-guide",
+      "itemKey": "subway-black-forest-ham-mini-sub-kids",
+      "observed": {
+        "addedSugarG": 3,
+        "carbsG": 28,
+        "cholesterolMg": 15,
+        "fatG": 3,
+        "fiberG": 3,
+        "kcal": 180,
+        "proteinG": 11,
+        "satFatG": 1,
+        "sodiumMg": 480,
+        "sugarG": 4,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-06",
+      "removeComponentKeys": [],
+      "where": "https://media.subway.com/dam/urn:aaid:aem:f20a4541-8c88-496b-940d-4aa8318cae26/original/as/us-nutrition-en.pdf, the row Black Forest Ham, Kids' Mini Sub, page 1, typed by hand from the prep seat's own PDFKit read of the PDF on 2026-12-06: a PARSE check, not a second source"
+    },
+    {
+      "addParts": [],
+      "id": "broccoli-cheddar-soup-guide",
+      "itemKey": "subway-broccoli-cheddar-soup",
+      "observed": {
+        "addedSugarG": 0,
+        "carbsG": 16,
+        "cholesterolMg": 45,
+        "fatG": 13,
+        "fiberG": null,
+        "kcal": 200,
+        "proteinG": 9,
+        "satFatG": 8,
+        "sodiumMg": 960,
+        "sugarG": 7,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-06",
+      "removeComponentKeys": [],
+      "where": "https://media.subway.com/dam/urn:aaid:aem:f20a4541-8c88-496b-940d-4aa8318cae26/original/as/us-nutrition-en.pdf, the row Broccoli Cheddar**, Soup** (8 oz. bowl), page 4, typed by hand from the prep seat's own PDFKit read of the PDF on 2026-12-06: a PARSE check, not a second source"
+    },
+    {
+      "addParts": [],
+      "id": "grilled-chicken-salad-guide",
+      "itemKey": "subway-grilled-chicken-salad",
+      "observed": {
+        "addedSugarG": 0,
+        "carbsG": 12,
+        "cholesterolMg": 95,
+        "fatG": 34,
+        "fiberG": 4,
+        "kcal": 450,
+        "proteinG": 26,
+        "satFatG": 9,
+        "sodiumMg": 580,
+        "sugarG": 5,
+        "transFatG": 1
+      },
+      "observedAt": "2026-12-06",
+      "removeComponentKeys": [],
+      "where": "https://media.subway.com/dam/urn:aaid:aem:f20a4541-8c88-496b-940d-4aa8318cae26/original/as/us-nutrition-en.pdf, the row Grilled Chicken, SALADS / Chicken, page 2, typed by hand from the prep seat's own PDFKit read of the PDF on 2026-12-06: a PARSE check, not a second source"
+    },
+    {
+      "addParts": [],
+      "id": "pepperoni-pizza-guide",
+      "itemKey": "subway-pepperoni-pizza",
+      "observed": {
+        "addedSugarG": 3,
+        "carbsG": 96,
+        "cholesterolMg": 70,
+        "fatG": 29,
+        "fiberG": 5,
+        "kcal": 780,
+        "proteinG": 33,
+        "satFatG": 12,
+        "sodiumMg": 1660,
+        "sugarG": 8,
+        "transFatG": 1
+      },
+      "observedAt": "2026-12-06",
+      "removeComponentKeys": [],
+      "where": "https://media.subway.com/dam/urn:aaid:aem:f20a4541-8c88-496b-940d-4aa8318cae26/original/as/us-nutrition-en.pdf, the row Pepperoni, 8\" Pizza**, page 3, typed by hand from the prep seat's own PDFKit read of the PDF on 2026-12-06: a PARSE check, not a second source"
+    },
+    {
+      "addParts": [],
+      "id": "steak-philly-wrap-guide",
+      "itemKey": "subway-steak-philly-wrap",
+      "observed": {
+        "addedSugarG": 3,
+        "carbsG": 56,
+        "cholesterolMg": 140,
+        "fatG": 35,
+        "fiberG": 3,
+        "kcal": 710,
+        "proteinG": 46,
+        "satFatG": 11,
+        "sodiumMg": 1970,
+        "sugarG": 5,
+        "transFatG": 1
+      },
+      "observedAt": "2026-12-06",
+      "removeComponentKeys": [],
+      "where": "https://media.subway.com/dam/urn:aaid:aem:f20a4541-8c88-496b-940d-4aa8318cae26/original/as/us-nutrition-en.pdf, the row Steak Philly, WRAPS / Cheesesteaks, page 1, typed by hand from the prep seat's own PDFKit read of the PDF on 2026-12-06: a PARSE check, not a second source"
+    }
+  ]
+}
