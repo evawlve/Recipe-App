@@ -17,10 +17,14 @@ const main = file(
     item(7, 'Marg Dragon Fruit', base()),
     item(8, 'Fried Mozzarella', base({ calories: 600, totalFat: 30, totalCarb: 50, protein: 20, sodium: 100 })),
     item(9, 'TD&trade; Fried Mozzarella', base({ calories: 600, totalFat: 30, totalCarb: 50, protein: 20, sodium: 100 })),
+    item(10, 'Quesadilla Explosion Salad', base({ calories: 5040 })),
+    item(11, '48 Count Wings - Buffalo', base({ calories: 4800 })),
+    item(12, 'Lemonade, 1 gallon', base({ calories: 1570 })),
   ],
   [
     { name: 'Entrees', items: [1, 5, 6, 7, 8, 9], children: [] },
     { name: 'Alcohol', items: [3], children: [{ name: 'Margaritas', items: [4], children: [] }] },
+    { name: 'Party Platters', items: [10, 11, 12], children: [{ name: 'Party Platter Salads', items: [10], children: [] }, { name: 'Party Platter Beverages', items: [12], children: [] }] },
   ],
 );
 
@@ -56,6 +60,11 @@ describe('chilis-us parse', () => {
     expect(byKey.get('chilis-light-beer')?.atwaterExempt).toBe('alcohol');
     expect(byKey.get('chilis-frozen-marg')?.atwaterExempt).toBe('alcohol');
     expect(byKey.get('chilis-big-mouth-bites')?.atwaterExempt).toBeUndefined();
+  });
+  it('leaves the Party Platters tag and its child tags out (catering trays, no size in the name)', () => {
+    for (const k of ['chilis-quesadilla-explosion-salad', 'chilis-48-count-wings-buffalo', 'chilis-lemonade-1-gallon']) expect([k, byKey.has(k)]).toEqual([k, false]);
+    expect(byKey.has('chilis-fried-mozzarella')).toBe(true);
+    expect(items).toHaveLength(7);
   });
   it('leaves the SOURCE_ERRORS row out', () => {
     expect(byKey.has('chilis-sub-black-bean-patty')).toBe(false);
