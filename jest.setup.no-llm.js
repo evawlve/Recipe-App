@@ -87,9 +87,9 @@ process.env.ANTHROPIC_API_BASE_URL = BLACKHOLE;
 // still no way to switch this gate off, and no test in this repo asserts real provider
 // behaviour.
 //
-// FOUR test files name a provider credential, and none of them is a hole (re-derive:
+// EIGHT test files name a provider credential, and none of them is a hole (re-derive:
 // `grep -rln "OPENROUTER_API_KEY\|OPENAI_API_KEY\|ANTHROPIC_API_KEY\|OLLAMA" --include="*.test.ts"
-// src scripts` -> 4, measured 2026-11-02):
+// src scripts` -> 8, measured 2026-12-05 on 0503c3b2):
 //   - src/lib/ai/__tests__/no-live-llm-egress.test.ts ASSERTS this file's invariants —
 //     it loads `dotenv/config` itself and then requires the provider chain to still be
 //     empty. It is the gate's own test.
@@ -105,6 +105,10 @@ process.env.ANTHROPIC_API_BASE_URL = BLACKHOLE;
 //   - src/lib/ai/__tests__/structured-client-anthropic-leg.test.ts (2026-11-02) assigns fake
 //     `ANTHROPIC_API_KEY` and `OPENROUTER_API_KEY` (a next leg must exist for the fall-through
 //     tests), replaces `global.fetch` with a mock, and never assigns a base URL.
+//   - Four mapping tests in src/lib/mapping/__tests__ (whole-edible-weight, packet-food-cap,
+//     scoop-cap-wiring, scoop-food-vs-powder-cap) stub `callStructuredLlm()` and assign a fake
+//     `OPENROUTER_API_KEY` in `beforeAll` only to open `estimateAmbiguousServing()`'s key gate;
+//     each also replaces `global.fetch` with a mock asserted never called (backend #805).
 // The invariant that keeps that safe — every credential-assigning test file also mocks
 // `global.fetch` — is checked by the doc-check claim
 // `test-provider-keys-are-fake-and-fetch-mocked`, not by prose here.
