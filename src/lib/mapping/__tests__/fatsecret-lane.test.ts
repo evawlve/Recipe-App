@@ -184,12 +184,14 @@ describe('searchFatSecretLane — gating', () => {
         expect(client.searchFoodsV4).toHaveBeenCalledWith('protein bar', {
             maxResults: 10,
             timeoutMs: 800,
+            answer: {}, // s481 FS-EMPTY-OBSERVE: the answer-shape out-param (a mock never fills it)
         });
 
         await lane.searchFatSecretLane('protein bar', undefined, client);
         expect(client.searchFoodsV4).toHaveBeenLastCalledWith('protein bar', {
             maxResults: 8, // FATSECRET_LANE_MAX_RESULTS
             timeoutMs: 800,
+            answer: {},
         });
     });
 });
