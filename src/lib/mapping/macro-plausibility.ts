@@ -926,8 +926,8 @@ const NA_BRAND_GENERIC = new Set(['brewing', 'brewery', 'company', 'beer', 'beer
 //  - the panel is a drink panel: <= 35 kcal/100 g and <= 5 kcal non-macro (an alcoholic light beer carries its alcohol share and stays);
 //  - the user typed the record's BRAND (namesTypedDrinkBrand()).
 // No food rule (Diego's item 34 default): light tuna, light popcorn, light dressing, light soup and Halo Top have no drink word or are exempt.
-// The pool guard lives in simpleRerank(): a flagged record is demoted only when an UNFLAGGED, non-floor record of a typed brand is in the pool,
-// so a diet-only brand (Zevia, Propel) keeps its order. Rank-time only; off with RANK_PLAUSIBILITY_PARTITION="0", as AL-a.
+// The pool guard lives in simpleRerank(): a flagged record is demoted only when an UNFLAGGED, non-floor REGULAR DRINK of a typed brand is in
+// the pool (isRegularDrinkRecord()), so a diet-only brand (Zevia, Propel) keeps its order. Rank-time only; off with RANK_PLAUSIBILITY_PARTITION="0", as AL-a.
 const UNSAID_DIET_NAME_MARKER = / (?:diet|dieta|light|lite|zero|cero|sugar free|sugarfree|sin azucar|0 sugar) /;
 const UNSAID_DIET_LINE_MARKER = / (?:diet|dieta|light|lite|ligero|ligera|skinny|zero|cero|sugar free|sugarfree|no sugar|sin azucar|0 sugar|0 cal|0 calorie|low cal|low calorie|low sugar|reduced sugar|unsweetened|ultra|max) /;
 // The GUINNESS-0 no-drink-word path reads only this sugar subset: on a beer line `light` / `lite` names the beer (`a corona light`), never
@@ -945,6 +945,23 @@ export function namesTypedDrinkBrand(brandName: string | undefined | null, query
     const asked = new Set(`${dietDrinkPadded(queryName)} ${dietDrinkPadded((rawLine || '').toLowerCase().split(DRINK_SIBLING_BREAK)[0])}`.split(' ').filter(Boolean));
     return dietDrinkPadded(brandName || '').split(' ').some((t) => t.length >= 3 && !NA_BRAND_GENERIC.has(t) && !UNSAID_DIET_BRAND_GENERIC.has(t)
         && asked.has(t));
+}
+// s481 GUARD-DRINK-SHAPE: the UNSAID-DIET pool guard counted ANY unflagged record of the typed brand, so a food or a dry product of the brand
+// (Craisins on `ocean spray cranberry juice`, Arizona fruit snacks, Gatorade pods at 210 kcal/100 g, a frozen concentrate) let the diet drink
+// sort below it, and with no other drink in the pool the food won the drink line (real-panel pools in the test file). A record now counts only
+// when it is a REGULAR DRINK the line can take instead: no diet-family marker and no exempt word on its NAME, a drink word on its name or
+// brand (DIET_DRINK_WORDS plus UNSAID_DIET_DRINK_NOUNS: `Blackberry` [Dr Pepper] is a drink), and a per-100 g panel, when it has one, of at
+// most PREPARED_DRINK_MAX_KCAL (a record with no per-100 g panel is read by its words alone: a restaurant limeade).
+export function isRegularDrinkRecord(candidateName: string, brandName: string | undefined | null, macrosPer100g?: MacroPlausibilityInput | null): boolean {
+    const name = dietDrinkPadded(candidateName);
+    if (UNSAID_DIET_NAME_MARKER.test(name)) return false;
+    if (hasWholeWordFolded(name, DIET_DRINK_EXEMPT_WORDS) || hasWholeWordFolded(name, UNSAID_DIET_EXTRA_EXEMPT)) return false;
+    const words = dietDrinkPadded(`${candidateName || ''} ${brandName || ''}`);
+    if (!hasWholeWordFolded(words, DIET_DRINK_WORDS) && !hasWholeWordFolded(words, UNSAID_DIET_DRINK_NOUNS)) return false;
+    const raw = macrosPer100g?.kcal ?? macrosPer100g?.calories ?? null;
+    if (raw == null) return true;
+    const kcal = Number(raw);
+    return Number.isFinite(kcal) && kcal <= PREPARED_DRINK_MAX_KCAL;
 }
 export function unsaidDietDrinkReason(
     queryName: string,
