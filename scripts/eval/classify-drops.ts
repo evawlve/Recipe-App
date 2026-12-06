@@ -67,6 +67,7 @@ import {
     type FunnelRowInput,
 } from './failure-classes';
 import { foodLabel, fsIdsOnlyNotice, isFatSecretIdsOnlyRow } from '../../src/lib/ops/fatsecret-ids-only';
+import { isFatSecretId } from './fatsecret-eval-output';
 
 // ---------------------------------------------------------------------------
 // Input adapters
@@ -411,14 +412,17 @@ export function aggregate(rows: FunnelRow[], opts: { inputLabel: string; example
         reasons.set(reasonKey, (reasons.get(reasonKey) ?? 0) + 1);
 
         if (report.examples.length < maxExamples) {
+            // FatSecret ids only (Diego 2026-12-03): an example is printed and written to
+            // --json, so an fs_ record keeps its id and never its name, brand, grams or calories.
+            const fsRec = isFatSecretId(row.foodId);
             report.examples.push({
                 rawLine: row.rawLine,
                 cacheKey: row.cacheKey,
                 foodId: row.foodId,
-                foodName: row.foodName,
-                brandName: row.brandName,
-                grams: row.grams,
-                totalKcal: row.totalKcal,
+                foodName: fsRec ? null : row.foodName,
+                brandName: fsRec ? null : row.brandName,
+                grams: fsRec ? null : row.grams,
+                totalKcal: fsRec ? null : row.totalKcal,
                 confidence: row.confidence,
                 dropReason: row.dropReason,
             });

@@ -21,6 +21,13 @@
  *     cost LLM tokens. This driver never calls them; they are separate CLIs.
  * No probe here makes an LLM call, so cost scales as search QPS, not tokens.
  *
+ * FatSecret is IDS ONLY in what this driver writes (Diego 2026-12-03; mobile
+ * sync-docs/reports/2026-12-03_s480-fatsecret-as-ids-only-plan-and-rulings.md, row B1).
+ * An `fs_` record keeps its id, source and our own scores; never its name, brand,
+ * grams or calories. Verdict notes are built that way; `redactTriageReport()` does
+ * the rest of the file (served, probe candidates, betterCandidate). Every decision
+ * reads the whole in-memory dossier first, so a verdict is exactly what it was.
+ *
  * ---------------------------------------------------------------------------
  * WHY THE OUTPUT LOOKS LIKE THE 2026-07-21 FILE
  * ---------------------------------------------------------------------------
@@ -80,6 +87,7 @@ import {
 } from './failure-classes';
 import { attachIncumbents, openPrisma, readFromDb, type PrismaLike } from './classify-drops';
 import { fsIdsOnlyNotice, isFatSecretIdsOnlyRow } from '../../src/lib/ops/fatsecret-ids-only';
+import { IDS_ONLY_VALUE, isFatSecretId } from './fatsecret-eval-output';
 import type { ProbeCandidate, RetrievalProbe } from '../debug-retrieval-probe';
 import type { FilterTrace } from '../filter-trace-probe';
 
@@ -956,8 +964,9 @@ export function decideVerdict(args: {
     // target: it would not error there, it would silently resolve to an unrelated
     // FdcFood and pin the key onto it. Withhold it, name it in the note, count it.
     const withheldTargetId = better?.id && !isApplyRepointsTarget(better.id) ? better.id : null;
+    // An fs_ candidate is written by its id alone (FatSecret ids only): no name, no brand.
     const describeCandidate = (c: BetterCandidate) =>
-        `${c.id} ("${c.name}"${c.brand ? ` [${c.brand}]` : ''}, ${c.source}, score ${c.score ?? '?'}`
+        `${c.id} (${isFatSecretId(c.id) ? '' : `"${c.name}"${c.brand ? ` [${c.brand}]` : ''}, `}${c.source}, score ${c.score ?? '?'}`
         + `${c.survivedFilters ? ', survived the filters' : ', gather-only'})`;
 
     if (better?.id && withheldTargetId == null) {
@@ -968,7 +977,7 @@ export function decideVerdict(args: {
             reclassifiedByProbe: false, withheldTargetId: null,
             note: `${cls.title}. Probe found ${describeCandidate(better)} `
                 + `covering the dropped token(s) [${better.coversUncovered.join(', ')}] that the served pick `
-                + `("${dossier.served.foodName ?? 'none'}") misses. Repoint fixes today's cache row; the durable `
+                + `(${servedLabel(dossier.served)}) misses. Repoint fixes today's cache row; the durable `
                 + `fix for ${cls.fixKind === 'pipeline' ? 'this pipeline class is the ranking/filter change' : 'the class is the data op'}.`,
         };
     }
@@ -1016,10 +1025,55 @@ function describeRowEvidence(d: Pick<TriageDossier, 'quality' | 'served' | 'occu
     if (d.quality.aiEstimated) bits.push('ai_estimated source');
     if (d.quality.brandDisagreement) bits.push('brand shares no token with the query');
     if (d.quality.uncoveredQueryTokens.length) bits.push(`dropped token(s) [${d.quality.uncoveredQueryTokens.join(', ')}]`);
-    const served = `served "${d.served.foodName ?? 'none'}"${d.served.brandName ? ` [${d.served.brandName}]` : ''} `
-        + `${d.served.grams ?? '?'}g conf=${d.served.confidence ?? '?'}`;
+    const served = isFatSecretId(d.served.foodId)
+        ? `served ${servedLabel(d.served)} conf=${d.served.confidence ?? '?'}`
+        : `served "${d.served.foodName ?? 'none'}"${d.served.brandName ? ` [${d.served.brandName}]` : ''} `
+            + `${d.served.grams ?? '?'}g conf=${d.served.confidence ?? '?'}`;
     return `${served}${bits.length ? `; row flags: ${bits.join(', ')}` : ''}. `
         + (d.occurrences > 1 ? `Seen ${d.occurrences}x. ` : '');
+}
+
+/** The served pick as a note names it: `"name"`, or an fs_ record's id alone (FatSecret ids only). */
+function servedLabel(s: Pick<TriageDossier['served'], 'foodId' | 'foodName'>): string {
+    return isFatSecretId(s.foodId) ? `${s.foodId} ${IDS_ONLY_VALUE}` : `"${s.foodName ?? 'none'}"`;
+}
+
+// ---------------------------------------------------------------------------
+// What the report may WRITE (FatSecret ids only)
+// ---------------------------------------------------------------------------
+
+/** A probe candidate as written: an fs_ record keeps its id, source and our score, never its name or brand. */
+function idsOnlyCandidate<T extends Pick<ProbeCandidate, 'id' | 'name' | 'brand'>>(c: T): T {
+    return isFatSecretId(c.id) ? { ...c, name: null, brand: null } : c;
+}
+
+function maskCandidateList(holder: unknown, key: 'top' | 'candidates'): void {
+    if (holder == null || typeof holder !== 'object') return;
+    const h = holder as Record<string, unknown>;
+    if (Array.isArray(h[key])) h[key] = (h[key] as ProbeCandidate[]).map(idsOnlyCandidate);
+}
+
+/**
+ * The report as it may be written to disk: a copy in which every `fs_` record keeps
+ * its id and loses its name, brand, grams and calories — the served pick, every
+ * probe candidate list and the better candidate. Notes are already built ids-only.
+ * A record that is not `fs_` is copied unchanged. The in-memory report is not touched.
+ */
+export function redactTriageReport(report: TriageReport): TriageReport {
+    const out = JSON.parse(JSON.stringify(report)) as TriageReport;
+    for (const row of [...out.confirmed, ...out.dismissed]) {
+        const d = row.dossier;
+        if (isFatSecretId(d.served.foodId)) {
+            d.served = { ...d.served, foodName: null, brandName: null, grams: null, totalKcal: null, kcalPer100g: null };
+        }
+        const ret = d.probes?.retrieval as Record<string, unknown> | null | undefined;
+        maskCandidateList(ret?.gather, 'top');
+        maskCandidateList(ret?.fatsecret, 'top');
+        maskCandidateList(d.probes?.filterTrace, 'candidates');
+        if (d.evidence.betterCandidate) d.evidence.betterCandidate = idsOnlyCandidate(d.evidence.betterCandidate);
+    }
+    out.fatSecretIdsOnly = true;
+    return out;
 }
 
 // ---------------------------------------------------------------------------
@@ -1073,6 +1127,8 @@ export interface TriageReport {
     scope: ScopeDisclosure;
     log: string[];
     caveats: string[];
+    /** Set by redactTriageReport(): every fs_ record in this file is written by its id only. */
+    fatSecretIdsOnly?: true;
 }
 
 const CLASS_BY_ID = new Map(FAILURE_CLASSES.map(c => [c.id, c]));
@@ -1198,6 +1254,9 @@ export function renderMarkdown(report: TriageReport): string {
     L.push('');
     L.push('> GENERATED by `scripts/eval/triage-drops.ts` (F3). Read-only run: the only files it wrote are');
     L.push('> this report and its `.json` sibling.');
+    if (report.fatSecretIdsOnly) {
+        L.push('> FatSecret records are written by id only (`fs_N`): no name, brand, grams or calories (Diego 2026-12-03).');
+    }
     L.push('');
     L.push(`- input: \`${report.inputLabel}\``);
     L.push(`- mode: **${report.mode}**${report.mode === 'no-probes' ? ' — no retrieval calls, so no repoint targets' : ` (concurrency ${report.concurrency})`}`);
@@ -1288,7 +1347,8 @@ export function renderMarkdown(report: TriageReport): string {
             const d = r.dossier;
             L.push(`| \`${mdEscape(r.seed)}\`${d.occurrences > 1 ? ` ×${d.occurrences}` : ''} `
                 + `| \`${mdEscape(d.cacheKey)}\` | \`${r.classId}\` | ${r.targetId ? `\`${r.targetId}\`` : '—'} `
-                + `| ${mdEscape(d.served.foodName ?? '—')} ${d.served.grams ?? '?'}g | ${mdEscape(r.note)} |`);
+                + `| ${isFatSecretId(d.served.foodId) ? `\`${d.served.foodId}\` ${IDS_ONLY_VALUE}`
+                    : `${mdEscape(d.served.foodName ?? '—')} ${d.served.grams ?? '?'}g`} | ${mdEscape(r.note)} |`);
         }
         L.push('');
     }
@@ -1543,9 +1603,11 @@ async function main(): Promise<void> {
     if (dry) {
         console.log(`\n--dry: nothing written. Would have written:\n  ${jsonPath}\n  ${mdPath}`);
     } else {
+        // FatSecret ids only: what reaches disk is the redacted copy, never the in-memory report.
+        const written = redactTriageReport(report);
         fs.mkdirSync(path.dirname(jsonPath), { recursive: true });
-        fs.writeFileSync(jsonPath, JSON.stringify(report, null, 1));
-        fs.writeFileSync(mdPath, renderMarkdown(report));
+        fs.writeFileSync(jsonPath, JSON.stringify(written, null, 1));
+        fs.writeFileSync(mdPath, renderMarkdown(written));
         console.log(`\nWrote:\n  ${jsonPath}\n  ${mdPath}`);
     }
 
