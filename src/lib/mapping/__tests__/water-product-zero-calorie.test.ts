@@ -202,6 +202,13 @@ describe('seat 1 (parsed name): a Spanish water line never reaches retrieval', (
         ['agua mineral sin gas', 237],
         ['16 oz agua', 473.12],
         ['hielo', 237],
+        // s481 VASO-DE: `vaso` is a unit, so the parsed name is plain water here and the normalizer is never asked.
+        ['un vaso de agua', 237],
+        ['dos vasos de agua', 474],
+        ['medio vaso de agua', 118.5],
+        ['vaso de agua', 237],
+        ['un vaso de agua fría', 237],
+        ['un vaso de hielo', 237],
     ])('%s bills water_default, 0 kcal, %d g', async (line, grams) => {
         retrievalOffers(AGUA_CRACKERS);
         const r = await mapIngredientWithFallback(line, { minConfidence: 0, skipFdc: true });
@@ -210,38 +217,47 @@ describe('seat 1 (parsed name): a Spanish water line never reaches retrieval', (
         expect(r?.grams).toBeCloseTo(grams, 1);
         expect(aiNormalizeIngredient).not.toHaveBeenCalled();
     });
-});
 
-describe('seat 2 (normalized name): the normalizer hands back plain water', () => {
-    it('`un vaso de agua` -> `agua` bills one glass of water, not the 414 kcal/100 g crackers', async () => {
-        normalizerSays('agua');
+    it('s481 VASO-DE: `un vaso de agua` carries the glass into the result', async () => {
         retrievalOffers(AGUA_CRACKERS);
         const r = await mapIngredientWithFallback('un vaso de agua', { minConfidence: 0, skipFdc: true });
+        expect(r?.servingDescription).toBe('1 glass');
+        expect(gatherCandidates).not.toHaveBeenCalled();
+    });
+});
+
+// s481 VASO-DE: `vaso` is a unit now, so these rows say `vasito` (not a unit) to keep the WHOLE line as the parsed name and
+// keep reaching seat 2; the `vaso` lines bill at seat 1 above.
+describe('seat 2 (normalized name): the normalizer hands back plain water', () => {
+    it('`un vasito de agua` -> `agua` bills one glass of water, not the 414 kcal/100 g crackers', async () => {
+        normalizerSays('agua');
+        retrievalOffers(AGUA_CRACKERS);
+        const r = await mapIngredientWithFallback('un vasito de agua', { minConfidence: 0, skipFdc: true });
         expect(aiNormalizeIngredient).toHaveBeenCalled();
         expect(r?.foodId).toBe('water_default');
         expect(r?.kcal).toBe(0);
         expect(r?.grams).toBeCloseTo(237, 1);
     });
 
-    it('`dos vasos de agua` -> `agua` bills two glasses', async () => {
+    it('`dos vasitos de agua` -> `agua` bills two glasses', async () => {
         normalizerSays('agua');
         retrievalOffers(AGUA_CRACKERS);
-        const r = await mapIngredientWithFallback('dos vasos de agua', { minConfidence: 0, skipFdc: true });
+        const r = await mapIngredientWithFallback('dos vasitos de agua', { minConfidence: 0, skipFdc: true });
         expect(r?.foodId).toBe('water_default');
         expect(r?.grams).toBeCloseTo(474, 1);
     });
 
-    it('`un vaso de agua fría` -> `agua fría` (accented answer) is water', async () => {
+    it('`un vasito de agua fría` -> `agua fría` (accented answer) is water', async () => {
         normalizerSays('agua fría');
         retrievalOffers(AGUA_CRACKERS);
-        const r = await mapIngredientWithFallback('un vaso de agua fría', { minConfidence: 0, skipFdc: true });
+        const r = await mapIngredientWithFallback('un vasito de agua fría', { minConfidence: 0, skipFdc: true });
         expect(r?.foodId).toBe('water_default');
     });
 
-    it('`un vaso de hielo` -> `ice` is water, and retrieval is never asked', async () => {
+    it('`un vasito de hielo` -> `ice` is water, and retrieval is never asked', async () => {
         normalizerSays('ice');
         retrievalOffers(AGUA_CRACKERS);
-        const r = await mapIngredientWithFallback('un vaso de hielo', { minConfidence: 0, skipFdc: true });
+        const r = await mapIngredientWithFallback('un vasito de hielo', { minConfidence: 0, skipFdc: true });
         expect(r?.foodId).toBe('water_default');
         // only the quick gate gather ran (before normalize); no full gather after seat 2
         expect((gatherCandidates as jest.Mock).mock.calls.length).toBe(1);

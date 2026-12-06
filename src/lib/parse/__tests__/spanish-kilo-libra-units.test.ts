@@ -8,8 +8,8 @@
  * carne molida` 510 g vs 340 g; `dos libras de pollo` 227 g vs 907 g.
  *
  * Guards pinned below: `un cuarto de libra con queso` (McDonald's) keeps its name, because the word fraction needs `de <word>` after
- * the unit. `kilo` is also English, so isSpanishLine() does not count it as a marker (`a kilo of pasta` stays English). NOT in the
- * set: `vaso` (no `glass` unit). `litro(s)` joined in s461 ES-UNITSET-LITRO (spanish-litro-units.test.ts).
+ * the unit. `kilo` is also English, so isSpanishLine() does not count it as a marker (`a kilo of pasta` stays English).
+ * `litro(s)` joined in s461 ES-UNITSET-LITRO (spanish-litro-units.test.ts), `vaso(s)` in s481 VASO-DE (spanish-vessel-unit.test.ts).
  * KNOWN COST, pinned: a chain after `cuarto de libra de` reads as the food (`[un] cuarto de libra de mcdonalds` = 0.25 lb of
  * `mcdonalds`; 0 MEL events in any arm). `16 onzas de agua` = 16 oz of bare `agua`, which bills water at 0 kcal since #710.
  */
@@ -27,9 +27,6 @@ function core(line: string) {
 describe('membership', () => {
   test('kilo, libra and onza (both numbers) are Spanish unit words', () => {
     for (const t of ['kilo', 'kilos', 'libra', 'libras', 'onza', 'onzas']) expect(SPANISH_UNIT_TOKENS.has(t)).toBe(true);
-  });
-  test('vaso is not', () => {
-    for (const t of ['vaso', 'vasos']) expect(SPANISH_UNIT_TOKENS.has(t)).toBe(false);
   });
 });
 
@@ -86,7 +83,8 @@ describe('isSpanishLine: kilo is not a marker, libra is', () => {
 });
 
 // Byte-identical to master 2369d10b (parseIngredientLine() output pinned).
-describe('CONTROLS: food names, vaso, English kilo lines are unchanged', () => {
+// s481 VASO-DE: `un vaso de leche` and `un vaso y medio de leche` left this list (spanish-vessel-unit.test.ts).
+describe('CONTROLS: food names, English kilo lines are unchanged', () => {
   test.each<[string, unknown]>([
     ["un cuarto de libra con queso", {"qty":1,"multiplier":1,"unit":null,"rawUnit":null,"name":"un cuarto de libra con queso","notes":null,"unitHint":null}],
     ["cuarto de libra con queso", {"qty":1,"multiplier":1,"unit":null,"rawUnit":null,"name":"cuarto de libra con queso","notes":null,"unitHint":null}],
@@ -95,8 +93,6 @@ describe('CONTROLS: food names, vaso, English kilo lines are unchanged', () => {
     ["una hamburguesa cuarto de libra", {"qty":1,"multiplier":1,"unit":null,"rawUnit":null,"name":"una hamburguesa cuarto de libra","notes":null,"unitHint":null}],
     ["un cuarto de pollo", {"qty":1,"multiplier":1,"unit":null,"rawUnit":null,"name":"un cuarto de pollo","notes":null,"unitHint":null}],
     ["media luna", {"qty":1,"multiplier":1,"unit":null,"rawUnit":null,"name":"media luna","notes":null,"unitHint":null}],
-    ["un vaso de leche", {"qty":1,"multiplier":1,"unit":null,"rawUnit":null,"name":"un vaso de leche","notes":null,"unitHint":null}],
-    ["un vaso y medio de leche", {"qty":1,"multiplier":1,"unit":null,"rawUnit":null,"name":"un vaso y medio de leche","notes":null,"unitHint":null}],
     ["una taza y media de arroz", {"qty":1.5,"multiplier":1,"unit":"cup","rawUnit":"taza","name":"arroz","notes":null,"unitHint":null}],
     ["1.5 kg chicken", {"qty":1.5,"multiplier":1,"unit":"kg","rawUnit":"kg","name":"chicken","notes":null,"unitHint":null}],
     ["0.5 lb cheese", {"qty":0.5,"multiplier":1,"unit":"lb","rawUnit":"lb","name":"cheese","notes":null,"unitHint":null}],
