@@ -7,6 +7,8 @@
  * long as it did.
  */
 
+import { isFatSecretId, fsValueComparable } from './fatsecret-eval-output';
+
 /** The text an expectName/forbidName alternative is matched against. */
 export function textOf(hit: any): string {
     return `${hit?.name ?? hit?.foodName ?? ''} ${hit?.brand ?? hit?.brandName ?? ''}`.toLowerCase();
@@ -442,14 +444,21 @@ export function describeDrift(was: BaselineEntry, now: BaselineEntry): string[] 
     if ((was.errored ?? false) !== (now.errored ?? false)) {
         changes.push(`errored ${was.errored ?? false} -> ${now.errored ?? false}`);
     }
+    // These lines are printed into the nightly sweep log: an fs_ record is shown by its id,
+    // and its grams/kcal100 values are never printed (FatSecret ids only, fatsecret-eval-output.ts).
+    const shown = (e: BaselineEntry) => (isFatSecretId(e.foodId) ? e.foodId : e.foodName);
+    const anyFs = isFatSecretId(was.foodId) || isFatSecretId(now.foodId);
     if ((was.foodId ?? null) !== (now.foodId ?? null)) {
-        changes.push(`record ${was.foodId ?? 'none'} -> ${now.foodId ?? 'none'} ("${was.foodName}" -> "${now.foodName}")`);
+        changes.push(`record ${was.foodId ?? 'none'} -> ${now.foodId ?? 'none'} ("${shown(was)}" -> "${shown(now)}")`);
     }
     if ((was.abstained ?? false) !== (now.abstained ?? false)) {
         changes.push(`abstained ${was.abstained ?? false} -> ${now.abstained ?? false}`);
     }
-    if (numberDrifted(was.grams, now.grams)) changes.push(`grams ${was.grams} -> ${now.grams}`);
-    if (numberDrifted(was.kcal100, now.kcal100)) changes.push(`kcal100 ${was.kcal100} -> ${now.kcal100}`);
+    for (const f of ['grams', 'kcal100'] as const) {
+        // An fs_ pin recorded as ids only has no value to compare against: not a drift.
+        if (!fsValueComparable(was, now, f) || !numberDrifted(was[f], now[f])) continue;
+        changes.push(anyFs ? `${f} moved (fs_ values not written)` : `${f} ${was[f]} -> ${now[f]}`);
+    }
     if (numberDrifted(was.itemCount, now.itemCount)) changes.push(`itemCount ${was.itemCount} -> ${now.itemCount}`);
     return changes;
 }
