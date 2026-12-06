@@ -24,6 +24,7 @@ import {
 import {
     FatSecretClient,
     type FatSecretFoodSummary,
+    type FatSecretSearchAnswer,
     type FatSecretServing as FatSecretApiServing,
 } from './client';
 import type { UnifiedCandidate } from './gather-candidates';
@@ -699,9 +700,11 @@ export const FATSECRET_LANE_FAILED_OPEN = 'fatsecret_lane_failed_open';
 /**
  * Search fatsecret and shape hits as UnifiedCandidates for the gather pool.
  *
- * - No-op ([]): flag off, blank query, or missing credentials.
+ * - No-op ([]): flag off, blank query, or missing credentials. None of them logs.
  * - FAIL-OPEN: any client error (incl. FatSecretRateLimitError) → one warn
  *   log, empty lane, and `status.failedOpen = true` when a status is passed.
+ * - EMPTY ANSWER (a 2xx answer with no usable hit, no throw) → one warn
+ *   `fatsecret_lane.empty_answer` and an empty lane; the status stays clear.
  * - Persists hits fire-and-forget (drainable via
  *   drainPendingBackgroundTasks()).
  *
@@ -724,11 +727,30 @@ export async function searchFatSecretLane(
 
     try {
         const maxResults = Math.min(limit ?? FATSECRET_LANE_MAX_RESULTS, 10);
+        const answer: FatSecretSearchAnswer = {};
+        const startedAt = Date.now();
         const hits = await client.searchFoodsV4(trimmed, {
             maxResults,
             timeoutMs: FATSECRET_LANE_TIMEOUT_MS,
+            answer,
         });
-        if (hits.length === 0) return [];
+        if (hits.length === 0) {
+            // s481 FS-EMPTY-OBSERVE: an empty answer WITHOUT a throw. It has the same
+            // shape here as FatSecret's genuine zero-hit answer, so it does not mark
+            // the status (FS-LANE-FAILED-NOSAVE); this line only makes it countable
+            // at the box's LOG_LEVEL warn. The query's LENGTH, never its text (the
+            // line is MEL-joinable by time + length; MEL already holds the words),
+            // and shape facts only, never a FatSecret id, name or panel.
+            logger.warn('fatsecret_lane.empty_answer', {
+                queryLength: trimmed.length,
+                elapsedMs: Date.now() - startedAt,
+                timeoutMs: FATSECRET_LANE_TIMEOUT_MS,
+                shape: answer.shape ?? 'unreported',
+                totalResults: answer.totalResults ?? null,
+                rawFoods: answer.rawFoods ?? null,
+            });
+            return [];
+        }
 
         // Persist only the first FATSECRET_PERSIST_RUNNERS_UP hits speculatively; the rest
         // are remembered in-process and written ONLY if one of them turns out to have won

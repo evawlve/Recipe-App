@@ -1859,6 +1859,7 @@ describe('one-hop-guard.sh ONE_HOP_SYMBOLS — the symbols RETRIEVAL reaches one
             'src/lib/mapping/client.ts:FatSecretClient': 'the FatSecret HTTP wrapper: a class, which symbol_region does not parse, and what it returns is the remote API answer',
             'src/lib/mapping/client.ts:FatSecretFoodSummary': 'a TYPE from that wrapper, erased before anything runs',
             'src/lib/mapping/client.ts:FatSecretServing': 'a TYPE from that wrapper, erased before anything runs',
+            'src/lib/mapping/client.ts:FatSecretSearchAnswer': 'a TYPE from that wrapper (the empty-answer shape, s481 FS-EMPTY-OBSERVE), erased before anything runs',
             'src/lib/mapping/config.ts:FATSECRET_CLIENT_ID': 'credential, shapes nothing',
             'src/lib/mapping/config.ts:FATSECRET_CLIENT_SECRET': 'credential, shapes nothing',
             'src/lib/mapping/config.ts:FATSECRET_LANE_MAX_RESULTS': 'env-value reader; the one whose default is live on the Mac — a one-token widening if re-decided',

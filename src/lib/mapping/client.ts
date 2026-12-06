@@ -80,11 +80,39 @@ export interface FatSecretClientOptions {
   oauthUrl?: string;
 }
 
+/**
+ * What a 2xx foods.search.v4 answer looked like (s481 FS-EMPTY-OBSERVE). Shape facts only:
+ * never a food id, name, brand, serving or panel. A non-2xx status, an `error` payload and a
+ * body that is not JSON all THROW in request(), so they never reach this.
+ * - `foods`: at least one food survived normalizeFoods().
+ * - `zero_results`: a results container (`foods_search` or `foods`) whose total_results is 0, no food node.
+ * - `container_without_foods`: a results container, no food node, total_results not 0 or absent.
+ * - `foods_all_invalid`: a food node whose every entry normalizeFoods() dropped (no food_id / food_name).
+ * - `no_container`: neither `foods_search` nor `foods` in the payload.
+ */
+export type FatSecretAnswerShape =
+  | 'foods'
+  | 'zero_results'
+  | 'container_without_foods'
+  | 'foods_all_invalid'
+  | 'no_container';
+
+/** Out-param a caller may pass in FatSecretSearchOptions.answer; searchFoodsV4() fills it. */
+export interface FatSecretSearchAnswer {
+  shape?: FatSecretAnswerShape;
+  /** The container's total_results as a number; null when absent or not numeric. */
+  totalResults?: number | null;
+  /** How many entries the food node held BEFORE normalizeFoods() (0 when there is none). */
+  rawFoods?: number;
+}
+
 export interface FatSecretSearchOptions {
   maxResults?: number;
   pageNumber?: number;
   /** Per-call timeout override (ms); falls back to the instance timeoutMs. */
   timeoutMs?: number;
+  /** Optional out-param: filled by searchFoodsV4() from a 2xx answer; untouched when it throws. */
+  answer?: FatSecretSearchAnswer;
 }
 
 export interface FatSecretAutocompleteHit {
@@ -184,7 +212,9 @@ export class FatSecretClient {
       response?.foods?.food ??
       null;
 
-    return normalizeFoods(foodsNode);
+    const foods = normalizeFoods(foodsNode);
+    if (opts.answer) describeSearchAnswer(opts.answer, response, foodsNode, foods.length);
+    return foods;
   }
 
   async autocompleteFoods(query: string, maxResults = 10): Promise<FatSecretAutocompleteHit[]> {
@@ -523,6 +553,21 @@ export class FatSecretClient {
       clearTimeout(timeout);
     }
   }
+}
+
+/** Fills a FatSecretSearchAnswer from a 2xx foods.search.v4 payload (shape facts only). */
+function describeSearchAnswer(answer: FatSecretSearchAnswer, response: any, foodsNode: any, kept: number): void {
+  const container = response?.foods_search ?? response?.foods ?? null;
+  const rawFoods = foodsNode == null ? 0 : Array.isArray(foodsNode) ? foodsNode.length : 1;
+  const total = Number(container?.total_results);
+  answer.totalResults = container?.total_results == null || !Number.isFinite(total) ? null : total;
+  answer.rawFoods = rawFoods;
+  answer.shape =
+    kept > 0 ? 'foods'
+      : rawFoods > 0 ? 'foods_all_invalid'
+        : container == null ? 'no_container'
+          : answer.totalResults === 0 ? 'zero_results'
+            : 'container_without_foods';
 }
 
 function normalizeFoods(raw: any): FatSecretFoodSummary[] {
