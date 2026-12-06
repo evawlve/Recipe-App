@@ -60,6 +60,13 @@
  * practice — none of the mangled ids happened to exist in FdcFood, which holds
  * only 4,133 rows — but it was luck, not a guard, and it is now a guard.
  *
+ * FATSECRET IDS ONLY in what this script WRITES to a file or prints (Diego 2026-12-03;
+ * mobile sync-docs/reports/2026-12-03_s480-fatsecret-as-ids-only-plan-and-rulings.md,
+ * row B1): an `fs_` record is named by its id, never its name, brand, panel or serving
+ * (`planLines()`, `outcomeWrittenEntry()`). The nutrition guard reads the whole record
+ * in memory first, so every plan is exactly what it was. The FoodMapping row itself
+ * still gets the record's name: that column is plan stage B6's, not this script's.
+ *
  * Run (from repo root, DATABASE_URL must point at the target DB):
  *   npx ts-node --transpile-only --compilerOptions '{"module":"commonjs","moduleResolution":"node"}' \
  *     scripts/eval/apply-repoints.ts --file scripts/eval/repoints-2026-07-20.json
@@ -74,6 +81,7 @@ import * as crypto from 'crypto';
 import { PrismaClient } from '@prisma/client';
 import { canonicalizeCacheKey } from '../../src/lib/mapping/normalization-rules';
 import { servingMacros } from '../../src/lib/mapping/fs-serving-macros';
+import { IDS_ONLY_VALUE, isFatSecretId } from './fatsecret-eval-output';
 
 const prisma = new PrismaClient();
 
@@ -98,6 +106,8 @@ export interface Plan {
     action: 'UPDATE' | 'CREATE' | 'SKIP';
     reason?: string;
     oldFood?: string;
+    /** Set only when the row being overwritten points at a FatSecret record: its oldFood is that record's name. */
+    oldFsId?: string;
     newFood?: string;
     newBrand?: string | null;
     kcal100?: number | null;
@@ -241,6 +251,7 @@ async function planOne(r: Repoint): Promise<Plan> {
     const key = canonicalizeCacheKey(r.key ?? r.seed);
     const existing = await prisma.foodMapping.findUnique({ where: { normalizedForm: key } });
     const was = existing ? `${existing.foodName}${existing.brandName ? ` [${existing.brandName}]` : ''}` : undefined;
+    const oldFsId = existing?.fsId ?? undefined;
     const base = { seed: r.seed, key, target: r.target };
 
     // Validated up front by assertTargetsParse(); this is belt-and-braces.
@@ -317,6 +328,7 @@ async function planOne(r: Repoint): Promise<Plan> {
         ...base,
         action: existing ? 'UPDATE' : 'CREATE',
         oldFood: was,
+        ...(oldFsId ? { oldFsId } : {}),
         newFood: name + dupNote,
         newBrand: brand,
         kcal100: kcal,
@@ -417,6 +429,46 @@ export function formatNutritionBasis(p: Plan): string {
     return 'kcal n/a';
 }
 
+const SERVING_BASIS_NOTE = '         note: per-100g panel EMPTY — nutrition basis is a SERVING row, which is what'
+    + ' production bills from. Billed GRAMS come from the serving cascade and are NOT predictable'
+    + ' from this plan; verify with a draw before believing it.';
+
+/**
+ * The lines the plan printout shows for one plan. A plan whose target, or whose old row,
+ * is an `fs_` record names it by its id alone (FatSecret ids only); every other line is
+ * byte-identical to what this script has always printed.
+ */
+export function planLines(p: Plan): string[] {
+    if (p.action === 'SKIP') return [`  SKIP   ${p.seed.padEnd(32)} ${p.target}: ${p.reason}`];
+    const out = [`  ${p.action.padEnd(6)} ${p.seed.padEnd(32)} key="${p.key}"`];
+    if (p.oldFood) out.push(`         was: ${p.oldFsId ? `fs_${p.oldFsId} ${IDS_ONLY_VALUE}` : p.oldFood}`);
+    out.push(isFatSecretId(p.target)
+        ? `         now: ${p.target} ${IDS_ONLY_VALUE} (nutrition from ${p.servingBasis ? 'a serving row' : 'the per-100g panel'})`
+        : `         now: ${p.newFood}${p.newBrand ? ` [${p.newBrand}]` : ''} (${p.target}, ${formatNutritionBasis(p)})`);
+    if (p.servingBasis) out.push(SERVING_BASIS_NOTE);
+    return out;
+}
+
+/**
+ * One `written[]` entry of the outcome sidecar. An `fs_` target keeps its ids and its
+ * serving id, never its name or the serving's description and calories; an old row that
+ * pointed at an `fs_` record keeps no `wasFood` name (FatSecret ids only).
+ */
+export function outcomeWrittenEntry(p: Plan) {
+    const fsNow = isFatSecretId(p.target);
+    return {
+        seed: p.seed, key: p.key, action: p.action, target: p.target,
+        source: p.source, offBarcode: p.offBarcode ?? null, fdcId: p.fdcId ?? null, fsId: p.fsId ?? null,
+        wasFood: p.oldFsId ? null : (p.oldFood ?? null),
+        nowFood: fsNow ? null : (p.newFood ?? null),
+        // Absent on panel-backed rows, so an outcome file written before
+        // this field existed stays comparable. Present it identifies the
+        // rows whose portion is cascade-decided and therefore unverified
+        // until a draw says otherwise.
+        ...(p.servingBasis ? { servingBasis: fsNow ? { servingId: p.servingBasis.servingId } : p.servingBasis } : {}),
+    };
+}
+
 function argValue(args: string[], flag: string): string | undefined {
     const i = args.indexOf(flag);
     return i >= 0 ? args[i + 1] : undefined;
@@ -469,21 +521,7 @@ async function main() {
     }
     if (conflicts.length > 0) process.exit(1);
 
-    for (const p of plans) {
-        if (p.action === 'SKIP') {
-            console.log(`  SKIP   ${p.seed.padEnd(32)} ${p.target}: ${p.reason}`);
-            continue;
-        }
-        const kcal = formatNutritionBasis(p);
-        console.log(`  ${p.action.padEnd(6)} ${p.seed.padEnd(32)} key="${p.key}"`);
-        if (p.oldFood) console.log(`         was: ${p.oldFood}`);
-        console.log(`         now: ${p.newFood}${p.newBrand ? ` [${p.newBrand}]` : ''} (${p.target}, ${kcal})`);
-        if (p.servingBasis) {
-            console.log('         note: per-100g panel EMPTY — nutrition basis is a SERVING row, which is what'
-                + ' production bills from. Billed GRAMS come from the serving cascade and are NOT predictable'
-                + ' from this plan; verify with a draw before believing it.');
-        }
-    }
+    for (const p of plans) for (const line of planLines(p)) console.log(line);
 
     const updates = plans.filter(p => p.action === 'UPDATE');
     const creates = plans.filter(p => p.action === 'CREATE');
@@ -550,16 +588,7 @@ async function main() {
         snapshot: { path: SNAPSHOT, rowCount: snapCheck.rowCount, sha256: snapCheck.sha256 },
         counts: { planned: plans.length, updates: updates.length, creates: creates.length, skips: skips.length, written: written.length },
         skipped: skips.map(p => ({ seed: p.seed, key: p.key, target: p.target, reason: p.reason })),
-        written: written.map(p => ({
-            seed: p.seed, key: p.key, action: p.action, target: p.target,
-            source: p.source, offBarcode: p.offBarcode ?? null, fdcId: p.fdcId ?? null, fsId: p.fsId ?? null,
-            wasFood: p.oldFood ?? null, nowFood: p.newFood ?? null,
-            // Absent on panel-backed rows, so an outcome file written before
-            // this field existed stays comparable. Present it identifies the
-            // rows whose portion is cascade-decided and therefore unverified
-            // until a draw says otherwise.
-            ...(p.servingBasis ? { servingBasis: p.servingBasis } : {}),
-        })),
+        written: written.map(outcomeWrittenEntry),
     }, null, 2) + '\n');
     console.log(`Outcome written to ${outPath}`);
     console.log(`Restore path: scripts/eval/_restore_rows.ts ${SNAPSHOT} <keys> --execute`);
