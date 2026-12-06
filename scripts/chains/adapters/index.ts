@@ -5,6 +5,7 @@
  */
 import type { ChainAdapter } from '../lib/adapter';
 import applebees from './applebees-us';
+import arbys from './arbys-us';
 import cheesecakeFactory from './cheesecake-factory-us';
 import chickFilA from './chick-fil-a-us';
 import chilis from './chilis-us';
@@ -12,8 +13,10 @@ import chipotle from './chipotle-us';
 import culvers from './culvers-us';
 import delTaco from './del-taco-us';
 import dominos from './dominos-us';
+import elPolloLoco from './el-pollo-loco-us';
 import firstWatch from './first-watch-us';
 import fiveGuys from './five-guys-us';
+import ihop from './ihop-us';
 import jackInTheBox from './jack-in-the-box-us';
 import kfc from './kfc-us';
 import littleCaesars from './little-caesars-us';
@@ -27,6 +30,7 @@ import tacoJohns from './taco-johns-us';
 
 export const ADAPTERS: Record<string, ChainAdapter> = {
   [applebees.chain]: applebees,
+  [arbys.chain]: arbys,
   [cheesecakeFactory.chain]: cheesecakeFactory,
   [chickFilA.chain]: chickFilA,
   [chilis.chain]: chilis,
@@ -34,8 +38,10 @@ export const ADAPTERS: Record<string, ChainAdapter> = {
   [culvers.chain]: culvers,
   [delTaco.chain]: delTaco,
   [dominos.chain]: dominos,
+  [elPolloLoco.chain]: elPolloLoco,
   [firstWatch.chain]: firstWatch,
   [fiveGuys.chain]: fiveGuys,
+  [ihop.chain]: ihop,
   [jackInTheBox.chain]: jackInTheBox,
   [kfc.chain]: kfc,
   [littleCaesars.chain]: littleCaesars,
