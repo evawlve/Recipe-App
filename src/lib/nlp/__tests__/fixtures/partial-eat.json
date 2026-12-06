@@ -596,7 +596,7 @@
   ]
  },
  {
-  "src": "refute-r1 probe",
+  "src": "refute-r1 probe (re-pinned s481 GLASS-ARTICLE: `a glass of X` reads unit glass)",
   "line": "a glass of wine, left some",
   "input": [
    {
@@ -605,9 +605,11 @@
    }
   ],
   "expectRawTexts": [
-   "a glass of wine"
+   "3/4 glass of wine"
   ],
-  "expectKinds": []
+  "expectKinds": [
+   "partial"
+  ]
  },
  {
   "src": "refute-r1 probe",

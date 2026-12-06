@@ -957,7 +957,7 @@
   "changed": true
  },
  {
-  "src": "refute-r1 cases1",
+  "src": "refute-r1 cases1 (re-pinned s481 GLASS-ARTICLE: `a glass of X` reads unit glass)",
   "line": "a glass of wine, drank half",
   "input": [
    {
@@ -968,12 +968,14 @@
   ],
   "expect": [
    {
-    "rawText": "a glass of wine",
+    "rawText": "1/2 glass of wine",
     "normalizedForm": "wine"
    }
   ],
-  "expectKinds": [],
-  "changed": false
+  "expectKinds": [
+   "stock"
+  ],
+  "changed": true
  },
  {
   "src": "refute-r1 cases1",

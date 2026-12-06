@@ -1151,7 +1151,7 @@
   ]
  },
  {
-  "src": "r3 refute",
+  "src": "r3 refute (re-pinned s481 GLASS-ARTICLE: `a glass of X` reads unit glass)",
   "line": "a glass of wine, about half",
   "input": [
    {
@@ -1163,7 +1163,7 @@
    "1/2 glass of wine"
   ],
   "expectKinds": [
-   "gap"
+   "stock"
   ]
  },
  {
@@ -2360,7 +2360,7 @@
   ]
  },
  {
-  "src": "r3 refute",
+  "src": "r3 refute (re-pinned s481 GLASS-ARTICLE: `a glass of X` reads unit glass); KNOWN COST: the second item stays a bare `a glass`",
   "line": "a glass of wine, then a glass",
   "input": [
    {
@@ -2373,11 +2373,10 @@
    }
   ],
   "expectRawTexts": [
-   "1 glass of glass of wine"
+   "a glass of wine",
+   "a glass"
   ],
-  "expectKinds": [
-   "segment"
-  ]
+  "expectKinds": []
  },
  {
   "src": "r3 refute",

@@ -119,13 +119,19 @@ export function isPourOntoSecondFood(text: string): boolean {
 // already that, and the per-food estimate only redraws it (pd-smidge mrep: 4 of 14 such organic lines read worse on one draw);
 // sprinkle, because buildFdcResult() bills a parsed `sprinkle` at FDC_MICRO_VOLUME_GRAMS' spice constant (0.2 g of parmesan).
 // NOT pinch/dash/squirt/scoop/handful (already units). Singular only: `a dabs of` is not English.
+// s481 GLASS-ARTICLE: plus the drinking `glass`, for IDENTITY: `a glass of almond milk` kept the whole phrase as the name and retrieval
+// drew Glass Noodles (140 g / 161 kcal, deploy 69 cold) where the twin `1 glass of almond milk` reads unit `glass` and bills 240 g of
+// almond milk. Same contract: no gram number added; the per-drink estimate stays the serving layer's. HELD: `mug` (its twin bills a
+// dry-mix or tea-bag record per packet: `1 mug of hot chocolate` 30 g, `1 mug of earl grey` 2 g, deploy 69 cold), a size word before
+// the vessel (`a big glass of`), and Spanish `un vaso de` (`vaso` is no unit, see SPANISH_UNIT_TOKENS). Foods stay foods: `glass
+// noodles`, `a glass noodle salad`, `a glass jar of honey` have no `glass of` after the article.
 // DECLINES a rest that continues past the food (`on`/`onto`/`over`/`in`/`into`/`with`/`w/`/`and`/`for`/`plus`/`&`/`+`/a comma or
 // semicolon): the whole line then names two foods or a composite, and the parsed name would carry the second one (with spoonful in
 // the list, `a spoonful of jam on toast` -> `jam on toast` -> Zwieback Toast, pd-smidge mrep S14; `a pat of butter w/ toast` -> French
 // Toast with Butter and `... for my toast` -> Nuts for butter, rf-smidge mrep B01/B02). A declined line keeps today's parse exactly.
 // The route's segmenter splits a line on `,` `;` `+` `&` `and` `with` `plus` first, so each of those segments still rewrites.
 const ARTICLE_MEASURE_RX = new RegExp(
-  '^(\\s*)(?:a|an)\\s+(smidge|smidgen|dab|pat|squeeze)\\s+of\\s+(?=[\\p{L}\\d])',
+  '^(\\s*)(?:a|an)\\s+(smidge|smidgen|dab|pat|squeeze|glass)\\s+of\\s+(?=[\\p{L}\\d])',
   'iu',
 );
 const ARTICLE_MEASURE_CLAUSE_RX = /[,;]|\sw\/|\s(?:on|onto|over|in|into|with|and|for|plus|&|\+)\s/i;
