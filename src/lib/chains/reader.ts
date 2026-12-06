@@ -20,6 +20,12 @@
  * when the line found no dish with them in it (`Apple Grande`, `Topo Chico` are dishes); a size the menu does not have
  * falls through (`size-not-on-menu`), never the default row.
  *
+ * PIZZA (s481 SLICE-VS-PIE). Domino's prints each specialty pizza per printed FRACTION of a pie (`serving=1/5 pizza`
+ * medium, `1/8` large and XL, `1/4` small; never a slice), Little Caesars prints whole pies. A fraction row fires only
+ * when the words name the pie (`pizza`, `pie`, or the unit `whole`) and then bills N x the row (`pieFraction()`): a
+ * typed `pizza` is read out of the line for that. A fraction row with no such word falls through (`pie-unsaid`), and a
+ * slice always does: neither guide prints slices per pie. An explicit `serving` or a weight bills the printed row, as before.
+ *
  * FALL-THROUGH (`laneSkipReason()`): a removal clause (`no mayo`), a row whose protein, carbs or fat the chain does
  * not publish, a weight with no published grams, any volume, and a piece count of a pack (`four nuggets`). The
  * macros rule exists because the mobile card reads a null macro as 0 (`per100gFor()` in mobile
@@ -116,6 +122,8 @@ export const SIZE_WORDS = new Set(['small', 'regular', 'medium', 'large', 'kid',
 export const DEFAULT_SIZES = ['regular', 'medium'];
 /** The sizes a typed word asks for (s481 CHAIN-SIZE). `kid` is the kids-menu axis, checked on its own. */
 export const ASKED_SIZES: ReadonlySet<string> = new Set(['small', 'medium', 'large', 'regular']);
+/** Words that name a whole pie (after `singular()`), s481 SLICE-VS-PIE. */
+const PIE_WORDS: ReadonlySet<string> = new Set(['pizza', 'pie']);
 /** Size words the parser lifts into `qualifiers` (src/lib/parse/qualifiers.ts); read back into the line, so `tall` or `xl` blocks the match. */
 const SIZE_QUALIFIERS: ReadonlySet<string> = new Set(['small', 'medium', 'large', 'tall', 'jumbo', 'extra-large', 'xl']);
 /** Spanish size words (after `singular()`), read only on a second pass: `grande` and `chico` are also dish words. A Map, so `constructor` is no key. */
@@ -187,6 +195,12 @@ const sizeOf = (i: ChainItem): string | null => {
 };
 /** Name minus size words: rows equal on it differ only by size. */
 const baseName = (i: ChainItem) => normalise(i.name).split(' ').filter(t => !SIZE_WORDS.has(t)).join(' ');
+
+/** N when the row is a printed 1/N of a pie (`serving=1/5 pizza` -> 5), else null. Only the chain's printed fraction, never a slice count. */
+export function pieFraction(item: ChainItem): number | null {
+  const n = Number(/(?:^|;)serving=1\/(\d+) pizza(?:;|$)/.exec(item.variant ?? '')?.[1]);
+  return Number.isInteger(n) && n >= 2 ? n : null;
+}
 
 const isKidsRow = (i: ChainItem) => /menu=kids/.test(i.variant ?? '') || normalise(i.name).split(' ').some(t => t === 'kid' || t === 'kids');
 
@@ -335,8 +349,10 @@ export type ChainWireItem = {
 const r1 = (v: number) => Number(v.toFixed(1));
 const r2 = (v: number) => Number(v.toFixed(2));
 /** The variant's values after the name: `Coleslaw (regular)`, `Latte (oat, medium, iced)`. */
-export function chainDisplayName(item: ChainItem): string {
-  const vals = (item.variant ?? '').split(';').filter(Boolean).map(kv => kv.split('=')[1] ?? '').filter(Boolean);
+export function chainDisplayName(item: ChainItem, wholePie = false): string {
+  // A whole pie drops the printed fraction (`MeatZZa (hand tossed, medium)`, never `1/5 pizza` on a 5/5 pie).
+  const vals = (item.variant ?? '').split(';').filter(Boolean).filter(kv => !(wholePie && kv.startsWith('serving=')))
+    .map(kv => kv.split('=')[1] ?? '').filter(Boolean);
   return vals.length ? `${item.name} (${vals.join(', ')})` : item.name;
 }
 
@@ -344,13 +360,17 @@ export function chainDisplayName(item: ChainItem): string {
  * The parse wire item for a fired hit. `qty` and `unit` are what the route bills (`parsed.qty`, `parsed.unit ?? ''`).
  * Returns null for a row `laneSkipReason()` refuses on its panel or its unit (a defensive repeat, never a fire).
  */
-export function chainWireItem(args: { rawText: string; slug: string; item: ChainItem; qty: number; unit: string; menus: ChainMenus }): ChainWireItem | null {
+export function chainWireItem(args: { rawText: string; slug: string; item: ChainItem; qty: number; unit: string; menus: ChainMenus; pie?: number }): ChainWireItem | null {
   const { rawText, slug, item, qty, unit, menus } = args;
-  const p = item.panel;
-  if (p.kcal == null || p.proteinG == null || p.carbsG == null || p.fatG == null) return null;
+  // `pie`: the row is 1/pie of a pie and the words named the whole pie (s481 SLICE-VS-PIE); one serving is then the pie.
+  const pie = args.pie ?? 1;
+  const p0 = item.panel;
+  if (p0.kcal == null || p0.proteinG == null || p0.carbsG == null || p0.fatG == null) return null;
   const norm = unit ? normalizeUnitToken(unit) : null;
   if (norm?.kind === 'volume') return null;
-  const ug = unitGrams(item);
+  const ug0 = unitGrams(item);
+  const ug = { grams: ug0.grams * pie, estimated: ug0.estimated };
+  const p1 = (v: number | null) => (v == null ? null : v * pie);
   let grams: number;
   let factor: number;
   if (norm?.kind === 'mass') {
@@ -361,18 +381,20 @@ export function chainWireItem(args: { rawText: string; slug: string; item: Chain
     grams = qty * ug.grams;
     factor = qty;
   }
+  const p = { kcal: p0.kcal * pie, proteinG: p0.proteinG * pie, carbsG: p0.carbsG * pie, fatG: p0.fatG * pie,
+    fiberG: p1(p0.fiberG), sugarG: p1(p0.sugarG), sodiumMg: p1(p0.sodiumMg) };
   const per100 = 100 / ug.grams;
   const scaled = (v: number | null, scale: number, round: (n: number) => number) => (v == null ? null : round(v * scale));
   // The chain publishes MILLIGRAMS; the wire carries GRAMS (api-contract "sodium is grams-or-null on every branch").
   const sodiumG = p.sodiumMg == null ? null : p.sodiumMg / 1000;
-  const servingOptions: ChainWireItem['servingOptions'] = [{ label: '1 serving', grams: r1(ug.grams), type: 'count', isDefault: true }];
+  const servingOptions: ChainWireItem['servingOptions'] = [{ label: pie > 1 ? '1 pizza' : '1 serving', grams: r1(ug.grams), type: 'count', isDefault: true }];
   if (!ug.estimated) {
     servingOptions.push({ label: '100 g', grams: 100, type: 'weight', isDefault: false });
     servingOptions.push({ label: '1 oz', grams: convertMass(1, 'oz', 'g'), type: 'weight', isDefault: false });
   }
   return {
     rawText,
-    foodName: chainDisplayName(item),
+    foodName: chainDisplayName(item, pie > 1),
     brandName: menus.bySlug.get(slug)?.chainName ?? slug,
     foodId: chainFoodId(slug, item.key),
     source: 'chain',
@@ -445,13 +467,26 @@ export function chainLaneDecision(rawText: string, menus: ChainMenus): ChainLane
       if (again.kind === 'hit') { read = es.join(' '); decision = again; }
     }
   }
+  // s481 SLICE-VS-PIE: the words name a whole pie (`dominos meatzza pizza`, `a whole dominos meatzza`). Menu fraction rows
+  // carry no `pizza` word, so read the line again without it, adopting only a firing hit on a fraction row.
+  // An explicit `serving` is the printed serving (1/5 of a medium) and a weight is a weight: neither is the pie (refute-slice).
+  const wholeUnit = nu?.kind === 'count' && nu.unit === 'whole';
+  const servingUnit = nu?.kind === 'count' && nu.unit === 'serving';
+  const pieWord = wholeUnit || tokens(read).some(t => PIE_WORDS.has(t));
+  const pieTyped = !servingUnit && pieWord;
+  if (pieWord && decision.kind !== 'hit') {
+    const again = readChainLine(normalise(read).split(' ').filter(w => !PIE_WORDS.has(singular(w))).join(' '), menus);
+    if (again.kind === 'hit' && FIRING_STRATEGIES.has(again.strategy) && pieFraction(again.item) != null) decision = again;
+  }
   if (decision.kind !== 'hit') return { decision, qty, unit, name, removal, skip: null, fires: false, wire: null };
   // A count unit other than `serving` or a size (`slice`, `piece`) names a portion the row may not be: fall through (refute-reader-r2).
-  const skip = nu?.kind === 'count' && nu.unit !== 'serving' && !sizeUnit ? 'unit-not-a-serving'
+  const pie = pieFraction(decision.item);
+  const skip = nu?.kind === 'count' && nu.unit !== 'serving' && !sizeUnit && !(wholeUnit && pie) ? 'unit-not-a-serving'
+    : pie && !pieTyped && !servingUnit && nu?.kind !== 'mass' ? 'pie-unsaid'
     : sizeNotOnRow(decision.item, tokens(read)) ? 'size-not-on-menu'
-    : laneSkipReason(decision.item, qty, nu && !sizeUnit ? nu.kind : null, removal !== '');
+    : laneSkipReason(decision.item, qty, nu && !sizeUnit && !wholeUnit ? nu.kind : null, removal !== '');
   const wire = !skip && FIRING_STRATEGIES.has(decision.strategy)
-    ? chainWireItem({ rawText, slug: decision.slug, item: decision.item, qty, unit: sizeUnit ? '' : unit, menus })
+    ? chainWireItem({ rawText, slug: decision.slug, item: decision.item, qty, unit: sizeUnit || wholeUnit ? '' : unit, menus, pie: pieTyped ? pie ?? 1 : 1 })
     : null;
   return { decision, qty, unit, name, removal, skip, fires: wire != null, wire };
 }

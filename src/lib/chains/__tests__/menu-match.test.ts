@@ -3,7 +3,7 @@ import * as os from 'os';
 import * as path from 'path';
 import {
   buildChainMenus, loadChainMenus, clearChainMenusCache, readChainLine, chainLaneDecision, chainWireItem,
-  laneSkipReason, chainFoodId, parseChainFoodId, unitGrams, chainSpelledIn, normalise,
+  laneSkipReason, chainFoodId, parseChainFoodId, unitGrams, chainSpelledIn, normalise, pieFraction,
 } from '../reader';
 import type { ChainItem, ChainSnapshot, Panel } from '../snapshot';
 
@@ -269,6 +269,51 @@ describe('the real menus at this commit', () => {
     expect(chainSpelledIn('a big mac and fries', 'mcdonalds-us', menus)).toBe(false);
     expect(chainSpelledIn('mcdonaldsland cookies', 'mcdonalds-us', menus)).toBe(false);
     expect(chainSpelledIn(undefined, 'mcdonalds-us', menus)).toBe(false);
+  });
+});
+
+describe('slice or whole pie (s481 SLICE-VS-PIE)', () => {
+  const menus = loadChainMenus(MENUS);
+  const fire = (line: string) => {
+    const r = chainLaneDecision(line, menus);
+    return r.wire ? `${r.wire.foodId} ${r.wire.nutrition.calories}` : `${r.decision.kind}${r.skip ? ':' + r.skip : ''}`;
+  };
+  it('pieFraction reads only the printed 1/N of a pizza', () => {
+    expect(pieFraction(item('a', 'A', { variant: 'serving=1/5 pizza' }))).toBe(5);
+    expect(pieFraction(item('b', 'B', { variant: 'crust=hand tossed;serving=1/8 pizza;size=large' }))).toBe(8);
+    for (const v of ['serving=1/2 sandwich', 'serving=1 dish', 'serving=1/4 of loaded tots', 'size=large', null]) {
+      expect([v, pieFraction(item('c', 'C', { variant: v }))]).toEqual([v, null]);
+    }
+  });
+  it('a fraction row bills N x the row when the words name the pie', () => {
+    expect(fire('dominos meatzza pizza')).toBe('chain_dominos-us_dominos-meatzza-medium 2100');
+    expect(fire('a medium dominos meatzza pizza')).toBe('chain_dominos-us_dominos-meatzza-medium 2100');
+    expect(fire('large dominos extravaganzza pizza')).toBe('chain_dominos-us_dominos-extravaganzza-large 3040');
+    expect(fire('dominos meatzza pie')).toBe('chain_dominos-us_dominos-meatzza-medium 2100');
+    expect(fire('half a dominos meatzza pizza')).toBe('chain_dominos-us_dominos-meatzza-medium 1050');
+    expect(fire('2 dominos meatzza pizzas')).toBe('chain_dominos-us_dominos-meatzza-medium 4200');
+  });
+  it('the unit whole names the pie on a fraction row, and the card reads one pizza', () => {
+    const w = chainLaneDecision('a whole dominos meatzza', menus).wire!;
+    expect([w.foodId, w.nutrition.calories, w.grams, w.unit, w.foodName]).toEqual(['chain_dominos-us_dominos-meatzza-medium', 2100, 755, '', 'MeatZZa (hand tossed, medium)']);
+    expect(w.servingOptions[0]).toEqual({ label: '1 pizza', grams: 755, type: 'count', isDefault: true });
+    expect(w.nutritionPer100g).toEqual(chainLaneDecision('dominos meatzza pizza', menus).wire!.nutritionPer100g);
+  });
+  it('a fraction row with no pie word, or a slice, falls through: neither guide prints slices per pie', () => {
+    for (const [l, r] of [['dominos meatzza', 'hit:pie-unsaid'], ['dominos ultimate pepperoni', 'hit:pie-unsaid'], ['2 dominos ultimate pepperoni', 'hit:pie-unsaid'],
+      ['a slice of dominos meatzza', 'hit:unit-not-a-serving'], ['2 slices of dominos meatzza', 'hit:unit-not-a-serving']]) expect([l, fire(l)]).toEqual([l, r]);
+  });
+  it('a pie word moves nothing that is not a fraction row', () => {
+    expect(fire('little caesars classic pepperoni pizza')).toBe('chain_little-caesars-us_little-caesars-classic-pepperoni-pizza 2300');
+    expect(fire('a whole little caesars classic pepperoni pizza')).toBe('hit:unit-not-a-serving');
+    expect(fire('dominos large cheese pizza')).toBe('no-item');
+    expect(fire('dominos parmesan bread bites')).toBe('chain_dominos-us_dominos-parmesan-bread-bites 210');
+    expect(fire('dominos stuffed cheesy bread pizza')).toBe('no-item');
+    expect(chainLaneDecision('a whole dominos pizza', menus).fires).toBe(false);
+  });
+  it('an explicit serving or a weight on a fraction row bills the printed serving, as before', () => {
+    for (const [l, r] of [['1 serving of dominos meatzza', 'chain_dominos-us_dominos-meatzza-medium 420'], ['1 serving of dominos meatzza pizza', 'chain_dominos-us_dominos-meatzza-medium 420'],
+      ['100g dominos meatzza', 'chain_dominos-us_dominos-meatzza-medium 278.1']]) expect([l, fire(l)]).toEqual([l, r]);
   });
 });
 
