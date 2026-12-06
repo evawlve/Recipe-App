@@ -1339,7 +1339,7 @@
       "parts": [],
       "servingG": null,
       "sourceId": "nutrition",
-      "variant": null
+      "variant": "serves=2-4"
     },
     {
       "aliases": [],
@@ -1537,7 +1537,7 @@
       "parts": [],
       "servingG": null,
       "sourceId": "nutrition",
-      "variant": null
+      "variant": "serves=2-4"
     },
     {
       "aliases": [],
@@ -2553,7 +2553,7 @@
       "parts": [],
       "servingG": null,
       "sourceId": "nutrition",
-      "variant": null
+      "variant": "serves=2-4"
     },
     {
       "aliases": [],
@@ -2575,7 +2575,7 @@
       "parts": [],
       "servingG": null,
       "sourceId": "nutrition",
-      "variant": null
+      "variant": "serves=2-4"
     },
     {
       "aliases": [],
@@ -2597,7 +2597,7 @@
       "parts": [],
       "servingG": null,
       "sourceId": "nutrition",
-      "variant": null
+      "variant": "serves=2-4"
     },
     {
       "aliases": [],
@@ -3389,7 +3389,7 @@
       "parts": [],
       "servingG": null,
       "sourceId": "nutrition",
-      "variant": null
+      "variant": "serves=2-4"
     },
     {
       "aliases": [],
@@ -4603,7 +4603,7 @@
       "parts": [],
       "servingG": null,
       "sourceId": "nutrition",
-      "variant": null
+      "variant": "serves=2-4"
     },
     {
       "aliases": [],
@@ -4847,7 +4847,7 @@
       "parts": [],
       "servingG": null,
       "sourceId": "nutrition",
-      "variant": null
+      "variant": "serves=2-4"
     },
     {
       "aliases": [],
@@ -4869,7 +4869,7 @@
       "parts": [],
       "servingG": null,
       "sourceId": "nutrition",
-      "variant": null
+      "variant": "serves=2-4"
     },
     {
       "aliases": [],
@@ -5883,7 +5883,7 @@
       "parts": [],
       "servingG": null,
       "sourceId": "nutrition",
-      "variant": null
+      "variant": "serves=2-4"
     },
     {
       "aliases": [],
@@ -5971,7 +5971,7 @@
       "parts": [],
       "servingG": null,
       "sourceId": "nutrition",
-      "variant": null
+      "variant": "serves=2-4"
     },
     {
       "aliases": [],
@@ -6126,7 +6126,7 @@
       "parts": [],
       "servingG": null,
       "sourceId": "nutrition",
-      "variant": null
+      "variant": "serves=2-4"
     },
     {
       "aliases": [],
@@ -6853,7 +6853,7 @@
       "parts": [],
       "servingG": null,
       "sourceId": "nutrition",
-      "variant": null
+      "variant": "serves=2-4"
     },
     {
       "aliases": [],
@@ -10211,7 +10211,7 @@
       "parts": [],
       "servingG": null,
       "sourceId": "nutrition",
-      "variant": null
+      "variant": "serves=2-4"
     },
     {
       "aliases": [],
@@ -10277,7 +10277,7 @@
       "parts": [],
       "servingG": null,
       "sourceId": "nutrition",
-      "variant": null
+      "variant": "serves=2-4"
     },
     {
       "aliases": [],
@@ -10299,7 +10299,7 @@
       "parts": [],
       "servingG": null,
       "sourceId": "nutrition",
-      "variant": null
+      "variant": "serves=2-4"
     },
     {
       "aliases": [],
@@ -10458,7 +10458,7 @@
       "parts": [],
       "servingG": null,
       "sourceId": "nutrition",
-      "variant": null
+      "variant": "serves=2-4"
     },
     {
       "aliases": [],
@@ -12009,7 +12009,7 @@
       "parts": [],
       "servingG": null,
       "sourceId": "nutrition",
-      "variant": null
+      "variant": "serves=2-4"
     },
     {
       "aliases": [],
@@ -12409,7 +12409,7 @@
       "parts": [],
       "servingG": null,
       "sourceId": "nutrition",
-      "variant": null
+      "variant": "serves=2-4"
     },
     {
       "aliases": [],
@@ -12431,7 +12431,7 @@
       "parts": [],
       "servingG": null,
       "sourceId": "nutrition",
-      "variant": "diet=gluten free"
+      "variant": "diet=gluten free;serves=2-4"
     },
     {
       "aliases": [],
@@ -12541,7 +12541,7 @@
       "parts": [],
       "servingG": null,
       "sourceId": "nutrition",
-      "variant": null
+      "variant": "serves=2-4"
     },
     {
       "aliases": [],
@@ -12585,7 +12585,7 @@
       "parts": [],
       "servingG": null,
       "sourceId": "nutrition",
-      "variant": null
+      "variant": "serves=2-4"
     },
     {
       "aliases": [],
@@ -12607,7 +12607,7 @@
       "parts": [],
       "servingG": null,
       "sourceId": "nutrition",
-      "variant": null
+      "variant": "serves=2-4"
     },
     {
       "aliases": [],
@@ -12629,7 +12629,7 @@
       "parts": [],
       "servingG": null,
       "sourceId": "nutrition",
-      "variant": null
+      "variant": "serves=2-4"
     },
     {
       "aliases": [],
@@ -13425,7 +13425,7 @@
       "parts": [],
       "servingG": null,
       "sourceId": "nutrition",
-      "variant": null
+      "variant": "serves=2-4"
     },
     {
       "aliases": [],

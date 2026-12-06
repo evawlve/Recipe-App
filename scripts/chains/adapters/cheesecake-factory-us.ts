@@ -23,7 +23,8 @@
  *  C4 Fat Calories is read (a plain number) but the schema has no field for it; addedSugarG is null (not published);
  *     servingG null (no weights printed). A published 0 is 0.
  *  C5 Names: a trailing " - Serves a[-b]" leaves the name and then the 12th column must be kcal / b within PER_SERVING_TOL
- *     (it is the panel per guest, rounded; the item keeps the whole dish as printed). A 12th column with no "Serves" (the
+ *     (it is the panel per guest, rounded; the item keeps the whole dish as printed, and the printed count as variant
+ *     serves=a[-b], kept out of the key, so the reader can tell a shareable from a plate, s481 SHARE-PLATTER). A 12th column with no "Serves" (the
  *     two "Small Thai Lettuce Wraps" rows) is read and not checked; "Serves" without a 12th column throws. "*" (the guide's
  *     raw-fish mark; its legend is not in the text) leaves the name.
  *  C6 REGIONAL: a row whose name holds a region code in parentheses (REGION: "(HI)", "(PR)", "(UT)", "(NC)", "(TX & OK)",
@@ -245,6 +246,7 @@ export function dispose(guide: Guide): Disposition {
       if (Math.abs(r.cells[11] - r.cells[0] / n) > PER_SERVING_TOL) throw new Error(`cheesecake-factory-us: "${name}" per serving ${r.cells[11]} is not ${r.cells[0]} / ${n}`);
       name = name.slice(0, serves.index);
     }
+    const servesVariant = serves ? `serves=${serves[1]}${serves[2] ? `-${serves[2]}` : ''}` : null;
     name = name.replace(/\*/g, '').trim();
     const base = r.section.startsWith(GF) ? r.section.slice(GF.length) : r.section;
     if (REGIONAL_SECTIONS.has(r.section)) { leave('regional-section', name); continue; }
@@ -261,6 +263,8 @@ export function dispose(guide: Guide): Disposition {
     else if (base === 'KIDS’ MENU') variant.push('menu=kids');
     else if (base === 'HAPPY HOUR MENU' || base === 'SELECTED WELL DRINKS') variant.push('menu=happy hour');
     if (base === 'APPETIZER SALADS') variant.push('portion=appetizer');
+    const keyVariant = [...variant];
+    if (servesVariant) variant.push(servesVariant);
     let label: string | null = null;
     if (base === 'ADDITIONS') label = 'salad addition';
     else if (base === 'SALAD DRESSINGS & CONDIMENTS (Per Tbl.)') label = '1 tbsp';
@@ -288,7 +292,7 @@ export function dispose(guide: Guide): Disposition {
       c.portions.push({ label, grams: null, panel, sourceId: 'nutrition' });
       continue;
     }
-    const key = ['cheesecake-factory', slugify(name), ...variant.map((v) => slugify(v.split('=')[1]))].join('-');
+    const key = ['cheesecake-factory', slugify(name), ...keyVariant.map((v) => slugify(v.split('=')[1]))].join('-');
     const it: ChainItem = { key, name, aliases: [], variant: variant.length > 0 ? variant.join(';') : null, servingG: null, panel, sourceId: 'nutrition', parts: [] };
     if (alcohol) it.atwaterExempt = 'alcohol';
     const twin = items.get(key);
