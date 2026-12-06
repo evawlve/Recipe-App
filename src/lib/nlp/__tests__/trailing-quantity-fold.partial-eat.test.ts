@@ -18,9 +18,9 @@ interface Case {
 const CASES = fixture as Case[];
 
 describe('partial-eat fixture', () => {
-  test('fixture shape: 83 cases, 21 partial', () => {
+  test('fixture shape: 83 cases, 22 partial', () => {
     expect(CASES).toHaveLength(83);
-    expect(CASES.filter(c => c.expectKinds.includes('partial'))).toHaveLength(21);
+    expect(CASES.filter(c => c.expectKinds.includes('partial'))).toHaveLength(22);
   });
 
   test.each(CASES.map(c => [`${c.src}: ${c.line}`, c] as const))('%s', (_name, c) => {

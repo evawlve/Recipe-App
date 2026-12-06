@@ -43,7 +43,7 @@ describe('controls are byte-identical to the base parse', () => {
     "splash of milk": {"qty": 1, "multiplier": 1, "unit": null, "rawUnit": null, "name": "splash of milk", "notes": null, "unitHint": null},
     "a swig sugar cookie": {"qty": 1, "multiplier": 1, "unit": null, "rawUnit": null, "name": "a swig sugar cookie", "notes": null, "unitHint": null},
     "a splash": {"qty": 1, "multiplier": 1, "unit": null, "rawUnit": null, "name": "a splash", "notes": null, "unitHint": null},
-    "a glass of milk": {"qty": 1, "multiplier": 1, "unit": null, "rawUnit": null, "name": "a glass of milk", "notes": null, "unitHint": null},
+    "a glass of milk": {"qty": 1, "multiplier": 1, "unit": "glass", "rawUnit": "glass", "name": "milk", "notes": null, "unitHint": null}, // s481 GLASS-ARTICLE
     "an ounce of cheese": {"qty": 1, "multiplier": 1, "unit": "oz", "rawUnit": "ounce", "name": "cheese", "notes": null, "unitHint": null},
     "had a swig of soda": {"qty": 1, "multiplier": 1, "unit": null, "rawUnit": null, "name": "had a swig of soda", "notes": null, "unitHint": null},
     "half a splash of milk": {"qty": 0.5, "multiplier": 1, "unit": null, "rawUnit": null, "name": "a splash of milk", "notes": null, "unitHint": null},

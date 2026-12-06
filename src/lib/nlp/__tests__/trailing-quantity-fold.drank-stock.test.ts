@@ -3,7 +3,8 @@
  * (`drank half`, `finished 2`) is re-counted through the consumed-count reading; a valid target is never rewritten.
  * Every case of fixtures/drank-stock.json (a copy of snapshots/s240/rowD7/fixture.json: 170 cases, 49 changed) runs
  * through the shipped function. Two `um, drank half` / `um, had half` cases were re-pinned from unchanged to `1/2 bottle of
- * wine` when #563 (an um / ok gap does not hide the clause, cloud-38 D8) merged in; their src says so.
+ * wine` when #563 (an um / ok gap does not hide the clause, cloud-38 D8) merged in; their src says so. s481 GLASS-ARTICLE
+ * re-pinned `a glass of wine, drank half` to `1/2 glass of wine` (50 changed): the glass is a unit now, its src says so.
  */
 
 import { foldTrailingQuantityClauses } from '../trailing-quantity-fold';
@@ -22,9 +23,9 @@ interface Case {
 const CASES = fixture as Case[];
 
 describe('foldTrailingQuantityClauses - drank-stock fixture', () => {
-  test('the fixture is the cut it claims to be: 170 cases, 49 changed', () => {
+  test('the fixture is the cut it claims to be: 170 cases, 50 changed', () => {
     expect(CASES).toHaveLength(170);
-    expect(CASES.filter(c => c.changed)).toHaveLength(49);
+    expect(CASES.filter(c => c.changed)).toHaveLength(50);
   });
 
   test.each(CASES.map(c => [`${c.src}: ${c.line}`, c] as const))('%s', (_name, c) => {

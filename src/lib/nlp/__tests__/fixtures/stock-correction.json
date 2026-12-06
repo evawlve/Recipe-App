@@ -4061,7 +4061,7 @@
   "changed": false
  },
  {
-  "src": "seat",
+  "src": "seat (re-pinned s481 GLASS-ARTICLE: `a glass of X` reads unit glass)",
   "line": "a sleeve of oreos, a glass of milk, had 1, sorry, 2",
   "input": [
    {
@@ -4081,13 +4081,11 @@
     "normalizedForm": "oreos"
    },
    {
-    "rawText": "1 glass of milk",
+    "rawText": "a glass of milk",
     "normalizedForm": "milk"
    }
   ],
-  "expectKinds": [
-   "gap"
-  ],
+  "expectKinds": [],
   "changed": false
  },
  {

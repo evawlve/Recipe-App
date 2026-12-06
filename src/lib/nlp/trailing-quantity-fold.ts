@@ -412,7 +412,7 @@ const PE_FRAC: Record<number, string> = { 0.25: '1/4', 0.5: '1/2', 0.75: '3/4' }
  * `a|an|one X` scaled by `factor`, or null. Null when X states an amount of its own (`a dozen wings`, `a 12 oz
  * steak`, `a couple of tacos`), when the target is not article-led (`chips` - a bare plural would leave its serving
  * rung), and when the scaled text does not parse to the SAME unit at exactly factor x the original quantity
- * (`a glass of wine` parses unitless, `3/4 glass of wine` parses a glass).
+ * (`a mug of tea` parses unitless, `3/4 mug of tea` parses a mug).
  */
 function scaleByFactor(item: Item, factor: number): string | null {
   const raw = item.rawText.trim();
@@ -436,8 +436,10 @@ function scaleByFactor(item: Item, factor: number): string | null {
 // carton / dozen (`a 6 pack of beer` bills one serving; `3 pack` would be three packs) and NOT size words (large / medium).
 const STOCK_UNITS = new Set([
   'oz', 'lb', 'g', 'kg', 'ml', 'l', 'liter', 'cup', 'pint', 'quart', 'gallon', 'tbsp', 'tsp', 'bag', 'can', 'bottle', 'box',
-  'jar', 'container', 'tub', 'bowl', 'plate',
+  'jar', 'container', 'tub', 'bowl', 'plate', 'glass',
 ]);
+// s481 GLASS-ARTICLE: `glass` (a single container) since `a glass of wine` parses unit glass (resolveArticleMeasureNouns() in
+// parse/loose-measures.ts): without it that item stopped being a valid target AND could not scale, so `about half` was dropped.
 /** Spoken hesitation / self-repair interjections (S240, MGR 17:14Z): self-correction.ts's QUANTITY-ONLY marker tier IS this Set. */
 export const HESITATION = new Set(['er', 'erm', 'um', 'umm', 'uh', 'uhh', 'hmm', 'oops', 'whoops', 'nope', 'okay', 'ok']);
 // The gap fold skips a little more (plain filler that is no correction marker); gap-only words go HERE, never into HESITATION.

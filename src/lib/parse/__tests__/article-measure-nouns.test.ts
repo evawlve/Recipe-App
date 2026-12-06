@@ -92,3 +92,52 @@ describe('a small-amount measure never takes the whole-item seed its food name m
     expect(getDefaultCountServing('avocado', 'each')?.grams).toBe(201);
   });
 });
+
+// s481 GLASS-ARTICLE: `a glass of X` is its digit twin `1 glass of X` (deploy 69 cold: `a glass of almond milk` drew Glass Noodles
+// 140 g / 161 kcal, its twin 240 g of almond milk). The vessel words that are foods, and the held shapes, stay untouched.
+describe('s481 GLASS-ARTICLE: a glass of X = 1 glass of X', () => {
+  test.each([
+    'almond milk', 'oat milk', 'chocolate oat milk', 'oj', 'wine', 'buttermilk', 'water', '2% milk', 'vanilla soy milk',
+  ])('a glass of %s', (food) => {
+    const p = parseIngredientLine(`a glass of ${food}`);
+    expect(p).not.toBeNull();
+    expect(p!.qty).toBe(1);
+    expect(p!.unit).toBe('glass');
+    expect(p!.name).toBe(food);
+    expect(p).toEqual(parseIngredientLine(`1 glass of ${food}`));
+  });
+
+  test('keeps case on the food and leading whitespace', () => {
+    expect(resolveArticleMeasureNouns('  A Glass Of Oat Milk')).toBe('  1 glass of Oat Milk');
+  });
+
+  test.each([
+    'glass noodles',
+    'a glass noodle salad',
+    'glass noodle stir fry',
+    'a glass jar of honey',
+    'a glass bottle of coke',
+    'a glasses of wine',          // plural after an article is not English
+    'a glass of',                 // nothing after `of`
+    'a glass',
+    'glass of red wine',          // no article: not this rule
+    'a shot glass of whiskey',    // rewriteShotGlassOf() owns it
+    'a big glass of 2% milk',     // HELD: a size word before the vessel
+    'a tall glass of iced tea',
+    'a glass of iced tea with lemon', // a second clause: the base parse stays
+    'a glass of whole milk, 8 oz',
+    'a glass of wine and a burger',
+    'mug cake',
+    'a mug cake',
+    'a mug of hot cocoa',         // HELD: `mug` (its twin bills a dry-mix record per packet)
+    'un vaso de leche',           // HELD: `vaso` is no unit
+  ])('declines %s', (line) => {
+    expect(resolveArticleMeasureNouns(line)).toBe(line);
+  });
+
+  test.each(['glass noodles', 'a glass noodle salad', 'a mug cake', 'mug cake'])('%s keeps its vessel word in the name', (line) => {
+    const p = parseIngredientLine(line);
+    expect(p!.unit).toBeNull();
+    expect(p!.name).toMatch(/glass noodle|mug cake/);
+  });
+});
