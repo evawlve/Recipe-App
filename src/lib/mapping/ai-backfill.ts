@@ -223,6 +223,24 @@ export async function insertAiServing(
         return { success: false, reason: 'write_suppressed' };
     }
 
+    // FATSECRET IS IDS ONLY (Diego 2026-12-03; s481 B1a-DORMANT). An `fs_` id CAN reach
+    // this function: the AI-simplify fallback in map-ingredient-with-fallback.ts labels
+    // every id that is not `fdc_`/`off_` as `ai_generated`, and its partial winner then
+    // takes the volume backfill there with itself as `candidateData`. Past the model call,
+    // the AiGeneratedFood branch below would SEED a row keyed `fs_<id>` that carries the
+    // FatSecret food's name, and put the estimated serving under it. Nothing reads that
+    // row back for an `fs_` record (hydration routes `fs_` to buildFatSecretResult()), so
+    // all it would do is store what the ruling forbids. Refused here, after the
+    // suppression check and before the model call, as `success: false`, which every
+    // caller already handles (the paragraph above). Every other id is unchanged. (The
+    // prefix test is written out like `isFdc`/`isOff` below: `isFatSecretId()` in
+    // fatsecret-log-redaction.ts is a type guard on `unknown`, and on a `string` its
+    // false branch narrows `foodId` to `never` for the rest of this function.)
+    if (foodId.startsWith('fs_')) {
+        logger.info('ai_backfill.fatsecret_ids_only', { foodId, gapType });
+        return { success: false, reason: 'fatsecret_ids_only' };
+    }
+
     const isFdc = foodId.startsWith('fdc_');
     const isOff = foodId.startsWith('off_');
     let food: UnifiedFoodForAi | null = null;
