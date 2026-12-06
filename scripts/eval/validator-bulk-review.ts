@@ -27,6 +27,10 @@
  * it. Those events are counted by a second SELECT (readFsIdsOnlyEvents) and printed as
  * not judged; a row whose target has only such events is untupled as `fs_ids_only`,
  * never as `no_event_for_target`. Nothing is looked up from FatSecret to fill the gap.
+ * An OLDER fs_ event still holds a name and a bill, and is judged as before; what this
+ * script WRITES about it (outcomes.jsonl, suspects.tsv, --print-prompts) keeps the id
+ * and never the name, grams, calories or the model's reason (`idsOnlyOutcome()`): the
+ * validator reads the whole event in memory first, so its verdict is unchanged.
  *
  * ORDER. Tupled rows run usedCount desc, then normalizedForm asc, so a capped
  * run covers the most-used keys first.
@@ -50,6 +54,7 @@ import { mappingTargetId, pointerStatusOf } from './validator-triage-queue';
 import type { MappingPointer } from './validator-triage-queue';
 import type { CacheValidatorInput, CacheValidationOutcome } from '../../src/lib/mapping/cache-validator';
 import { fsIdsOnlyNotice } from '../../src/lib/ops/fatsecret-ids-only';
+import { IDS_ONLY_VALUE, isFatSecretId } from './fatsecret-eval-output';
 
 // claude-sonnet-5 list price, claude-api price table cached 2026-11-03: $2 / $10 per MTok.
 export function usdFor(inTok: number, outTok: number): number {
@@ -160,6 +165,18 @@ const LLM_OUTCOMES = new Set<string>(['written', 'llm_error', 'wrong_tier', 'mal
 const FAILURE_OUTCOMES = new Set<string>(['llm_error', 'wrong_tier', 'malformed', 'write_failed', 'threw']);
 
 const clean = (v: unknown): string => String(v ?? '').replace(/[\t\r\n]+/g, ' ');
+
+/**
+ * A validator outcome as this script may WRITE it about an `fs_` record (FatSecret ids
+ * only): the model's reason quotes the record's name and numbers, so it becomes
+ * `(fs_ ids only)`; verdict, axis, model and ids stay. Any other record: unchanged.
+ */
+export function idsOnlyOutcome(foodId: string | null, d: CacheValidationOutcome): CacheValidationOutcome {
+    if (!isFatSecretId(foodId)) return d;
+    if (d.outcome === 'written') return { ...d, reason: IDS_ONLY_VALUE };
+    if (d.outcome === 'suppressed') return { ...d, priorReason: IDS_ONLY_VALUE };
+    return d;
+}
 const tsv = (cells: unknown[]): string => cells.map(clean).join('\t');
 
 export async function runBulkReview(deps: BulkDeps, opts: BulkOpts): Promise<{ exitCode: number; summary: Record<string, unknown> }> {
@@ -216,7 +233,9 @@ export async function runBulkReview(deps: BulkDeps, opts: BulkOpts): Promise<{ e
         tupled.slice(0, opts.printPrompts).forEach((t, i) => {
             const p = deps.prompts!(t.t!.input);
             if (i === 0) log(`--- SYSTEM PROMPT ---\n${p.systemPrompt}`);
-            log(`--- USER PROMPT ${i + 1} (${t.row.normalizedForm}) ---\n${p.userPrompt}`);
+            // An fs_ record's user prompt carries its name and bill: print its id instead.
+            const user = isFatSecretId(t.foodId) ? `${t.foodId} ${IDS_ONLY_VALUE}` : p.userPrompt;
+            log(`--- USER PROMPT ${i + 1} (${t.row.normalizedForm}) ---\n${user}`);
         });
     }
 
@@ -265,12 +284,17 @@ export async function runBulkReview(deps: BulkDeps, opts: BulkOpts): Promise<{ e
         ...rankSuspects(untupled.map((i) => ({ ...i, usedCount: i.row.usedCount, normalizedForm: i.row.normalizedForm })))
             .map((i) => tsv([i.row.normalizedForm, i.foodId, i.row.usedCount, i.reason])),
     ].join('\n') + '\n');
+    // FatSecret ids only: an fs_ row is written with its id, never its billed grams or calories.
+    const billed = (i: { foodId: string | null; t: Tupled | null }) => (isFatSecretId(i.foodId)
+        ? { billedGrams: null, billedKcal: null }
+        : { billedGrams: i.t!.input.billedGrams, billedKcal: i.t!.input.billedKcal });
     w('outcomes.jsonl', tupled.map((i) => JSON.stringify({
         normalizedForm: i.row.normalizedForm, foodId: i.foodId, usedCount: i.row.usedCount,
-        phrase: i.t!.input.phrase, billedGrams: i.t!.input.billedGrams, billedKcal: i.t!.input.billedKcal,
+        phrase: i.t!.input.phrase, ...billed(i),
         servingTier: i.t!.input.servingTier, lastSeen: i.t!.lastSeen.toISOString(),
         noCache: i.t!.noCache, keyPhrase: i.t!.keyPhrase,
-        outcome: outcomes.get(i)!.outcome, detail: outcomes.get(i)!.detail ?? null,
+        outcome: outcomes.get(i)!.outcome,
+        detail: outcomes.get(i)!.detail ? idsOnlyOutcome(i.foodId, outcomes.get(i)!.detail!) : null,
     })).join('\n') + (tupled.length ? '\n' : ''));
 
     const suspectRows = tupled.flatMap((i) => {
@@ -283,15 +307,16 @@ export async function runBulkReview(deps: BulkDeps, opts: BulkOpts): Promise<{ e
         return [{
             usedCount: i.row.usedCount, normalizedForm: i.row.normalizedForm, foodId: i.foodId as string,
             pointerStatus: pointerStatusOf(i.foodId as string, i.row), axis, phrase: i.t!.input.phrase,
-            billedGrams: i.t!.input.billedGrams, billedKcal: i.t!.input.billedKcal, servingTier: i.t!.input.servingTier,
-            lastSeen: i.t!.lastSeen.toISOString(), noCache: i.t!.noCache, keyPhrase: i.t!.keyPhrase, reason,
+            ...billed(i), servingTier: i.t!.input.servingTier,
+            lastSeen: i.t!.lastSeen.toISOString(), noCache: i.t!.noCache, keyPhrase: i.t!.keyPhrase,
+            reason: isFatSecretId(i.foodId) ? IDS_ONLY_VALUE : reason,
             validatedBy: `${i.row.validatedBy}/${validatedBy}`,
         }];
     });
     const cols = ['usedCount', 'normalizedForm', 'foodId', 'pointerStatus', 'axis', 'phrase', 'billedGrams', 'billedKcal',
         'servingTier', 'lastSeen', 'noCache', 'keyPhrase', 'reason', 'validatedBy'] as const;
     w('suspects.tsv', [
-        '# usedCount is our own traffic — an ordering aid, never a price; serving-axis rows on an old lastSeen need a fresh probe; keyPhrase=true means the judged phrase is the token-sorted key',
+        '# usedCount is our own traffic — an ordering aid, never a price; serving-axis rows on an old lastSeen need a fresh probe; keyPhrase=true means the judged phrase is the token-sorted key; an fs_ row is written by id only (FatSecret ids only): no billed grams or calories, reason (fs_ ids only)',
         tsv([...cols]),
         ...rankSuspects(suspectRows).map((r) => tsv(cols.map((c) => r[c]))),
     ].join('\n') + '\n');

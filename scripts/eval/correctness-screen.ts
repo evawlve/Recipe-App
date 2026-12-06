@@ -135,6 +135,15 @@
  *
  * READ-ONLY: SELECT only. This file never writes to Postgres, Typesense or
  * FoodMapping. The eviction itself is a separate, transactional campaign step.
+ *
+ * FATSECRET IDS ONLY in what --out writes (Diego 2026-12-03; mobile
+ * sync-docs/reports/2026-12-03_s480-fatsecret-as-ids-only-plan-and-rulings.md, row B1).
+ * A `fatsecret` row's verdict keeps its key, seed, recid, decision, rule ids and
+ * severities; its record name, brand, the detail of every rule that reads the record
+ * and Tier L's reason are written as `(fs_ ids only)` (`redactScreenVerdicts()`).
+ * Every decision is made first, on the whole in-memory rows, so it is exactly what it
+ * was. `--dump-rows` still writes whole rows: it is a frozen replay input, queued with
+ * winner-diff's frozen pools (s481 B1-READERS-3 digest §8).
  */
 
 import * as fs from 'fs';
@@ -142,6 +151,7 @@ import * as path from 'path';
 import { detectBrandInQuery } from '../../src/lib/mapping/brand-detector';
 import { servingMacros } from '../../src/lib/mapping/fs-serving-macros';
 import { isReplayNondeterministicTier } from '../../src/lib/mapping/serving-ai-tiers';
+import { IDS_ONLY_VALUE } from './fatsecret-eval-output';
 // Type-only: erased at compile time, so importing this module still does not load
 // the parse chain. The parser itself is lazy-required inside bareUnitlessRequest.
 import type { ParsedIngredient } from '../../src/lib/parse/ingredient-line';
@@ -1125,6 +1135,30 @@ export function screenBatch(rows: ScreenRow[], policy: Policy, llm?: Map<string,
     });
 }
 
+/**
+ * The rules whose `detail` reads the RECORD's own content: D3/D4 quote its name, D10
+ * its brand, D6 its serving weight, D7 its panel, D8 its serving kcal. The others read
+ * our key, the seed or a flag.
+ */
+export const RECORD_CONTENT_RULES: ReadonlySet<RuleId> = new Set<RuleId>(['D3', 'D4', 'D6', 'D7', 'D8', 'D10']);
+
+/**
+ * The verdicts as --out may WRITE them (FatSecret ids only): a `fatsecret` row keeps its
+ * key, seed, recid, decision, every rule id and severity, and Tier L's verdict, axis and
+ * confidence; its record name and brand, the detail of every RECORD_CONTENT_RULES hit and
+ * Tier L's reason (free text about the record) become `(fs_ ids only)`. Every other row is
+ * copied unchanged. A copy: the in-memory verdicts are not touched.
+ */
+export function redactScreenVerdicts(verdicts: Verdict[]): Verdict[] {
+    return verdicts.map(v => v.source !== 'fatsecret' ? v : {
+        ...v,
+        record: v.record ? IDS_ONLY_VALUE : '',
+        brand: v.brand ? IDS_ONLY_VALUE : '',
+        tierD: v.tierD.map(h => (RECORD_CONTENT_RULES.has(h.rule) ? { ...h, detail: IDS_ONLY_VALUE } : h)),
+        tierL: v.tierL ? { ...v.tierL, reason: IDS_ONLY_VALUE } : null,
+    });
+}
+
 // ---------------------------------------------------------------------------
 // Data loading
 // ---------------------------------------------------------------------------
@@ -1618,6 +1652,9 @@ async function main(): Promise<number> {
     }
 
     const verdicts = screenBatch(rows, policy, llm, d3);
+    // FatSecret ids only: what is written or printed about a verdict is this copy.
+    const written = redactScreenVerdicts(verdicts);
+    const fsVerdicts = verdicts.filter(v => v.source === 'fatsecret').length;
     const nEvict = verdicts.filter(v => v.decision === 'EVICT').length;
     const nReview = verdicts.filter(v => v.decision === 'REVIEW').length;
 
@@ -1652,7 +1689,9 @@ async function main(): Promise<number> {
             ...(d3 === 'review' ? { d3 } : {}),
             model: llmCfg ? llmCfg.model : null,
             heldOutGoodFalsePositiveRate: HELD_OUT_GOOD_FP_RATE,
-            verdicts,
+            // Present only when a fatsecret row was screened, so a run without one stays byte-identical.
+            ...(fsVerdicts ? { fatSecretIdsOnly: true } : {}),
+            verdicts: written,
         }, null, 1));
         const evictList = verdicts.filter(v => v.decision === 'EVICT').map(v => v.key).join('\n');
         const evictPath = outPath.replace(/\.json$/, '') + '-evict.txt';
@@ -1695,11 +1734,12 @@ async function main(): Promise<number> {
         console.log('\n--- BAD rows the screen MISSED ---');
         for (const [k, v] of labels) if (v === 'BAD' && !finalFlag.has(k)) {
             const r = rows.find(x => x.key === k);
-            console.log(`  MISS ${k}  | seed: ${r?.seed} | got: ${r?.recname} | ${r?.recbrand}`);
+            console.log(`  MISS ${k}  | seed: ${r?.seed} | got: `
+                + (r?.src === 'fatsecret' ? `${candidateId(r)} ${IDS_ONLY_VALUE}` : `${r?.recname} | ${r?.recbrand}`));
         }
         console.log('--- GOOD rows the screen FLAGGED (coverage thrown away) ---');
         for (const [k, v] of labels) if (v === 'GOOD' && finalFlag.has(k)) {
-            const vd = verdicts.find(x => x.key === k);
+            const vd = written.find(x => x.key === k);
             console.log(`  FP   ${k}  | ${vd?.decision} | ${vd?.tierD.map(h => h.rule).join(',') ?? ''}`
                 + `${vd?.tierL?.verdict === 'REJECT' ? ' L:' + vd.tierL.reason : ''}`);
         }
