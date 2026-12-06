@@ -92,8 +92,8 @@
 #                          added here on the brief's infrastructure call.
 #   ./client               FatSecretClient is the FatSecret HTTP wrapper: a `class`, which
 #                          symbol_region does not parse, and what it returns is the remote
-#                          API's answer. FatSecretFoodSummary and FatSecretServing are
-#                          TYPES from the same file, erased before anything runs.
+#                          API's answer. FatSecretFoodSummary, FatSecretServing and
+#                          FatSecretSearchAnswer are TYPES from the same file, erased before anything runs.
 #   ./deferred-hydration   registerBackgroundTask() is persistence bookkeeping after the
 #                          hits exist.   ../db, ../logger   transport and logging.
 #   ../search/*, *embedding*             already RETRIEVAL_PATHS by path.
