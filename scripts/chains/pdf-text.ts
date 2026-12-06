@@ -34,30 +34,39 @@ export function layoutTsv(pdfSha256: string, pages: number, version: string, run
   return `${lines.join('\n')}\n`;
 }
 
-async function main(): Promise<void> {
-  const file = process.argv[2];
-  if (!file) { console.error('usage: pdf-text.ts <file.pdf>'); process.exit(2); }
-  const bytes = readFileSync(file);
+/** A PDF's bytes -> the pdf-text v1 TSV, exactly what `main()` prints (CHAIN-WATCH re-reads a PDF source through this). */
+export async function pdfToTsv(bytes: Buffer): Promise<string> {
   const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
   const task = pdfjs.getDocument({
     data: new Uint8Array(bytes), stopAtErrors: true, enableXfa: false, disableFontFace: true, useSystemFonts: false, verbosity: 0,
   });
-  const doc = await task.promise;
-  const runs: Run[] = [];
-  for (let p = 1; p <= doc.numPages; p++) {
-    const page = await doc.getPage(p);
-    const content = await page.getTextContent();
-    for (const item of content.items) {
-      if (!('str' in item)) continue;
-      const text = item.str.replace(/[\t\r\n]+/g, ' ').trim();
-      if (text === '') continue;
-      const [, b, c, , e, f] = item.transform as number[];
-      runs.push({ page: p, y: f, x: e, w: item.width, r: b !== 0 || c !== 0 ? 1 : 0, text });
+  try {
+    const doc = await task.promise;
+    const runs: Run[] = [];
+    for (let p = 1; p <= doc.numPages; p++) {
+      const page = await doc.getPage(p);
+      const content = await page.getTextContent();
+      for (const item of content.items) {
+        if (!('str' in item)) continue;
+        const text = item.str.replace(/[\t\r\n]+/g, ' ').trim();
+        if (text === '') continue;
+        const [, b, c, , e, f] = item.transform as number[];
+        runs.push({ page: p, y: f, x: e, w: item.width, r: b !== 0 || c !== 0 ? 1 : 0, text });
+      }
     }
+    const sha = createHash('sha256').update(bytes).digest('hex');
+    return layoutTsv(sha, doc.numPages, pdfjs.version, runs);
+  } finally {
+    await task.destroy();
   }
-  const sha = createHash('sha256').update(bytes).digest('hex');
-  process.stdout.write(layoutTsv(sha, doc.numPages, pdfjs.version, runs));
-  await task.destroy();
 }
 
-main().catch((e: unknown) => { console.error(e instanceof Error ? e.message : e); process.exit(1); });
+async function main(): Promise<void> {
+  const file = process.argv[2];
+  if (!file) { console.error('usage: pdf-text.ts <file.pdf>'); process.exit(2); }
+  process.stdout.write(await pdfToTsv(readFileSync(file)));
+}
+
+if (require.main === module) {
+  main().catch((e: unknown) => { console.error(e instanceof Error ? e.message : e); process.exit(1); });
+}
