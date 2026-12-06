@@ -10313,7 +10313,7 @@
     {
       "aliases": [],
       "key": "dominos-bacon-and-jalapeno-stuffed-cheesy-bread",
-      "name": "Bacon & Jalapeno Stuffed Cheesy Bread",
+      "name": "Bacon & Jalapeno Stuffed Cheesy Bread Piece",
       "panel": {
         "addedSugarG": 0,
         "carbsG": 15,
@@ -10357,7 +10357,7 @@
     {
       "aliases": [],
       "key": "dominos-boneless-chicken",
-      "name": "Boneless Chicken",
+      "name": "Boneless Chicken (3 pieces)",
       "panel": {
         "addedSugarG": 1,
         "carbsG": 18,
@@ -10379,7 +10379,7 @@
     {
       "aliases": [],
       "key": "dominos-buffalo-chicken",
-      "name": "Buffalo Chicken",
+      "name": "Buffalo Chicken (1/2 sandwich)",
       "panel": {
         "addedSugarG": 0,
         "carbsG": 39,
@@ -10401,7 +10401,7 @@
     {
       "aliases": [],
       "key": "dominos-cheddar-bacon-loaded-tots",
-      "name": "Cheddar Bacon Loaded Tots",
+      "name": "Cheddar Bacon Loaded Tots (1/4 of loaded tots)",
       "panel": {
         "addedSugarG": 1,
         "carbsG": 17,
@@ -10445,7 +10445,7 @@
     {
       "aliases": [],
       "key": "dominos-chicken-bacon-ranch",
-      "name": "Chicken Bacon Ranch",
+      "name": "Chicken Bacon Ranch (1/2 sandwich)",
       "panel": {
         "addedSugarG": 1,
         "carbsG": 37,
@@ -10489,7 +10489,7 @@
     {
       "aliases": [],
       "key": "dominos-chicken-parm",
-      "name": "Chicken Parm",
+      "name": "Chicken Parm (1/2 sandwich)",
       "panel": {
         "addedSugarG": 0,
         "carbsG": 38,
@@ -10533,7 +10533,7 @@
     {
       "aliases": [],
       "key": "dominos-cinnamon-bread-bites",
-      "name": "Cinnamon Bread Bites",
+      "name": "Cinnamon Bread Bites (4 pieces)",
       "panel": {
         "addedSugarG": 4,
         "carbsG": 30,
@@ -10577,7 +10577,7 @@
     {
       "aliases": [],
       "key": "dominos-classic-hot-buffalo-loaded-chicken",
-      "name": "Classic Hot Buffalo Loaded Chicken",
+      "name": "Classic Hot Buffalo Loaded Chicken (8 pieces)",
       "panel": {
         "addedSugarG": 1,
         "carbsG": 16,
@@ -10599,7 +10599,7 @@
     {
       "aliases": [],
       "key": "dominos-crispy-bacon-and-tomato-loaded-chicken",
-      "name": "Crispy Bacon & Tomato Loaded Chicken",
+      "name": "Crispy Bacon & Tomato Loaded Chicken (8 pieces)",
       "panel": {
         "addedSugarG": 1,
         "carbsG": 16,
@@ -10731,7 +10731,7 @@
     {
       "aliases": [],
       "key": "dominos-garlic-bread-bites",
-      "name": "Garlic Bread Bites",
+      "name": "Garlic Bread Bites (4 pieces)",
       "panel": {
         "addedSugarG": 1,
         "carbsG": 27,
@@ -10753,7 +10753,7 @@
     {
       "aliases": [],
       "key": "dominos-garlic-parmesan-wings",
-      "name": "Garlic Parmesan Wings",
+      "name": "Garlic Parmesan Wings (4 pieces)",
       "panel": {
         "addedSugarG": 0,
         "carbsG": 10,
@@ -10797,7 +10797,7 @@
     {
       "aliases": [],
       "key": "dominos-honey-bbq-wings",
-      "name": "Honey BBQ Wings",
+      "name": "Honey BBQ Wings (4 pieces)",
       "panel": {
         "addedSugarG": 12,
         "carbsG": 22,
@@ -10929,7 +10929,7 @@
     {
       "aliases": [],
       "key": "dominos-hot-buffalo-wings",
-      "name": "Hot Buffalo Wings",
+      "name": "Hot Buffalo Wings (4 pieces)",
       "panel": {
         "addedSugarG": 0,
         "carbsG": 9,
@@ -10951,7 +10951,7 @@
     {
       "aliases": [],
       "key": "dominos-italian",
-      "name": "Italian",
+      "name": "Italian (1/2 sandwich)",
       "panel": {
         "addedSugarG": 0,
         "carbsG": 37,
@@ -11237,7 +11237,7 @@
     {
       "aliases": [],
       "key": "dominos-melty-3-cheese-loaded-tots",
-      "name": "Melty 3-Cheese Loaded Tots",
+      "name": "Melty 3-Cheese Loaded Tots (1/4 of loaded tots)",
       "panel": {
         "addedSugarG": 0,
         "carbsG": 17,
@@ -11347,7 +11347,7 @@
     {
       "aliases": [],
       "key": "dominos-mild-buffalo-wings",
-      "name": "Mild Buffalo Wings",
+      "name": "Mild Buffalo Wings (4 pieces)",
       "panel": {
         "addedSugarG": 0,
         "carbsG": 10,
@@ -11479,7 +11479,7 @@
     {
       "aliases": [],
       "key": "dominos-parmesan-bread-bites",
-      "name": "Parmesan Bread Bites",
+      "name": "Parmesan Bread Bites (4 pieces)",
       "panel": {
         "addedSugarG": 1,
         "carbsG": 27,
@@ -11501,7 +11501,7 @@
     {
       "aliases": [],
       "key": "dominos-pepperoni-stuffed-cheesy-bread",
-      "name": "Pepperoni Stuffed Cheesy Bread",
+      "name": "Pepperoni Stuffed Cheesy Bread Piece",
       "panel": {
         "addedSugarG": 0,
         "carbsG": 15,
@@ -11523,7 +11523,7 @@
     {
       "aliases": [],
       "key": "dominos-philly-cheese-steak",
-      "name": "Philly Cheese Steak",
+      "name": "Philly Cheese Steak (1/2 sandwich)",
       "panel": {
         "addedSugarG": 1,
         "carbsG": 38,
@@ -11567,7 +11567,7 @@
     {
       "aliases": [],
       "key": "dominos-philly-cheese-steak-loaded-tots",
-      "name": "Philly Cheese Steak Loaded Tots",
+      "name": "Philly Cheese Steak Loaded Tots (1/4 of loaded tots)",
       "panel": {
         "addedSugarG": 0,
         "carbsG": 18,
@@ -11655,7 +11655,7 @@
     {
       "aliases": [],
       "key": "dominos-plain-wings-no-sauce",
-      "name": "Plain Wings (No sauce)",
+      "name": "Plain Wings (No sauce) (4 pieces)",
       "panel": {
         "addedSugarG": 0,
         "carbsG": 8,
@@ -11831,7 +11831,7 @@
     {
       "aliases": [],
       "key": "dominos-spicy-jalapeno-and-pineapple-loaded-chicken",
-      "name": "Spicy Jalapeno & Pineapple Loaded Chicken",
+      "name": "Spicy Jalapeno & Pineapple Loaded Chicken (8 pieces)",
       "panel": {
         "addedSugarG": 6,
         "carbsG": 23,
@@ -11919,7 +11919,7 @@
     {
       "aliases": [],
       "key": "dominos-spinach-and-feta-stuffed-cheesy-bread",
-      "name": "Spinach & Feta Stuffed Cheesy Bread",
+      "name": "Spinach & Feta Stuffed Cheesy Bread Piece",
       "panel": {
         "addedSugarG": 0,
         "carbsG": 15,
@@ -11963,7 +11963,7 @@
     {
       "aliases": [],
       "key": "dominos-stuffed-cheesy-bread",
-      "name": "Stuffed Cheesy Bread",
+      "name": "Stuffed Cheesy Bread Piece",
       "panel": {
         "addedSugarG": 0,
         "carbsG": 15,
@@ -11985,7 +11985,7 @@
     {
       "aliases": [],
       "key": "dominos-sweet-and-spicy-chicken-habanero",
-      "name": "Sweet & Spicy Chicken Habanero",
+      "name": "Sweet & Spicy Chicken Habanero (1/2 sandwich)",
       "panel": {
         "addedSugarG": 4,
         "carbsG": 44,
@@ -12007,7 +12007,7 @@
     {
       "aliases": [],
       "key": "dominos-sweet-bbq-bacon-loaded-chicken",
-      "name": "Sweet BBQ Bacon Loaded Chicken",
+      "name": "Sweet BBQ Bacon Loaded Chicken (8 pieces)",
       "panel": {
         "addedSugarG": 7,
         "carbsG": 22,
@@ -12073,7 +12073,7 @@
     {
       "aliases": [],
       "key": "dominos-sweet-mango-habanero-wings",
-      "name": "Sweet Mango Habanero Wings",
+      "name": "Sweet Mango Habanero Wings (4 pieces)",
       "panel": {
         "addedSugarG": 10,
         "carbsG": 21,

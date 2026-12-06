@@ -39,9 +39,9 @@
  *     `crust=hand tossed;serving=<n/d> pizza;size=<small|medium|large|xl>`, servingG the printed weight.
  *  D6 Sides page: a heading is one of SIDES_SECTIONS in that order; a row is the name left of CELL_MIN_X, the serving
  *     (words right of CELL_MIN_X: "4 pieces", "1/2 Sandwich", "1.5 oz packet") and 12 numbers. Each row is one ITEM:
- *     key "dominos-" + slugify(name), name as printed ("Plain Wings (No sauce)", the dipping cups' bare "Ranch"),
- *     variant `serving=<serving in lowercase>` (the panel is for that serving, not for a whole order: a sandwich panel
- *     is half a sandwich), servingG the printed weight. Two rows on one key throw.
+ *     key "dominos-" + slugify(name), name as printed ("Plain Wings (No sauce)", the dipping cups' bare "Ranch") and
+ *     then D11, variant `serving=<serving in lowercase>` (the panel is for that serving, not for a whole order: a
+ *     sandwich panel is half a sandwich), servingG the printed weight. Two rows on one key throw.
  *  D7 Numbers are plain numbers >= 0 ("0.0" reads 0); addedSugarG is the printed Added Sugars. A published 0 is 0.
  *  D8 Every row read passes the 4/4/9 gate (0 of 647 fail, MEASURED by the seat's own read), so nothing is left out
  *     for it and no row carries atwaterExempt; a refresh that prints a self-contradicting row fails the build's
@@ -52,6 +52,14 @@
  *     of its content streams, never pdf-text.ts or this parser): items, single component portions and one pepperoni
  *     slice built from four component rows (a sum Domino's does not print). They prove the PARSE, not the chain's
  *     numbers: there is no second Domino's source.
+ *  D11 (s481 DOMINOS-PIECES) A sides row whose printed serving is PART of an order says so in its name, in the guide's
+ *     own words (`sideName()`); the key stays the printed name's, so foodIds do not move. "1 piece" -> `<name> Piece`
+ *     (`Stuffed Cheesy Bread Piece`: the singular names one piece, a typed count of 2 or more bills that many, a plural
+ *     with no count falls through by the reader's count-unsaid rule). A count of pieces ("3 pieces", "4 pieces",
+ *     "8 pieces") or a fraction ("1/2 Sandwich", "1/4 of Loaded Tots") -> `<name> (<serving in lowercase>)`, so the
+ *     bare name of the dish is a subset and falls through: the guide never prints how many pieces an order holds, and
+ *     half a sandwich is never billed as the sandwich. A serving of ONE named item ("1 brownie", "1 cake", "1 cup",
+ *     "1 Dish", "1 container") or a measure ("1.5 cup", "1.5 oz packet") keeps the printed name.
  * D3 (attribution): nothing here is a source mark; chain rows carry none. Nothing imports the menu file.
  */
 import type { ChainComponent, ChainItem, Panel } from '../../../src/lib/chains/snapshot';
@@ -288,7 +296,15 @@ export function placeOf(r: GuideRow, pie: string): { key: string; name: string; 
   return { key: `dominos-${slugify(r.name)}`, name: r.name, label: `${pie}, ${r.serving} of pizza${cheese}` };
 }
 
-/** D5, D6: the item a specialty or sides row is. */
+/** D11: a sides row's name, saying the part of an order its printed serving is ("1 piece", "4 pieces", "1/2 Sandwich"). */
+export function sideName(name: string, serving: string): string {
+  const s = serving.toLowerCase();
+  if (s === '1 piece') return `${name} Piece`;
+  if (/^([2-9]|\d{2,}) pieces$/.test(s) || /^1\/\d+ /.test(s)) return `${name} (${s})`;
+  return name;
+}
+
+/** D5, D6, D11: the item a specialty or sides row is. */
 export function itemOf(r: GuideRow): ChainItem {
   const base = { aliases: [], servingG: r.cells[0], panel: panelOfRow(r), sourceId: 'nutrition', parts: [] };
   if (r.section === SPECIALTY_HEADING) {
@@ -297,7 +313,7 @@ export function itemOf(r: GuideRow): ChainItem {
     const size = SIZES[m[1]];
     return { key: `dominos-${slugify(r.name)}-${size}`, name: r.name, variant: `crust=hand tossed;serving=${m[2]} pizza;size=${size}`, ...base };
   }
-  return { key: `dominos-${slugify(r.name)}`, name: r.name, variant: `serving=${r.serving.toLowerCase()}`, ...base };
+  return { key: `dominos-${slugify(r.name)}`, name: sideName(r.name, r.serving), variant: `serving=${r.serving.toLowerCase()}`, ...base };
 }
 
 export const DOMINOS_PDF_URL = 'https://www.dominos.com/cms/assets/09a1b599-9d93-4f31-a74f-5dcbc86782eb';

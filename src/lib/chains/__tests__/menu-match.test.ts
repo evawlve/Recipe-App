@@ -307,7 +307,9 @@ describe('slice or whole pie (s481 SLICE-VS-PIE)', () => {
     expect(fire('little caesars classic pepperoni pizza')).toBe('chain_little-caesars-us_little-caesars-classic-pepperoni-pizza 2300');
     expect(fire('a whole little caesars classic pepperoni pizza')).toBe('hit:unit-not-a-serving');
     expect(fire('dominos large cheese pizza')).toBe('no-item');
-    expect(fire('dominos parmesan bread bites')).toBe('chain_dominos-us_dominos-parmesan-bread-bites 210');
+    // A whole dish as the control: since s481 DOMINOS-PIECES the bread bites row is named `(4 pieces)` and its bare name falls through.
+    expect(fire('dominos chicken alfredo')).toBe('chain_dominos-us_dominos-chicken-alfredo 590');
+    expect(fire('dominos parmesan bread bites')).toBe('hit');
     expect(fire('dominos stuffed cheesy bread pizza')).toBe('no-item');
     expect(chainLaneDecision('a whole dominos pizza', menus).fires).toBe(false);
   });
