@@ -23,6 +23,7 @@ import { hasDecisiveBrandContext, candidateMatchesTargetBrand } from './simple-r
 import { parseIngredientLine } from '../parse/ingredient-line';
 import { normalizeIngredientName, canonicalizeCacheKey } from './normalization-rules';
 import { ensureFatSecretParentPersisted } from './fatsecret-lane';
+import { isWriteSuppressed, noteRefusedWrite } from '../write-policy';
 
 // Cross-source displacement margin (fs displacement hardening, Jul 2026):
 // how much MORE confident a challenger from a different source family
@@ -201,6 +202,10 @@ const HUMAN_TRUST_SKIPPABLE_ESCAPES = new Set([
     'replacement_mismatch',
     'brand_guard',
     'core_token_mismatch',
+    // s459: a human repoint of a drink key (e.g. 'chocolate milk muscle' →
+    // the bottle) outranks the scoop-on-liquid identity heuristic — the
+    // escape never bypasses a human-triage row. See scoop-liquid-escape.ts.
+    'scoop_liquid',
 ]);
 
 export function isHumanTrustSkippableEscape(reason: string): boolean {
@@ -1407,6 +1412,13 @@ function classifyFailureType(
 // v2 and 342 at v3 are already unreadable), so the bump costs at most 81 re-derivations,
 // one purpose:'normalize' call each, lazily, only for rows actually read again.
 // Owner: sync-docs/reports/2026-08-25_n1-the-product-name-survives-normalization.md (mobile).
+//
+// NO bump is needed when a computeNormalizedKey() change only MOVES keys away from stale rows
+// (2026-10-19, C70 row 4, rewriteRegionalDishWords()): every AiNormalizeCache reader and writer
+// keys through computeNormalizedKey(), so rows stored under the old regional-word key become
+// unreachable and nothing sits at the new key. A bump is for a change that leaves a stale row
+// REACHABLE at an unchanged key (the 2-5 bumps above). Precedent: #114's
+// collapseAdjacentRepeatedRuns() moved 15 keys at v5 with no bump.
 export const RULES_VERSION = 5;
 
 /**
@@ -1563,6 +1575,14 @@ export async function saveAiNormalizeCache(
 ): Promise<void> {
     try {
         const normalizedKey = computeNormalizedKey(rawLine, opts?.namespace ?? '');
+        // nosave (write-policy 'aiNormalizeCache'): the caller still uses this answer for the
+        // current request; only the row is refused. That covers the update: arm too — it
+        // re-stamps a stale row to RULES_VERSION, which makes it readable by live traffic.
+        if (isWriteSuppressed('aiNormalizeCache')) {
+            noteRefusedWrite('aiNormalizeCache', 'AiNormalizeCache', normalizedKey);
+            logger.info('ai_normalize_cache.save_refused', { normalizedKey });
+            return;
+        }
         await prisma.aiNormalizeCache.upsert({
             where: { normalizedKey },
             create: {

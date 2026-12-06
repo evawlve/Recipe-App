@@ -59,6 +59,19 @@ jest.mock('@/lib/supabase/client', () => ({
 
 const SIGNED_IN_USER: AuthUser = { id: 'user-1', email: 'throwaway@example.com' };
 
+// The 200 body DELETE /api/account/delete returns on master since backend #471: the
+// Supabase auth user is deleted first, so a 200 means `authDeleted: true`; the
+// parked web app's cleanup is reported beside it and can fail on a 200.
+const ROUTE_OK_BODY = {
+  success: true,
+  authDeleted: true,
+  requestLogRowsDeleted: 0,
+  eventLogRowsUnlinked: 0,
+  appDataFound: false,
+  appDataDeleted: false,
+  message: 'Account and all associated data deleted successfully',
+};
+
 function jsonResponse(status: number, body: unknown): Response {
   return {
     ok: status >= 200 && status < 300,
@@ -157,7 +170,7 @@ describe('DeleteAccountCard — signed in', () => {
   });
 
   it('calls DELETE on the route with the session, signs out, and shows the accepted copy', async () => {
-    (global.fetch as jest.Mock).mockResolvedValue(jsonResponse(200, { success: true }));
+    (global.fetch as jest.Mock).mockResolvedValue(jsonResponse(200, ROUTE_OK_BODY));
     render(<DeleteAccountCard />);
     await screen.findByTestId('account-email');
     await typeConfirmation(CONFIRM_WORD);
@@ -178,13 +191,13 @@ describe('DeleteAccountCard — signed in', () => {
     const done = await screen.findByRole('status');
     expect(done).toHaveTextContent(/deletion request was accepted/i);
     expect(done).toHaveTextContent(/can no longer be signed into/i);
-    // The route's success does not prove the auth deletion ran — never over-claim.
+    // A 200 proves the auth user is gone, not that every cleanup after it ran — never over-claim.
     expect(done).not.toHaveTextContent(/everything has been deleted/i);
     expect(screen.queryByRole('button', { name: /Delete my account/ })).toBeNull();
   });
 
   it('stays in the done state when our own sign-out fires SIGNED_OUT', async () => {
-    (global.fetch as jest.Mock).mockResolvedValue(jsonResponse(200, { success: true }));
+    (global.fetch as jest.Mock).mockResolvedValue(jsonResponse(200, ROUTE_OK_BODY));
     render(<DeleteAccountCard />);
     await screen.findByTestId('account-email');
     await typeConfirmation(CONFIRM_WORD);
@@ -202,7 +215,7 @@ describe('DeleteAccountCard — signed in', () => {
   });
 
   it('shows the route error verbatim and stays signed in', async () => {
-    (global.fetch as jest.Mock).mockResolvedValue(jsonResponse(401, { error: 'Unauthorized' }));
+    (global.fetch as jest.Mock).mockResolvedValue(jsonResponse(401, { error: 'Unauthorized', reason: 'missing_credentials' }));
     render(<DeleteAccountCard />);
     await screen.findByTestId('account-email');
     await typeConfirmation(CONFIRM_WORD);
@@ -214,6 +227,21 @@ describe('DeleteAccountCard — signed in', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Unauthorized');
     expect(supabaseMock.signOut).not.toHaveBeenCalled();
     expect(screen.getByTestId('account-email')).toBeInTheDocument();
+    expect(screen.queryByText(/deletion request was accepted/i)).toBeNull();
+  });
+
+  it('shows the route\'s auth-deletion failure (502) verbatim and does not sign out', async () => {
+    (global.fetch as jest.Mock).mockResolvedValue(
+      jsonResponse(502, { error: 'Auth deletion failed', reason: 'auth_delete_failed', detail: 'boom' })
+    );
+    render(<DeleteAccountCard />);
+    await screen.findByTestId('account-email');
+    await typeConfirmation(CONFIRM_WORD);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Delete my account/ }));
+    });
+    expect(await screen.findByRole('alert')).toHaveTextContent('Auth deletion failed');
+    expect(supabaseMock.signOut).not.toHaveBeenCalled();
     expect(screen.queryByText(/deletion request was accepted/i)).toBeNull();
   });
 

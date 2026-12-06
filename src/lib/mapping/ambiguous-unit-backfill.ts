@@ -16,6 +16,7 @@ import {
     isEstimableUnknownUnit,
     estimateAmbiguousServing,
     getAmbiguousUnitBounds,
+    packetMaxGrams,
     AMBIGUOUS_UNITS,
 } from '../ai/ambiguous-serving-estimator';
 
@@ -177,6 +178,7 @@ async function upsertServing(
     note?: string,
     source: string = 'ai',
     isAiEstimated: boolean = true,
+    saveBand?: { foodName: string },
 ): Promise<boolean> {
     if (!hasServingWriteTarget(foodId)) {
         logger.warn('ambiguous_backfill.persist_skipped_no_target', {
@@ -196,6 +198,20 @@ async function upsertServing(
     if (isWriteSuppressed('aiServing')) {
         noteRefusedWrite('aiServing', servingTableFor(foodId), `${foodId}:${normalizedUnit}`);
         return false;
+    }
+
+    // THE SAVE BAND (s461 WHOLE-PERSIST): a model estimate outside it is still returned to
+    // the caller, which bills or refuses it for this request, but it is never written. After
+    // the two guards above, so a nosave receipt and the `consulted` counter read as before.
+    if (saveBand) {
+        const refusal = persistBandRefusal(normalizedUnit, grams, saveBand.foodName,
+            await recordPackageGrams(foodId));
+        if (refusal) {
+            logger.warn('ambiguous_backfill.persist_out_of_band', {
+                foodId, foodName: saveBand.foodName, unit: normalizedUnit, grams, refusal,
+            });
+            return false;
+        }
     }
 
     if (foodId.startsWith('fdc_') || foodId.startsWith('fdc:')) {
@@ -258,6 +274,83 @@ async function upsertServing(
     return true;
 }
 
+/**
+ * THE SAVE BAND FOR A MODEL-ESTIMATED SERVING (s461 WHOLE-PERSIST).
+ *
+ * getOrCreateAmbiguousServing() writes the model's answer before any caller reads it, and a
+ * saved row answers every later request for that (record, unit) ahead of the model, so the
+ * first draw is the record's answer for good. Most units carry no bounds at all: 52 of
+ * AMBIGUOUS_UNITS' 80 spellings have no getAmbiguousUnitBounds() entry (`whole`, `small`,
+ * `medium`, `large`, `container`, `slice`, `each`, ...). This band decides only
+ * whether the answer is WRITTEN. The caller still gets it and bills or refuses it for this
+ * request (the band never moves this request's bill; the next request asks the model again).
+ * Three clauses, each a property of the unit or the record, never of the line:
+ *   1. `unit_bounds`: the unit's own read bounds. A row findExistingServing()'s caller would
+ *      reject on read is never written. The estimator clamps its model answer to these, so
+ *      today this catches only an unclamped rung (getFdcServingWeight()).
+ *   2. `whole_max`: a `whole` above WHOLE_SAVE_MAX_GRAMS (2,000 g) is a roast, a holiday bird
+ *      or a tub, not one item a person logs (prod: `Roast Turkey` whole = 3,000 g; s461
+ *      replays: `Turkey` 4,000 / 4,500, `Smoked Turkey` 2,400 / 3,000, `Turkey dinner`
+ *      3,500, a 2,270 g gainer tub). Same number as the fraction rule's bill cap.
+ *   3. `over_package`: one unit of a product cannot outweigh the product's own net package
+ *      (OFF `packageQuantity` in g or ml, ml read as grams; PACKAGE_SAVE_TOLERANCE 1.1 covers
+ *      label rounding and a drink's density), floored at the record's own `servingGrams`: a
+ *      package lighter than one serving of itself is a mis-read `product_quantity` (prod:
+ *      noosa mango 0.5 g on a 113 g cup, Parmalat milk 1 g on a 250 ml serving, Orgain powder
+ *      21 g on a 46 g serving; s461 rf-persist-b). Prod holds 18 such OFF rows (s461 pd-persist), e.g.
+ *      `Roasted Chicken` (709 g pack) whole = 1,200 g, `Hunt's Ketchup` (397 g) large = 450 g,
+ *      `Whataburger Onion Rings` (136 g) large = 310 g; a replay drew `Smoked Turkey` (170 g)
+ *      whole = 2,400 g. OFF only: FDC and AiGenerated records carry no package.
+ * A lookup that fails reads as "no package" (clause 3 skipped, today's behaviour).
+ * Measured cost (s461 pd-persist, 552 records with a `whole` draw): clause 2 refuses 0 and
+ * clause 3 refuses 2 of 111 first draws graded GOOD against a written truth band. The request
+ * that drew a refused answer bills exactly what it bills today. The NEXT request for that
+ * (record, unit) asks the model again (~2 s) and, the model being unseeded, may bill a
+ * different weight, until an in-band answer is drawn and saved (s461 rf-persist-b).
+ * The sibling borrow (genuine same-brand label medians) does not pass a band.
+ */
+export const WHOLE_SAVE_MAX_GRAMS = 2000;
+export const PACKAGE_SAVE_TOLERANCE = 1.1;
+
+export type PersistBandRefusal = 'unit_bounds' | 'whole_max' | 'over_package';
+
+/** Which clause of the save band an estimate breaks, or null when it may be written. Pure. */
+export function persistBandRefusal(
+    unit: string,
+    grams: number,
+    foodName: string | null | undefined,
+    packageGrams: number | null | undefined,
+): PersistBandRefusal | null {
+    const u = unit.toLowerCase().trim();
+    const bounds = getAmbiguousUnitBounds(u, foodName);
+    if ((bounds.min != null && grams < bounds.min) || (bounds.max != null && grams > bounds.max)) return 'unit_bounds';
+    if (u === 'whole' && grams > WHOLE_SAVE_MAX_GRAMS) return 'whole_max';
+    if (packageGrams != null && packageGrams > 0 && grams > PACKAGE_SAVE_TOLERANCE * packageGrams) return 'over_package';
+    return null;
+}
+
+/**
+ * The OFF record's own net package in grams (`g`, or `ml` read as grams), floored at its own
+ * label `servingGrams` (a package cannot weigh less than one serving of itself), else null.
+ * Never throws.
+ */
+async function recordPackageGrams(foodId: string): Promise<number | null> {
+    if (!foodId.startsWith('off_')) return null;
+    try {
+        const food = await prisma.offFood.findUnique({
+            where: { barcode: foodId.replace('off_', '') },
+            select: { packageQuantity: true, packageQuantityUnit: true, servingGrams: true },
+        });
+        const q = food?.packageQuantity;
+        const u = food?.packageQuantityUnit?.toLowerCase().trim();
+        if (q == null || !(q > 0) || (u !== 'g' && u !== 'ml')) return null;
+        const s = food?.servingGrams;
+        return s != null && s > q ? s : q;
+    } catch {
+        return null;
+    }
+}
+
 // ============================================================
 // Sibling-serving borrow
 // ============================================================
@@ -270,11 +363,106 @@ function siblingSingularize(w: string): string {
     return s;
 }
 
-function siblingLeadingCount(description: string): number {
-    const m = description.match(/^\s*(\d+(?:\.\d+)?)/);
-    if (!m) return 1;
-    const n = parseFloat(m[1]);
-    return Number.isFinite(n) && n > 0 ? n : 1;
+/**
+ * A measure, not a count: the number in front of one of these words is a weight, a volume, an energy or a length
+ * ("40 g bar", "3.5 inch slice"). "per" joins a number to a unit word without counting it ("510 per container").
+ */
+const SIBLING_MEASURE_WORD_RE = /^(?:g|gr|grs|grm|grms|gram|grams|gramm|kg|mg|mcg|oz|ozs|ounce|ounces|lb|lbs|pound|pounds|ml|mls|l|cl|dl|litre|litres|liter|liters|fl|kcal|cal|cals|calorie|calories|kj|inch|inches|in|cm|mm)$/i;
+const SIBLING_NOT_A_COUNT_WORD_RE = /^per$/i;
+
+/**
+ * A plain number or a bare fraction at the start of `text` ("2", "0.5", ".5", "1/2"); null otherwise.
+ * A MIXED number keeps its whole part ("1 1/6 slice" -> 1), as the first-number read always did: in sibling
+ * descriptions it is mostly OFF's rendering of ONE slice that is a sixth of the item ("1 1/6 slice (140 g)",
+ * "1 1/16 of bottle", "1 1/2 inch slice"), not one and a sixth slices (s463 pd-sibnum: 46 rows, a handful genuine).
+ */
+function siblingLeadingQuantity(text: string): number | null {
+    const m = text.match(/^\s*(?:(\d+)\/(\d+)(?![\d./])|(\d+(?:\.\d+)?|\.\d+))/);
+    if (!m) return null;
+    const n = m[1] != null ? Number(m[1]) / Number(m[2]) : parseFloat(m[3]);
+    return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/**
+ * SIBLING-FIRST-NUMBER (s463): how many units of `unitStem` a sibling's serving description states, so that
+ * per-unit grams = OffServing.grams / count. Order of reading:
+ *   1. the number written against the unit word, at most one word between ("2 bars (80 g)" 2, "40 g (1 BAR)" 1,
+ *      "30 g (about 1 scoop)" 1, "1 oz (28 g) about 2 pieces" 2, "2 large eggs" 2, "150g (1/2 can)" 0.5,
+ *      "40 g (13 -15 CHIPS)" 14 - a range is its midpoint);
+ *   2. no number against the unit word and the description leads with a measure ("31g Slice", "250 ml glass") -> 1;
+ *   3. otherwise the description's leading quantity (siblingLeadingQuantity()), else 1.
+ * This used to be the description's FIRST number, so "40 g (1 BAR)" was forty bars of 1 g, and a Boca patty
+ * borrowed 1 g from five "71 g (1 PATTY)" siblings. Pure; exported for tests.
+ */
+export function siblingUnitCount(description: string, unitStem: string): number {
+    const unit = description.match(new RegExp(`(?<![A-Za-z0-9_])${unitStem}s?(?![A-Za-z0-9_])`, 'i'));
+    if (unit && unit.index != null) {
+        const before = description.slice(0, unit.index);
+        const m = before.match(/(?<![\w./-])(\d+(?:\.\d+)?\s*-\s*\d+(?:\.\d+)?|(?<!\d\s*)\d+\/\d+|\d+(?:\.\d+)?|\.\d+)\s*(?:([a-z]+)\s+)?$/i);
+        const word = m?.[2];
+        if (m && !(word && (SIBLING_MEASURE_WORD_RE.test(word) || SIBLING_NOT_A_COUNT_WORD_RE.test(word)))) {
+            const range = m[1].split('-');
+            const n = range.length === 2
+                ? (parseFloat(range[0]) + parseFloat(range[1])) / 2
+                : siblingLeadingQuantity(m[1]);
+            if (n != null && Number.isFinite(n) && n > 0) return n;
+        }
+    }
+    const lead = description.match(/^\s*(?:\d+(?:\.\d+)?|\.\d+)\s*([a-z]+)/i);
+    if (lead && SIBLING_MEASURE_WORD_RE.test(lead[1])) return 1;
+    return siblingLeadingQuantity(description) ?? 1;
+}
+
+/**
+ * SIBLING-ORDER (s462): the borrow reads at most SIBLING_BORROW_CAP sibling rows, and WHICH rows
+ * is decided here, never by Postgres. The query used to end in `LIMIT 50` with no ORDER BY; its
+ * plan is a parallel seq scan of OffServing under a Gather, so the first 50 rows were whichever
+ * worker answered first. The same request on an unchanged table billed `nutri-grain bar`
+ * 24 / 25 / 28 / 33.5 / 34 / 36 g and a Tesco pizza slice 25 / 31 / 40 / 42.5 / 44 g in six reads
+ * a few seconds apart (s462 pd-sibling). 39 of the 117 (brand, unit) keys that
+ * reached the borrow in the s461 replays and the saved borrows have more than 50 siblings
+ * (largest 234, Kind bars); 78 have 50 or fewer, and for those every row was always read.
+ *
+ * Over the cap, the borrow keeps the rows CLOSEST TO THE RECORD'S OWN kcal/100 g (sibling
+ * rows with no calories last, then OffServing.id), so the 50 are the record's own form: Ghost's
+ * 72 scoop rows mix ~21 g pre-workout scoops (under 75 kcal/100 g) with 32-44 g protein scoops
+ * (312-394 kcal), and `Vegan protein Cinnabon` (375 kcal, label 40 g) borrowed the pre-workout 22 g.
+ * Measured against the full brand median (no cap), this order bills Nutri-Grain 37 g, not 28 g,
+ * and Ghost vegan protein 31.5 g, not 22 g. At or under the cap, or when the record carries no
+ * usable calories, every row is read (the full brand median), exactly as before.
+ * Order-independent: the same rows in any order give the same answer. Pure; exported for tests.
+ */
+export const SIBLING_BORROW_CAP = 50;
+
+export interface SiblingServingRow {
+    id?: number | null;
+    grams: number;
+    description: string;
+    kcal?: number | null;
+}
+
+export function selectSiblingRows<T extends SiblingServingRow>(
+    rows: T[],
+    selfKcalPer100g: number | null | undefined,
+    cap: number = SIBLING_BORROW_CAP,
+): T[] {
+    if (rows.length <= cap) return rows;
+    const self = selfKcalPer100g == null ? NaN : Number(selfKcalPer100g);
+    if (!Number.isFinite(self) || self <= 0) return rows;
+    const distance = (r: T): number => {
+        const k = r.kcal == null ? NaN : Number(r.kcal);
+        return Number.isFinite(k) ? Math.abs(k - self) : Infinity;
+    };
+    const keyed = rows.map(r => ({ r, d: distance(r) }));
+    keyed.sort((a, b) => {
+        if (a.d !== b.d) return a.d < b.d ? -1 : 1;
+        const ia = a.r.id ?? Number.MAX_SAFE_INTEGER;
+        const ib = b.r.id ?? Number.MAX_SAFE_INTEGER;
+        if (ia !== ib) return ia - ib;
+        if (a.r.grams !== b.r.grams) return a.r.grams - b.r.grams;
+        return a.r.description < b.r.description ? -1 : a.r.description > b.r.description ? 1 : 0;
+    });
+    return keyed.slice(0, cap).map(x => x.r);
 }
 
 function median(nums: number[]): number {
@@ -313,10 +501,19 @@ async function borrowSiblingServing(
     // Genuine servings only (isAiEstimated=false AND source='openfoodfacts') so
     // borrowed rows (source='sibling_borrow') never seed further borrows — that
     // exclusion is what prevents transitive estimate drift.
-    let rows: Array<{ grams: number; description: string }>;
+    // No LIMIT: which rows count is selectSiblingRows()'s decision (SIBLING-ORDER), so the
+    // answer cannot depend on the plan. The seq scan dominates either way (EXPLAIN ANALYZE, s462,
+    // Clif bars and Tesco slices: 155-204 ms with the LIMIT, 172-233 ms without).
+    type SiblingRow = SiblingServingRow & { siblingSelfKcal?: number | null };
+    let rows: SiblingRow[];
     try {
-        rows = await prisma.$queryRaw<Array<{ grams: number; description: string }>>`
-            SELECT s.grams, s.description
+        rows = await prisma.$queryRaw<SiblingRow[]>`
+            SELECT s.id, s.grams, s.description,
+                   (CASE WHEN jsonb_typeof(f."nutrientsPer100g"->'calories') = 'number'
+                         THEN (f."nutrientsPer100g"->>'calories')::float8 END) AS kcal,
+                   (SELECT CASE WHEN jsonb_typeof(o."nutrientsPer100g"->'calories') = 'number'
+                                THEN (o."nutrientsPer100g"->>'calories')::float8 END
+                    FROM "OffFood" o WHERE o.barcode = ${selfBarcode}) AS "siblingSelfKcal"
             FROM "OffServing" s
             JOIN "OffFood" f ON s.barcode = f.barcode
             WHERE lower(f."brandName") = ${brand.toLowerCase()}
@@ -324,7 +521,6 @@ async function borrowSiblingServing(
               AND s.source = 'openfoodfacts'
               AND s.barcode <> ${selfBarcode}
               AND s.description ~* ${'\\m' + unitStem + 's?\\M'}
-            LIMIT 50
         `;
     } catch (e) {
         logger.warn('ambiguous_backfill.sibling_query_failed', {
@@ -333,11 +529,12 @@ async function borrowSiblingServing(
         return null;
     }
     if (!rows.length) return null;
+    const read = selectSiblingRows(rows, rows[0].siblingSelfKcal);
 
-    // Per-unit grams = serving grams / leading count ("2 scoops (46g)" → 23g).
+    // Per-unit grams = serving grams / the count stated for the unit ("2 scoops (46g)" → 23g; "40 g (1 BAR)" → 40g).
     const perUnit: number[] = [];
-    for (const r of rows) {
-        const count = siblingLeadingCount(r.description);
+    for (const r of read) {
+        const count = siblingUnitCount(r.description, unitStem);
         const g = r.grams / (count > 0 ? count : 1);
         if (g >= 0.2 && g <= 600) perUnit.push(g);
     }
@@ -397,7 +594,12 @@ export async function getOrCreateAmbiguousServing(
         // a per-piece weight in disguise for the requested unit. Out-of-bounds
         // seeds fall through to sibling-borrow / AI instead.
         if (countDefault) {
-            const seedBounds = getAmbiguousUnitBounds(normalizedUnit);
+            // A word-matched seed is a PIECE weight (nugget 18 g, wing 34 g, cookie 30 g, strawberry 12 g),
+            // never a packet: the food packet caps (packetMaxGrams) admit model answers and cached rows,
+            // so a packet line on a food name keeps the condiment bound here and a piece seed above it
+            // falls through to sibling-borrow / AI (s461 PKT-FOOD; rf-pktfood measured 152 names).
+            const seedBounds = getAmbiguousUnitBounds(
+                normalizedUnit, packetMaxGrams(normalizedUnit, foodName) != null ? null : foodName);
             const seedOutOfBounds = (seedBounds.min != null && countDefault.grams < seedBounds.min)
                 || (seedBounds.max != null && countDefault.grams > seedBounds.max);
             if (seedOutOfBounds) {
@@ -437,7 +639,7 @@ export async function getOrCreateAmbiguousServing(
     // disguise; fall through so the estimator overwrites it).
     const existing = await findExistingServing(foodId, normalizedUnit);
     if (existing?.grams) {
-        const bounds = getAmbiguousUnitBounds(normalizedUnit);
+        const bounds = getAmbiguousUnitBounds(normalizedUnit, foodName);
         const outOfBounds = (bounds.min != null && existing.grams < bounds.min)
             || (bounds.max != null && existing.grams > bounds.max);
         if (outOfBounds) {
@@ -519,7 +721,7 @@ export async function getOrCreateAmbiguousServing(
     // no write target returns false and is not a save. The catch below stays:
     // a genuine `fdc_`/`off_` write failure must remain loud.
     try {
-        const persisted = await upsertServing(foodId, normalizedUnit, result.estimatedGrams, result.confidence ?? 1, result.reasoning?.slice(0, 200));
+        const persisted = await upsertServing(foodId, normalizedUnit, result.estimatedGrams, result.confidence ?? 1, result.reasoning?.slice(0, 200), 'ai', true, { foodName });
 
         if (persisted) {
             logger.info('ambiguous_backfill.saved', {

@@ -80,10 +80,89 @@ export const UNIT_MIN_GRAMS: Record<string, number> = {
     cookie: 4, cookies: 4,
 };
 
-/** Sanity bounds for an ambiguous unit's per-unit grams; either side may be undefined. */
-export function getAmbiguousUnitBounds(unit: string): { min?: number; max?: number } {
+/**
+ * A SCOOP OF POWDER IS NOT A SCOOP OF FOOD (s459 pd-sc). `UNIT_MAX_GRAMS.scoop`
+ * below is calibrated on protein powder (30-35 g, competition scoops 45 g), but
+ * it was applied to every food: an ice-cream / mashed-potato / rice / casserole
+ * scoop is a disher or serving-spoon portion, and the estimator's own answer for
+ * those was clamped to 50 g. MEASURED in the box app log 2026-07-21 -> 2026-11-15:
+ * 54 of 54 `scoop` clamps were non-powder foods (ice cream 60-100 -> 50, mashed
+ * potatoes 120-150 -> 50, rice 150 -> 50, cottage cheese 120-150 -> 50,
+ * casseroles 150-200 -> 50) and 0 were powders.
+ *
+ * So the powder cap stays exactly where it was for any name that LOOKS like a
+ * powder (a false positive keeps today's behaviour, the safe direction), and
+ * every other name gets FOOD_SCOOP_MAX_GRAMS. The cap still exists for the
+ * reason it always did: a hallucinated 400 g "scoop" must not bill.
+ */
+const POWDER_SCOOP_NAME_RE = /\b(protein|whey|casein|collagen|peptides?|creatine|pre[- ]?workouts?|powders?|bcaas?|eaas?|aminos?|greens|isolate|gainer|electrolytes?|supplements?|formula)\b/i;
+export const POWDER_SCOOP_MAX_GRAMS = 50;
+export const FOOD_SCOOP_MAX_GRAMS = 120;
+
+/** Per-unit cap for `scoop`, by whether the food is a powder. Null for every other unit. */
+export function scoopMaxGrams(unit: string, foodName: string | null | undefined): number | null {
     const u = unit.toLowerCase().trim();
-    return { min: UNIT_MIN_GRAMS[u], max: UNIT_MAX_GRAMS[u] };
+    if (u !== 'scoop' && u !== 'scoops') return null;
+    if (foodName == null || POWDER_SCOOP_NAME_RE.test(foodName)) return POWDER_SCOOP_MAX_GRAMS;
+    return FOOD_SCOOP_MAX_GRAMS;
+}
+
+/**
+ * A PACKET OF FOOD IS NOT A PACKET OF SUGAR (s461 PKT-FOOD). `UNIT_MAX_GRAMS.packet` (10 g, and
+ * `envelope` 15 g) is a condiment / sweetener cap — "sweetener packet = 1g, ketchup packet = 9g max" —
+ * but it clamps every food, so the estimator's own answer for a single-serve food packet is thrown
+ * away. MEASURED in the box app log (`ambiguous_estimation.clamped` + the two per-unit guards,
+ * 2026-10-17 -> 2026-11-17): 38 packet/envelope clamps, 25 of them on meal-sized foods, e.g. instant
+ * oats 40 -> 10, ramen 85 -> 10, tuna 140 -> 10, hot cocoa 28 -> 10, crisps 30 -> 10, grits 28 -> 10,
+ * almond butter 32 -> 10 (truth: an instant oatmeal packet is 28-43 g, a tuna pouch 74-85 g, a ramen
+ * block 85 g; USDA FdcServing `packet` rows say the same, e.g. instant oats 28-45 g, onion soup mix
+ * 39 g). The other 13 (honey, jelly, coffee, sugar, ranch, and literal packs of bacon, tortillas and
+ * biscuits) keep the condiment cap below.
+ *
+ * So a record name that reads as a food sold in a meal-sized packet gets a food cap, by class: a
+ * POUCH food (tuna, salmon, chicken, ramen / instant noodles) POUCH_PACKET_MAX_GRAMS — the model
+ * reads "packet of tuna" as a 113-150 g can and "packet of chicken" as 227-500 g, and 85 g is a
+ * 3 oz pouch / a Maruchan block — and a DRY single-serve food (instant oats, grits, cocoa, crisps,
+ * nut butter, soup mix, ...) DRY_PACKET_MAX_GRAMS, because the model sometimes reads those as the
+ * retail tin (`Milo` drew 25, 40, 44, 240 and 250 g; a sachet is 22-33 g). A name that also reads as
+ * a small-dose packet (PACKET_DOSE_NAME_RE: `Chicken Bouillon`, `Ramen Seasoning`, `Coffee`) keeps
+ * the condiment cap, and so does every other name, so a miss keeps today's behaviour (the safe
+ * direction). A positive list on purpose: the model also answers 85 g for a `packet of jelly`
+ * (truth 14 g) and 340 g for a `packet of bacon`, so "everything but condiments" would bill those.
+ * The seed rung of getOrCreateAmbiguousServing() does not read this cap: a word-matched seed is a
+ * piece weight (nugget, wing, cookie), never a packet, so it keeps the condiment bound there.
+ * Kill-switch: SERVING_PACKET_FOOD_CAP="0" restores the condiment cap for every name (no build; the
+ * service reads it at the next restart).
+ */
+const PACKET_UNITS = new Set(['packet', 'packets', 'sachet', 'sachets', 'envelope', 'envelopes']);
+const POUCH_PACKET_NAME_RE = /\b(?:tuna|salmon|chicken|sardines?|ramen|noodles?|applesauce)\b/i;
+const DRY_PACKET_NAME_RE = /\b(?:oats?|oatmeal|porridge|grits|cream of wheat|farina|cocoa|hot chocolate|milo|ovaltine|chips|crisps|crackers?|pretzels?|popcorn|fruit snacks?|gummies|trail mix|nuts|almonds|peanuts|cashews|(?:peanut|almond|cashew|nut|sunflower(?: seed)?) butter|jerky|protein|gels?|soup)\b/i;
+const PACKET_DOSE_NAME_RE = /\b(?:seasonings?|bouillon|broth|stock|gravy|flavou?rings?|dressing|creamer|coffee)\b/i;
+export const POUCH_PACKET_MAX_GRAMS = 85;
+export const DRY_PACKET_MAX_GRAMS = 45;
+
+/** Per-unit cap for a packet-like unit on a food record. Null for every other unit or name (the unit cap applies). */
+export function packetMaxGrams(unit: string, foodName: string | null | undefined): number | null {
+    const u = unit.toLowerCase().trim();
+    if (!PACKET_UNITS.has(u) || foodName == null) return null;
+    if (process.env.SERVING_PACKET_FOOD_CAP === '0') return null;
+    if (PACKET_DOSE_NAME_RE.test(foodName)) return null;
+    if (POUCH_PACKET_NAME_RE.test(foodName)) return POUCH_PACKET_MAX_GRAMS;
+    if (DRY_PACKET_NAME_RE.test(foodName)) return DRY_PACKET_MAX_GRAMS;
+    return null;
+}
+
+/**
+ * Sanity bounds for an ambiguous unit's per-unit grams; either side may be undefined.
+ * `foodName` moves only the `scoop` cap (scoopMaxGrams) and the packet-like caps (packetMaxGrams);
+ * omitted, it reads as before.
+ */
+export function getAmbiguousUnitBounds(unit: string, foodName?: string | null): { min?: number; max?: number } {
+    const u = unit.toLowerCase().trim();
+    return {
+        min: UNIT_MIN_GRAMS[u],
+        max: (foodName != null ? scoopMaxGrams(u, foodName) ?? packetMaxGrams(u, foodName) : null) ?? UNIT_MAX_GRAMS[u],
+    };
 }
 
 // Unit-specific weight sanity caps (safety net for AI hallucinations).
@@ -265,7 +344,9 @@ const ABSENCE_FRAMES: ReadonlyArray<(w: string) => RegExp> = [
  * record's own NAME carries the absence phrase, so the unmasked fallback re-supplies the identical
  * 4 g: `pepsi zero sugar` -> "Pepsi Cola Real Sugar" / "Pepsi max maximum taste no sugar",
  * `no sugar added applesauce` -> "No Sugar Added Applesauce", `sugar free vanilla latte` ->
- * "Hot Latte Sugar Free Vanilla - Large". Those three are INERT by construction. The three that
+ * "Hot Latte Sugar Free Vanilla - Large". Those three are INERT by construction as measured
+ * 2026-09-07; `pepsi zero sugar` no longer is, since its masked query reaches the beverage rule
+ * (2026-10-25). The three that
  * move are the ones whose record name is clean: `sprite zero sugar` -> "Sprite Zero",
  * `zero sugar pepsi` -> "Pepsi Zero", `sugar free coke` -> "Diet Coke Caffeine Free (Can)".
  * The gate's SERVING DIFF reports exactly three GRAMS-CHANGED rows, which is the same three.
@@ -275,9 +356,11 @@ const ABSENCE_FRAMES: ReadonlyArray<(w: string) => RegExp> = [
  * different shape entirely and is untouched.
  *
  * Blanking, not deleting: the frame is replaced with spaces so every other rule still sees the
- * words around it in their original positions. Four of the six fixed lines land on the CORRECT
- * 355 g for free that way, because rule 4 was only ever pre-empting rule 17 (`sprite zero sugar`
- * still reaches the soda rule via `sprite`, `sugar free coke` via `coke`).
+ * words around it in their original positions. One of the six fixed lines landed on the CORRECT
+ * 355 g for free that way as measured 2026-09-07, and four do since the 2026-10-25 beverage-rule
+ * entry, because rule 4 was only ever pre-empting rule 17 (`sugar free coke` reaches the soda rule
+ * via `coke`; `sprite zero sugar`, `pepsi zero sugar` and `zero sugar pepsi` via the brand, since
+ * the 2026-10-25 beverage-rule entry).
  */
 export function maskAdvertisedAbsence(query: string): string {
     if (!query) return query;
@@ -304,7 +387,7 @@ export function getBareQueryDefault(foodName: string): { grams: number, descript
     // peppers are produce, 'cinnamon roll/toast/…' are flavor names, and bare
     // 'vanilla' is a flavor word on countless products ('vanilla extract'
     // stays covered by the extract token).
-    if (/\b(spice|cinnamon(?!\s*(roll|bun|toast|crunch|swirl))|nutmeg|paprika|chili powder|cumin|salt|(?<!bell\s)pepper|extract|seasoning)\b/.test(nameStr)) {
+    if (/\b(spice|cinnamon(?!\s*(roll|bun|toast|crunch|swirl))|nutmeg|paprika|chili powder|cumin|salt|(?<!\b(?:bell|dr|dr\.|green|yellow|orange|roasted red|sweet|mini|jalapeno|jalapeño|poblano|serrano|anaheim|fresno|cubanelle|habanero|banana|shishito|padron|padrón|scotch bonnet)\s)pepper|extract|seasoning)\b/.test(nameStr)) {
         return { grams: 2.5, description: "1 tsp (standard bare query serving)" };
     }
     
@@ -398,8 +481,20 @@ export function getBareQueryDefault(foodName: string): { grams: number, descript
     }
 
     // Canned/bottled beverages: 1 can (approx 355g)
-    if (/\b(cola|coke|soda|soft drink|energy drink|sports drink|kombucha|lemonade|iced tea)\b/.test(nameStr)) {
+    // Soft-drink BRANDS that name the drink (pepsi, sprite, mountain dew, dr pepper) are members
+    // since 2026-10-25: before that, a bare 'pepsi zero sugar' masked to null and the REPLACE
+    // fallback billed the record name's 'sugar' (4 g; s378 §Q1). Re-derive:
+    // npx jest --roots=src --testPathPattern 'category-is-not-read|pepper-variety'.
+    if (/\b(cola|coke|soda|soft drink|energy drink|sports drink|kombucha|lemonade|iced tea|pepsi|sprite|mountain dew|dr\.? ?pepper)\b/.test(nameStr)) {
         return { grams: 355, description: "1 can (standard bare query serving)" };
+    }
+
+    // Half-and-half: 2 tbsp (30 g), its US label serving. Anchored to the WHOLE
+    // name (optionally + creamer/cream/milk), so drinks that merely contain the
+    // phrase (`twisted tea half and half`, `half and half iced tea`) are not
+    // creamer and keep their earlier result. S202 row HH.
+    if (/^\s*half\s*(?:and|&|n|'n'?|n'|’n’)\s*half(?:\s+(?:creamer|cream|milk))?\s*$/.test(nameStr)) {
+        return { grams: 30, description: "2 tbsp (standard bare query serving)" };
     }
 
     // Deliberately ABSENT categories — do not add: yogurt, bars, eggs, produce,
@@ -476,6 +571,8 @@ export async function estimateAmbiguousServing(
     }
 
     const prompt = buildPrompt(request);
+    // Asked alongside the weight, not after it, so a `whole` costs no extra latency (it never throws).
+    const yieldAnswer = asksEdibleYield(unit) ? estimateEdibleYield({ foodName, brandName }) : null;
 
     try {
         const result = await callStructuredLlm({
@@ -514,7 +611,7 @@ export async function estimateAmbiguousServing(
         // generously so a hallucinated weight can't produce absurd calories,
         // while still allowing legitimately large portions (bowl, plate, etc.).
         const GENERIC_UNKNOWN_MAX = 600;
-        const maxGrams = UNIT_MAX_GRAMS[unit.toLowerCase()]
+        const maxGrams = scoopMaxGrams(unit, foodName) ?? packetMaxGrams(unit, foodName) ?? UNIT_MAX_GRAMS[unit.toLowerCase()]
             ?? (isEstimableUnknownUnit(unit) ? GENERIC_UNKNOWN_MAX : undefined);
         let clampedGrams = estimatedGrams;
         if (maxGrams && estimatedGrams > maxGrams) {
@@ -535,6 +632,22 @@ export async function estimateAmbiguousServing(
             clampedGrams = minGrams;
         }
 
+        // A `whole` answer is the item as sold; the panel it bills is the edible part (edibleYield()).
+        if (yieldAnswer) {
+            const y = await yieldAnswer;
+            if (y && y.fraction < 1 && clampedGrams <= EDIBLE_YIELD_MAX_AS_SOLD_GRAMS) {
+                logger.info('ambiguous_estimation.edible_yield', {
+                    foodName, unit, asSoldGrams: clampedGrams, part: y.part, fraction: y.fraction,
+                });
+                return {
+                    status: 'success',
+                    estimatedGrams: Math.round(clampedGrams * y.fraction * 10) / 10,
+                    confidence,
+                    reasoning: `[edible ${y.part} x${y.fraction}] ${reasoning ?? ''}`,
+                };
+            }
+        }
+
         return {
             status: 'success',
             estimatedGrams: clampedGrams,
@@ -543,6 +656,123 @@ export async function estimateAmbiguousServing(
         };
     } catch (error) {
         return { status: 'error', error: (error as Error).message };
+    }
+}
+
+/**
+ * A WHOLE ITEM IS BILLED BY ITS EDIBLE WEIGHT (s463 WHOLE-ITEM-EDIBLE-WEIGHT). Every caller of a `whole`
+ * estimate (`1 whole <item>`, `1/2 whole <item>`, the fraction rule's `half a <item>`: fraction-whole-item.ts)
+ * bills grams x the record's per-100 g panel, and that panel is the EDIBLE part (meat and skin, flesh). The
+ * other rungs of getOrCreateAmbiguousServing() already answer edible weights (the count seeds are USDA edible
+ * portions: `banana` 118 g peeled, `avocado` 201 g without skin and seed, `mango` 336 g; the FDC rung reads SR
+ * household weights), and returns before this point. The model rung alone answers the item AS SOLD: MEASURED
+ * (deploy 51, cold) `half a rotisserie chicken` on fs_2314048 (Wal-Mart, meat-and-skin panel 298 kcal/100 g)
+ * billed 450-600 g / 1,339-1,786 kcal from a 900-1,200 g whole bird.
+ *
+ * So after the model answers a `whole`, a SECOND, narrow question asks what part of the item is not eaten and
+ * what share is (EDIBLE_YIELD_SCHEMA), and the as-sold answer is scaled by that share. The first question is
+ * byte-identical to before, on purpose: s463 pd-edible rewrote it twice and both rewrites moved foods with
+ * nothing inedible (asked "the edible weight", `Mom's Meatloaf` 900 -> 450 g "cooking loss"; asked "as sold
+ * + edible", `Boneless Skinless Chicken Breast` 170 -> 450 g, a package), because gpt-4o-mini re-reads the
+ * whole question. The yield question carries USDA reference shares (a whole roasted bird ~0.6, ribs ~0.5,
+ * a bone-in steak ~0.85, melon ~0.5, corn on the cob ~0.45: buildEdibleYieldPrompt()); without them the model
+ * answered 0.7-0.85 for every bird (pd-edible r0 H). The share is clamped to EDIBLE_YIELD_BOUNDS for the part the
+ * model names (USDA SR refuse ranges, REASONING); "none" or a failed call keeps the as-sold answer (today's bill).
+ * Cost: one more model call per `whole` estimate the model answers, asked alongside the weight (no added
+ * latency); an off_ answer is saved once, an fs_ record has no serving table so its `whole` is asked per request.
+ * Kill switch: SERVING_WHOLE_EDIBLE="0" skips the second question (no build). Saved `whole` rows keep their answer.
+ *
+ * Two limits keep the bill-side guards reading the weight they were tuned on (s463 rf-edible, MEASURED):
+ *   - an as-sold answer over EDIBLE_YIELD_MAX_AS_SOLD_GRAMS keeps it: FRACTION_WHOLE_MAX_GRAMS (fraction-whole-item.ts)
+ *     declines "a roast, a holiday bird" and WHOLE_SAVE_MAX_GRAMS (ambiguous-unit-backfill.ts) refuses the save by that
+ *     weight; scaled first, `Whole Roasted Turkey` 3,000 g became 1,800 g and slipped under both;
+ *   - a share above EDIBLE_YIELD_MAX_SHARE is not applied: the 0.85 class (steaks, chops, a bone-in ham) is the one
+ *     where bone-in or boneless cannot be read from the name (`Ribeye` drew `bone` 0.85 although the prompt lists it
+ *     as usually boneless), the cut is inside the `whole` estimate's own draw noise, and it moved records across the
+ *     fraction rule's margin (`half a smithfield center cut pork chop` 85 g -> half the 4 oz label, 56 g).
+ */
+export function wholeEdibleEnabled(): boolean {
+    return process.env.SERVING_WHOLE_EDIBLE !== '0';
+}
+
+export function asksEdibleYield(unit: string): boolean {
+    return unit.toLowerCase().trim() === 'whole' && wholeEdibleEnabled();
+}
+
+/** Equal to FRACTION_WHOLE_MAX_GRAMS and WHOLE_SAVE_MAX_GRAMS (pinned in whole-edible-weight.test.ts); not imported, so lib/ai keeps no edge into lib/mapping. */
+export const EDIBLE_YIELD_MAX_AS_SOLD_GRAMS = 2000;
+/** A share above this (less than 20% thrown away) bills the as-sold answer. */
+export const EDIBLE_YIELD_MAX_SHARE = 0.8;
+
+export const INEDIBLE_PARTS = ['none', 'bone', 'shell', 'peel_or_rind', 'pit_or_core', 'cob'] as const;
+export type InediblePart = typeof INEDIBLE_PARTS[number];
+
+/** The edible share each named part allows (REASONING from USDA SR refuse factors); the model's share is clamped into it. */
+export const EDIBLE_YIELD_BOUNDS: Readonly<Record<Exclude<InediblePart, 'none'>, readonly [number, number]>> = {
+    bone: [0.45, 0.85],
+    shell: [0.2, 0.75],
+    peel_or_rind: [0.45, 0.85],
+    pit_or_core: [0.6, 0.9],
+    cob: [0.35, 0.65],
+};
+
+export const EDIBLE_YIELD_SCHEMA = {
+    name: 'edible_yield',
+    schema: {
+        type: 'object',
+        additionalProperties: false,
+        properties: {
+            inediblePart: { type: 'string', enum: [...INEDIBLE_PARTS] },
+            edibleFraction: { type: 'number' },
+            reasoning: { type: 'string' },
+        },
+        required: ['inediblePart', 'edibleFraction', 'reasoning'],
+    },
+    strict: true,
+};
+
+const EDIBLE_YIELD_SYSTEM_PROMPT = 'You are a nutrition assistant. You say which part of a food, as bought, is not eaten.';
+
+/** The share of one whole item that is eaten, clamped per part; null when nothing is inedible, the clamped share is above EDIBLE_YIELD_MAX_SHARE, the answer is unusable, or the call fails. */
+export function edibleYield(inediblePart: unknown, edibleFraction: unknown): { part: InediblePart; fraction: number } | null {
+    if (typeof inediblePart !== 'string' || inediblePart === 'none' || !(INEDIBLE_PARTS as readonly string[]).includes(inediblePart)) return null;
+    if (typeof edibleFraction !== 'number' || !Number.isFinite(edibleFraction) || edibleFraction <= 0 || edibleFraction >= 1) return null;
+    const [lo, hi] = EDIBLE_YIELD_BOUNDS[inediblePart as Exclude<InediblePart, 'none'>];
+    const fraction = Math.min(hi, Math.max(lo, edibleFraction));
+    return fraction > EDIBLE_YIELD_MAX_SHARE ? null : { part: inediblePart as InediblePart, fraction };
+}
+
+export function buildEdibleYieldPrompt(foodName: string, brandName?: string | null): string {
+    return [
+        `Food: ${foodName}`,
+        brandName ? `Brand: ${brandName}` : 'Brand: Generic',
+        `Question: when 1 whole "${foodName}" is bought, is any part of it NOT eaten?`,
+        `inediblePart: "none" when all of it is eaten: prepared dishes, casseroles, meatloaf, pizza, sandwiches, wraps, bowls,`,
+        `bread and baked goods, boneless meat or fish, fillets, cuts usually sold boneless (ribeye, sirloin, strip or filet steak,`,
+        `chuck or pot roast), peeled or cut produce, drinks. Cooking loss, crust, sauce, fat and`,
+        `skin that is eaten are NOT inedible. Otherwise the main part that is thrown away: "bone" (bone-in meat, poultry or fish),`,
+        `"shell" (shellfish in the shell), "peel_or_rind", "pit_or_core", "cob".`,
+        `edibleFraction: the share of the whole item's weight that is eaten, from 0 to 1 (1 when inediblePart is "none").`,
+        `Typical eaten shares (USDA refuse data): a whole roasted chicken, hen or turkey ~0.6 (meat and skin); bone-in poultry`,
+        `pieces ~0.7; ribs ~0.5; a bone-in steak or chop ~0.85; a ham hock or shank ~0.45; crab or clams in the shell ~0.3;`,
+        `a lobster tail ~0.7; melon or watermelon ~0.5; pineapple ~0.5; papaya ~0.65; banana ~0.65; mango ~0.7; avocado ~0.75;`,
+        `citrus ~0.75; corn on the cob ~0.45; a head of cabbage ~0.8.`,
+    ].join('\n');
+}
+
+async function estimateEdibleYield(req: { foodName: string; brandName?: string | null }): Promise<{ part: InediblePart; fraction: number } | null> {
+    try {
+        const result = await callStructuredLlm({
+            schema: EDIBLE_YIELD_SCHEMA,
+            systemPrompt: EDIBLE_YIELD_SYSTEM_PROMPT,
+            userPrompt: buildEdibleYieldPrompt(req.foodName, req.brandName),
+            purpose: 'ambiguous',
+        });
+        if (result.status === 'error') return null;
+        const c = result.content as Record<string, unknown>;
+        return edibleYield(c.inediblePart, c.edibleFraction);
+    } catch {
+        return null;
     }
 }
 

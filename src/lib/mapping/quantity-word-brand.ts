@@ -1,5 +1,6 @@
-import { hasDecisiveBrandContext, candidateMatchesTargetBrand } from './simple-rerank';
+import { hasDecisiveBrandContext, candidateMatchesTargetBrand, BRAND_PRODUCT_CONTEXT_TOKENS } from './simple-rerank';
 import { detectBrandInQuery } from './brand-detector';
+import { isRestaurantChain } from '../nlp/restaurant-brand-fill';
 import type { ParsedIngredient } from '../parse/ingredient-line';
 
 /**
@@ -66,6 +67,16 @@ function foldBrandTokens(value: string): string[] {
  */
 function dropPluralS(token: string): string {
     return token.replace(/(?<=\w{3})s$/, '');
+}
+
+/**
+ * Does any token of the line name a product form (`bar`, `protein`, `shake`, …)?
+ * The token view is `hasDecisiveBrandContext()`'s own, so clause 3 of
+ * `brandWasConsumedAsQuantity()` asks the same thing clause 4 asks, without the
+ * adjacency requirement.
+ */
+function namesProductForm(text: string): boolean {
+    return text.toLowerCase().split(/[\s,()[\]{}]+/).some(t => BRAND_PRODUCT_CONTEXT_TOKENS.has(t));
 }
 
 /**
@@ -217,9 +228,30 @@ function brandPresentByClauses(
  *     Squirt is a real soda brand; without this clause the repair is refused and
  *     the brand is lost. The parser assigned that token the UNIT role, which is
  *     a different claim from the quantity role.
- *  3. A REAL MEASURE WORD FOLLOWS. `one birthday cake protein bar` and `one
- *     birthday cake bar` both parse with `unit: null`; without this clause the
- *     genuine ONE brand is stripped off both.
+ *  3. A REAL MEASURE WORD FOLLOWS, OR THE LINE NAMES NO PRODUCT FORM AT ALL.
+ *     `one birthday cake protein bar` and `one birthday cake bar` both parse
+ *     with `unit: null`; without this clause the genuine ONE brand is stripped
+ *     off both. Until punch #324 (2026-10-05) the clause was `unit` alone, so
+ *     EVERY no-unit count line kept the brand: `one caramel rice cake` became
+ *     `one caramel rice cake` in the retrieval query and resolved a ONE Birthday
+ *     Cake bar (`under_gate`, never cached, so it recurred). Now a no-unit line
+ *     falls through to clause 4 only when BOTH hold:
+ *       - the count is all the parser took: `parsed.name` is the rest of the
+ *         line, token for token. `splenda` parses with no unit to name
+ *         `sucralose sweetener` — the parser REWROTE the brand, it did not
+ *         count it, so clause 1 holds and this keeps the brand;
+ *       - no token of the line is a BRAND_PRODUCT_CONTEXT token (`bar`,
+ *         `protein`, `shake`, …) — the non-adjacent form of clause 4's test,
+ *         because `one birthday cake bar` puts the product word four tokens
+ *         from the brand.
+ *     MEASURED 2026-10-05 over all 727 distinct
+ *     `SegmentationCache` tuples, guard inputs captured from the SHIPPED mapper
+ *     (`s51_guard_capture.ts`): 324 reach guard 1, 255 apply, and exactly FOUR
+ *     applied inputs reach this clause with no unit — `one caramel rice cake`,
+ *     `one chocolate rice cake`, `One chicken breast`, `One hamburger bun`, none
+ *     naming a product form. All four now decline; the other 320 are
+ *     byte-identical. The 602-tuple S51 capture holds none of the four (they
+ *     were segmented after 09-15) and reads 266/266 identical.
  *  4. THE BRAND IS NOT DECISIVE. `one bar birthday cake` parses `unit: 'bar'`,
  *     so clauses 1-3 all hold, but `bar` is a BRAND_PRODUCT_CONTEXT token and
  *     the brand IS decisive — this is the line behind the 242-serve pin.
@@ -274,8 +306,14 @@ export function brandWasConsumedAsQuantity(
     // (2) consumed as the QUANTITY, not as the unit.
     if (brandTokens.some(t => unitTokens.has(t))) return false;
 
-    // (3) a real measure word follows the count.
-    if (!parsed?.unit) return false;
+    // (3) a real measure word follows the count — or, with no unit, the count is
+    //     ALL the parser took (the rest of the line survives into parsed.name
+    //     verbatim) and nothing in the line names a product form (punch #324).
+    if (!parsed?.unit) {
+        const rest = rawTokens.slice(brandTokens.length).join(' ');
+        const countOnly = rest.length > 0 && rest === foldBrandTokens(parsed?.name ?? '').join(' ');
+        if (!countOnly || namesProductForm(rawLine)) return false;
+    }
 
     // (4) and the line gives the brand no decisive product context.
     return !hasDecisiveBrandContext(rawLine, targetBrand);
@@ -409,14 +447,28 @@ export function preserveDroppedBrand(args: {
  * word as a brand in that census (0 of 205), so the refusal is principled, not
  * load-bearing.
  *
+ * A THIRD KIND, `restaurant_chain` (s453 row C): a brand the detector found
+ * that `isRestaurantChain()` lists. A line of <= 6 words / <= 60 chars skips the
+ * segmenter (`singleItemFromText()`), so `options.brand` is empty and the SOLO
+ * path has only the lexical test; the normalizer drops a one-word chain
+ * (`frosty from wendys` -> `frosty`) and nothing put it back. The chain list is
+ * safe evidence because it is a second, independent signal: a curated list of
+ * restaurant names, not the brand lexicon, and the lexicon false positives
+ * (`bell`, `one`, `giant`) are not on it. Measured firing population: 47
+ * AiNormalizeCache rows, every one restaurant intent (0 flavor-`chipotle`, 0
+ * `cava` wine); organic: 4 lines, all picked wrong. The segmenter branch falls
+ * through to this check when it does not return, so a segmenter brand the
+ * lexicon lacks (`mcdonald`, `jack in the box`) fires too. The same
+ * quantity-word refusal applies.
+ *
  * WHAT IT DOES NOT DO: it does not touch `hasDecisiveBrandContext()` itself,
  * which also decides the cache key's brand PREFIX and whether the model may
- * downgrade `is_branded` — those keep their lexical rule. The SOLO path (no
- * segmenter: `winner-diff`, the search route, a bare mapper call) is unchanged
- * by construction, which is also why `winner-diff` cannot see this change: it
- * never supplies `options.brand`.
+ * downgrade `is_branded` — those keep their lexical rule. Outside the chain
+ * list the SOLO path (no segmenter: `winner-diff`, the search route, a bare
+ * mapper call) is unchanged, which is also why `winner-diff` cannot see the
+ * segmenter evidence: it never supplies `options.brand`.
  */
-export type BrandReassertEvidence = 'decisive_context' | 'segmenter_named' | null;
+export type BrandReassertEvidence = 'decisive_context' | 'segmenter_named' | 'restaurant_chain' | null;
 
 export function brandReassertEvidence(args: {
     rawLine: string;
@@ -429,26 +481,35 @@ export function brandReassertEvidence(args: {
     if (!targetBrand.trim()) return null;
     if (hasDecisiveBrandContext(rawLine, targetBrand)) return 'decisive_context';
     const seg = segmenterBrand?.trim();
-    if (!seg) return null;
-    // On the composite path the segmenter's brand IS the target (the mapper
-    // prefers `options.brand` over the detector), but check by token rather
-    // than assume the call site: a detector hit that is not what the segmenter
-    // named must not borrow the segmenter's authority.
-    if (!candidateMatchesTargetBrand(undefined, seg, targetBrand)) return null;
-    // TWO independent signals, not one: the segmenter's brand must ALSO be a
-    // brand the lexicon knows. Refuter L1 on PR #421 found the segmenter
-    // naming an over-split chain fragment as a brand (`company` for `company
-    // zucchini noodles`, from "Noodles and Company", 32 uses) — trusting that
-    // alone would have prefixed a non-brand onto the retrieval query. All five
-    // brands in the measured firing population (Ryse, Quaker, Orgain, Perdue,
-    // m&ms) are lexicon brands; a segmenter-only brand keeps today's behaviour.
-    if (!detectBrandInQuery(seg).isBranded) return null;
-    if (brandWasConsumedAsQuantity(rawLine, targetBrand, parsed)) return null;
-    return 'segmenter_named';
+    // Every segmenter-branch refusal FALLS THROUGH to the chain check below; the
+    // branch itself returns exactly what it did before.
+    if (
+        seg &&
+        // On the composite path the segmenter's brand IS the target (the mapper
+        // prefers `options.brand` over the detector), but check by token rather
+        // than assume the call site: a detector hit that is not what the segmenter
+        // named must not borrow the segmenter's authority.
+        candidateMatchesTargetBrand(undefined, seg, targetBrand) &&
+        // TWO independent signals, not one: the segmenter's brand must ALSO be a
+        // brand the lexicon knows. Refuter L1 on PR #421 found the segmenter
+        // naming an over-split chain fragment as a brand (`company` for `company
+        // zucchini noodles`, from "Noodles and Company", 32 uses) — trusting that
+        // alone would have prefixed a non-brand onto the retrieval query. All five
+        // brands in the measured firing population (Ryse, Quaker, Orgain, Perdue,
+        // m&ms) are lexicon brands; a segmenter-only brand keeps today's behaviour.
+        detectBrandInQuery(seg).isBranded &&
+        !brandWasConsumedAsQuantity(rawLine, targetBrand, parsed)
+    ) {
+        return 'segmenter_named';
+    }
+    if (isRestaurantChain(targetBrand) && !brandWasConsumedAsQuantity(rawLine, targetBrand, parsed)) {
+        return 'restaurant_chain';
+    }
+    return null;
 }
 
 /**
- * THE REPAIR ITSELF, for the `segmenter_named` evidence (2026-09-05, refuter
+ * THE REPAIR ITSELF, for the `segmenter_named` and `restaurant_chain` evidence (2026-09-05, refuter
  * L2 on PR #421). The decisive path keeps its historical closure in the mapper
  * byte-for-byte; this helper is what the segmenter path uses instead, because
  * the first two-arm probe of the fix showed two shapes that closure gets wrong

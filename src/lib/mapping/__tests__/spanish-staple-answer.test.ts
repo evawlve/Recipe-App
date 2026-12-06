@@ -1,0 +1,286 @@
+/**
+ * s481 ES-ANSWER: the Spanish whole-name table, SEAT 2, read on the normalize model's answer
+ * (rewriteSpanishStapleAnswer() in spanish-staple-names.ts, called in mapIngredientWithFallback()).
+ *
+ * Live on deploy 67 (2026-12-05, cold): `un plato de caldo de pollo` -> Campbell's "Caldo De Pollo" (a broth)
+ * 240 g / 8 kcal. `plato` is no unit and no article, so the table's input seats never see the member; the
+ * Spanish normalize answers `caldo de pollo` (AiNormalizeCache `ES:un plato de caldo de pollo`, 2026-11-09) and
+ * that answer reached retrieval untranslated. Seat 2 rewrites an answer that IS a member when the user's own
+ * line holds the member's words. Pinned: the pure function, and three mapper seams that read the answer
+ * (the last retrieval query, the rerank query, the saved canonicalBase).
+ * Mock preamble copied from chain-brand-reassert.test.ts.
+ */
+
+const mockHydrate = jest.fn();
+const mockSimplify = jest.fn();
+
+// Generic prisma stub: every model answers "nothing found" for any verb.
+// (House pattern from abstention-confidence.test.ts — enumerating models by
+// hand has previously made a sibling file assert nothing.)
+jest.mock('../../db', () => {
+    const emptyFor = (verb: string) =>
+        jest.fn().mockResolvedValue(verb.startsWith('findMany') ? [] : null);
+    const model = new Proxy({}, { get: (_t, verb: string) => emptyFor(verb) });
+    return { prisma: new Proxy({}, { get: () => model }) };
+});
+
+jest.mock('../ai-normalize');
+jest.mock('../normalize-gate', () => {
+    const actual = jest.requireActual('../normalize-gate');
+    return { ...actual, shouldNormalizeLlm: jest.fn() };
+});
+jest.mock('../validated-mapping-helpers', () => {
+    const actual = jest.requireActual('../validated-mapping-helpers');
+    return {
+        ...actual,
+        getValidatedMapping: jest.fn(),
+        getValidatedMappingByNormalizedName: jest.fn(),
+        saveValidatedMapping: jest.fn(),
+        getAiNormalizeCache: jest.fn(),
+        saveAiNormalizeCache: jest.fn(),
+        trackValidationFailure: jest.fn(),
+    };
+});
+jest.mock('../ai-synonym-generator');
+jest.mock('../learned-synonyms');
+jest.mock('../cache-search', () => {
+    const actual = jest.requireActual('../cache-search');
+    return { ...actual, getCachedFoodWithRelations: jest.fn() };
+});
+jest.mock('../cache');
+jest.mock('../hydrate-cache');
+jest.mock('../deferred-hydration');
+jest.mock('../serving-backfill');
+jest.mock('../ai-backfill', () => ({
+    insertAiServing: jest.fn(),
+    backfillWeightServing: jest.fn().mockResolvedValue({ success: false, reason: 'skip' }),
+}));
+jest.mock('../gather-candidates', () => {
+    const actual = jest.requireActual('../gather-candidates');
+    return { ...actual, gatherCandidates: jest.fn() };
+});
+jest.mock('../simple-rerank', () => {
+    const actual = jest.requireActual('../simple-rerank');
+    return { ...actual, simpleRerank: jest.fn() };
+});
+// Stage-1a seam: ALL 10 mapper call sites route through this import.
+jest.mock('../serving/hydration-lane', () => {
+    const actual = jest.requireActual('../serving/hydration-lane');
+    return { ...actual, hydrateAndSelectServing: (...a: unknown[]) => mockHydrate(...a) };
+});
+// TRAP (handoff §5): AI_NUTRITION_BACKFILL_ENABLED defaults TRUE — an unmocked
+// backfill dials the jest LLM blackhole and fails as ECONNREFUSED.
+jest.mock('../ai-nutrition-backfill', () => ({
+    requestAiNutrition: jest.fn().mockResolvedValue({ status: 'error', reason: 'skip' }),
+    extractBaseFoodContext: jest.fn().mockReturnValue(null),
+    getAiServingGrams: jest.fn().mockResolvedValue(null),
+    createAiNutritionBudget: (max: number) => ({ remaining: max, spent: 0 }),
+}));
+// Step 2b-ii seam: the mapper dynamic-imports './ai-simplify'; jest.mock still
+// intercepts it (producer-simplify-exits.test.ts pattern).
+jest.mock('../ai-simplify', () => {
+    const actual = jest.requireActual('../ai-simplify');
+    return { ...actual, aiSimplifyIngredient: (...a: unknown[]) => mockSimplify(...a) };
+});
+// The Mac .env sets ENABLE_MAPPING_ANALYSIS=true; unmocked, every run of this
+// file wrote a real logs/mapping-analysis-*.json session file from inside jest
+// (measured). Automock suffices — producer-cache-failure-research.test.ts
+// proves it against the full mapper.
+jest.mock('../mapping-logger');
+// Unmocked, the first gather loads the real ONNX embedding model
+// (embedding.model_loaded fired after every run of this file — measured).
+jest.mock('../../search/query-embedding', () => ({
+    SEMANTIC_SEARCH_ENABLED: false,
+    CORPUS_POOLING: 'cls',
+    warmupEmbedder: jest.fn(),
+    embedQuery: jest.fn().mockResolvedValue(null),
+}));
+jest.mock('../../ai/structured-client', () => {
+    const actual = jest.requireActual('../../ai/structured-client');
+    return {
+        ...actual,
+        callStructuredLlm: jest.fn().mockResolvedValue({
+            status: 'error',
+            error: 'llm disabled in unit tests',
+            provider: 'openrouter',
+            model: 'none',
+            durationMs: 0,
+        }),
+    };
+});
+
+import { mapIngredientWithFallback, type FatsecretMappedIngredient } from '../map-ingredient-with-fallback';
+import { aiNormalizeIngredient } from '../ai-normalize';
+import { shouldNormalizeLlm } from '../normalize-gate';
+import {
+    getValidatedMapping,
+    getValidatedMappingByNormalizedName,
+    saveValidatedMapping,
+    getAiNormalizeCache,
+} from '../validated-mapping-helpers';
+import { findCanonicalName, getKnownSynonyms, saveSynonyms } from '../ai-synonym-generator';
+import { getLearnedSynonyms, extractTermsFromIngredient } from '../learned-synonyms';
+import { getCachedFoodWithRelations } from '../cache-search';
+import { ensureFoodCached } from '../cache';
+import { hydrateSingleCandidate } from '../hydrate-cache';
+import { queueForDeferredHydration } from '../deferred-hydration';
+import { backfillOnDemand } from '../serving-backfill';
+import { insertAiServing } from '../ai-backfill';
+import { gatherCandidates, type UnifiedCandidate } from '../gather-candidates';
+import { simpleRerank } from '../simple-rerank';
+import { rewriteSpanishStapleAnswer, rewriteSpanishStapleNames } from '../spanish-staple-names';
+
+const cand = (id: string, name: string, brandName: string | null, score: number): UnifiedCandidate => ({
+    id,
+    source: 'off',
+    name,
+    brandName,
+    score,
+    nutrition: { kcal: 30, protein: 2, carbs: 3, fat: 1, per100g: true },
+    servings: [{ description: '1 cup (241 g)', grams: 241, isDefault: true }],
+    rawData: { barcode: id.replace('off_', ''), name, brandName, nutrientsPer100g: { calories: 30, protein: 2, carbs: 3, fat: 1 }, servings: [] },
+});
+
+const hydratedResultFor = (winner: UnifiedCandidate, confidence: number, rawLine: string): FatsecretMappedIngredient => ({
+    source: 'off',
+    foodId: winner.id,
+    foodName: winner.name,
+    brandName: winner.brandName ?? null,
+    servingId: null,
+    servingDescription: '1 cup',
+    grams: 241,
+    kcal: 75,
+    protein: 5,
+    carbs: 7,
+    fat: 2,
+    confidence,
+    quality: 'high',
+    rawLine,
+});
+
+const modelAnswer = (name: string, base: string) => ({
+    status: 'success',
+    normalizedName: name,
+    canonicalBase: base,
+    isBranded: false,
+    synonyms: [],
+    prepPhrases: [],
+    sizePhrases: [],
+});
+
+const gatherNames = () => (gatherCandidates as jest.Mock).mock.calls.map(c => c[2] as string);
+const rerankQueries = () => (simpleRerank as jest.Mock).mock.calls.map(c => c[0] as string);
+const savedBase = () => (saveValidatedMapping as jest.Mock).mock.calls.map(c => c[3].canonicalBase as string);
+let currentLine = '';
+
+beforeEach(() => {
+    jest.clearAllMocks();
+    (shouldNormalizeLlm as jest.Mock).mockReturnValue({ shouldCallLlm: true, reason: 'test_gate_call', confidence: 0.2 });
+    (getValidatedMapping as jest.Mock).mockResolvedValue(null);
+    (getValidatedMappingByNormalizedName as jest.Mock).mockResolvedValue(null);
+    (getAiNormalizeCache as jest.Mock).mockResolvedValue(null);
+    (saveValidatedMapping as jest.Mock).mockResolvedValue(undefined);
+    (findCanonicalName as jest.Mock).mockResolvedValue(null);
+    (getKnownSynonyms as jest.Mock).mockReturnValue([]);
+    (saveSynonyms as jest.Mock).mockResolvedValue(undefined);
+    (getLearnedSynonyms as jest.Mock).mockResolvedValue([]);
+    (extractTermsFromIngredient as jest.Mock).mockReturnValue([]);
+    (getCachedFoodWithRelations as jest.Mock).mockResolvedValue(null);
+    (ensureFoodCached as jest.Mock).mockResolvedValue(null);
+    (hydrateSingleCandidate as jest.Mock).mockResolvedValue(true);
+    (queueForDeferredHydration as jest.Mock).mockImplementation(() => undefined);
+    (backfillOnDemand as jest.Mock).mockResolvedValue({ success: false, reason: 'skip' });
+    (insertAiServing as jest.Mock).mockResolvedValue({ success: false, reason: 'skip' });
+    mockSimplify.mockResolvedValue(null);
+    mockHydrate.mockImplementation(async (winner: UnifiedCandidate, _p, confidence: number) =>
+        hydratedResultFor(winner, confidence, currentLine));
+});
+
+/** A one-record pool named like the query the test expects to reach rerank (the token filter drops any other). */
+function stubPool(name: string) {
+    (gatherCandidates as jest.Mock).mockImplementation(async () => [cand('off_s1', name, null, 5)]);
+    (simpleRerank as jest.Mock).mockReturnValue({ winner: { id: 'off_s1' }, confidence: 0.9, reason: 'exact_match', sortedCandidates: [] });
+}
+
+describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its words', () => {
+    // Every row: a logged line (MappingEventLog, census 2026-12-05) and the model answer it carries.
+    it.each([
+        ['caldo de pollo', 'un plato de caldo de pollo', 'chicken soup'],
+        ['enchiladas rojas', 'una orden de enchiladas rojas', 'red enchiladas'],
+        ['quesadilla de queso', 'una quesadilla de queso', 'cheese quesadilla'],
+        ['cerveza', 'una lata de 473 ml de cerveza', 'beer'],
+        ['chocolate caliente', 'una taza grande de chocolate caliente', 'hot chocolate'],
+        ['chocolate caliente', '12 oz de chocolate caliente', 'hot chocolate'],
+        ['café con leche', 'una taza de cafe con leche', 'cafe con leche'],
+        ['Caldo de Pollo', 'UN PLATO DE CALDO DE POLLO', 'chicken soup'],
+        ['un caldo de pollo', 'un tazón de caldo de pollo', 'chicken soup'],
+    ])('answer %s for %s -> %s', (answer, line, english) => {
+        expect(rewriteSpanishStapleAnswer(answer, line)).toBe(english);
+    });
+
+    it.each([
+        // the line never typed the member: a model translation INTO a member is left alone
+        ['caldo de pollo', 'consome de pollo'],
+        ['cerveza', 'una michelada'],
+        ['cafe', 'un cafecito'],
+        ['sal', 'salsa verde'],
+        ['platano', 'un licuado de banana'],
+        // not a member (whole name, one article): the answer keeps its name
+        ['licuado de platano', 'un licuado de platano'],
+        ['caldo de res', 'caldo de res'],
+        ['champurrado', 'un champurrado'],
+        ['knorr caldo de pollo', 'un sobre de caldo de pollo knorr'],
+        ['caldo de pollo con arroz', 'caldo de pollo con arroz'],
+        ['quesadillas de queso', 'dos quesadillas de queso'],
+        ['chicken soup', 'un plato de caldo de pollo'],
+        ['', 'un plato de caldo de pollo'],
+    ])('answer %s for %s is byte-identical', (answer, line) => {
+        expect(rewriteSpanishStapleAnswer(answer, line)).toBe(answer);
+    });
+
+    it('the two new members ride the input door too (seat 1)', () => {
+        expect(rewriteSpanishStapleNames('una quesadilla de queso')).toBe('cheese quesadilla');
+        expect(rewriteSpanishStapleNames('enchiladas rojas')).toBe('red enchiladas');
+        expect(rewriteSpanishStapleNames('una orden de enchiladas rojas')).toBe('una orden de enchiladas rojas');
+    });
+});
+
+describe('the mapper reads the model answer through seat 2', () => {
+    it.each([
+        // the saved canonicalBase is the canonical key form (sorted, singular): `enchilada red`
+        ['un plato de caldo de pollo', 'caldo de pollo', 'chicken soup', 'Chicken Soup', 'chicken soup'],
+        ['una orden de enchiladas rojas', 'enchiladas rojas', 'red enchiladas', 'Red Chile Cheese Enchiladas', 'enchilada red'],
+    ])('%s -> model %s: the last retrieval query, the rerank query and the saved canonicalBase read %s', async (line, answer, english, record, key) => {
+        currentLine = line;
+        stubPool(record);
+        (aiNormalizeIngredient as jest.Mock).mockResolvedValue(modelAnswer(answer, answer));
+        await mapIngredientWithFallback(line);
+        const names = gatherNames();
+        expect(names[0]).toBe(line);
+        expect(names[names.length - 1]).toBe(english);
+        expect(rerankQueries().length).toBeGreaterThan(0);
+        expect(rerankQueries().every(q => q === english)).toBe(true);
+        expect(savedBase()).toEqual([key]);
+    });
+
+    it('control: `consome de pollo` -> model `caldo de pollo` keeps the model answer everywhere', async () => {
+        currentLine = 'consome de pollo';
+        stubPool('Caldo de Pollo');
+        (aiNormalizeIngredient as jest.Mock).mockResolvedValue(modelAnswer('caldo de pollo', 'caldo de pollo'));
+        await mapIngredientWithFallback(currentLine);
+        const names = gatherNames();
+        expect(names[names.length - 1]).toBe('caldo de pollo');
+        expect(rerankQueries().every(q => q === 'caldo de pollo')).toBe(true);
+        expect(savedBase()).toEqual(['caldo de pollo']);
+    });
+
+    it('control: an English line whose answer is no member is untouched', async () => {
+        currentLine = 'a bowl of chicken noodle soup';
+        stubPool('Chicken Noodle Soup');
+        (aiNormalizeIngredient as jest.Mock).mockResolvedValue(modelAnswer('chicken noodle soup', 'chicken noodle soup'));
+        await mapIngredientWithFallback(currentLine);
+        const names = gatherNames();
+        expect(names[names.length - 1]).toBe('chicken noodle soup');
+        expect(savedBase()).toEqual(['chicken noodle soup']);
+    });
+});

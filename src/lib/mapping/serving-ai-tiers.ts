@@ -221,6 +221,12 @@ export const REPLAY_NONDETERMINISTIC_SERVING_TIERS: readonly string[] = Object.f
         // The durable fix is a provenance field at the producer, not a longer list —
         // owner: sync-docs/reports/2026-08-05_ai-serving-spend-audit.md.
         'discrete_unit_backfill',
+        // Same shape: one name for cache hit AND miss of the 'piece' estimate
+        // (serving/hydration-lane.ts, label_piece_estimate, s456 CXL-1).
+        'label_piece_estimate',
+        // Same shape again: one name for cache hit AND miss of the 'whole' estimate
+        // (serving/hydration-lane.ts, `half a <item>` on a portion label, s461 WHOLE-ONE).
+        'fraction_whole_item',
 
         // --- getOrCreateFdcSizeServings() -> estimateAmbiguousServing() ---
         // Uncached by construction (its own docstring says caching is "a future
@@ -451,6 +457,11 @@ export const BORROWED_OR_DEFAULTED_SERVING_TIERS: readonly string[] = Object.fre
         // ("one serving of flaming hot cheetos") on a SKU with no label serving of
         // its own (#270, 2026-09-23). Another product's label by construction.
         'serving_unit_sibling_label',
+        // borrowDoseLabelGrams() — PKT-DOSE (s459): a dose word ("3 packets of
+        // sugar") on a SKU with no label serving bills the median label serving
+        // of OTHER same-name or same-brand OFF rows when the package answer is
+        // over 2x it. Another product's label by construction.
+        'package_dose_label',
         // borrowNameSiblingLabelServing() — the brandless twin: the median declared
         // serving of OTHER OFF rows sharing this row's NAME. Three tiers, one rung,
         // splitting on direction and request shape (its own producer comment in
@@ -480,6 +491,13 @@ export const BORROWED_OR_DEFAULTED_SERVING_TIERS: readonly string[] = Object.fre
         // DISCRETE_PIECE_FLOOR_GRAMS map. The guard's REPLACE path only, and only
         // when the category lexicon had nothing.
         'bare_discrete_floor',
+        // bareDrinkCupOverride() in servings/bare-query-guard.ts: a hardcoded 240 g
+        // (1 cup) for a bare prepared drink (latte, cappuccino, mocha, flat white,
+        // london fog, frappe) on a drink-shaped OFF record whose own serving was a
+        // sachet or the 100 g floor. buildOffResult() calls it after every other
+        // rung and it only ever RAISES grams (< 240). Borrowed: the cup is a
+        // constant, not the record's own measurement.
+        'bare_prepared_drink_cup',
         // The density lexicon. Both buildOffResult() and buildFdcResult() stamp this
         // name on their `!volumeResolved` fallback: grams = qty x a per-unit ml
         // constant x a NAME-inferred category density (resolveVolumeGrams() in

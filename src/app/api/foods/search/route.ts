@@ -5,6 +5,7 @@ import { withSpan } from '@/lib/obs/withSpan';
 import { capture } from '@/lib/obs/capture';
 import { toClientSource, toWireSource } from '@/lib/attribution';
 import { authenticateRequest } from '@/lib/auth/request-auth';
+import { displayFdcName } from '@/lib/search/display-fdc-name';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -281,9 +282,18 @@ export async function GET(req: NextRequest) {
     const runLocalSearch = async () => {
       const { gatherCandidates } = await import('@/lib/mapping/gather-candidates');
       const { mapUsdaToCategory } = await import('@/ops/usda/category-map');
+      const { isProduceHoistCategory } = await import('@/ops/usda/fdc-category');
       const { queryTokenCoverage, coverageTokens, findMisspelledTokens } =
         await import('@/lib/search/query-token-coverage');
-      const fallbackCandidates = await gatherCandidates(q, null, q, { isBrandedQuery: true });
+      const { fdcHeadMatchesQuery } = await import('@/lib/search/fdc-head-match');
+      // Produce queries fetch the USDA lane deep (the raw food can sit past the
+      // first 16 rows); only this route passes fdcDepth, so /api/nlp/parse is unaffected.
+      const category = mapUsdaToCategory(q);
+      const isProduceQuery = category === 'fruit' || category === 'veg';
+      const fallbackCandidates = await gatherCandidates(q, null, q, {
+        isBrandedQuery: true,
+        fdcDepth: isProduceQuery ? 100 : undefined,
+      });
 
       // Detect likely typos by using the curated FDC candidates as the
       // dictionary: a fuzzy-eligible query token that no FDC name contains
@@ -306,9 +316,6 @@ export async function GET(req: NextRequest) {
         }
         return false;
       };
-
-      const category = mapUsdaToCategory(q);
-      const isProduceQuery = category === 'fruit' || category === 'veg';
 
       // FDC/fatsecret and OFF scores live on different scales
       // (computePositionScore and the fs lane's positionScore ~0–1.5 vs
@@ -379,10 +386,20 @@ export async function GET(req: NextRequest) {
         //    inside a branded query ("ryse blueberry muffin") can't hoist
         //    unrelated USDA rows above a near-exact branded match
         if (isProduceQuery) {
-          const aFdcMatch = a.source === 'fdc' && relevanceOf(a).coverage >= 1;
-          const bFdcMatch = b.source === 'fdc' && relevanceOf(b).coverage >= 1;
+          const aFdcMatch = a.source === 'fdc' && relevanceOf(a).coverage >= 1 &&
+            isProduceHoistCategory((a.rawData as { foodCategory?: unknown } | undefined)?.foodCategory);
+          const bFdcMatch = b.source === 'fdc' && relevanceOf(b).coverage >= 1 &&
+            isProduceHoistCategory((b.rawData as { foodCategory?: unknown } | undefined)?.foodCategory);
           if (aFdcMatch && !bFdcMatch) return -1;
           if (bFdcMatch && !aFdcMatch) return 1;
+          // Both hoisted: the row whose head IS the query ("Raspberries, raw") sorts
+          // before one that only mentions it ("Raspberry juice concentrate").
+          if (aFdcMatch && bFdcMatch) {
+            const aHead = fdcHeadMatchesQuery(q, (a.rawData as { description?: unknown } | undefined)?.description);
+            const bHead = fdcHeadMatchesQuery(q, (b.rawData as { description?: unknown } | undefined)?.description);
+            if (aHead && !bHead) return -1;
+            if (bHead && !aHead) return 1;
+          }
         }
 
         // 2. Prioritize candidates that have macro data over those that have zero macros
@@ -492,7 +509,10 @@ export async function GET(req: NextRequest) {
 
         const item: any = {
           id: c.id,
-          name: c.name,
+          name:
+            c.source === 'fdc' && typeof c.rawData?.description === 'string'
+              ? displayFdcName(c.rawData.description)
+              : c.name,
           brand: c.brandName ?? null,
           // Whitelisted, never raw — see src/lib/attribution.ts. Keeps the historical
           // `off`/`usda` spellings this lane has always sent; an unrecognised corpus value

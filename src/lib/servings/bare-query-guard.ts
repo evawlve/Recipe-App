@@ -44,6 +44,23 @@
 import type { ParsedIngredient } from '../parse/ingredient-line';
 import { getBareQueryDefault, maskAdvertisedAbsence } from '../ai/ambiguous-serving-estimator';
 import { discretePieceFloor, singularizeUnit } from '../mapping/count-label';
+import { PREPARED_DRINK_MAX_KCAL, preparedDrinkHeadWord } from '../mapping/macro-plausibility';
+import { parseRemovalClause } from '../mapping/removal-clause';
+
+/**
+ * The query name a CATEGORY read may see: parseRemovalClause()'s head, the removal clause cut.
+ * ABSENCE claims, F6c head-named parts and F6b raw-line checks are inherited from that grammar
+ * (and so is any later widening of it). The defect: `whoppr no mayo` and `whopper without mayo`
+ * billed 14 g (the mayo default) for a ~200-270 g Whopper (s458 battery A29, D16).
+ * The token-COUNT rule, capMayOverrideLabelServing(), stays on the RAW name: a removal may stop or
+ * re-aim a category read, never unlock a cap the raw count forbade (pinned by
+ * `caesar dressing no anchovies`).
+ * KNOWN COST: a brand-only head (`tropicana no pulp orange juice`) loses its category read.
+ * Owner: mobile sync-docs report to come (s458 PS).
+ */
+export function categoryQueryName(queryName: string, rawLine: string): string {
+    return parseRemovalClause(queryName || '', rawLine).head;
+}
 
 /**
  * Tiers whose grams come from real package/label machinery and can only be
@@ -162,6 +179,57 @@ export function isBarePluralRequest(
     const tokens = (parsed.name || '').trim().split(/\s+/).filter(t => t.length > 0);
     const lastFoodToken = tokens[tokens.length - 1] ?? '';
     return isMorphologicalPluralToken(lastFoodToken) || BARE_PLURAL_STYLE_NAMES.test(itemNameForCount);
+}
+
+/**
+ * Bare-pair twin (C70 / S239, 2026-10-19). Diego's rule: a bare plural of a
+ * countable prepared food bills 2 units ("pancakes" === "2 pancakes"). When
+ * this predicate is true, hydrateAndSelectServing() serves the line as its
+ * DIGIT TWIN (local parsed copy with qty 2, rawLine prefixed "2 ") and keeps
+ * the twin's answer only when the twin billed PER PIECE (TWIN_TIER_ALLOW in
+ * hydration-lane.ts).
+ *
+ * KNOWN COSTS: bare `eggs` stays ONE egg (the parser reads it as unit=egg, so
+ * isBarePluralRequest is false); the wire quantity stays 1 with 2-piece grams
+ * (route, not this file); waffles / sausage links / tortillas / hotcakes /
+ * deviled eggs are OUT (their digit twins mis-bill today); a wrong-identity
+ * winner gets 2x of its piece; a rejected twin costs a second builder run
+ * (and any AI call the twin made is spent).
+ */
+const BARE_PAIR_BLOCKED_TOKENS = new Set([
+    'and', '&', 'with', 'n', "'n'", 'plus', 'or', '+',
+    'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'dozen',
+]);
+
+const PANCAKE_MODS = new Set([
+    'buttermilk', 'blueberry', 'chocolate', 'chip', 'banana', 'strawberry', 'protein',
+    'whole', 'wheat', 'gluten', 'free', 'gluten-free', 'homemade', 'plain', 'frozen',
+    'fluffy', 'vegan', 'oatmeal', 'pumpkin',
+]);
+
+const EGG_PREP = new Set([
+    'scrambled', 'fried', 'boiled', 'hard', 'soft', 'hard-boiled', 'soft-boiled',
+    'hardboiled', 'softboiled', 'poached', 'over', 'easy', 'medium', 'sunny', 'side',
+    'up', 'sunnyside',
+]);
+
+export function barePairTwin(parsed: ParsedIngredient | null, rawLine: string): boolean {
+    if (!parsed) return false;
+    if (!isBarePluralRequest(parsed, rawLine, parsed.name)) return false;
+    if ((parsed.multiplier ?? 1) !== 1) return false;
+    const tokens = (parsed.name || '').trim().toLowerCase().split(/\s+/).filter(t => t.length > 0);
+    if (tokens.length === 0) return false;
+    if (tokens.some(t => BARE_PAIR_BLOCKED_TOKENS.has(t))) return false;
+    const last = tokens[tokens.length - 1];
+    if (last === 'pancakes') {
+        return tokens.slice(0, -1).every(t => PANCAKE_MODS.has(t));
+    }
+    if (tokens.length === 2 && tokens[0] === 'hot' && last === 'dogs') return true;
+    if (last === 'eggs') {
+        const earlier = tokens.slice(0, -1);
+        return earlier.length >= 1 && earlier.every(t => EGG_PREP.has(t));
+    }
+    return false;
 }
 
 /**
@@ -366,13 +434,14 @@ export function applyOffBareQueryGuard(input: BareQueryGuardInput): BareQueryGua
     // capped to the 14 g condiment default, a 2.1x-2.8x under-bill, on a line whose CATEGORY the
     // mask did not even change. Blanking preserves token POSITIONS, not token COUNT.
     //
-    // So: `capMayOverrideLabelServing()`, `queryHeadToken()`, `isDoseAnchoredBareQuery()` and
-    // `discretePieceFloor()` all keep reading the RAW `queryName`. Only the lexicon lookup is
+    // So: `capMayOverrideLabelServing()` keeps reading the RAW `queryName`; `queryHeadToken()`, `isDoseAnchoredBareQuery()` and
+    // `discretePieceFloor()` read `categoryName` (the removal clause cut, never the mask). Only the lexicon lookup is
     // masked, which is the only place the misread can enter. `foodName` is likewise unmasked — the
     // REPLACE fallback reads the matched RECORD's name, and suppressing the match there is measured
     // to make `trident spearmint gum` worse (4 g, ~2 sticks, becomes the flat 100 g default).
     // maskAdvertisedAbsence()'s header owns the rest of the reasoning.
-    const queryDefault = getBareQueryDefault(maskAdvertisedAbsence(queryName));
+    const categoryName = categoryQueryName(queryName, rawLine);
+    const queryDefault = getBareQueryDefault(maskAdvertisedAbsence(categoryName));
 
     // A multi-word PRODUCT query keeps its record's DECLARED label serving: the
     // manufacturer's number outranks a category guess made from one token inside
@@ -421,7 +490,7 @@ export function applyOffBareQueryGuard(input: BareQueryGuardInput): BareQueryGua
     if (DECLARED_LABEL_TIERS.has(servingTier)
         && capAllowed
         && queryDefault
-        && isDoseAnchoredBareQuery(queryName)) {
+        && isDoseAnchoredBareQuery(categoryName)) {
         const lex = /^\s*(\d+)\s+(tsp|tbsp|scoop)s?\b/i.exec(queryDefault.description);
         const rec = /^\s*(\d+(?:\.\d+)?)\s*(tsp|tbsp|scoop)s?\b/i.exec(servingDescription ?? '');
         if (lex && rec && lex[2].toLowerCase() === rec[2].toLowerCase()) {
@@ -461,7 +530,7 @@ export function applyOffBareQueryGuard(input: BareQueryGuardInput): BareQueryGua
         // cheese default and billed 40 kcal for a ~400 kcal dish.
         if (capAllowed
             && queryDefault
-            && getBareQueryDefault(queryHeadToken(queryName)) != null
+            && getBareQueryDefault(queryHeadToken(categoryName)) != null
             && grams > queryDefault.grams * 2) {
             return buildOverride(queryDefault.grams);
         }
@@ -479,7 +548,7 @@ export function applyOffBareQueryGuard(input: BareQueryGuardInput): BareQueryGua
         // Bounded discrete floor (Track 3, Jul 2026): a name that implies a
         // discrete piece must NEVER bill the flat 100g default — one sensible
         // piece is strictly closer ("kirkland protein bar …" → ~50g bar).
-        const floor = discretePieceFloor(queryName) ?? discretePieceFloor(foodName);
+        const floor = discretePieceFloor(categoryName) ?? discretePieceFloor(foodName);
         if (floor) {
             return {
                 grams: floor.grams,
@@ -498,4 +567,135 @@ function buildOverride(grams: number): BareQueryGuardOverride {
         servingTier: 'bare_category_default',
         servingDescription: `1 serving (~${grams}g)`,
     };
+}
+
+// Bare prepared drink = a CUP (S202, companion to PR 502).
+// Mechanism: PR 502 resolves a bare `latte` to a drink panel, but that record's own
+// serving is a sachet or the 100 g floor, so a cup of coffee bills as ~14 g.
+// Placement: a SEPARATE function called by buildOffResult() AFTER rung (E), just
+// before the nutrient factor. (E) has no upper bound, so only a rung after it is
+// raise-only against every other rung (refute r1 F3). It is NOT in
+// applyOffBareQueryGuard() because buildFatSecretResult() calls that, and this rule
+// must be OFF-only by structure, not by an omitted field.
+// Guards: the RECORD's own head must be a prepared-drink word, and yogurt / creamer /
+// ice cream / gelato / frozen (NON_DRINK_WORDS) are rejected on either name, so
+// `coffee creamer (mocha)`, `oat milk for latte` and `greek yogurt mocha` stay put
+// (refute r1 F4). kcal must be in (0, PREPARED_DRINK_MAX_KCAL].
+// 240 g: 1 cup, matching the liquids lexicon and FatSecret's own default; a tall is
+// ~355 g, so 240 never over-bills a small.
+// cortado / macchiato are excluded from the head set: small or ambiguous espresso drinks.
+const BARE_DRINK_CUP_GRAMS = 240;
+const BARE_DRINK_CUP_HEADS = new Set(['latte', 'cappuccino', 'mocha', 'frappe', 'frappuccino', 'flat white', 'london fog']);
+const NON_DRINK_WORDS = /\b(yogh?urts?|creamers?|ice cream|gelato|frozen)\b/i;
+
+// A NAMED CUP SIZE is that cup, not the bare 240 g (s459 LATTE). `small` / `medium` / `large`
+// parse as a count unit and went to getOrCreateAmbiguousServing(), which estimates a large
+// latte at 300 g and a medium at 240 g; `tall` / `grande` / `venti` are no unit at all, so a
+// grande billed the bare 240 g cup. The table is the hot cup in fl oz at ~1 g/ml: small = tall
+// = 12 oz, medium = grande = 16 oz, large = venti = 20 oz (Starbucks; Dunkin's
+// and McCafe's medium/large hot cups are 14-16 / 20 oz). Same seat and guards as the bare cup:
+// raise-only, OFF-only, prepared-drink head on both names, a drink panel. `short` (8 oz) is
+// left out: it IS the bare 240 g cup, and a 236 g entry would lower the bare rule's answer.
+// ICED lines are NOT sized: an iced cup's volume includes the ice (Starbucks' grande iced latte
+// is 130 kcal against 190 hot), so an iced line keeps exactly what it billed before.
+// A size also keeps today's bill (refute rf-latte) when the RECORD is iced / cold / frozen (a hot
+// `a double shot latte` already resolves to "Double Shot Iced Latte", a sweetened RTD panel), when
+// the panel is denser than any hot cafe drink (SIZED_CUP_MAX_KCAL: a venti white chocolate mocha
+// with whip and whole milk is ~98 kcal/100 g, so a 145 kcal/100 g "Mocha" is a mix, and 591 g of it
+// is ~860 kcal), and when the size word does not name the cup (`a small amount of latte`,
+// `medium roast latte`, `small batch latte`): NOT_THE_CUP is read on the drink's clause.
+const DRINK_CUP_SIZE_GRAMS: Record<string, number> = {
+    small: 355, tall: 355, medium: 473, grande: 473, large: 591, venti: 591,
+};
+const DRINK_SIZE_UNITS = new Set(['small', 'medium', 'large']);
+const ICED_DRINK = /\b(iced|ice|cold|frozen|blended)\b/i;
+const SIZED_CUP_MAX_KCAL = 100;
+const NOT_THE_CUP = /\b(of|roast|batch|blend)\b/;
+// `N shot` names the espresso in ONE drink (#690: `2 shot latte` parses qty 1, the count kept in
+// the name), so those digits are not a quantity; every other digit still refuses the cup.
+const ESPRESSO_SHOT_COUNT = /\b\d+\s*-?\s*shot\b(?!\s+(?:of|de|glass(?:es)?)\b)/gi;
+// The size word must sit in the drink's own clause, before with / and / plus / & / w/ / a comma.
+const DRINK_CLAUSE_BREAK = /\s(?:with|and|plus|&|\+)\s|\sw\/|,/;
+
+interface DrinkCup { grams: number; size: string | null }
+
+/** The cup a qty-1 prepared-drink line asks for: a named size, else the bare 240 g; null when the line carries another amount. */
+function drinkCupFor(parsed: ParsedIngredient | null, rawLine: string, foodName: string, kcal: number): DrinkCup | null {
+    if (!parsed || parsed.qty !== 1 || parsed.multiplier !== 1) return null;
+    const unit = parsed.unit ? parsed.unit.toLowerCase() : null;
+    if (unit && !DRINK_SIZE_UNITS.has(unit)) return null;
+    if (/\d/.test(rawLine.replace(ESPRESSO_SHOT_COUNT, ' '))) return null;
+    const clause = rawLine.toLowerCase().split(DRINK_CLAUSE_BREAK)[0];
+    const sizable = !ICED_DRINK.test(`${rawLine} ${foodName}`) && kcal <= SIZED_CUP_MAX_KCAL && !NOT_THE_CUP.test(clause);
+    if (!sizable) return unit ? null : { grams: BARE_DRINK_CUP_GRAMS, size: null };
+    if (unit) return { grams: DRINK_CUP_SIZE_GRAMS[unit], size: unit };
+    const word = clause.split(/[^a-z]+/).find((w) => DRINK_CUP_SIZE_GRAMS[w] != null);
+    return word ? { grams: DRINK_CUP_SIZE_GRAMS[word], size: word } : { grams: BARE_DRINK_CUP_GRAMS, size: null };
+}
+
+export interface BareDrinkCupInput {
+    grams: number;
+    parsed: ParsedIngredient | null;
+    rawLine: string;
+    queryName: string;
+    foodName: string;
+    kcalPer100g: number | null;
+}
+
+export function bareDrinkCupOverride(input: BareDrinkCupInput): BareQueryGuardOverride | null {
+    if (process.env.OFF_BARE_SERVING_GUARD === '0') return null;
+    const { grams, parsed, rawLine, queryName, foodName, kcalPer100g } = input;
+    const kcal = kcalPer100g == null ? NaN : Number(kcalPer100g);
+    const cup = drinkCupFor(parsed, rawLine, foodName, kcal);
+    if (!cup || !(grams < cup.grams)) return null;
+    if (!Number.isFinite(kcal) || kcal <= 0 || kcal > PREPARED_DRINK_MAX_KCAL) return null;
+    const head = preparedDrinkHeadWord(queryName) ?? preparedDrinkHeadWord(rawLine);
+    if (!head || !BARE_DRINK_CUP_HEADS.has(head)) return null;
+    // The RECORD must be a drink too: its own head is a prepared-drink word (`Latte`, `Hot Macchiato …`), never `Coconut Milk` or a creamer.
+    if (preparedDrinkHeadWord(foodName) == null) return null;
+    if (NON_DRINK_WORDS.test(`${rawLine} ${foodName}`)) return null;
+    return {
+        grams: cup.grams,
+        servingTier: 'bare_prepared_drink_cup',
+        servingDescription: cup.size ? `1 ${cup.size} (~${cup.grams}g)` : `1 cup (~${cup.grams}g)`,
+    };
+}
+
+// A CUP WORD PICKS A FATSECRET RECORD'S OWN SIZE ROW (s459 LATTE-b). FatSecret's generic drink
+// records declare their own cups: `Chai Latte` fs_10975795 carries `1 small` 306 g / `1 medium`
+// 408 g / `1 large` 485 g beside a `1 cup` 204 g default. `small` / `medium` / `large` parse as a
+// unit and already reach those rows (fs_label_count); `tall` / `grande` / `venti` parse as no unit,
+// so `a grande chai latte` billed the 204 g default. This names the row the cup word asks for, in
+// the DRINK_CUP_SIZE_GRAMS pairing (tall = small, grande = medium, venti = large); it never invents
+// grams, so a FatSecret record keeps FatSecret's own cup weights. Same line guards as the OFF cup
+// (drinkCupFor(): qty 1, no other amount, the size word in the drink's own clause, not iced on the
+// line or the record, no `of|roast|batch|blend`, panel <= SIZED_CUP_MAX_KCAL); the query head is a
+// BARE_DRINK_CUP_HEADS word that the record's own name also carries; NON_DRINK_WORDS on neither.
+// The caller bills the row only when the record HAS it and it RAISES the cascade's grams.
+const CUP_SIZE_ROW: Record<string, 'small' | 'medium' | 'large'> = {
+    small: 'small', tall: 'small', medium: 'medium', grande: 'medium', large: 'large', venti: 'large',
+};
+
+export interface DrinkCupSizeRowInput {
+    parsed: ParsedIngredient | null;
+    rawLine: string;
+    foodName: string;
+    kcalPer100g: number | null;
+}
+
+/** The record serving row (`small` / `medium` / `large`) a unitless sized prepared-drink line names, else null. */
+export function drinkCupSizeRow(input: DrinkCupSizeRowInput): 'small' | 'medium' | 'large' | null {
+    if (process.env.OFF_BARE_SERVING_GUARD === '0') return null;
+    const { parsed, rawLine, foodName } = input;
+    if (!parsed || parsed.unit) return null;
+    const kcal = input.kcalPer100g == null ? NaN : Number(input.kcalPer100g);
+    if (!Number.isFinite(kcal) || kcal <= 0) return null;
+    const cup = drinkCupFor(parsed, rawLine, foodName, kcal);
+    const row = cup?.size ? CUP_SIZE_ROW[cup.size] : undefined;
+    if (!row) return null;
+    const head = preparedDrinkHeadWord(parsed.name || '') ?? preparedDrinkHeadWord(rawLine);
+    if (!head || !BARE_DRINK_CUP_HEADS.has(head)) return null;
+    if (!new RegExp(`\\b${head}`, 'i').test(foodName)) return null;
+    if (NON_DRINK_WORDS.test(`${rawLine} ${foodName}`)) return null;
+    return row;
 }

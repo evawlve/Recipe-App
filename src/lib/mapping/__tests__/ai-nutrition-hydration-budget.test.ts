@@ -193,6 +193,7 @@ describe('cache lookup still sits ABOVE the cap on the hydration pool too', () =
         // nutrition_budget_exhausted and buildOffResult returns null.
         const actual = jest.requireActual('../ai-nutrition-backfill');
         mockRequestAiNutrition.mockImplementation(actual.requestAiNutrition);
+        (prisma.$queryRaw as jest.Mock).mockResolvedValue([{ id: 'ai-cached' }]);
         (prisma.aiGeneratedFood.findUnique as jest.Mock).mockResolvedValue({
             id: 'ai-cached', displayName: 'Mystery Bar',
             caloriesPer100g: 400, proteinPer100g: 20, carbsPer100g: 40, fatPer100g: 15,
@@ -257,7 +258,7 @@ describe('the residual — hydration exhaustion is a DELETION, and it is observa
 
 describe('MIGRATION GUARD — every hydration call site inside the mapper uses the hydration pool', () => {
     /**
-     * A structural guard, deliberately. The wiring under test is ten internal
+     * A structural guard, deliberately. The wiring under test is nine internal
      * `hydrateAndSelectServing(...)` calls and two self-recursive
      * `mapIngredientWithFallback(...)` calls inside ONE module; a local call
      * does not go through the module's export object, so it cannot be spied on,
@@ -295,7 +296,7 @@ describe('MIGRATION GUARD — every hydration call site inside the mapper uses t
 
     it('no hydrateAndSelectServing call passes the last-resort budget', () => {
         const calls = callArgs(SRC, 'hydrateAndSelectServing');
-        expect(calls.length).toBeGreaterThanOrEqual(10);   // 10 wired sites today
+        expect(calls.length).toBeGreaterThanOrEqual(9);    // 9 wired sites (s459 removed the lock waiter's own re-read and its hydration call)
         const wrong = calls.filter(a => a.includes('aiNutritionBudget'));
         expect(wrong).toEqual([]);
         // ...and every site that passes a budget at all passes the hydration one.
@@ -342,7 +343,7 @@ describe('MIGRATION GUARD — every hydration call site inside the mapper uses t
         // budget the caller never supplied, so a spread-only recursion spends a
         // fresh allowance per level. That trap is already documented for the
         // last-resort budget; the hydration one inherits it.
-        const recursive = callArgs(SRC, 'mapIngredientWithFallback')
+        const recursive = callArgs(SRC, 'mapIngredientWithFallbackCore') // a-bit-of row: the recursions call the private core, not the export
             .filter(a => a.includes('_skipFallback: true'));
         expect(recursive.length).toBe(2);
         for (const args of recursive) {

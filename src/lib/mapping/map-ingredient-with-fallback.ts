@@ -10,7 +10,9 @@
 
 import { parseIngredientLine, type ParsedIngredient } from '../parse/ingredient-line';
 import { IDENTITY_QUALIFIERS } from '../parse/qualifiers';
-import { normalizeIngredientName } from './normalization-rules';
+import { VOLUME_UNIT_ML, LARGE_VOLUME_UNIT_SPELLINGS, pickVolumeUnits } from '../units/volume-density';
+import { normalizeIngredientName, rewriteRegionalDishWords } from './normalization-rules';
+import { rewriteSpanishStapleAnswer, rewriteSpanishStapleNames } from './spanish-staple-names';
 import { gatherCandidates, confidenceGate, assessConfidence, type UnifiedCandidate, type GatherOptions } from './gather-candidates';
 import { funnelReason, type FunnelStage, type FunnelSink } from './funnel';
 import {
@@ -33,12 +35,15 @@ import {
 } from './simple-rerank';
 import type { RerankOutcome, RerankScoredCandidate } from './simple-rerank';
 import { buildRerankPool, rerankPoolRemainder, RERANK_POOL_LIMIT } from './rerank-pool';
-import { servingAiCallForTier } from './serving-ai-tiers';
+import { servingAiCallForTier, isFloorTier } from './serving-ai-tiers';
 import { countedPieceNoun, servingLabelCountsPiece } from './count-label';
+import { isScoopOnLiquidRecord, isScoopLiquidEscape, SCOOP_LIQUID_ESCAPE } from './scoop-liquid-escape';
+import { SCOOP_POWDER_REPICK } from './scoop-powder-repick';
 import { getValidatedMappingByNormalizedName, saveValidatedMapping, getAiNormalizeCache, isTrustedHumanRow, isHumanTrustSkippableEscape, targetKeyOfFoodId, type CacheLookupRejection, type ReadEscapeRecord } from './validated-mapping-helpers';
 import { logMappingAnalysis } from './mapping-logger';
 import { shouldRunCacheValidator, kickCacheValidation } from './cache-validator';
 import { logger } from '../logger';
+import { readLeadingAmountHedge } from '../parse/amount-hedge';
 import type { FatSecretServing } from './client';
 import { insertAiServing, backfillWeightServing } from './ai-backfill';
 import { aiNormalizeIngredient } from './ai-normalize';
@@ -48,6 +53,8 @@ import { queueForDeferredHydration, proactiveProduceBackfill } from './deferred-
 import { findCanonicalName, getKnownSynonyms, saveSynonyms } from './ai-synonym-generator';
 import { classifyUnit } from './unit-type';
 import { shouldNormalizeLlm } from './normalize-gate';
+import { isSpanishLine } from './spanish-detect';
+import { isZeroCalorieName, lineNamesWaterOrIce } from './zero-calorie-identity';
 import { extractModifierConstraints } from './modifier-constraints';
 import { incrementSkippedByGate, incrementCacheHit } from '../ai/structured-client';
 import { extractPrepModifier } from './preemptive-backfill';
@@ -59,14 +66,17 @@ import {
     AI_NUTRITION_BACKFILL_ENABLED, AI_NUTRITION_MAX_PER_REQUEST,
     AI_NUTRITION_HYDRATION_MAX_PER_REQUEST, MAPPING_ANALYSIS_TOP_N,
 } from './config';
-import { detectBrandInQuery } from './brand-detector';
+import { detectBrandInQuery, respellJoinedBrands, respellSpokenTripleZero } from './brand-detector';
+import { stripHomemadeDescriptor } from './homemade-descriptor';
+import { stripLeftoverDescriptor } from './leftover-descriptor';
 import { preserveDroppedBrand, brandReassertEvidence, repairDroppedBrand } from './quantity-word-brand';
 import { assessSubThresholdAdmission, RERANK_DECLINED_CONFIDENCE } from './sub-threshold-admission';
 import { assessMacroPlausibility, assessRankTimePlausibility } from './macro-plausibility';
+import { dryEstimateOnCookedGrainLine } from './estimate-state-guard';
 import { isDenylistedOffRecord } from './corrupt-denylist';
 import { isCorruptExclusionEnabled } from './corrupt-mark';
 import { deriveMappingCacheKey, deriveCacheKeyName, isMalformedCacheKey, stripPartitiveOfResidue, IDENTITY_UNIT_HINTS, type BrandKeyInput } from './cache-key';
-import { stripIntroducedFoodTokens, resolveIsBrandedQuery, restoreNutritionModifiers } from './llm-output-guards';
+import { stripIntroducedFoodTokens, resolveIsBrandedQuery, restoreNutritionModifiers, PROMPT_EXAMPLE_ECHO_REASON, isPromptExampleEcho } from './llm-output-guards';
 import { isBarePluralRequest } from '../servings/bare-query-guard';
 import type { CachedMappedIngredient } from './validated-mapping-helpers';
 import { buildFatSecretResult } from './build-fatsecret-result';
@@ -77,7 +87,7 @@ import { servingMacros } from './fs-serving-macros';
 import {
     hydrateAndSelectServing,
     candidateHasCountLabel, requestBillsByServing, candidateHasServingData,
-    isMatchableVolumeUnit, candidateHasVolumeServing,
+    isMatchableVolumeUnit, candidateHasVolumeServing, candidateOwnsVolumeServing,
 } from './serving/hydration-lane';
 // Facade re-exports: the public serving API moved to ./serving/hydration-lane
 // (Phase 1 stage 1a); instruments and tests import it from this module's path.
@@ -615,6 +625,46 @@ type PreflightOutcome =
     | { done: true; result: FatsecretMappedIngredient | null }
     | { done: false; parsed: ParsedIngredient | null; baseName: string };
 
+/**
+ * The zero-calorie result for a plain water / ice line (`water_default`, no record). Grams come from the
+ * parsed quantity and unit by standard volume conversions; an unknown or absent unit is one cup.
+ */
+function zeroCalorieResult(parsed: ParsedIngredient | null | undefined, rawLine: string): FatsecretMappedIngredient {
+    const WATER_UNIT_GRAMS: Record<string, number> = {
+        // Lane B1b large-volume family (pint/quart/gallon/litre) from the owner volume-density.ts; first so every private cell below wins unchanged.
+        ...pickVolumeUnits(VOLUME_UNIT_ML, LARGE_VOLUME_UNIT_SPELLINGS),
+        'cup': 237, 'cups': 237,
+        'ml': 1, 'milliliter': 1, 'milliliters': 1,
+        'l': 1000, 'liter': 1000, 'liters': 1000,
+        'oz': 29.57, 'ounce': 29.57, 'ounces': 29.57,
+        'fl oz': 29.57, 'floz': 29.57, 'fluid ounce': 29.57,
+        'tbsp': 14.79, 'tablespoon': 14.79,
+        'tsp': 4.93, 'teaspoon': 4.93,
+        'g': 1, 'gram': 1, 'grams': 1,
+    };
+    const unitLower = parsed?.unit?.toLowerCase() || 'cup';
+    const gramsPerUnit = WATER_UNIT_GRAMS[unitLower] || 237;  // Default to 1 cup
+    const qty = parsed ? parsed.qty * parsed.multiplier : 1;
+    const totalGrams = gramsPerUnit * qty;
+
+    return {
+        source: 'cache',
+        foodId: 'water_default',
+        foodName: 'Water',
+        brandName: null,
+        servingId: null,
+        servingDescription: `${qty} ${parsed?.unit || 'cup'}`,
+        grams: totalGrams,
+        kcal: 0,
+        protein: 0,
+        carbs: 0,
+        fat: 0,
+        confidence: 1.0,
+        quality: 'high',
+        rawLine,
+    };
+}
+
 async function preflightIngredientLine(
     rawLine: string,
     trimmed: string,
@@ -641,6 +691,31 @@ async function preflightIngredientLine(
     // NOTE: Cache lookup now only happens after normalization (see "EARLY CACHE CHECK" below)
     // This eliminates "selection drift" where raw line variations would get different mappings
     let parsed = parseIngredientLine(preProcessLine);
+    // C70 row 4: searchQuery / confidenceGate / assessConfidence / rerankQuery all read
+    // parsed.name, so the regional dish word is rewritten here, not only in the keys.
+    if (parsed?.name) {
+        const rewrittenName = rewriteRegionalDishWords(parsed.name);
+        if (rewrittenName !== parsed.name) parsed = { ...parsed, name: rewrittenName };
+    }
+    // C70 `leftover` descriptor, seat (b): searchQuery / confidenceGate / assessConfidence / rerank
+    // read parsed.name, so the descriptor is stripped here too, not only from baseName (seat (a),
+    // the end of preflight). baseName is the retrieval query AND the cache key; they move together.
+    if (parsed?.name) {
+        const leftoverName = stripLeftoverDescriptor(
+            parsed.name,
+            rawLine,
+            options.brand?.trim() || detectBrandInQuery(rawLine).matchedBrand,
+        );
+        if (leftoverName.stripped) {
+            logger.info('mapping.leftover_descriptor_stripped', {
+                rawLine,
+                site: 'parsed_name',
+                before: parsed.name,
+                after: leftoverName.baseName,
+            });
+            parsed = { ...parsed, name: leftoverName.baseName };
+        }
+    }
     // LANE S: strip a partitive-`of` residue off ALL three branches, so the
     // parser path and the free-text/LLM paths (normalizedForm / preProcessLine,
     // which never pass through the parser's #350 skip) converge on the same
@@ -648,7 +723,10 @@ async function preflightIngredientLine(
     // input, so query and key move together (playbook §11 class-D defense),
     // and lookupValidatedMappingWithLegacyFallback's legacy-key fallback stops
     // resurrecting `garlic of`-class fork rows on the main path.
-    let baseName = stripPartitiveOfResidue((options.normalizedForm?.trim() || parsed?.name?.trim() || preProcessLine).trim());
+    // s459 ES-BARE-STAPLE: parsed.name was rewritten above; the segmenter's normalizedForm and the
+    // unparsed line were not, so the Spanish staple names are rewritten on baseName too (the
+    // retrieval query and the cache-key input). Idempotent on an already rewritten name.
+    let baseName = rewriteSpanishStapleNames(stripPartitiveOfResidue((options.normalizedForm?.trim() || parsed?.name?.trim() || preProcessLine).trim()));
 
     // IDENTITY HINT RESTORATION — the discriminator survives into the cache KEY
     // and was being lost from the search QUERY.
@@ -866,53 +944,12 @@ async function preflightIngredientLine(
     // IMPORTANT: the match is anchored to the WHOLE line (after qty/unit stripping) —
     // the old suffix/last-word matching made "canned tuna in water" bill 0 kcal.
     // Lines that merely CONTAIN water phrasing must proceed through normal mapping.
-    // Note: "liquid" added to handle ambiguous inputs like "100% liquid" that normalize to just "liquid"
-    const ZERO_CALORIE_INGREDIENTS = [
-        'ice', 'ice cubes', 'crushed ice', 'shaved ice',
-        'water', 'tap water', 'cold water', 'hot water', 'warm water', 'ice water', 'iced water',
-        'still water', 'sparkling water', 'mineral water', 'spring water', 'carbonated water',
-        'filtered water', 'drinking water',
-        'liquid',
-    ];
-    // Strip leading "100%"-style prefixes so "100% liquid" → "liquid" still matches whole-line
-    const baseNameLowerForWaterCheck = baseName.toLowerCase().trim().replace(/^\d+(?:\.\d+)?\s*%\s*/, '');
-    if (ZERO_CALORIE_INGREDIENTS.includes(baseNameLowerForWaterCheck)) {
-        logger.info('mapping.zero_calorie_default', { rawLine: trimmed, baseName });
+    // The name list (English + Spanish) and the comparison live in zero-calorie-identity.ts;
+    // the same rule runs again on the normalized name, after the normalize step (seat 2).
+    if (isZeroCalorieName(baseName)) {
+        logger.info('mapping.zero_calorie_default', { rawLine: trimmed, baseName, site: 'preflight' });
         markFunnel(telemetry, 'fast_path', 'zero_calorie');
-
-        // Calculate grams from parsed quantity using standard conversions
-        const WATER_UNIT_GRAMS: Record<string, number> = {
-            'cup': 237, 'cups': 237,
-            'ml': 1, 'milliliter': 1, 'milliliters': 1,
-            'l': 1000, 'liter': 1000, 'liters': 1000,
-            'oz': 29.57, 'ounce': 29.57, 'ounces': 29.57,
-            'fl oz': 29.57, 'floz': 29.57, 'fluid ounce': 29.57,
-            'tbsp': 14.79, 'tablespoon': 14.79,
-            'tsp': 4.93, 'teaspoon': 4.93,
-            'g': 1, 'gram': 1, 'grams': 1,
-        };
-        const unitLower = parsed?.unit?.toLowerCase() || 'cup';
-        const gramsPerUnit = WATER_UNIT_GRAMS[unitLower] || 237;  // Default to 1 cup
-        const qty = parsed ? parsed.qty * parsed.multiplier : 1;
-        const totalGrams = gramsPerUnit * qty;
-
-        const waterResult: FatsecretMappedIngredient = {
-            source: 'cache',
-            foodId: 'water_default',
-            foodName: 'Water',
-            brandName: null,
-            servingId: null,
-            servingDescription: `${qty} ${parsed?.unit || 'cup'}`,
-            grams: totalGrams,
-            kcal: 0,
-            protein: 0,
-            carbs: 0,
-            fat: 0,
-            confidence: 1.0,
-            quality: 'high',
-            rawLine,
-        };
-        return { done: true, result: waterResult };
+        return { done: true, result: zeroCalorieResult(parsed, rawLine) };
     }
 
     // NUTRITION-MODIFIER RESTORATION (site A). Placed LAST in preflight on
@@ -949,6 +986,39 @@ async function preflightIngredientLine(
         baseName = modifierRepair.restored;
     }
 
+    // S202 row 7(1a): `homemade` is a descriptor, not a brand or identity token (runs last so the
+    // retrieval query and the cache key move together to the bare dish).
+    const homemade = stripHomemadeDescriptor(
+        baseName,
+        rawLine,
+        options.brand?.trim() || detectBrandInQuery(rawLine).matchedBrand,
+    );
+    if (homemade.stripped) {
+        logger.info('mapping.homemade_descriptor_stripped', {
+            rawLine,
+            before: baseName,
+            after: homemade.baseName,
+        });
+        baseName = homemade.baseName;
+    }
+
+    // C70 `leftover` descriptor, seat (a): after the homemade strip, still last, so the retrieval
+    // query and the cache key move together (and with parsed.name, seat (b), above).
+    const leftover = stripLeftoverDescriptor(
+        baseName,
+        rawLine,
+        options.brand?.trim() || detectBrandInQuery(rawLine).matchedBrand,
+    );
+    if (leftover.stripped) {
+        logger.info('mapping.leftover_descriptor_stripped', {
+            rawLine,
+            site: 'base_name',
+            before: baseName,
+            after: leftover.baseName,
+        });
+        baseName = leftover.baseName;
+    }
+
     return { done: false, parsed, baseName };
 }
 
@@ -956,7 +1026,7 @@ async function preflightIngredientLine(
 // Main Entry Point
 // ============================================================
 
-export async function mapIngredientWithFallback(
+async function mapIngredientWithFallbackCore(
     rawLine: string,
     options: MapIngredientOptions = {}
 ): Promise<FatsecretMappedIngredient | MapIngredientPendingResult | null> {
@@ -1011,66 +1081,25 @@ export async function mapIngredientWithFallback(
         logger.debug('mapping.waiting_for_lock', { baseName, lockKey });
         await existingLock;  // Wait for the other thread to finish
 
-        // After lock released, check cache - the first thread should have saved
-        const normalizedForCache = normalizeIngredientName(baseName).cleaned || baseName;
-        const cachedAfterLock = await getValidatedMappingByNormalizedName(normalizedForCache, 'fatsecret', trimmed);
-        if (cachedAfterLock) {
-            logger.debug('mapping.cache_hit_after_lock', { baseName, foodName: cachedAfterLock.foodName });
-            const cachedCandidate: UnifiedCandidate = {
-                id: cachedAfterLock.foodId,
-                name: cachedAfterLock.foodName,
-                brandName: cachedAfterLock.brandName || undefined,
-                source: cachedAfterLock.source as any,
-                score: cachedAfterLock.confidence,
-                foodType: 'generic',
-                rawData: {},
-            };
-            const hydratedResult = await hydrateAndSelectServing(
-                cachedCandidate, parsed, cachedAfterLock.confidence, rawLine, aiHydrationBudget
-            );
-            if (hydratedResult) {
-                // Track and log cache hit
-                incrementCacheHit();
-                if (ENABLE_MAPPING_ANALYSIS) {
-                    logMappingAnalysis({
-                        rawIngredient: trimmed,
-                        parsed: {
-                            amount: parsed?.qty,
-                            unit: parsed?.unit,
-                            ingredient: parsed?.name,
-                        },
-                        topCandidates: [],
-                        rerankOutcome: null,
-                        rerankPool: null,
-                        rerankStage: null,
-                        selectedCandidate: {
-                            foodId: cachedAfterLock.foodId,
-                            foodName: cachedAfterLock.foodName,
-                            brandName: cachedAfterLock.brandName || '',
-                            confidence: cachedAfterLock.confidence,
-                            selectionReason: 'cache_hit_after_lock',
-                        },
-                        selectedNutrition: {
-                            calories: hydratedResult.kcal,
-                            protein: hydratedResult.protein,
-                            carbs: hydratedResult.carbs,
-                            fat: hydratedResult.fat,
-                            perGrams: hydratedResult.grams,
-                        },
-                        servingSelection: {
-                            servingDescription: hydratedResult.servingDescription || 'N/A',
-                            grams: hydratedResult.grams,
-                            backfillUsed: false,
-                        },
-                        finalResult: 'success',
-                        source: 'early_cache',
-                        aiCalls: undefined,
-                    });
-                }
-                return hydratedResult;
-            }
-        }
-        logger.warn('mapping.lock_released_but_no_cache', { baseName });
+        // The waiter does NOT re-read the cache itself. It falls through into the
+        // SAME path a request that arrived after the leader would take: the early
+        // cache check below, i.e. lookupValidatedMappingWithLegacyFallback() on the
+        // symmetric key (identity discriminators, brand prefix, unit hints, legacy
+        // fallback + brand guard) and then the full escape chain (corrupt_record,
+        // nutrition_invalid, count_label, grain_cooked, scoop_liquid, category,
+        // multi_ingredient, modifier, replacement, brand_guard, human-row trust).
+        // It also honours skipCache. If the leader saved, that check hits.
+        //
+        // WHY (s459 pd-waiter): the old bespoke re-read here was
+        // getValidatedMappingByNormalizedName(normalizeIngredientName(baseName))
+        // — the bare, unitless, brandless key with NONE of the above, and it read
+        // the cache even under skipCache. It served `egg white` the whole-egg row
+        // (7 of 58 corpus decisions), served the CACHE to 38 `nocache=1` requests
+        // (cold eval and probe draws), and would serve a `1 scoop` line the
+        // ready-to-drink row that scoop_liquid exists to escape. Its MEL rows
+        // carried no normalizedForm, cacheHit or funnelStage. A waiter is just a
+        // later request; it gets the later request's answer.
+        logger.debug('mapping.lock_released_reenter', { baseName, lockKey });
     }
 
     // Register lock - this thread will process this ingredient
@@ -1204,8 +1233,11 @@ export async function mapIngredientWithFallback(
             let cachedKcal100: number | null = null;
             let cachedCarbs100: number | null = null;
 
-            if (!earlyCoreTokenMismatch) {
+            // A trusted human row clears core_token_mismatch at read time, so it must also
+            // get its panel (buildFdcResult() returns null without one -> hydration_failed).
+            if (!earlyCoreTokenMismatch || isTrustedHumanRow(earlyCacheHit.validatedBy)) {
                 const { prisma } = await import('../db');
+                if (earlyCoreTokenMismatch) logger.debug('mapping.trusted_row_panel_loaded', { site: 'early', foodId: earlyCacheHit.foodId });
                 if (earlyCacheHit.foodId.startsWith('fdc_')) {
                     const fdcId = parseInt(earlyCacheHit.foodId.replace('fdc_', ''), 10);
                     const cachedFdc = await prisma.fdcFood.findUnique({
@@ -1214,13 +1246,7 @@ export async function mapIngredientWithFallback(
                     });
                     if (cachedFdc?.nutrientsPer100g) {
                         const rawFdc: any = cachedFdc.nutrientsPer100g;
-                        loadedFdcNutrition = {
-                            kcal: rawFdc.calories ?? rawFdc.energy ?? rawFdc.kcal ?? 0,
-                            protein: rawFdc.protein ?? 0,
-                            carbs: rawFdc.carbohydrate ?? rawFdc.carbs ?? 0,
-                            fat: rawFdc.fat ?? 0,
-                            per100g: true,
-                        };
+                        loadedFdcNutrition = fdcPanelToNutrition(rawFdc);
                         cachedKcal100 = loadedFdcNutrition.kcal || null;
                         cachedCarbs100 = loadedFdcNutrition.carbs || null;
                         earlyNutritionInvalid = hasNullOrInvalidMacros(loadedFdcNutrition);
@@ -1319,7 +1345,10 @@ export async function mapIngredientWithFallback(
                         // fs_ check newly rejects "Stevia" (0 kcal, 50g carbs) as a
                         // macro/calorie inconsistency; with it, 0 of the 535 non-empty fs
                         // panels are false-positived.
-                        earlyNutritionInvalid = hasNullOrInvalidMacros(loadedNutrition, earlyCacheHit.foodName);
+                        // The raw line enables the zero-calorie marker waiver (see
+                        // hasNullOrInvalidMacros()): without it a cached all-zero
+                        // "Diet Dr. Pepper" for `diet dr pepper` escapes on every hit.
+                        earlyNutritionInvalid = hasNullOrInvalidMacros(loadedNutrition, earlyCacheHit.foodName, trimmed);
                         if (earlyNutritionInvalid) {
                             logger.warn('mapping.early_cache_bad_nutrition', {
                                 rawLine: trimmed,
@@ -1376,6 +1405,17 @@ export async function mapIngredientWithFallback(
             const earlyGrainCookedEscape = detectGrainCookingContext(trimmed, normalizedName).softCooked === true
                 && !earlyCachedLooksCooked;
 
+            // Scoop-on-liquid escape (s459): a SCOOP line whose shared key holds a
+            // ready-to-drink OFF record re-resolves, and finalizeAndSaveResult()
+            // skips the write-back so the bare line keeps its row. Not a loop to
+            // bound — a measured per-request cost; see scoop-liquid-escape.ts.
+            const earlyScoopLiquidEscape = isScoopOnLiquidRecord(parsed?.unit, earlyCacheHit.foodId, {
+                name: earlyCacheHit.foodName,
+                servingSize: cachedOffServing?.servingSize,
+                servingGrams: cachedOffServing?.servingGrams,
+                kcalPer100g: cachedKcal100,
+            });
+
             // Escape reason doubles as the telemetry label (PR D pt3 split the
             // former catch-all 'filter_mismatch' into per-condition labels).
             // Same predicates, same evaluation order as the former || chain.
@@ -1385,6 +1425,7 @@ export async function mapIngredientWithFallback(
                 : earlyNutritionInvalid ? 'nutrition_invalid'
                 : earlyCountLabelEscape ? 'count_label'
                 : earlyGrainCookedEscape ? 'grain_cooked'
+                : earlyScoopLiquidEscape ? SCOOP_LIQUID_ESCAPE
                 : isCategoryMismatch(normalizedName, earlyCacheHit.foodName, earlyCacheHit.brandName) ? 'category_mismatch'
                 : isMultiIngredientMismatch(normalizedName, earlyCacheHit.foodName) ? 'multi_ingredient'
                 : hasCriticalModifierMismatch(trimmed, earlyCacheHit.foodName, 'cache') ? 'modifier_mismatch'
@@ -1555,8 +1596,12 @@ export async function mapIngredientWithFallback(
             quickGatherName = normalizedName;
             const modConstraints = extractModifierConstraints(trimmed);
             const gateDecision = shouldNormalizeLlm(trimmed, quickCandidates, modConstraints);
+            // C6970 D30: a Spanish line always reaches the normalize call (a high-scoring Spanish OFF
+            // hit would skip it and keep a Spanish key). Read from the RAW trimmed line: the parser has
+            // already stripped the Spanish unit words from baseName. English lines: false, unchanged.
+            const spanishLine = isSpanishLine(trimmed);
 
-            if (gateDecision.shouldCallLlm) {
+            if (gateDecision.shouldCallLlm || spanishLine) {
                 logger.info('normalize_gate.calling_llm', {
                     rawLine: trimmed,
                     reason: gateDecision.reason,
@@ -1564,7 +1609,18 @@ export async function mapIngredientWithFallback(
                 });
 
                 // FIX: Pass baseName instead of rawLine so the LLM output is cached by the normalized quantity-free string
-                const aiHint = await aiNormalizeIngredient(baseName, normalizedName);
+                const aiHint = await (spanishLine
+                    ? aiNormalizeIngredient(rewriteRegionalDishWords(baseName), normalizedName, { spanish: true })
+                    : aiNormalizeIngredient(rewriteRegionalDishWords(baseName), normalizedName));
+                if (aiHint.status === 'error' && aiHint.reason === PROMPT_EXAMPLE_ECHO_REASON) {
+                    // The model gave back one of its own prompt examples: the line names no
+                    // food. Return the unresolved result BEFORE retrieval can win junk and
+                    // before the dietary, simplify and AI-nutrition fallbacks can mint it
+                    // (C70). Not retried; the finally below releases the in-flight lock.
+                    logger.info('mapping.llm_prompt_example_echo', { rawLine: trimmed, baseName });
+                    markFunnel(telemetry, 'no_match', 'prompt_example_echo');
+                    return null;
+                }
                 if (aiHint.status === 'success') {
                     // The model's output is otherwise taken on trust here. Strip
                     // any food-REPLACING token it introduced that the user never
@@ -1670,11 +1726,11 @@ export async function mapIngredientWithFallback(
                         : null;
                     if (targetBrand && reassertEvidence) {
                         // The decisive path keeps its historical repair byte-for-byte;
-                        // the segmenter path uses repairDroppedBrand(), which folds `&`
+                        // the segmenter and restaurant_chain paths use repairDroppedBrand(), which folds `&`
                         // when asking "kept?" and collapses an adjacent duplicate after
                         // the prepend (the two shapes the first two-arm probe found).
                         const keepBrand = (s: string | undefined) =>
-                            reassertEvidence === 'segmenter_named'
+                            reassertEvidence !== 'decisive_context'
                                 ? (repairDroppedBrand(s, targetBrand) ?? s)
                                 : s && !candidateMatchesTargetBrand(undefined, s, targetBrand)
                                     ? `${targetBrand} ${s}`.trim()
@@ -1740,8 +1796,31 @@ export async function mapIngredientWithFallback(
                 // score identically but have vastly different calorie profiles.
                 // FIX: Use baseName instead of rawLine to hit the cache for quantity variations!
                 const cachedNormalize = await getAiNormalizeCache(baseName);
+                if (cachedNormalize && isPromptExampleEcho(baseName, cachedNormalize.normalizedName)) {
+                    // Second read seat (C70): a poisoned row replayed here bypasses
+                    // aiNormalizeIngredient(), so it gets the same unresolved return.
+                    logger.info('mapping.llm_prompt_example_echo', { rawLine: trimmed, baseName });
+                    markFunnel(telemetry, 'no_match', 'prompt_example_echo');
+                    return null;
+                }
                 if (cachedNormalize?.nutritionEstimate) {
-                    aiNutritionEstimate = cachedNormalize.nutritionEstimate;
+                    // A cooked-grain line must not adopt the dry-panel estimate the
+                    // cache key's `cooked` drop hands it (estimate-state-guard.ts).
+                    if (dryEstimateOnCookedGrainLine(detectGrainCookingContext(trimmed, normalizedName), trimmed, normalizedName, cachedNormalize.nutritionEstimate)) {
+                        logger.info('normalize_gate.cached_dry_estimate_skipped', {
+                            baseName,
+                            estimate: cachedNormalize.nutritionEstimate.caloriesPer100g,
+                            rowCookingModifier: cachedNormalize.cookingModifier ?? null,
+                        });
+                    } else {
+                        aiNutritionEstimate = cachedNormalize.nutritionEstimate;
+                        logger.debug('normalize_gate.cached_nutrition_estimate', {
+                            baseName,
+                            estimate: aiNutritionEstimate.caloriesPer100g,
+                            confidence: aiNutritionEstimate.confidence,
+                        });
+                    }
+                    // canonicalBase is replayed either way: identity is state-independent, only the panel is not.
                     // Same repair as the live path: AiNormalizeCache is 86.5%
                     // v1 rows written before this guard existed, so the polluted
                     // canonicalBase is replayed from here too.
@@ -1751,11 +1830,6 @@ export async function mapIngredientWithFallback(
                               cachedNormalize.canonicalBase,
                           ).cleaned
                         : cachedNormalize.canonicalBase;
-                    logger.debug('normalize_gate.cached_nutrition_estimate', {
-                        baseName,
-                        estimate: aiNutritionEstimate.caloriesPer100g,
-                        confidence: aiNutritionEstimate.confidence,
-                    });
                 }
                 // Also restore isBranded from cached normalize result. Same
                 // resolution as the live path: this replays a STORED model
@@ -1797,6 +1871,32 @@ export async function mapIngredientWithFallback(
             if (!normalizedName.toLowerCase().includes('sweet')) {
                 normalizedName = normalizedName.replace(/\bcorn\b/gi, 'sweet corn');
             }
+        }
+
+        // s481 ES-ANSWER: the Spanish whole-name table, seat 2, read on the model's ANSWER. A wrapper the parser
+        // does not strip (`un plato de`, `una orden de`) hides the member from the seats above, the model trims it
+        // and answers the Spanish member (`caldo de pollo`), and retrieval won a same-named broth. Rewritten only
+        // when the user's line holds the member's words; canonicalBase is the rerank query, so it moves with it.
+        // Runs after every rewrite above, before the zero-calorie seat 2 and the post-normalize cache read.
+        const spanishAnswer = rewriteSpanishStapleAnswer(normalizedName, trimmed);
+        if (spanishAnswer !== normalizedName) {
+            logger.info('mapping.spanish_staple_answer', { rawLine: trimmed, baseName, before: normalizedName, after: spanishAnswer });
+            normalizedName = spanishAnswer;
+        }
+        if (aiCanonicalBase) aiCanonicalBase = rewriteSpanishStapleAnswer(aiCanonicalBase, trimmed);
+
+        // Step 1-WATER, seat 2: the same whole-name zero-calorie identity, read on the NORMALIZED name.
+        // A line whose plain-water name only appears after the normalize step never reached seat 1:
+        // `un vaso de agua` -> `agua` (Costa water crackers won, 414 kcal/100 g), `hielo` -> `ice`
+        // (an ice-cream record won), `a glass of water` -> `water`. Measurements and the list:
+        // zero-calorie-identity.ts. Runs after every normalizedName rewrite above and before
+        // retrieval, so no candidate can outrank it; the finally below releases the in-flight lock.
+        // The name here is the MODEL's answer, so the user's own line must also say water or ice:
+        // a model answer of `agua` / `liquid` for `un electrolit` or `liquid iv` never bills 0 kcal.
+        if (isZeroCalorieName(normalizedName) && lineNamesWaterOrIce(trimmed)) {
+            logger.info('mapping.zero_calorie_default', { rawLine: trimmed, baseName, normalizedName, site: 'post_normalize' });
+            markFunnel(telemetry, 'fast_path', 'zero_calorie');
+            return zeroCalorieResult(parsed, rawLine);
         }
 
         // Combine learned + AI synonyms (deduplicated)
@@ -1946,7 +2046,7 @@ export async function mapIngredientWithFallback(
                 // after hydration. If every candidate fails, keep the original
                 // list rather than returning nothing.
                 const macroValid = filtered.filter(c =>
-                    !c.nutrition?.per100g || !hasNullOrInvalidMacros(c.nutrition, c.name)
+                    !c.nutrition?.per100g || !hasNullOrInvalidMacros(c.nutrition, c.name, trimmed)
                 );
                 if (macroValid.length > 0 && macroValid.length < filtered.length) {
                     logger.info('mapping.zero_macro_filter_applied', {
@@ -2282,6 +2382,8 @@ export async function mapIngredientWithFallback(
                         && isMatchableVolumeUnit(parsed.unit)
                         && detectGrainCookingContext(trimmed, normalizedName).softCooked === true
                         ? parsed.unit : null;
+                    // s458 TB tie-only key: an explicit volume unit (simple-rerank Tiebreaker 4).
+                    const tieVolumeUnit = parsed?.unit && isMatchableVolumeUnit(parsed.unit) ? parsed.unit : null;
                     const rerankCandidates = candidatesForRerank.map(c => toRerankCandidate({
                         id: c.id,
                         name: c.name,
@@ -2293,6 +2395,7 @@ export async function mapIngredientWithFallback(
                         countLabelMatch: countedNoun ? candidateHasCountLabel(c, countedNoun) : undefined,
                         servingLabelMatch: billsByServing ? candidateHasServingData(c)
                             : grainVolumeUnit ? candidateHasVolumeServing(c, grainVolumeUnit) : undefined,
+                        volumeServingMatch: tieVolumeUnit ? candidateOwnsVolumeServing(c, tieVolumeUnit) : undefined,
                     }));
 
                     // Hybrid prep stripping: prefer AI canonicalBase (strips prep but preserves
@@ -2815,6 +2918,74 @@ export async function mapIngredientWithFallback(
     }
 }
 
+/**
+ * Public entry. Wraps the core with the AMOUNT-HEDGE scale: a line that opens
+ * with `(a) (little) bit of <food>` bills HALF of the serving the pipeline
+ * already picked.
+ *
+ * Mechanism: `parseIngredientLine()` reads no quantity from the hedge (qty 1,
+ * unit null), so the bare cascade bills a full serving. The reader
+ * (`readLeadingAmountHedge()`) detects the hedge on `rawLine`; parse, identity,
+ * cache keys and the selected serving stay byte-identical, and only the billed
+ * grams and macros are multiplied AFTER selection. The scale lives at this one
+ * exit because every serving writer (cache hits, lock waiters, fast paths,
+ * hydration) returns through the core.
+ *
+ * F = 0.5 is Diego's anchor (his reopen, 2026-10-19): three user re-logs of a
+ * hedged line were exactly half of the picked serving.
+ *
+ * Declines (returns the core's OWN object, untouched): no hedge, `null`, a
+ * pending result, a FLOOR tier (the flat 100 g is a placeholder, not data, and
+ * halving it would fabricate a number that looks measured), and an ABSENT tier
+ * (untiered legacy rows bill a placeholder 100 g too). The scaled result is a
+ * NEW object (lock waiters share results); `servingTier`, `servingDescription`,
+ * `foodId`, `confidence` and `source` are unchanged.
+ *
+ * Both recursions inside the core call the core, never this export, so a
+ * hedge is scaled exactly once.
+ *
+ * This overrides the 08-17 prose-log report's clause "leave portion to the bare
+ * cascade" (section 6 item 5) for `a bit of` / `a little bit of` only: "do not
+ * build a vague-quantity gram table" still holds, since F is a fraction of the
+ * picked serving and no food carries a gram number for it.
+ *
+ * Logging note: the parse route logs the BILLED (scaled) grams to
+ * MappingEventLog, while mapping-analysis logs the SELECTED (unscaled) serving.
+ */
+export async function mapIngredientWithFallback(
+    rawLine: string,
+    options: MapIngredientOptions = {}
+): Promise<FatsecretMappedIngredient | MapIngredientPendingResult | null> {
+    // s479 W2: a joined brand (`coffeemate`) is respelled before ANY stage reads the line.
+    // s480: so is a dictated `oikos 000` (`oikos triple zero`), which decides all three fields together.
+    const typed = respellSpokenTripleZero({ rawLine, normalizedForm: options.normalizedForm, brand: options.brand });
+    const served = await mapIngredientWithFallbackCore(respellJoinedBrands(typed.rawLine), {
+        ...options,
+        normalizedForm: typed.normalizedForm && respellJoinedBrands(typed.normalizedForm),
+        brand: typed.brand && respellJoinedBrands(typed.brand),
+    });
+    const fraction = readLeadingAmountHedge(rawLine);
+    if (fraction == null || served == null || !('grams' in served)) return served;
+    if (served.servingTier == null || isFloorTier(served.servingTier)) {
+        logger.audit('mapping.amount_hedge_declined', { rawLine, servingTier: served.servingTier ?? null });
+        return served;
+    }
+    logger.audit('mapping.amount_hedge_scaled', {
+        rawLine,
+        servingTier: served.servingTier,
+        fraction,
+        gramsBefore: served.grams,
+    });
+    return {
+        ...served,
+        grams: served.grams * fraction,
+        kcal: served.kcal * fraction,
+        protein: served.protein * fraction,
+        carbs: served.carbs * fraction,
+        fat: served.fat * fraction,
+    };
+}
+
 // ============================================================
 // Selection-cascade producers, extracted in stage 1d. Same discipline
 // as the tail functions further below: module-private, single params
@@ -2823,6 +2994,17 @@ export async function mapIngredientWithFallback(
 // function reports back via its return value and never writes
 // orchestrator state directly.
 // ============================================================
+
+/** Maps an fdc_ `nutrientsPer100g` JSON panel to the candidate `nutrition` shape (per 100 g). */
+export function fdcPanelToNutrition(raw: any): NonNullable<UnifiedCandidate['nutrition']> {
+    return {
+        kcal: raw.calories ?? raw.energy ?? raw.kcal ?? 0,
+        protein: raw.protein ?? 0,
+        carbs: raw.carbohydrate ?? raw.carbs ?? 0,
+        fat: raw.fat ?? 0,
+        per100g: true,
+    };
+}
 
 async function lookupNormalizedCacheProducer(params: {
     normalizedName: string;
@@ -2868,8 +3050,12 @@ async function lookupNormalizedCacheProducer(params: {
         let normalizedOffServing: { servingSize: string | null; servingGrams: number | null } | null = null;
         let normalizedCachedKcal100: number | null = null;
         let normalizedCachedCarbs100: number | null = null;
-        if (!normalizedCoreTokenMismatch) {
+        // fdc_ only: the loaded panel rides on the winner so the hydrator can bill it.
+        let normalizedFdcNutrition: UnifiedCandidate['nutrition'] | null = null;
+        // Same as Step 1a: a trusted human row needs its panel even when the core token mismatches.
+        if (!normalizedCoreTokenMismatch || isTrustedHumanRow(normalizedCache.validatedBy)) {
             const { prisma } = await import('../db');
+            if (normalizedCoreTokenMismatch) logger.debug('mapping.trusted_row_panel_loaded', { site: 'normalized', foodId: normalizedCache.foodId });
             let nutrients: any = null;
             if (normalizedCache.foodId.startsWith('fdc_')) {
                 const fdcId = parseInt(normalizedCache.foodId.replace('fdc_', ''), 10);
@@ -2878,6 +3064,7 @@ async function lookupNormalizedCacheProducer(params: {
                     select: { nutrientsPer100g: true }
                 });
                 nutrients = fdc?.nutrientsPer100g;
+                if (nutrients) normalizedFdcNutrition = fdcPanelToNutrition(nutrients);
             } else if (normalizedCache.foodId.startsWith('off_')) {
                 const barcode = normalizedCache.foodId.replace('off_', '');
                 const off = await prisma.offFood.findUnique({
@@ -2920,7 +3107,8 @@ async function lookupNormalizedCacheProducer(params: {
                 };
                 normalizedCachedKcal100 = mappedNutrients.kcal || null;
                 normalizedCachedCarbs100 = mappedNutrients.carbs || null;
-                normalizedNutritionInvalid = hasNullOrInvalidMacros(mappedNutrients, normalizedCache.foodName);
+                // Raw line passed for the zero-calorie marker waiver — same as Step 1a.
+                normalizedNutritionInvalid = hasNullOrInvalidMacros(mappedNutrients, normalizedCache.foodName, trimmed);
                 if (normalizedNutritionInvalid) {
                     logger.warn('mapping.normalized_cache_bad_nutrition', {
                         rawLine: trimmed,
@@ -2960,6 +3148,15 @@ async function lookupNormalizedCacheProducer(params: {
         const normalizedGrainCookedEscape = detectGrainCookingContext(trimmed, normalizedName).softCooked === true
             && !normalizedCachedLooksCooked;
 
+        // Scoop-on-liquid escape — same predicate as the early check; without it
+        // this layer would re-serve the drink the early check just escaped.
+        const normalizedScoopLiquidEscape = isScoopOnLiquidRecord(parsed?.unit, normalizedCache.foodId, {
+            name: normalizedCache.foodName,
+            servingSize: normalizedOffServing?.servingSize,
+            servingGrams: normalizedOffServing?.servingGrams,
+            kcalPer100g: normalizedCachedKcal100,
+        });
+
         // Escape reason doubles as the telemetry label (PR D pt3 split
         // the former catch-all 'filter_mismatch' into per-condition
         // labels). Same predicates, same order as the former || chain.
@@ -2969,6 +3166,7 @@ async function lookupNormalizedCacheProducer(params: {
             : normalizedNutritionInvalid ? 'nutrition_invalid'
             : normalizedCountLabelEscape ? 'count_label'
             : normalizedGrainCookedEscape ? 'grain_cooked'
+            : normalizedScoopLiquidEscape ? SCOOP_LIQUID_ESCAPE
             : isCategoryMismatch(normalizedName, normalizedCache.foodName, normalizedCache.brandName) ? 'category_mismatch'
             : isMultiIngredientMismatch(normalizedName, normalizedCache.foodName) ? 'multi_ingredient'
             // For branded queries: skip modifier mismatch when the cached food's brand
@@ -3030,7 +3228,13 @@ async function lookupNormalizedCacheProducer(params: {
                 score: normalizedCache.confidence,
                 foodType: 'generic', // Assumption
                 rawData: {},
+                // Without a panel buildFdcResult() returns null and Step 5b
+                // re-searches, undoing a human re-point (s430, row 8).
+                ...(normalizedFdcNutrition ? { nutrition: normalizedFdcNutrition } : {}),
             };
+            if (normalizedFdcNutrition) {
+                logger.debug('mapping.normalized_cache_fdc_panel_attached', { foodId: normalizedCache.foodId });
+            }
             const confidence = normalizedCache.confidence;
             const selectionReason = 'normalized_cache_hit';
             if (telemetry) telemetry.cacheHit = 'normalized';
@@ -3061,7 +3265,7 @@ async function attemptDietaryPrefixFallback(params: {
     if (strippedLine !== trimmed && strippedLine.length > 2) {
         logger.info('mapping.dietary_prefix_fallback', { original: trimmed, stripped: strippedLine });
 
-        const dietaryFallbackResult = await mapIngredientWithFallback(strippedLine, {
+        const dietaryFallbackResult = await mapIngredientWithFallbackCore(strippedLine, {
             ...options,
             // Explicit, NOT covered by the spread: `options` carries the
             // caller's value, which may be undefined while the
@@ -3120,7 +3324,7 @@ async function attemptAiSimplifyFallback(params: {
     const { aiSimplifyIngredient } = await import('./ai-simplify');
 
     try {
-        const result = await aiSimplifyIngredient(trimmed, brandDetection.matchedBrand ?? undefined);
+        const result = await aiSimplifyIngredient(rewriteRegionalDishWords(trimmed), brandDetection.matchedBrand ?? undefined);
 
         if (result && result.simplified && result.simplified !== normalizedName) {
             logger.info('mapping.fallback_simplification', { original: trimmed, simplified: result.simplified });
@@ -3129,7 +3333,7 @@ async function attemptAiSimplifyFallback(params: {
             // We use a lower minConfidence to accept matches
             // IMPORTANT: Pass _skipInFlightLock to prevent deadlock if simplified name
             // normalizes to the same lock key as the original
-            const fallbackResult = await mapIngredientWithFallback(result.simplified, {
+            const fallbackResult = await mapIngredientWithFallbackCore(result.simplified, {
                 ...options,
                 aiNutritionBudget,   // see the dietary-fallback call above
                 aiHydrationBudget,   // ditto — both allowances, explicitly
@@ -3802,6 +4006,7 @@ async function attemptCacheFailureResearch(params: {
             && isMatchableVolumeUnit(parsed.unit)
             && detectGrainCookingContext(trimmed, normalizedName).softCooked === true
             ? parsed.unit : null;
+        const tieVolumeUnitFB = parsed?.unit && isMatchableVolumeUnit(parsed.unit) ? parsed.unit : null;
         const rerankCandidates = searchFilterResult.filtered.map(c => toRerankCandidate({
             id: c.id,
             name: c.name,
@@ -3813,6 +4018,7 @@ async function attemptCacheFailureResearch(params: {
             countLabelMatch: countedNounFB ? candidateHasCountLabel(c, countedNounFB) : undefined,
             servingLabelMatch: billsByServingFB ? candidateHasServingData(c)
                 : grainVolumeUnitFB ? candidateHasVolumeServing(c, grainVolumeUnitFB) : undefined,
+            volumeServingMatch: tieVolumeUnitFB ? candidateOwnsVolumeServing(c, tieVolumeUnitFB) : undefined,
         }));
         const rerankQuery = aiCanonicalBase || stripPrepModifiers(normalizedName);
         const rerankResult = simpleRerank(rerankQuery, rerankCandidates, aiNutritionEstimate, trimmed, isBrandedQuery, brandDetection.matchedBrand ?? undefined, countedNounFB != null);
@@ -4167,7 +4373,29 @@ async function finalizeAndSaveResult(params: {
         // write" — a suppressed write is not a rejected one, and folding the
         // two together would corrupt the save_rejected counters the funnel
         // reads.
-        if (!skipSave) await saveValidatedMapping(rawLine, result, {
+        // Scoop-on-liquid (s459): this request escaped a ready-to-drink row that
+        // is RIGHT for the bare line sharing its key. Writing the powder back
+        // would take that key from the bare line (key capture, measured), so
+        // the scoop line is served and not memoized — a gate, hence
+        // save_rejected, so the event stays attributable in the funnel.
+        const scoopLiquidNoWriteBack = readEscapes.some(e => isScoopLiquidEscape(e.reason));
+        if (scoopLiquidNoWriteBack) {
+            markFunnel(telemetry, 'save_rejected', SCOOP_LIQUID_ESCAPE);
+            logger.info('mapping.scoop_liquid_no_writeback', {
+                rawLine: trimmed,
+                cacheKey,
+                foodId: result.foodId,
+            });
+        } else if (selectionReason === SCOOP_POWDER_REPICK) {
+            // Scoop re-pick (s459 SCOOP-PICK, scoop-powder-repick.ts): served, never written under
+            // the unitless key, which a later bare line (`chocolate shake`) would then read.
+            markFunnel(telemetry, 'save_rejected', SCOOP_POWDER_REPICK);
+            logger.info('mapping.scoop_powder_repick_no_writeback', {
+                rawLine: trimmed,
+                cacheKey,
+                foodId: result.foodId,
+            });
+        } else if (!skipSave) await saveValidatedMapping(rawLine, result, {
             approved: true,
             confidence,
             reason: selectionReason,

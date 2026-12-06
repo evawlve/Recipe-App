@@ -659,7 +659,7 @@ const KNOWN_CALLERS: Record<string, SelectionVariant> = {
     // instead, and the PR says so rather than letting a green diff imply
     // otherwise.
     '27e15daa0d31d518': 'gate-backstop',
-    // CURRENT — the shape section 9 transcribes. Same family as the 2026-08-25
+    // SUPERSEDED by 1ccbadcc7ea73404 (below), 2026-10-24. Same family as the 2026-08-25
     // 4d990223 -> 27e15daa move, and re-pinned for the same reason and on the same
     // evidence. The delta is TWO LOG-ONLY CAPTURES sitting beside the
     // `rerankSortedIds` one, and here is the receipt rather than the assurance:
@@ -684,6 +684,25 @@ const KNOWN_CALLERS: Record<string, SelectionVariant> = {
     // was UNCHANGED across this edit (8c1e518d30331976 both sides), which is the
     // independent check that the drift is the caller window and nothing else.
     '728af8b72218e566': 'gate-backstop',
+    // CURRENT — the shape section 9 transcribes. Seat C6970 (s368), 2026-10-24, the
+    // zero-calorie marker waiver. The delta in the caller block is ONE argument on
+    // the Step 3c call, and section 9's transcription of Step 3c was changed to
+    // match it in the same commit (that is a decision, not a log capture, so the
+    // transcription had to move with it):
+    //
+    //   $ diff <(caller block @ origin/master 31d7b26d) <(caller block @ this branch)
+    //   -   !c.nutrition?.per100g || !hasNullOrInvalidMacros(c.nutrition, c.name)
+    //   +   !c.nutrition?.per100g || !hasNullOrInvalidMacros(c.nutrition, c.name, trimmed)
+    //
+    // 634 lines both sides (window 1966-2599 -> 1969-2602: three comment lines
+    // landed above it, at the Step 1a cache read). Helpers hash UNCHANGED
+    // (8c1e518d30331976 both sides). Old pin 728af8b72218e566 kept as superseded.
+    '1ccbadcc7ea73404': 'gate-backstop',
+    // s458 TB: the caller delta adds `tieVolumeUnit` + `volumeServingMatch` at the primary
+    // rerank site (simple-rerank Tiebreaker 4); section 9 transcribes both lines in the
+    // same commit. `verify --limit 43 --variant gate-backstop` read 0 MISMATCH-UNEXPLAINED
+    // and 0 CONF-UNEXPLAINED for this pin; helpers hash unchanged.
+    'c0058ccf9229d9a9': 'gate-backstop',
 };
 /**
  * Re-pinned 2026-08-01 alongside the `copiedHelperSource()` CRLF fix above.
@@ -738,7 +757,11 @@ const PINNED_HELPERS_HASH = '8c1e518d30331976';
 // MOVED 2026-09-11 (Lane A S47) from 27e15daa0d31d518. The transcription in section
 // 9 is UNCHANGED and did not need to change — see the receipt on the new hash in
 // KNOWN_CALLERS. Moving the pointer is what keeps announceVariantFit() honest.
-const TRANSCRIBED_CALLER = '728af8b72218e566';
+// MOVED 2026-10-24 (seat C6970 s368) from 728af8b72218e566. This time the
+// transcription in section 9 DID change, in the same commit: Step 3c now passes
+// `trimmed` to hasNullOrInvalidMacros(), exactly as the mapper does — see the
+// receipt on the new hash in KNOWN_CALLERS.
+const TRANSCRIBED_CALLER = 'c0058ccf9229d9a9';
 
 interface DriftResult {
     caller: string;
@@ -830,9 +853,7 @@ const countLabelMod = require('../../src/lib/mapping/count-label');
 const plausibilityMod = require('../../src/lib/mapping/macro-plausibility');
 const aiNormalizeMod = require('../../src/lib/mapping/ai-normalize');
 const vmHelpersMod = require('../../src/lib/mapping/validated-mapping-helpers');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
 const { createAiNutritionBudget } = require('../../src/lib/mapping/ai-nutrition-backfill');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
 const { AI_NUTRITION_MAX_PER_BATCH, AI_NUTRITION_HYDRATION_MAX_PER_BATCH } = require('../../src/lib/mapping/config');
 
 // Everything below is IMPORTED FROM THE REAL MODULES, never reimplemented. A probe
@@ -842,7 +863,6 @@ const { AI_NUTRITION_MAX_PER_BATCH, AI_NUTRITION_HYDRATION_MAX_PER_BATCH } = req
 // that it could be: no imports of its own, structural `{ source }` typing rather
 // than `UnifiedCandidate`. Requiring it here pulls in nothing from `config.ts`
 // (which snapshots flags and warms ONNX — playbook section 4).
-// eslint-disable-next-line @typescript-eslint/no-var-requires
 const { buildRerankPool, rerankPoolRemainder, RERANK_POOL_LIMIT } = require('../../src/lib/mapping/rerank-pool');
 const { confidenceGate, assessConfidence } = gatherMod;
 /**
@@ -868,6 +888,8 @@ const {
  * --with-serving stage; it is the SAME function the route calls, not a transcription.
  */
 const { hydrateAndSelectServing } = mapperMod;
+/** s458 TB: the tie-only volume predicate, imported (not copied) from the serving lane. */
+const { candidateOwnsVolumeServing } = require('../../src/lib/mapping/serving/hydration-lane');
 const { countedPieceNoun, extractLabelServingUnit, GENERIC_PIECE_WORDS, servingLabelCountsPiece } = countLabelMod;
 const { assessMacroPlausibility } = plausibilityMod;
 
@@ -1489,7 +1511,7 @@ function replaySelection(e: SnapshotEntry, debug: boolean, variant: SelectionVar
 
     // ---- caller 1541-1557: Step 3c, zero/invalid macros (all-drop restore) -
     const macroValid = filtered.filter((c: UnifiedCandidate) =>
-        !c.nutrition?.per100g || !hasNullOrInvalidMacros(c.nutrition, c.name));
+        !c.nutrition?.per100g || !hasNullOrInvalidMacros(c.nutrition, c.name, trimmed));
     if (macroValid.length > 0 && macroValid.length < filtered.length) filtered = macroValid;
     row.pool.afterZeroMacro = filtered.length;
 
@@ -1670,6 +1692,9 @@ function replaySelection(e: SnapshotEntry, debug: boolean, variant: SelectionVar
             && detectGrainCookingContext(trimmed, normalizedName).softCooked === true
             ? parsed.unit : null;
 
+        // s458 TB tie-only key (simple-rerank Tiebreaker 4)
+        const tieVolumeUnit = parsed?.unit && copy_isMatchableVolumeUnit(parsed.unit) ? parsed.unit : null;
+
         // caller 1734-1745
         const rerankCandidates = candidatesForRerank.map(c => toRerankCandidate({
             id: c.id,
@@ -1682,6 +1707,7 @@ function replaySelection(e: SnapshotEntry, debug: boolean, variant: SelectionVar
             countLabelMatch: countedNoun ? copy_candidateHasCountLabel(c, countedNoun) : undefined,
             servingLabelMatch: billsByServing ? copy_candidateHasServingData(c)
                 : grainVolumeUnit ? candidateHasVolumeServing(c, grainVolumeUnit) : undefined,
+            volumeServingMatch: tieVolumeUnit ? candidateOwnsVolumeServing(c, tieVolumeUnit) : undefined,
         }));
 
         // caller 1750-1751. NON-MONOTONE #4 lives inside simpleRerank.

@@ -1,10 +1,14 @@
 import { parseQuantityTokens } from './quantity';
-import { normalizeUnitToken, convertUnit } from './unit';
+import { normalizeUnitToken, convertUnit, HEDGEABLE_UNIT_SOURCE, SPANISH_UNIT_TOKENS } from './unit';
 import { extractQualifiers, extractQualifiersFromParentheses } from './qualifiers';
 import { extractUnitHint } from './unit-hint';
+import { expandUnitAbbreviation, expandLeadingAbbreviation } from './unit-abbreviations';
+import { resolveArticleMeasureNouns, resolveLoosePourMeasures } from './loose-measures';
+import { resolveCountTag, splitTrailingCountTag } from './count-tag';
 import { isDigitBrandToken, matchDigitBrandTokens } from '../mapping/digit-brands';
 import { detectBrandInQuery } from '../mapping/brand-detector';
 import { isIdentityWholePhrase } from '../mapping/normalization-rules';
+import { isSpanishLine, SPANISH_EXCLUDED_WORDS, SPANISH_MARKER_WORDS, SPANISH_STRONG_NOUNS } from '../mapping/spanish-detect';
 
 /**
  * Flavor/product words that mark "rocket" as part of a branded product name
@@ -71,7 +75,7 @@ function resolvePackageMultipliers(line: string): string {
   //
   // Each guard alone is insufficient: (a) alone still corrupts "100g cans of tuna";
   // (b) alone still corrupts "2 15 oz canned tomatoes". Keep both.
-  const packageRegex = /\b(\d+(?:\s+(?:and\s+)?\d+\/\d+|\/\d+|\.\d+)?)(?:\s*[-x×*(]\s*|\s+)(\d+(?:\/\d+|\.\d+)?)\s*-?(oz|ounce|ounces|g|gram|grams|ml|milliliter|milliliters|floz|fl\s*oz|fluid\s*oz|fluid\s*ounces?|lb|lbs|pound|pounds|kg|kilogram|kilograms)\b(?:\s*\))?\s*(?:cans|can|packages|package|containers|container|pouches|pouch|boxes|box|bags|bag|bottles|bottle|packets|packet|envelopes|envelope|sachets|sachet|jars|jar|tubs|tub|cartons|carton)\b/gi;
+  const packageRegex = /\b(\d+(?:\s+(?:and\s+)?\d+\/\d+|\/\d+|\.\d+)?)(?:\s*[-x×*(]\s*|\s+)(\d+(?:\/\d+|\.\d+)?)\s*-?(oz|ounce|ounces|g|gram|grams|ml|milliliter|milliliters|floz|fl\s*oz|fluid\s*oz|fluid\s*ounces?|lb|lbs|pound|pounds|kg|kgs|kilo|kilos|kilogram|kilograms)\b(?:\s*\))?\s*(?:cans|can|packages|package|containers|container|pouches|pouch|boxes|box|bags|bag|bottles|bottle|packets|packet|envelopes|envelope|sachets|sachet|jars|jar|tubs|tub|cartons|carton)\b/gi;
 
   return line.replace(packageRegex, (match, qty1Str, qty2Str, unit) => {
     const qty1 = parseFraction(qty1Str);
@@ -194,7 +198,11 @@ function leadingHedgePrecedesQuantity(mergedTokens: string[]): boolean {
 // copy-drift shape as POSSIBLE_UNIT_HINTS above.
 function consumePartitiveOf(tokens: string[], i: number): number {
   if (i >= tokens.length) return i;
-  if (tokens[i].toLowerCase() !== 'of') return i;
+  // C6970 D29: `de`/`del` is the Spanish `of`, but ONLY directly after a Spanish unit word
+  // (SPANISH_UNIT_TOKENS): `1 can del monte corn` and `2 oz de cecco spaghetti` keep their brand.
+  const t = tokens[i].toLowerCase();
+  const es = (t === 'de' || t === 'del') && i > 0 && SPANISH_UNIT_TOKENS.has(tokens[i - 1].toLowerCase());
+  if (t !== 'of' && !es) return i;
   if (i + 1 >= tokens.length) return i;   // "2 slices of" — nothing follows
   return i + 1;
 }
@@ -236,7 +244,9 @@ function consumePartitiveOf(tokens: string[], i: number): number {
  */
 const QUANTITY_WORD_NUMBERS = new Set([
   'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine',
-  'ten', 'eleven', 'twelve', 'dozen', 'couple',
+  'ten', 'eleven', 'twelve', 'dozen', 'couple', 'few',
+  'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen',
+  'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety', 'hundred',
 ]);
 
 /**
@@ -292,6 +302,175 @@ function leadingArticlePrecedesUnit(mergedTokens: string[]): boolean {
   return next.kind === 'mass' || next.kind === 'volume' || next.kind === 'count';
 }
 
+// C6970 D30: a leading Spanish numeral directly before a Spanish unit word becomes its digit, IN PLACE, so
+// `dos tazas de leche` reads exactly as `2 tazas de leche`. Gated on SPANISH_UNIT_TOKENS: noun-led lines
+// (`dos huevos`) are rewriteSpanishCountBeforeNoun()'s (s457 P4); `tres leches` and `pieza` are not touched. NOT `siete` (a single-token brand;
+// detectBrandInQuery() reads the pre-rewrite line, so parity would break on brandLed).
+// s459 ES-ART: `un/una/uno` ARE rewritten to `1` here, before a unit word only: the article is the line's only quantity, and
+// left in place it costs the unit (`una cucharada de crema de cacahuate` billed the 588 g jar, 3,457 kcal, where `1 cucharada`
+// bills 16 g). The Spanish twin of leadingArticlePrecedesUnit(). Before a NOUN they stay untouched (pd-p4: `una manzana`).
+const SPANISH_NUMERAL_DIGITS: Record<string, string> = {
+  dos: '2', tres: '3', cuatro: '4', cinco: '5', seis: '6', ocho: '8', nueve: '9', diez: '10',
+  media: '0.5', medio: '0.5',
+  un: '1', una: '1', uno: '1',
+};
+// s459 rf-esart: `una botella de 600 ml de coca cola` names its OWN measure after the unit word, so the article stays untouched
+// there: base bills the in-name volume (cold: 600 g, 473 g, 372 g) where the unit bills the record's package (500 g, 355 g, 900 g).
+// Article only: the numeral-led form (`dos botellas de 600 ml`, #630) is unchanged.
+const SPANISH_ARTICLE_ONE: ReadonlySet<string> = new Set(['un', 'una', 'uno']);
+function articleNamesOwnMeasure(first: string, t: string[]): boolean {
+  if (!SPANISH_ARTICLE_ONE.has(first)) return false;
+  let i = 2;   // skip a `de`/`del` and a `(` (the tokenizer splits parentheses off): `una taza (240 ml) de leche`
+  while (i < 4 && t[i] !== undefined && (t[i] === '(' || /^(de|del)$/i.test(t[i]))) i += 1;
+  return t[i] !== undefined && /^\d+(?:[.,]\d+)?[a-z]*$/i.test(t[i]);
+}
+function rewriteSpanishNumeral(mergedTokens: string[], detectedBrand: string | null = null): void {
+  if (mergedTokens.length < 2) return;
+  const first = mergedTokens[0].toLowerCase();
+  const d = SPANISH_NUMERAL_DIGITS[first];
+  // s459 ES-YMEDIA (numeral first): `una y media tazas de arroz`, `1 y media tazas` -> `1.5 tazas` (`dos y media tazas` already
+  // reads 2.5 through readSpanishCount()). Only a whole number and `y media|medio` directly before a SPANISH_UNIT_TOKENS word.
+  const whole = /^\d+$/.test(first) ? Number(first) : (d !== undefined && first !== 'media' && first !== 'medio' ? Number(d) : NaN);
+  if (!Number.isNaN(whole) && mergedTokens.length >= 4 && mergedTokens[1].toLowerCase() === 'y'
+      && ES_Y_FRACTIONS[mergedTokens[2].toLowerCase()] === 0.5 && SPANISH_UNIT_TOKENS.has(mergedTokens[3].toLowerCase())) {
+    mergedTokens.splice(0, 3, String(whole + 0.5));
+    return;
+  }
+  if (d !== undefined && SPANISH_UNIT_TOKENS.has(mergedTokens[1].toLowerCase()) && !articleNamesOwnMeasure(first, mergedTokens)) { mergedTokens[0] = d; return; }
+  // s462 ES-TEEN-UNIT: every other count readSpanishCount() reads (11-999, `treinta y dos`, `once`, `quince`) directly before a unit
+  // word, so `doce onzas de cerveza` reads as `12 onzas de cerveza`. The noun branch below stopped these at SPANISH_COUNT_STOP_NEXT
+  // (`onza`/`litro`, listed there before they were unit words) or SPANISH_COUNT_EXCLUDED (`once`/`quince` are English words; before a
+  // unit word they are not). NOT a count that opens a detected brand: detectBrandInQuery() reads every `siete <unit> de ...` as Siete.
+  if (d === undefined && !(detectedBrand && foldEs(detectedBrand.trim().split(/\s+/)[0] ?? '') === foldEs(first))) {
+    const r = readSpanishCount(mergedTokens);
+    if (r && r.consumed < mergedTokens.length && SPANISH_UNIT_TOKENS.has(mergedTokens[r.consumed].toLowerCase())) {
+      mergedTokens.splice(0, r.consumed, String(r.qty));
+      return;
+    }
+  }
+  rewriteSpanishCountBeforeNoun(mergedTokens, detectedBrand);
+}
+
+// s459 ES-YMEDIA: `una taza y media de arroz` is 1.5 cups. The Spanish twin of the English same-unit continuation
+// (`a cup and a half of rice`, SAME_UNIT_FRACTIONS in parseIngredientLine()): after a SPANISH_UNIT_TOKENS word, `y media` /
+// `y medio` adds 0.5, `y [un] cuarto` 0.25 and `y tres cuartos` 0.75 -- ONLY when `de`/`del` and a word follow the fraction.
+// That anchor is the whole food-name guard: `una taza y media luna`, `y media crema`, `y media taza de leche`, `y media
+// noche`, `y media docena de huevos` all decline (no `de` after the fraction), and `media luna`/`medianoche`/`half and half`
+// never reach it (no unit before the `y`). KNOWN COST, pinned: the anchor admits the `[un] cuarto de <food>` dish names when a unit
+// word sits right before the `y` -- `una taza y cuarto de libra` reads 1.25 cups of `libra`, `una taza y un cuarto de pollo` 1.25
+// cups of `pollo`. Lines with `y` reach the AI segmenter first, which split or rewrote those in 4 of 4 draws (s459 rf-ymedia).
+// MEASURED (s459 pd-ymedia): organic Spanish population 0 (MEL noCache=false, SegmentationCache, s457/s459 organic sets).
+const ES_Y_FRACTIONS: Record<string, number> = { media: 0.5, medio: 0.5, cuarto: 0.25 };
+/** At tokens[k] === `y`: the fraction and the index of the food word after `de`/`del`, or null. */
+function spanishFractionAfterY(tokens: string[], k: number): { frac: number; end: number } | null {
+  const at = (j: number): string => tokens[j]?.toLowerCase() ?? '';
+  if (at(k) !== 'y') return null;
+  let j = k + 1;
+  let frac: number | undefined;
+  if (at(j) === 'tres' && at(j + 1) === 'cuartos') { frac = 0.75; j += 2; }
+  else if (at(j) === 'un' && at(j + 1) === 'cuarto') { frac = 0.25; j += 2; }
+  else { frac = ES_Y_FRACTIONS[at(j)]; j += 1; }
+  if (frac === undefined || (at(j) !== 'de' && at(j) !== 'del') || !/^\p{L}/u.test(at(j + 1))) return null;
+  return { frac, end: j + 1 };
+}
+
+// s457 P4: a leading Spanish count word before a NOUN becomes its digit, so `dos huevos` parses exactly as `2 huevos`
+// (2-999, `N y medio`, `medio/media` = 0.5, `una docena de` = 12, `media docena de` = 6, `un par de` = 2).
+// NOT rewritten: un/una/uno (numerically inert; stripping the article moves the ES: key onto worse answers, pd-p4),
+// siete (a brand), once and quince (English words: `once upon a farm`, `quince paste`), a numeral that opens a
+// detected brand (`dos equis`), a next token in SPANISH_COUNT_STOP_NEXT or `d'…`, and the food names in
+// SPANISH_COUNT_STOP_PAIRS (OffFood/FatSecretFood name census). Measurement: s457 pd-p4, carried in this PR's body.
+const foldEs = (t: string): string => t.toLowerCase().normalize('NFD').replace(/\p{Mn}/gu, '');
+const ES_ONES: Record<string, number> = { un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9 };
+const ES_TEENS: Record<string, number> = {
+  diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19,
+  veinte: 20, veintiun: 21, veintiuno: 21, veintiuna: 21, veintidos: 22, veintitres: 23, veinticuatro: 24, veinticinco: 25,
+  veintiseis: 26, veintisiete: 27, veintiocho: 28, veintinueve: 29,
+};
+const ES_TENS: Record<string, number> = { treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, setenta: 70, ochenta: 80, noventa: 90 };
+const ES_HUNDREDS: Record<string, number> = {
+  cien: 100, ciento: 100, doscientos: 200, doscientas: 200, trescientos: 300, trescientas: 300, cuatrocientos: 400, cuatrocientas: 400,
+  quinientos: 500, quinientas: 500, seiscientos: 600, seiscientas: 600, setecientos: 700, setecientas: 700, ochocientos: 800,
+  ochocientas: 800, novecientos: 900, novecientas: 900,
+};
+const SPANISH_COUNT_EXCLUDED: ReadonlySet<string> = new Set(['un', 'una', 'uno', 'siete', 'once', 'quince']);
+// s481 ES-NUMBERS: `once` (11) and `quince` (15) are excluded above because they are English words. They ARE the count when
+// BOTH hold: isSpanishLine() calls the line Spanish, and the word right after the count is a Spanish lexicon word (a STRONG
+// noun, a menu word, a marker): `once huevos`, `quince tortillas de harina`, `once piezas de pollo` (qty 1 before). The line gate
+// keeps `once upon a farm`, `quince paste`, `quince salsa`, `a quince` names; the next-word gate keeps `once upon a farm con avena`
+// (a Spanish line, but `upon` is not a Spanish word). `siete` stays excluded: it is ALSO the Siete brand, which
+// detectBrandInQuery() finds on every `siete ...` line, here and again in the mapper (queued, its own row).
+const SPANISH_COUNT_ENGLISH_TWINS: ReadonlySet<string> = new Set(['once', 'quince']);
+const SPANISH_LEXICON_NEXT: ReadonlySet<string> = new Set([...SPANISH_STRONG_NOUNS, ...SPANISH_EXCLUDED_WORDS, ...SPANISH_MARKER_WORDS]);
+// s481 ES-PLURALS: after 11 or 15 the noun is PLURAL, and the lexicon above is mostly singular, so `once naranjas`, `quince pepinos`,
+// `once pechugas de pollo`, `once galletitas` and `once huevos.` still read qty 1. A trailing `.`/`!`/`?` is dropped, and a word
+// outside the lexicon still counts when it is a Spanish-only noun: itself, its diminutive (`galletitas` -> `galletas`) or its
+// `-s` singular (`naranjas` -> `naranja`) is a STRONG noun or in SPANISH_COUNT_NOUNS. The line gate then counts THAT word as a
+// STRONG noun (isSpanishLine(line, word)), so `once naranjas` is a Spanish line and `once naranjas and coffee` is not.
+// Menu words are never folded (`once tacos`, `once tamales`, `quince tostadas` stay qty 1), nor English-shared ones (`once mangos`).
+// SPANISH_COUNT_NOUNS are Spanish-only foods the detector does not list; here they only license the count. Moving them into
+// SPANISH_STRONG_NOUNS would change the mapper's Spanish routing of every line that holds them: a spanish-detect row, not this one.
+const SPANISH_COUNT_NOUNS: readonly string[] = ['alitas', 'mandarinas', 'pasas', 'aceitunas', 'nopales', 'totopos', 'claras'];
+const SPANISH_ONLY_NOUNS: ReadonlySet<string> = new Set([...SPANISH_STRONG_NOUNS, ...SPANISH_COUNT_NOUNS]);
+function isSpanishOnlyNoun(w: string): boolean {
+  const dim = w.replace(/it([oa]s?)$/u, '$1');
+  return [w, dim].some((x) => SPANISH_ONLY_NOUNS.has(x) || (x.endsWith('s') && SPANISH_ONLY_NOUNS.has(x.slice(0, -1))));
+}
+/** `next` is the folded word right after the whole count (`once y media huevos`: `huevos`). */
+function englishTwinIsCount(next: string | undefined, line: string): boolean {
+  const w = (next ?? '').replace(/[.!?]+$/u, '');
+  if (SPANISH_LEXICON_NEXT.has(w)) return isSpanishLine(line);
+  return isSpanishOnlyNoun(w) && isSpanishLine(line, w);
+}
+const SPANISH_COUNT_STOP_NEXT: ReadonlySet<string> = new Set(['de', 'del', 'y', 'o', 'con', 'sin', 'onza', 'onzas', 'litro', 'litros', 'plato', 'platos']);
+const SPANISH_COUNT_STOP_PAIRS: ReadonlySet<string> = new Set([
+  'tres leches', 'tres leche', 'tres leched', 'tres leghes', 'tres estrellas', 'tres monjitas', 'tres amigos', 'tres marias',
+  'cuatro leches', 'cuatro chiles', 'cuatro quesos', 'cinco jotas', 'cinco lanzas', 'dos compadres', 'dos padres',
+  'dos amigos', 'dos rios', 'dos quesos', 'media crema', 'media noche', 'media luna', 'ocho rios', "ocho rio's",
+  // s457 rf-p4: brands led by a count word (OffFood/FatSecretFood "brandName" census) + three US brands.
+  'dos pinos', 'dos ranchitos', 'dos hermanos', 'dos anclas', 'dos banditos', 'dos bandits', 'dos hombres', 'dos toros',
+  'tres agaves', 'tres generaciones', 'tres hermanas', 'tres picosos', 'tres mentes', 'tres karkade', 'tres lecheria', 'tres latin',
+  'tres pontas', 'ocho candy', 'ocho organic', 'ocho coconut', 'ocho caramel', 'ocho peanut',
+]);
+/** The count at mergedTokens[0..consumed), or null. Reads 1-999 plus `N y medio/media`. */
+function readSpanishCount(t: string[]): { qty: number; consumed: number } | null {
+  const f = t.map(foldEs);
+  let k = 0; let qty = 0;
+  if (ES_HUNDREDS[f[0]] !== undefined) {
+    qty = ES_HUNDREDS[f[0]]; k = 1;
+    if (f[0] === 'cien') return { qty, consumed: 1 };
+  }
+  if (ES_TENS[f[k]] !== undefined) {
+    qty += ES_TENS[f[k]]; k += 1;
+    if (f[k] === 'y' && ES_ONES[f[k + 1]] !== undefined && f[k + 1] !== 'un' && f[k + 1] !== 'una') { qty += ES_ONES[f[k + 1]]; k += 2; }
+  } else if (ES_TEENS[f[k]] !== undefined) { qty += ES_TEENS[f[k]]; k += 1; }
+  else if (ES_ONES[f[k]] !== undefined) { qty += ES_ONES[f[k]]; k += 1; }
+  if (k === 0) return null;
+  if (f[k] === 'y' && (f[k + 1] === 'medio' || f[k + 1] === 'media')) { qty += 0.5; k += 2; }
+  return { qty, consumed: k };
+}
+function rewriteSpanishCountBeforeNoun(mergedTokens: string[], detectedBrand: string | null): void {
+  const f = mergedTokens.map(foldEs);
+  if (detectedBrand && foldEs(detectedBrand.trim().split(/\s+/)[0] ?? '') === f[0]) return;
+  // `una docena de huevos` -> 12, `media docena de huevos` -> 6, `un par de huevos` -> 2 (the `de` goes too).
+  let qty: number | null = null; let consumed = 0;
+  if ((f[0] === 'una' || f[0] === 'media') && f[1] === 'docena') { qty = f[0] === 'una' ? 12 : 6; consumed = f[2] === 'de' ? 3 : 2; }
+  else if (f[0] === 'docena') { qty = 12; consumed = f[1] === 'de' ? 2 : 1; }
+  else if (f[0] === 'un' && f[1] === 'par' && f[2] === 'de') { qty = 2; consumed = 3; }
+  else if (f[0] === 'medio' || f[0] === 'media') { qty = 0.5; consumed = 1; }
+  else if (!SPANISH_COUNT_EXCLUDED.has(f[0]) || SPANISH_COUNT_ENGLISH_TWINS.has(f[0])) {
+    const r = readSpanishCount(mergedTokens);
+    if (r && (!SPANISH_COUNT_ENGLISH_TWINS.has(f[0]) || englishTwinIsCount(f[r.consumed], mergedTokens.join(' ')))) {
+      qty = r.qty; consumed = r.consumed;
+    }
+  }
+  if (qty === null || consumed >= mergedTokens.length) return;
+  const next = f[consumed];
+  if (!/^\p{L}/u.test(next) || SPANISH_COUNT_STOP_NEXT.has(next) || /^d['’]/.test(next)) return;
+  if (SPANISH_COUNT_STOP_PAIRS.has(`${f[consumed - 1]} ${next}`)) return;
+  mergedTokens.splice(0, consumed, String(qty));
+}
+
 // A spoken fraction of a measure: "half a cup of rice", "a half cup of egg
 // whites", "one half cup of milk", "maybe half a cup of rice". parseQuantityTokens()
 // reads `half` through its wordFractions map, and then the stray article (or the
@@ -339,6 +518,242 @@ function normalizeFractionalMeasure(mergedTokens: string[]): void {
   }
 }
 
+// s459 QTY-34. A spoken fraction WITH a numerator (or a bare fraction word) before a measure: `three quarters of a cup of
+// blueberries`, `two thirds of a cup`, `a third of a pound of ground beef`, `quarter of a cup of milk`, `two-thirds cup of
+// greek yogurt`, and the Spanish `tres cuartos de taza de leche`, `un cuarto de cucharadita de sal`. parseQuantityTokens()
+// read the numerator as a count and the fraction word as an unknown unit (`3 quarters` of `a cup of blueberries`: three
+// berries, 4.5 g, MEL noCache=false 2026-10-18), or read nothing and kept the whole line as the name (`a third of a cup of
+// rice`). The shape collapses to its digit twin (`3/4 cup of blueberries`, `3/4 taza de leche`), which already parses right.
+//
+// Same POSITIONAL + OWNER-GATED discipline as normalizeFractionalMeasure() above (same hedge offset): the fraction sits at
+// [0], or at [1] behind a leading hedge, and a measure the unit table owns must follow it. English: `of a|an` + a measure
+// or, only after a numerator, the measure directly (isMeasureToken(), so size words decline: `three quarters of a large
+// pizza`). A bare fraction word before a bare measure is left to parseQuantityTokens(): `half cup` / `third slice` already
+// read there, and `fourth slice of pizza` / `fourth bowl of cereal` are ordinals (my fourth slice), not a quarter. Spanish: `de` + a
+// SPANISH_UNIT_TOKENS word + `de|del` + a word. Those anchors are the whole food-name guard: `quarter pounder (with
+// cheese)`, `third street bagel`, `chicken quarters` and `three musketeers bar` have no measure after the fraction word, and
+// `cuarto de libra (con queso)` has no `de <word>` after its unit word (`libra` is one since s459 ES-UNITSET-KILO) and `un
+// cuarto de pollo` has no Spanish unit word after `de`.
+// Singular and plural are not policed (dictation writes `three quarter of a cup`, `tres cuarto de taza`), and neither is
+// a numerator at or above the denominator: the arithmetic stays right (`two halves of a cup` is one cup).
+// s463 WORD-FRACTION-COUNT-NOUN: a fraction WITH a numerator before `of a|an` + a FOOD (`a third of a burrito`, `three
+// quarters of a banana`, `a quarter of a costco rotisserie chicken`) collapses to its digit twin WITHOUT the article (`1/3
+// burrito`: qty 1/3, name `burrito`), so the retrieval query and the cache key are the food's own and not the article key
+// `a burrito` that `half a burrito` writes (s463 rf-wordfrac: the article lost the canonical warm rows and drew a label-less
+// pizza), and it still reaches fraction-whole-item.ts, whose predicate reads the RAW line (`a third of a`). Before, the line
+// kept qty 1 and its whole text as the name (the whole item: 455 g for `a third of a chipotle carnitas burrito`), or read
+// the numerator as a count of the unit `thirds`/`quarters` (`three quarters of a banana` = 3 bananas, 354 g; cold, deploy 51).
+// The numerator is required (`third of a bagel` already reads 1/3 through parseQuantityTokens()), and so is the INDEFINITE
+// article (`a quarter of the pizza`, `a quarter of it` are shares of a container or a referent, and keep their parse).
+// Spanish: `tercio(s)` and `tres cuartos` + `de` + a food word (`un tercio de burrito`, `tres cuartos de pizza`); a lone
+// `cuarto(s)` is also a dish or a quart (`un cuarto de pollo`, `dos cuartos de pollo`, `un cuarto de leche`) and declines.
+// Runs before rewriteSpanishNumeral(), which would otherwise read `tres cuartos` as the count 3 of `cuartos`.
+// Measurement: s459 pd-qty34 (organic members, the adversarial list, the replay), carried in this PR body.
+const EN_FRACTION_NUMERATORS: Record<string, number> = { a: 1, an: 1, one: 1, two: 2, three: 3 };
+const EN_FRACTION_WORDS: Record<string, number> = {
+  half: 2, halves: 2, third: 3, thirds: 3, quarter: 4, quarters: 4, fourth: 4, fourths: 4,
+};
+const ES_FRACTION_NUMERATORS: Record<string, number> = { un: 1, una: 1, uno: 1, dos: 2, tres: 3 };
+const ES_FRACTION_WORDS: Record<string, number> = { cuarto: 4, cuartos: 4, tercio: 3, tercios: 3 };
+/** `<numerator> <fraction word>`, or a bare fraction word (numerator 1). */
+function readWordFraction(
+  w0: string, w1: string, nums: Record<string, number>, words: Record<string, number>,
+): { n: number; d: number; words: number } | null {
+  if (nums[w0] !== undefined && words[w1] !== undefined) return { n: nums[w0], d: words[w1], words: 2 };
+  if (words[w0] !== undefined) return { n: 1, d: words[w0], words: 1 };
+  return null;
+}
+function rewriteWordFractionOfMeasure(mergedTokens: string[]): void {
+  const f = mergedTokens.length > 0 && LEADING_HEDGES.has(mergedTokens[0].toLowerCase()) ? 1 : 0;
+  const at = (k: number) => mergedTokens[k]?.toLowerCase() ?? '';
+  const hy = /^([a-z]+)-([a-z]+)$/.exec(at(f));   // `three-quarters`, `two-thirds`: one token, the same two words
+  const en = hy ? readWordFraction(hy[1], hy[2], EN_FRACTION_NUMERATORS, EN_FRACTION_WORDS)
+    : readWordFraction(at(f), at(f + 1), EN_FRACTION_NUMERATORS, EN_FRACTION_WORDS);
+  if (en && (!hy || en.words === 2)) {
+    const k = f + (hy ? 1 : en.words);   // the first token after the fraction
+    if (at(k) === 'of' && LEADING_ARTICLES.has(at(k + 1)) && isMeasureToken(mergedTokens[k + 2])) {
+      mergedTokens.splice(f, k + 2 - f, `${en.n}/${en.d}`);
+    } else if (en.words === 2 && isMeasureToken(mergedTokens[k])) {   // a numerator is required here (ordinal `fourth slice`)
+      mergedTokens.splice(f, k - f, `${en.n}/${en.d}`);
+    } else if (en.words === 2 && at(k) === 'of' && LEADING_ARTICLES.has(at(k + 1)) && mergedTokens[k + 2] !== undefined) {
+      // s463 rf-wordfrac: a fraction of a FOOD drops `of a|an` too (`1/3 burrito`), so the name, the retrieval query and the
+      // cache key are the food's own (`burrito`), not the article key `a burrito`; fraction-whole-item.ts reads the RAW line.
+      // A quantity right after the article keeps it (`a third of a 12 oz steak`, `two thirds of a 1/2 cup of rice`, `a
+      // quarter of a quarter pounder`): without it `2/3 1/2` reads as one number.
+      const keepArticle = parseQuantityTokens([at(k + 2)]) !== null;
+      mergedTokens.splice(f, k + (keepArticle ? 1 : 2) - f, `${en.n}/${en.d}`);
+      rewriteDozenCount(mergedTokens);   // it ran before this rule: `a quarter of a dozen eggs` -> `1/4 a dozen eggs` -> `3 eggs`
+    }
+    return;
+  }
+  if (hy) return;
+  const es = readWordFraction(at(f), at(f + 1), ES_FRACTION_NUMERATORS, ES_FRACTION_WORDS);
+  if (!es) return;
+  const k = f + es.words;
+  if (at(k) === 'de' && SPANISH_UNIT_TOKENS.has(at(k + 1)) && (at(k + 2) === 'de' || at(k + 2) === 'del')
+      && mergedTokens[k + 3] !== undefined) {
+    mergedTokens.splice(f, k + 1 - f, `${es.n}/${es.d}`);
+  } else if ((es.d === 3 || (es.n === 3 && es.d === 4)) && at(k) === 'de') {   // s463: a fraction of a FOOD
+    const art = at(k + 1) === 'un' || at(k + 1) === 'una' ? 1 : 0;
+    const food = at(k + 1 + art);
+    if (/^\p{L}/u.test(food) && !SPANISH_UNIT_TOKENS.has(food)) mergedTokens.splice(f, k + 1 + art - f, `${es.n}/${es.d}`);
+  }
+}
+
+// A spoken multiplier on a portion: "a double portion of mashed potatoes".
+//
+// Nothing read `double`/`triple`, so the line parsed as qty 1, no unit, name
+// "a double portion of mashed potatoes" and billed ONE portion. The shape
+// collapses to its numeric twin, "2 servings of mashed potatoes", which already
+// parses as qty 2 of the count unit `serving` through the partitive `of` path.
+//
+// Same POSITIONAL discipline as normalizeFractionalMeasure above (same hedge
+// offset `f`): (a|an|one) + (double|triple) + a portion noun + `of` + a
+// FOLLOWER token (a truncated "a double portion of" is left alone, mirroring
+// consumePartitiveOf()'s only-with-a-follower guard). The portion nouns are
+// portion/serving/helping only: `order` is deliberately absent ("a double order
+// of fries" would land on a 250 g package and bill 500 g, while "half an order"
+// bills 50 g on another rung), and `shot` is absent so "a double shot of
+// espresso" keeps its product reading.
+//
+// Lives here, not in unit.ts: its multipliers block is a held PR's hunk, and a
+// unit-table `double` would also fire on "a double cheeseburger", "a double
+// espresso", "double chocolate muffin" (controls pinned in double-portion.test.ts).
+// Owner: C70 S239 flag (1), snapshots/s239/flags/design.md.
+const PORTION_MULTIPLIERS = new Map([['double', '2'], ['triple', '3']]);
+const PORTION_NOUNS = new Set(['portion', 'portions', 'serving', 'servings', 'helping', 'helpings']);
+function rewriteDoublePortion(mergedTokens: string[]): void {
+  const f = mergedTokens.length > 0 && LEADING_HEDGES.has(mergedTokens[0].toLowerCase()) ? 1 : 0;
+  const at = (k: number) => mergedTokens[f + k]?.toLowerCase() ?? '';
+  if ((LEADING_ARTICLES.has(at(0)) || at(0) === 'one') && PORTION_MULTIPLIERS.has(at(1)) &&
+      PORTION_NOUNS.has(at(2)) && at(3) === 'of' && mergedTokens[f + 4] !== undefined) {
+    mergedTokens.splice(f, 3, PORTION_MULTIPLIERS.get(at(1))!, 'servings');
+  }
+}
+
+// s461 DOZEN. `dozen` after a stated quantity multiplies it: `half dozen wings` is 6 wings, `2 dozen cookies` 24, `1 doz eggs`
+// 12, `half a dozen eggs` / `a half dozen eggs` 6, `one and a half dozen eggs` 18, `a couple dozen wings` 24, `dos docenas de
+// huevos` 24. parseQuantityTokens() reads `dozen` as 12 only where it OPENS the line (`a dozen eggs`, `dozen eggs`); after a
+// quantity the word stayed in the name, so the line billed that quantity of a `dozen <food>` record: `1 doz eggs` Eggs
+// Benedict 300 g (MEL noCache=false, 2026-10-18 x2), `1 dozen eggs` one egg (50 g), `half dozen chicken wings` 21.5 g, `half a
+// dozen oysters` 24 g, `dos docenas de huevos` 100 g (s461 pd-dozen, live cold). The shape collapses to its digit twin
+// (`6 wings`, `12 eggs`, `24 huevos`), which already parses right.
+// Same POSITIONAL discipline as rewriteDoublePortion() (same hedge offset): a quantity at [0] (at [1] behind a hedge, or
+// behind `a|an` before a word fraction: `a half dozen`) that parseQuantityTokens() reads -- or readSpanishCount(), for a
+// Spanish numeral -- then a DOZEN_WORDS word, directly or after one article (`half a dozen`); an `of`/`de` after it goes too,
+// and a food must follow. NOT this rule, each keeps its parse: no food after the dozen word (`half dozen`, `2 dozen`), a
+// dozen and a half (`a dozen and a half eggs`, `una docena y media de huevos`), the one token `half-dozen`, `a baker's
+// dozen`, `dozens of cookies` (no quantity).
+// Runs before rewriteSpanishNumeral(), so a Spanish numeral before `docenas` is read here. trailing-quantity-fold.ts's stock
+// cap reads this parse (replaceStock(): it multiplies by 12 only while a dozen word is still in the name).
+const DOZEN_WORDS: ReadonlySet<string> = new Set(['dozen', 'dozens', 'doz', 'docena', 'docenas']);
+function rewriteDozenCount(mergedTokens: string[]): void {
+  const low = mergedTokens.map((t) => t.toLowerCase());
+  const f = low.length > 0 && LEADING_HEDGES.has(low[0]) ? 1 : 0;
+  const a = LEADING_ARTICLES.has(low[f] ?? '') && WORD_FRACTIONS.has(low[f + 1] ?? '') ? 1 : 0;   // `a half dozen`
+  const q = parseQuantityTokens(low.slice(f + a)) ?? (a === 0 ? readSpanishCount(mergedTokens.slice(f)) : null);
+  if (!q || !(q.qty > 0)) return;
+  let k = f + a + q.consumed;
+  if (LEADING_ARTICLES.has(low[k] ?? '') && DOZEN_WORDS.has(low[k + 1] ?? '')) k += 1;   // `half a dozen`
+  if (!DOZEN_WORDS.has(low[k] ?? '')) return;
+  k += 1;
+  if (low[k] === 'and' || low[k] === 'y') return;   // `a dozen and a half`, `una docena y media`: not read here
+  if (low[k] === 'of' || low[k] === 'de') k += 1;
+  if (k >= mergedTokens.length) return;
+  mergedTokens.splice(f, k - f, String(Math.round(q.qty * 12 * 1000) / 1000));
+}
+
+// s459 AL-b2. `shot` became a count unit in #688 (normalizeUnitToken()), which is right for the pour (`a shot of
+// tequila`, `2 shots vodka`) and wrong for the two shapes below. Organic MEL (noCache=false, all time, 20 lines with
+// `shot`/`jigger`): every MEASURE use carries `of` or the plural (`a shot of X` x6 lines, `two shots of X` x2, `1 shot of
+// gin`), and every singular `shot` with no `of` names the drink (`a double shot latte`, `a triple shot americano`,
+// `starbucks triple shot energy`, `an extra shot`).
+//
+// (1) A COUNT above one, then a SINGULAR `shot`, then a word that is not `of` -- `2 shot latte`, `3 shot americano`,
+// `two shot latte`, `2shot latte`. English pluralises the measure after a count above one (`2 shots of vodka`), so the
+// singular there is the compound modifier of a 2-shot latte: ONE drink. #688 read 2 shots (60 g) of latte; before
+// #688 it read 2 lattes. Decided ONCE, before the quantity parse, and honoured at the quantity gate only -- the same
+// contract as startsWithDigitBrand: the count is not consumed, the line parses as its article twin `a 2 shot latte`
+// does (qty 1, the count kept in the name), and a digit at the cursor is no unit to any consumption site below.
+// `shot` only: `jigger` has no drink-size idiom. An INTEGER count >= 2, so `1 shot gin`, `1.5 shot vodka`, `half shot
+// espresso` keep the pour; a following WORD, so `2 shot` keeps it. KNOWN COST (0 organic): the sloppy singular `2 shot
+// vodka` now reads one drink named `2 shot vodka`; its grammatical forms `2 shots vodka` / `2 shots of vodka` do not move.
+// The follower is not a partitive (`of`, Spanish `de`: `2 shot de tequila` is a measure; its own row owns the `de`) and
+// not the vessel (`glass`/`glasses`: a bare `2 shot glasses` stays a measure like `a shot glass`, see rewriteShotGlassOf).
+const SHOT_NOT_MODIFIED = new Set(['of', 'de', 'glass', 'glasses']);
+function countIsShotModifier(tokens: string[], i: number): boolean {
+  const q = parseQuantityTokens(tokens.slice(i));
+  if (!q || !Number.isInteger(q.qty) || q.qty < 2) return false;
+  if (tokens[i + q.consumed]?.toLowerCase() !== 'shot') return false;
+  const next = tokens[i + q.consumed + 1];
+  return next !== undefined && !SHOT_NOT_MODIFIED.has(next.toLowerCase()) && /^\p{L}/u.test(next);
+}
+
+// (2) A pour measured in a shot glass: `a shot glass of whiskey`, `2 shot glasses of tequila` collapse IN PLACE to
+// their twins `a shot of whiskey` / `2 shots of tequila` (the unit read the shot and left `glass of whiskey` as the
+// food). Only with the partitive `of` AND a follower, like consumePartitiveOf(). A bare `shot glass` / `a shot glass`
+// is untouched. KNOWN COST (0 organic): it still reads unit `shot`, name `glass`.
+const SHOT_GLASS = new Map([['glass', 'shot'], ['glasses', 'shots']]);
+function rewriteShotGlassOf(tokens: string[]): void {
+  for (let k = 0; k + 3 < tokens.length; k++) {
+    const t = tokens[k].toLowerCase();
+    const glass = SHOT_GLASS.get(tokens[k + 1].toLowerCase());
+    if ((t === 'shot' || t === 'shots') && glass && tokens[k + 2].toLowerCase() === 'of') {
+      tokens.splice(k, 2, glass);
+      return;
+    }
+  }
+}
+
+// "a stack of pancakes" is a COUNT of pancakes, not one: it parsed as qty 1,
+// name "a stack of pancakes" and billed ONE 30 g pancake while its numeric twin
+// "3 pancakes" bills 114 g (measured, MEL). The shape collapses to that twin.
+//
+// Same POSITIONAL discipline and hedge offset `f` as rewriteDoublePortion above:
+// (a|an|one) + [short|full|tall] + stack + `of` + only pancake modifiers + the
+// noun `pancakes`/`pancake` as the LAST token (end-anchored, so "a stack of
+// pancakes with syrup" keeps its dish reading). PANCAKES ONLY: flapjacks resolve
+// to an oat bar, hotcakes and crepes have no count seed, and their digit twins
+// mis-bill (the same exclusion #529 made).
+//
+// DEFAULTS, stated as defaults: a bare stack = 3 is a convention; IHOP's full
+// stack is 5 (FS "Original Buttermilk Pancakes (3)" and "(5)"), so
+// short = 3, full = tall = 5. `tall` has no record behind it and is read as full.
+// PANCAKE_STACK_MODS restates PANCAKE_MODS in servings/bare-query-guard.ts (#529);
+// keep the two in step. Owner: C70 S239 run-5 row (7), snapshots/s239/run5/stack-refute.md.
+const PANCAKE_STACK_MODS = new Set([
+  'buttermilk', 'blueberry', 'chocolate', 'chip', 'banana', 'strawberry', 'protein',
+  'whole', 'wheat', 'gluten', 'free', 'gluten-free', 'homemade', 'plain', 'frozen',
+  'fluffy', 'vegan', 'oatmeal', 'pumpkin',
+]);
+const PANCAKE_STACK_COUNTS = new Map([['', '3'], ['short', '3'], ['full', '5'], ['tall', '5']]);
+function rewriteStackOfPancakes(mergedTokens: string[]): void {
+  const f = mergedTokens.length > 0 && LEADING_HEDGES.has(mergedTokens[0].toLowerCase()) ? 1 : 0;
+  const at = (k: number) => mergedTokens[f + k]?.toLowerCase() ?? '';
+  if (!(LEADING_ARTICLES.has(at(0)) || at(0) === 'one')) return;
+  // The diner idiom: the WHOLE line `a short stack` / `a full stack` (sized, end-anchored, no `of`) is pancakes.
+  // A bare `a stack` (no size word) stays as is: ambiguous. Must run before the qualifier strip eats `short`.
+  if (mergedTokens.length === f + 3 && at(2) === 'stack' && PANCAKE_STACK_COUNTS.has(at(1)) && at(1) !== '') {
+    mergedTokens.splice(f, 3, PANCAKE_STACK_COUNTS.get(at(1))!, 'pancakes');
+    return;
+  }
+  const size = PANCAKE_STACK_COUNTS.has(at(1)) && at(1) !== '' ? 1 : 0;
+  if (at(1 + size) !== 'stack' || at(2 + size) !== 'of') return;
+  const nounAt = mergedTokens.length - 1;
+  const noun = mergedTokens[nounAt]?.toLowerCase();
+  const first = f + 3 + size;
+  if ((noun !== 'pancakes' && noun !== 'pancake') || nounAt < first) return;
+  // A STATED count wins over the stack default: "a stack of three buttermilk
+  // pancakes" drops the stack prefix and keeps "three" (its twin bills 3 pieces).
+  const stated = parseQuantityTokens(mergedTokens.slice(first, nounAt));
+  const modsFrom = first + (stated ? stated.consumed : 0);
+  for (let k = modsFrom; k < nounAt; k++) {
+    if (!PANCAKE_STACK_MODS.has(mergedTokens[k].toLowerCase())) return;
+  }
+  if (stated) { mergedTokens.splice(f, 3 + size); return; }
+  mergedTokens.splice(f, 3 + size, PANCAKE_STACK_COUNTS.get(size ? at(1) : '')!);
+}
+
 // A leading mass/volume word that OPENS A FOOD NAME rather than measuring one:
 // `pound cake`, `cup noodles`. The line has no quantity and no article, so the
 // word sits at mergedTokens[0], and until this guard every one of the three
@@ -377,14 +792,206 @@ function leadingMeasureWordIsName(mergedTokens: string[], hadLeadingArticle: boo
   if (lead.kind !== 'mass' && lead.kind !== 'volume') return false;
   const next = mergedTokens[1].toLowerCase();
   if (next === 'of' || LEADING_MEASURE_CONNECTORS.has(next)) return false;
+  if (SPANISH_UNIT_TOKENS.has(mergedTokens[0].toLowerCase()) && spanishFractionAfterY(mergedTokens, 1)) return false;   // s459 ES-YMEDIA
   return /^\p{L}/u.test(next);                         // not `(`, `,`, a digit or a symbol
+}
+
+// `half and half` (the dairy) is a FOOD NAME, not "half" of something. Every
+// consumption site below reads `half` as a quantity, a fraction or a 0.5
+// multiplier, so a bare "half and half" parsed as qty 0.5 / name "and half"
+// ("Half and Half" as qty 1 x 0.5), and the line billed 0.5 x the 100 g floor.
+//
+// Decided ONCE, here, on the same contract as wholeIsIdentity /
+// leadingMeasureWordIsName, and honoured at every site that would otherwise
+// consume `half`: the predicate is read at the line's QUANTITY CURSOR k — 0, or
+// 1 when tokens[0] is a leading hedge (`about half and half`) or a quantity
+// token (`2 half and half`, `1/2 half and half`, `one half and half`), whose
+// quantity is kept as parsed. At k the three words stay in the name verbatim.
+// The article and hedge strips need no guard of their own: they read only
+// tokens[0], which is the hedge/quantity or `half` itself, never a thing they
+// consume here. Mid-line and already-quantified-by-a-unit lines (`2 tbsp half
+// and half`, `half a cup of half and half`) never match: positional by
+// construction. KNOWN GAP (design r2): a TRAILING quantity (`half and half 2
+// tbsp`) parses as qty 1 with the tail in the name. Not quantity.ts (a HELD PR
+// edits it). Owner: S202 row HH, design r2 (mobile sync-docs write-off).
+const HALF_AND_HALF_CONNECTORS = new Set(['and', '&', 'n', "'n", "'n'", "n'", '’n’']);
+function isHalfAndHalfAt(tokens: string[], k: number): boolean {
+  if (k < 0 || tokens.length < k + 3) return false;
+  return tokens[k].toLowerCase() === 'half'
+    && HALF_AND_HALF_CONNECTORS.has(tokens[k + 1].toLowerCase())
+    && tokens[k + 2].toLowerCase() === 'half';
+}
+// s461 QP-LEAD: a fraction word that OPENS a food name is the same class as `half and half`. `quarter pounder` parsed as
+// qty 0.25 of `pounder` (25 g / 64 kcal for a ~200 g burger: MEL noCache=false 2026-07-24 and 08-12), `half moon cookie`
+// as 0.5 of `moon cookie`, `third street lemonade` as 1/3 of `street lemonade`, and after a quantity normalizeUnitToken()
+// read the word as a multiplier (`2 quarter pounders` = 0.5 of `pounders`, `1/4 quarter pounder` = 1/16). The table holds
+// whole NAMES (two or three words) whose words after the fraction are no food on their own (`pounder`, `smoke`, `moonies`)
+// or a brand (`third street`, a drinks brand; `half street taco` is still half a taco). Source: the OffFood/FatSecretFood
+// census of names led by a fraction word (s461 pd-qplead, 2026-11-16). `half moon` is NOT a pair: `moon` opens food names
+// (`moon pie`, `moon cake`, `moon cheese`), and as a pair it billed `half moon pie` 507 kcal (a whole 113 g package) for
+// half a MoonPie, and `half moon cake` a whole mooncake (s461 rf-qplead full-mapper replay); only the cookie is listed.
+// Absent on purpose: the real fractions in that census (`half chicken`, `half rack`, `half loaf`, `quarter chicken`,
+// `half sub`), the drinks the segmenter splits (`half sweet tea`, `half lemonade`), and ADJECTIVES -- `half baked` is the
+// ice cream but `half baked potato` is half a potato; reading the adjective pairs as names billed 6 adversarial lines
+// worse (`half baked potato`, `half fat milk`, `half dipped strawberries`; s461 pd-qplead full-mapper replay, arm A).
+// Read at the same cursor as `half and half` (fractionNameCursor()), honoured through hhCursor at every site that consumes it.
+const FRACTION_NAMES: ReadonlySet<string> = new Set([
+  'quarter pounder', 'quarter pounders', 'third pounder', 'third pounders', 'half pounder', 'half pounders',
+  'half moon cookie', 'half moon cookies', 'half moonies', 'third street', 'half smoke', 'half smokes',
+]);
+function isFractionNameAt(tokens: string[], k: number): boolean {
+  if (k < 0) return false;
+  for (let n = 2; n <= 3 && k + n <= tokens.length; n++) {
+    if (FRACTION_NAMES.has(tokens.slice(k, k + n).join(' ').toLowerCase())) return true;
+  }
+  return false;
+}
+/** The cursor k at which `half and half` or a FRACTION_NAMES name opens the name (0 or 1), or -1. */
+function fractionNameCursor(tokens: string[]): number {
+  const opensName = (k: number): boolean => isHalfAndHalfAt(tokens, k) || isFractionNameAt(tokens, k);
+  if (opensName(0)) return 0;
+  if (tokens.length === 0) return -1;
+  const lead = tokens[0].toLowerCase();
+  const leadIsQuantity = LEADING_HEDGES.has(lead)
+    || /^[\d¼-¾⅐-⅞]/.test(lead)
+    || QUANTITY_WORD_NUMBERS.has(lead);
+  return leadIsQuantity && opensName(1) ? 1 : -1;
+}
+
+// S202 (route 25): a quantity HEDGE never changes the quantity or the unit. A tilde RANGE (`2~3 eggs`) becomes the dash range the
+// parser already reads (refute r1 F1: stripping it concatenated `2~3` into 23); a leading `~` and an `-ish` on a number or a known unit go.
+const HEDGED_NUMBER_UNIT_RE = new RegExp(`(\\d)\\s*(${HEDGEABLE_UNIT_SOURCE})[-\\s]?ish\\b`, 'gi');
+// S202 (route 37): a leading approximator before an ARTICLE-led measure (`roughly a pound of strawberries`,
+// `about a cup of rice`) goes, so the line parses as its un-hedged form. leadingHedgePrecedesQuantity() handles a digit or word
+// number. Gated on an explicit unit list followed by `of`, a comma, `(` or the end (refute A1-A3): `like a pound cake`,
+// `about a cup or two of rice`, `like a second helping` and `about a dozen eggs` stay as they were.
+const LEADING_HEDGE_PREFIX_RE = /^(\s*)(?:about|around|roughly|approximately|approx|nearly|almost|like|maybe)\s+(?=\S)/i;
+function stripHedgeBeforeArticleMeasure(line: string): string {
+  const m = LEADING_HEDGE_PREFIX_RE.exec(line);
+  if (!m) return line;
+  const rest = line.slice(m[0].length);
+  return articleMeasureFollows(rest) ? m[1] + rest : line;
+}
+// C70 row (viii)-A: a qualifier that never changes the measure is dropped before parsing. Two shapes, one rule.
+// Shape 2 (filler adjective): `a good pound of pasta`, `a full cup of milk` -> the article-led measure without the adjective. Only
+// after an article and before the SAME unit list + tail #518 uses; fires at the line start or right after ONE approximator /
+// LEADING_HEDGES word (`about a good pound of pasta`). `heaping` is deliberately absent: it changes the dose.
+// Shape 1 (multi-word approximator): `just over a pound of shrimp`, `a bit over 2 cups of popcorn`. Stripped ONLY when an
+// article-led measure follows, or a quantity that parseQuantityTokens() reads and that is itself followed by a measure token
+// (refute A1: `under 100 calorie bar` and `at least 85 percent dark chocolate` must stay). `just` alone is never a qualifier.
+const APPROXIMATOR_SOURCE =
+  'just\\s+over|just\\s+under|just\\s+shy\\s+of|a\\s+bit\\s+over|a\\s+bit\\s+under|a\\s+little\\s+over|a\\s+little\\s+under|' +
+  'slightly\\s+over|slightly\\s+under|a\\s+tad\\s+over|a\\s+tad\\s+under|a\\s+touch\\s+over|a\\s+touch\\s+under|' +
+  'upwards\\s+of|at\\s+least|at\\s+most|close\\s+to|over|under';
+// D12 (the #518/#537/#555 family: a qualifier that never changes the count is dropped): an approximator before a bare COUNT
+// (`at least a dozen wings`, `upwards of 3 beers`) parsed as qty 1 with the whole line as the name, because the count noun is no
+// measure token. The strip now also fires there, so the line parses as its twin. The exception is a CLAIM: when the word right after the
+// quantity is a nutrient, percent, price, time, size or component noun (`under 140 mg sodium soup`, `under 10 minute meal`), the number
+// describes the food and is not a count, so the line stays whole. Matched case-insensitively after trailing punctuation is trimmed.
+const COUNT_CLAIM_NOUN_RE = /^(?:calories?|cals?|kcal|kj|percent|pct|%|proof|abv|carbs?|net|protein|sugars?|fat|fib(?:er|re)|sodium|mg|mcg|minutes?|mins?|hours?|hrs?|days?|weeks?|months?|years?|yrs?|dollars?|bucks?|cents?|inch(?:es)?|points?|pts?|grain|layer|ingredients?|star|alarm|spice|pack|pk|ct|count)$/i;
+const ARTICLE_MEASURE_UNIT_SOURCE =
+  `(?:${HEDGEABLE_UNIT_SOURCE}|tablespoons?|teaspoons?|pints?|quarts?|gallons?|liters?|litres?)\\.?` +
+  '(?:\\s+of\\b|\\s*[,(]|\\s*$)';
+const FILLER_ADJECTIVE_RE = new RegExp(
+  `^(\\s*(?:(?:${APPROXIMATOR_SOURCE}|about|around|roughly|approximately|approx|nearly|almost|like|maybe)\\s+)?(?:a|an)\\s+)` +
+    '(?:good|full|solid|generous|scant)\\s+(?=\\S)',
+  'i',
+);
+const APPROXIMATOR_RE = new RegExp(`^(\\s*)(?:${APPROXIMATOR_SOURCE})\\s+(?=\\S)`, 'i');
+const ARTICLE_MEASURE_RE = new RegExp(`^(?:a|an)\\s+${ARTICLE_MEASURE_UNIT_SOURCE}`, 'i');
+// An article-led measure: a listed unit (optionally with its abbreviating period) + the `of`/comma/`(`/end tail, or a COUNT-NOUN measure
+// isMeasureToken() accepts (`a slice of pizza`) which must be followed by `of` (`maybe a slice` and `like a pound cake` stay as they were).
+const ARTICLE_COUNT_MEASURE_RE = /^(?:a|an)\s+([a-z]+)\s+of\b/i;
+function articleMeasureFollows(rest: string): boolean {
+  if (ARTICLE_MEASURE_RE.test(rest)) return true;
+  const c = ARTICLE_COUNT_MEASURE_RE.exec(rest);
+  return c !== null && isMeasureToken(c[1]);
+}
+function stripFillerAdjective(line: string): string {
+  const m = FILLER_ADJECTIVE_RE.exec(line);
+  if (!m) return line;
+  const rest = line.slice(m[0].length);
+  return articleMeasureFollows(`a ${rest}`) ? m[1] + rest : line;
+}
+function stripApproximatorBeforeMeasure(line: string): string {
+  const m = APPROXIMATOR_RE.exec(line);
+  if (!m) return line;
+  const rest = line.slice(m[0].length);
+  if (articleMeasureFollows(rest)) return m[1] + rest;
+  const tokens = rest.split(/\s+/);
+  const q = parseQuantityTokens(tokens);
+  if (!q) return line;
+  let k = q.consumed;
+  const attached = /^[\d.,/\u00BC-\u00BE\u2150-\u215E]+([a-z]+)$/i.exec(tokens[k - 1] ?? '');
+  if (attached) return isMeasureToken(attached[1]) ? m[1] + rest : line;
+  if (/^(?:a|an)$/i.test(tokens[k] ?? '')) k += 1;
+  if (isMeasureToken(tokens[k])) return m[1] + rest;
+  // D12: before a bare COUNT too, unless the "count" is a claim (a nutrient, percent, price, time, size or component number).
+  const next = (tokens[q.consumed] ?? '').replace(/[.,;:!?)]+$/, '');
+  if (!next) return line;
+  if (tokens.slice(0, q.consumed).some((t) => t.includes('%'))) return line;
+  return COUNT_CLAIM_NOUN_RE.test(next) ? line : m[1] + rest;
+}
+// C70 definite-frame row (the #518/#537 family: a qualifier that never changes the measure is dropped before parsing): a line-start DEFINITE
+// FRAME `(the|my|our)? (last|remaining|other|final)` -- or a bare `last` / `remaining` -- before a COUNT. `the last 2 slices of pizza`
+// parsed as qty 1 / name `the last 2 of pizza` (unitHint slice), because the frame sits at tokens[0] where parseQuantityTokens() reads
+// no quantity, and the vanished pizza then resolved to "The Last Tradition - Machacado". Dropped ONLY when the very next tokens are a
+// quantity that parseQuantityTokens() reads AND at least one more word follows it (`the last 2` has none and stays). Controls that
+// stay: `the last tradition machacado`, `the other half`, `leftover pizza`, `last night's pizza`, `the last of the pizza`. Runs FIRST
+// in stripQuantityHedges()'s chain; the other strips read the line after it. Tested in definite-frame.test.ts.
+const DEFINITE_FRAME_RE = /^(\s*)(?:(?:the|my|our)\s+(?:last|remaining|other|final)|last|remaining)\s+(?=\S)/i;
+function stripDefiniteFrameBeforeCount(line: string): string {
+  const m = DEFINITE_FRAME_RE.exec(line);
+  if (!m) return line;
+  const rest = line.slice(m[0].length);
+  const tokens = rest.split(/\s+/).filter((t) => t.length > 0);
+  const q = parseQuantityTokens(tokens.map((t) => t.toLowerCase()));
+  if (!q || q.consumed >= tokens.length) return line;
+  return m[1] + rest;
+}
+// s453 (BUILD-CLOCK R2; known since s179): a CLOCK TIME is a timestamp, never a count and never part of the food. `11am snack:
+// string cheese` reaches this function alone via the parse route's fast path; the tokenizer split `11am` into `11` + `am`, so it
+// parsed as qty 11 / name `am snack: string cheese` (11 string cheeses). `6:30 oatmeal` read 6 (the quantity reader stops at the
+// colon) and `2 eggs at 7am` kept the count but named the food `at 7 am`. A time is an hour 1-12 glued to (or one space before)
+// am/pm/a.m./p.m., with optional `:mm`, or a bare `h:mm` / `hh:mm` (two-digit minutes, so `1:1 ratio` stays), plus a leading
+// `at`/`around`/`about`/`by`/`@`. It is removed so the line parses EXACTLY as its time-free twin. A line that is ONLY a time
+// (`2pm`) is left as it was: removing it would leave no food. `am`/`pm` must end the token (`2 amaretti`, `3 pmole` stay).
+// Runs before every other strip. Tested in clock-time-is-not-a-quantity.test.ts.
+// Refute r1 (s453): a time followed by `:` (`7am: 2 eggs`, `6:00 AM: 2 eggs`) is stripped too - only the bare `h:mm` arm refuses a
+// following `:` (`10:30:45` stays); the ARCO brand `am/pm` / `am-pm` / `am pm` is never a time; `at around 9pm` loses both words.
+const CLOCK_TIME_RE =
+  /(?:\b(?:at|around|about|by)\s+(?:(?:around|about)\s+)?|@\s*)?(?<![\w.:/])(?:(?:1[0-2]|0?[1-9])(?::[0-5]\d)?\s?[ap]\.?m\.?(?![a-z0-9/]|-[a-z]|\s+[ap]\.?m\b)|(?:[01]?\d|2[0-3]):[0-5]\d(?![a-z0-9:]))/gi;
+function stripClockTime(line: string): string {
+  const stripped = line.replace(CLOCK_TIME_RE, ' ');
+  if (stripped === line) return line;
+  const out = stripped
+    .replace(/\s+/g, ' ')
+    .replace(/\s+([:,;])/g, '$1')
+    .replace(/^[\s:,;–—-]+|[\s:,;–—-]+$/g, '');
+  return /\p{L}/u.test(out) ? out : line;
+}
+
+function stripQuantityHedges(line: string): string {
+  return stripHedgeBeforeArticleMeasure(stripApproximatorBeforeMeasure(stripFillerAdjective(stripDefiniteFrameBeforeCount(line))))
+    .replace(/(\d)\s*~\s*(?=\d)/g, '$1-')
+    .replace(/~\s*(?=\d)/g, '')
+    .replace(HEDGED_NUMBER_UNIT_RE, '$1 $2')
+    .replace(/(\d)-ish\b/gi, '$1');
 }
 
 export function parseIngredientLine(line: string): ParsedIngredient | null {
   if (!line || line.trim().length === 0) return null;
 
+  // s459 X2/X2c: a trailing count tag on a quantity-led line multiplies the PARSED qty of the head (count-tag.ts,
+  // splitTrailingCountTag()), so `2 shot latte x2` is two 2-shot lattes and `7 up x2` is two 7 Ups.
+  const tagged = splitTrailingCountTag(stripClockTime(line));
+  if (tagged) {
+    const head = parseIngredientLine(tagged.head);
+    return head ? { ...head, qty: head.qty * tagged.n } : null;
+  }
+
   // Pre-process package multipliers (e.g. "1/2 (12 oz) package" -> "6 oz")
-  const processedLine = resolvePackageMultipliers(line);
+  const processedLine = resolveArticleMeasureNouns(resolveLoosePourMeasures(resolvePackageMultipliers(stripQuantityHedges(resolveCountTag(stripClockTime(line))))));
 
   // Handle non-ingredient noise: separators, emojis, etc.
   const trimmed = processedLine.trim();
@@ -598,10 +1205,17 @@ export function parseIngredientLine(line: string): ParsedIngredient | null {
 
 
   if (mergedTokens.length === 0) return null;
+  expandLeadingAbbreviation(mergedTokens);   // s461 ABBREV: `half a t butter` reads as `half a tsp butter`
 
   // Spoken fraction of a measure (see normalizeFractionalMeasure above). Runs
   // first so the article strip and the decide-once reads below see "half cup".
-  normalizeFractionalMeasure(mergedTokens);
+  const brandDetection = detectBrandInQuery(normalizedLine); // hoisted (s457 P4): a pure read of normalizedLine
+  rewriteDozenCount(mergedTokens);   // s461 DOZEN; before rewriteSpanishNumeral() (`dos docenas de huevos`)
+  rewriteWordFractionOfMeasure(mergedTokens);   // s459 QTY-34; before rewriteSpanishNumeral() (`tres cuartos`)
+  rewriteSpanishNumeral(mergedTokens, brandDetection.matchedBrand);
+  rewriteShotGlassOf(mergedTokens);   // s459 AL-b2 (2)
+  const hhCursor = fractionNameCursor(mergedTokens);   // S202 row HH + s461 QP-LEAD, decided once
+  if (hhCursor < 0) { normalizeFractionalMeasure(mergedTokens); rewriteDoublePortion(mergedTokens); rewriteStackOfPancakes(mergedTokens); }
 
   // Positional leading-article strip (see leadingArticlePrecedesUnit above).
   // Must run BEFORE the decide-once reads of mergedTokens[0] below, and must
@@ -672,7 +1286,6 @@ export function parseIngredientLine(line: string): ParsedIngredient | null {
   // sprouts`), both on a single-token junk lexicon entry, and both outcomes
   // are benign — the kept word is true of the food. Lexicon precision is
   // brand-detector work, not a reason to narrow this gate past its own rows.
-  const brandDetection = detectBrandInQuery(normalizedLine);
   const brandLed = !!brandDetection.matchedBrand;
 
   const wholeIsIdentity =
@@ -706,7 +1319,7 @@ export function parseIngredientLine(line: string): ParsedIngredient | null {
 
   let startsWithUnit = false;
   if (mergedTokens.length > 0 && !wholeIsIdentity && !eggIsAdjectival && !leadingIsBrandedAnatomy
-      && !leadingMeasureIsName) {
+      && !leadingMeasureIsName && hhCursor !== 0) {
     const firstToken = mergedTokens[0];
     const firstNormalized = normalizeUnitToken(firstToken);
     if (firstNormalized.kind === 'mass' || firstNormalized.kind === 'volume' || firstNormalized.kind === 'count') {
@@ -738,10 +1351,12 @@ export function parseIngredientLine(line: string): ParsedIngredient | null {
   // knows all three, and the defect is that the quantity parse runs first.
   const startsWithWordNumberBrand =
     matchWordNumberBrandTokens(mergedTokens, i, brandDetection.matchedBrand) > 0;
+  // s459 AL-b2 (1): `2 shot latte` is one 2-shot latte (see countIsShotModifier above).
+  const countIsDrinkSize = countIsShotModifier(mergedTokens, i);
 
   // Parse quantity (if not starting with a unit, or with a brand whose own
   // first token looks like a quantity)
-  if (!startsWithUnit && !startsWithDigitBrand && !startsWithWordNumberBrand) {
+  if (!startsWithUnit && !startsWithDigitBrand && !startsWithWordNumberBrand && !countIsDrinkSize && i !== hhCursor) {
     const qtyResult = parseQuantityTokens(mergedTokens.slice(i));
     if (qtyResult) {
       qty = qtyResult.qty;
@@ -750,6 +1365,14 @@ export function parseIngredientLine(line: string): ParsedIngredient | null {
     }
     // If no quantity found, default to qty=1 and continue parsing
     // This handles cases like "egg" or "butter" from FatSecret API
+  }
+
+  // Unit-letter / container abbreviations (`3 c popcorn`, `2 T peanut butter`):
+  // rewrite the token to the full unit word so the branch below reads it like
+  // its spelled-out twin. Guards 1-2 live here, guard 3 in the table's owner.
+  if (hadExplicitQty && i + 1 < mergedTokens.length && /^[a-z]/i.test(mergedTokens[i + 1])) {
+    const expanded = expandUnitAbbreviation(mergedTokens[i], mergedTokens[i + 1]);
+    if (expanded) mergedTokens[i] = expanded;
   }
 
   // Parse unit and multiplier
@@ -793,7 +1416,7 @@ export function parseIngredientLine(line: string): ParsedIngredient | null {
     i++; // Skip parentheses
   }
 
-  if (i < mergedTokens.length && multiplier === 1) {
+  if (i < mergedTokens.length && multiplier === 1 && i !== hhCursor) {
     const firstToken = mergedTokens[i];
     const firstNormalized = normalizeUnitToken(firstToken);
 
@@ -902,6 +1525,12 @@ export function parseIngredientLine(line: string): ParsedIngredient | null {
   // Must convert the second part to the first unit and add to qty
   if (unit && i < mergedTokens.length) {
     const connector = mergedTokens[i].toLowerCase();
+    // s459 ES-YMEDIA: `<unit> y media de <food>` continues the SAME unit (spanishFractionAfterY() above).
+    const esFraction = rawUnit && SPANISH_UNIT_TOKENS.has(rawUnit.toLowerCase()) ? spanishFractionAfterY(mergedTokens, i) : null;
+    if (esFraction) {
+      qty += esFraction.frac;
+      i = esFraction.end;
+    }
     if (connector === '&' || connector === '+' || connector === 'and' || connector === 'plus') {
       // SAME-UNIT FRACTIONAL CONTINUATION: "a scoop and a half of whey".
       //
@@ -987,7 +1616,8 @@ export function parseIngredientLine(line: string): ParsedIngredient | null {
           && !(lowerToken === 'whole' && wholeIsIdentity)
           && !((lowerToken === 'egg' || lowerToken === 'eggs') && eggIsAdjectival)
           && !(i === 0 && leadingIsBrandedAnatomy)
-          && !(i === 0 && leadingMeasureIsName)) {   // #307, third site
+          && !(i === 0 && leadingMeasureIsName)   // #307, third site
+          && i !== hhCursor) {   // S202 row HH
         unit = afterParenNormalized.unit;
         rawUnit = afterParenToken;
         i++; // Consume the unit

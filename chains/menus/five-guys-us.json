@@ -1,0 +1,2001 @@
+{
+  "chain": "five-guys-us",
+  "chainName": "Five Guys",
+  "components": [
+    {
+      "key": "five-guys-a-1-sauce",
+      "name": "A.1. Sauce",
+      "portions": [
+        {
+          "grams": 17,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 15,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 280,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-apple-juice",
+      "name": "Apple Juice",
+      "portions": [
+        {
+          "grams": 177,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 9,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 35,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 15,
+            "sugarG": 8,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-bacon-supplier-d",
+      "name": "Bacon (Supplier D)",
+      "portions": [
+        {
+          "grams": 14,
+          "label": "2 pieces",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": 11,
+            "fatG": 5,
+            "fiberG": 0,
+            "kcal": 73,
+            "proteinG": 6,
+            "satFatG": 2,
+            "sodiumMg": 213,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 7,
+          "label": "1 piece",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": 5,
+            "fatG": 3,
+            "fiberG": 0,
+            "kcal": 36,
+            "proteinG": 3,
+            "satFatG": 1,
+            "sodiumMg": 106,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-bacon-supplier-s",
+      "name": "Bacon (Supplier S)",
+      "portions": [
+        {
+          "grams": 14,
+          "label": "2 pieces",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": 15,
+            "fatG": 6,
+            "fiberG": 0,
+            "kcal": 70,
+            "proteinG": 5,
+            "satFatG": 2,
+            "sodiumMg": 210,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-bbq-sauce",
+      "name": "BBQ Sauce",
+      "portions": [
+        {
+          "grams": 28,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 15,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": null,
+            "kcal": 49,
+            "proteinG": null,
+            "satFatG": 0,
+            "sodiumMg": 400,
+            "sugarG": 10,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-bulk-peanuts",
+      "name": "Bulk Peanuts",
+      "portions": [
+        {
+          "grams": 30,
+          "label": "1oz.",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 5,
+            "cholesterolMg": 0,
+            "fatG": 14,
+            "fiberG": 3,
+            "kcal": 170,
+            "proteinG": 7,
+            "satFatG": 2,
+            "sodiumMg": 180,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-cajun-peanuts",
+      "name": "Cajun Peanuts",
+      "portions": [
+        {
+          "grams": 30,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 5,
+            "cholesterolMg": 0,
+            "fatG": 14,
+            "fiberG": 3,
+            "kcal": 170,
+            "proteinG": 7,
+            "satFatG": 2,
+            "sodiumMg": 180,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-cajun-style-fries",
+      "name": "Cajun Style Fries",
+      "portions": [
+        {
+          "grams": 232,
+          "label": "little",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 75,
+            "cholesterolMg": 0,
+            "fatG": 28,
+            "fiberG": 8,
+            "kcal": 540,
+            "proteinG": 8,
+            "satFatG": 4,
+            "sodiumMg": 862,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 416,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 134,
+            "cholesterolMg": 0,
+            "fatG": 41,
+            "fiberG": 15,
+            "kcal": 967,
+            "proteinG": 15,
+            "satFatG": 7,
+            "sodiumMg": 1293,
+            "sugarG": 4,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 572,
+          "label": "large",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 184,
+            "cholesterolMg": 0,
+            "fatG": 57,
+            "fiberG": 21,
+            "kcal": 1328,
+            "proteinG": 20,
+            "satFatG": 10,
+            "sodiumMg": 1658,
+            "sugarG": 6,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-cheese-sauce",
+      "name": "Cheese Sauce",
+      "portions": [
+        {
+          "grams": 90,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 7,
+            "cholesterolMg": 10,
+            "fatG": 6,
+            "fiberG": 0,
+            "kcal": 92,
+            "proteinG": 4,
+            "satFatG": 3,
+            "sodiumMg": 622,
+            "sugarG": 2,
+            "transFatG": null
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-cheese-supplier-k",
+      "name": "Cheese (Supplier K)",
+      "portions": [
+        {
+          "grams": 19,
+          "label": "1 slice",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": 20,
+            "fatG": 6,
+            "fiberG": 0,
+            "kcal": 70,
+            "proteinG": 4,
+            "satFatG": 3.5,
+            "sodiumMg": 300,
+            "sugarG": null,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-cheese-supplier-s",
+      "name": "Cheese (Supplier S)",
+      "portions": [
+        {
+          "grams": 19,
+          "label": "1 slice",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 20,
+            "fatG": 6,
+            "fiberG": 0,
+            "kcal": 70,
+            "proteinG": 3,
+            "satFatG": 3.5,
+            "sodiumMg": 330,
+            "sugarG": null,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 9,
+          "label": "1/2 slice",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": 10,
+            "fatG": 3,
+            "fiberG": 0,
+            "kcal": 35,
+            "proteinG": 2,
+            "satFatG": 2,
+            "sodiumMg": 165,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-chives-seasoning",
+      "name": "Chives Seasoning",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-chocolate-milk",
+      "name": "Chocolate Milk",
+      "portions": [
+        {
+          "grams": 245,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 23,
+            "cholesterolMg": 15,
+            "fatG": 2.5,
+            "fiberG": 0,
+            "kcal": 150,
+            "proteinG": 8,
+            "satFatG": 1.5,
+            "sodiumMg": 180,
+            "sugarG": 22,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-eggs",
+      "name": "Eggs",
+      "portions": [
+        {
+          "grams": 105,
+          "label": "2",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 400,
+            "fatG": 11,
+            "fiberG": 0,
+            "kcal": 160,
+            "proteinG": 13,
+            "satFatG": 3.5,
+            "sodiumMg": 130,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-five-guys-sauce",
+      "name": "Five Guys Sauce",
+      "portions": [
+        {
+          "grams": 35,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 4,
+            "cholesterolMg": 10,
+            "fatG": 15,
+            "fiberG": null,
+            "kcal": 169,
+            "proteinG": null,
+            "satFatG": 2.8,
+            "sodiumMg": 300,
+            "sugarG": 3,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-five-guys-style-fries",
+      "name": "Five Guys Style Fries",
+      "portions": [
+        {
+          "grams": 175,
+          "label": "mini",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 55,
+            "cholesterolMg": 0,
+            "fatG": 17,
+            "fiberG": 6,
+            "kcal": 405,
+            "proteinG": 6,
+            "satFatG": 3,
+            "sodiumMg": 409,
+            "sugarG": 1.5,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 227,
+          "label": "little",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 72,
+            "cholesterolMg": 0,
+            "fatG": 23,
+            "fiberG": 8,
+            "kcal": 526,
+            "proteinG": 8,
+            "satFatG": 4,
+            "sodiumMg": 531,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 411,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 131,
+            "cholesterolMg": 0,
+            "fatG": 41,
+            "fiberG": 15,
+            "kcal": 953,
+            "proteinG": 15,
+            "satFatG": 7,
+            "sodiumMg": 962,
+            "sugarG": 4,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 567,
+          "label": "large",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 181,
+            "cholesterolMg": 0,
+            "fatG": 57,
+            "fiberG": 21,
+            "kcal": 1314,
+            "proteinG": 20,
+            "satFatG": 10,
+            "sodiumMg": 1327,
+            "sugarG": 6,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-fry-sauce-bulk",
+      "name": "Fry Sauce Bulk",
+      "portions": [
+        {
+          "grams": 28,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 6,
+            "cholesterolMg": 8,
+            "fatG": 6,
+            "fiberG": 0,
+            "kcal": 80,
+            "proteinG": 0,
+            "satFatG": 2,
+            "sodiumMg": 294,
+            "sugarG": 4,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-fry-sauce-pc",
+      "name": "Fry Sauce PC",
+      "portions": [
+        {
+          "grams": 35,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 5,
+            "cholesterolMg": 15,
+            "fatG": 9,
+            "fiberG": 0,
+            "kcal": 100,
+            "proteinG": 0,
+            "satFatG": 2,
+            "sodiumMg": 240,
+            "sugarG": 3,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-green-peppers",
+      "name": "Green Peppers",
+      "portions": [
+        {
+          "grams": 25,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": null,
+            "kcal": 3,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 1,
+            "sugarG": null,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-grilled-mushrooms",
+      "name": "Grilled Mushrooms",
+      "portions": [
+        {
+          "grams": 21,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 6,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 50,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-hamburger-bun",
+      "name": "Hamburger Bun",
+      "portions": [
+        {
+          "grams": 77,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 35,
+            "cholesterolMg": 5,
+            "fatG": 8,
+            "fiberG": 1,
+            "kcal": 240,
+            "proteinG": 7,
+            "satFatG": 3,
+            "sodiumMg": 310,
+            "sugarG": 6,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-hot-dog-buns",
+      "name": "Hot Dog Buns",
+      "portions": [
+        {
+          "grams": 71,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 33,
+            "cholesterolMg": 4,
+            "fatG": 7,
+            "fiberG": 1,
+            "kcal": 220,
+            "proteinG": 6,
+            "satFatG": 2,
+            "sodiumMg": 290,
+            "sugarG": 6,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-hot-dog-supplier-h",
+      "name": "Hot Dog (Supplier H)",
+      "portions": [
+        {
+          "grams": 90,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 56,
+            "fatG": 26,
+            "fiberG": 0,
+            "kcal": 280,
+            "proteinG": 11,
+            "satFatG": 12,
+            "sodiumMg": 800,
+            "sugarG": 0,
+            "transFatG": 1
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-hot-dog-supplier-k",
+      "name": "Hot Dog (Supplier K)",
+      "portions": [
+        {
+          "grams": 90,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 60,
+            "fatG": 24,
+            "fiberG": 0,
+            "kcal": 260,
+            "proteinG": 11,
+            "satFatG": 9,
+            "sodiumMg": 750,
+            "sugarG": 0,
+            "transFatG": 1
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-hot-sauce",
+      "name": "Hot Sauce",
+      "portions": [
+        {
+          "grams": 5,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 200,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-jalapeno-peppers",
+      "name": "Jalapeño Peppers",
+      "portions": [
+        {
+          "grams": 11,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 3,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-ketchup",
+      "name": "Ketchup",
+      "portions": [
+        {
+          "grams": 17,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 5,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 30,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 160,
+            "sugarG": 4,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-lemons",
+      "name": "Lemons",
+      "portions": [
+        {
+          "grams": 10,
+          "label": "1 slice",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": null,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": null,
+            "kcal": 3,
+            "proteinG": null,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": null,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-lettuce",
+      "name": "Lettuce",
+      "portions": [
+        {
+          "grams": 30,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": null,
+            "kcal": 3,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 3,
+            "sugarG": null,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-liquid-butter-flavored-oil",
+      "name": "Liquid Butter Flavored Oil",
+      "portions": [
+        {
+          "grams": 14,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": 0,
+            "fatG": 14,
+            "fiberG": 0,
+            "kcal": 120,
+            "proteinG": 0,
+            "satFatG": 2.5,
+            "sodiumMg": 110,
+            "sugarG": 0,
+            "transFatG": null
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-low-fat-milk",
+      "name": "Low Fat Milk",
+      "portions": [
+        {
+          "grams": 213,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 10,
+            "cholesterolMg": 10,
+            "fatG": 2,
+            "fiberG": 0,
+            "kcal": 90,
+            "proteinG": 7,
+            "satFatG": 1,
+            "sodiumMg": 90,
+            "sugarG": 10,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-malt-vinegar",
+      "name": "Malt Vinegar",
+      "portions": [
+        {
+          "grams": 15,
+          "label": "1tbs",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 2,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-mayonnaise-supplier-k",
+      "name": "Mayonnaise (Supplier K)",
+      "portions": [
+        {
+          "grams": 14,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": 10,
+            "fatG": 11,
+            "fiberG": 0,
+            "kcal": 111,
+            "proteinG": 0,
+            "satFatG": 1.5,
+            "sodiumMg": 70,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-mayonnaise-supplier-s",
+      "name": "Mayonnaise (Supplier S)",
+      "portions": [
+        {
+          "grams": 14,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": 7,
+            "fatG": 11,
+            "fiberG": 0,
+            "kcal": 103,
+            "proteinG": 0,
+            "satFatG": 2,
+            "sodiumMg": 69,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-mini-bun",
+      "name": "Mini Bun",
+      "portions": [
+        {
+          "grams": 37,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 20,
+            "cholesterolMg": 2,
+            "fatG": 3,
+            "fiberG": 1,
+            "kcal": 120,
+            "proteinG": 3,
+            "satFatG": 1,
+            "sodiumMg": 170,
+            "sugarG": 4,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-mix-in-bacon",
+      "name": "Bacon (mix-in)",
+      "portions": [
+        {
+          "grams": 14,
+          "label": "shake",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": 15,
+            "fatG": 6,
+            "fiberG": 0,
+            "kcal": 70,
+            "proteinG": 5,
+            "satFatG": 2,
+            "sodiumMg": 210,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 7,
+          "label": "mini shake",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": 7,
+            "fatG": 3,
+            "fiberG": 0,
+            "kcal": 35,
+            "proteinG": 2,
+            "satFatG": 1,
+            "sodiumMg": 105,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-mix-in-banana-marinade",
+      "name": "Banana Marinade (mix-in)",
+      "portions": [
+        {
+          "grams": 120,
+          "label": "shake",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 43,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 2,
+            "kcal": 174,
+            "proteinG": null,
+            "satFatG": 0,
+            "sodiumMg": 31,
+            "sugarG": 33,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 60,
+          "label": "mini shake",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 21,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 1,
+            "kcal": 87,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 15,
+            "sugarG": 16,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-mix-in-blackberry-sauce",
+      "name": "Blackberry Sauce (mix-in)",
+      "portions": [
+        {
+          "grams": 60,
+          "label": "shake",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 20,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": null,
+            "kcal": 80,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 18,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 30,
+          "label": "mini shake",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 10,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 40,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 9,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-mix-in-chocolate",
+      "name": "Chocolate (mix-in)",
+      "portions": [
+        {
+          "grams": 50,
+          "label": "shake",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 30,
+            "cholesterolMg": 0,
+            "fatG": 2,
+            "fiberG": 2,
+            "kcal": 133,
+            "proteinG": 2,
+            "satFatG": 2,
+            "sodiumMg": 30,
+            "sugarG": 22,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 25,
+          "label": "mini shake",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 15,
+            "cholesterolMg": 0,
+            "fatG": 1,
+            "fiberG": 1,
+            "kcal": 66,
+            "proteinG": 1,
+            "satFatG": 1,
+            "sodiumMg": 15,
+            "sugarG": 11,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-mix-in-coffee",
+      "name": "Coffee (mix-in)",
+      "portions": [
+        {
+          "grams": 17,
+          "label": "shake",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 7,
+            "cholesterolMg": 0,
+            "fatG": null,
+            "fiberG": null,
+            "kcal": 27,
+            "proteinG": null,
+            "satFatG": 0,
+            "sodiumMg": 105,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 8,
+          "label": "mini shake",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 13,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 52,
+            "sugarG": null,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-mix-in-oreo-cookie-pieces",
+      "name": "Oreo Cookie Pieces (mix-in)",
+      "portions": [
+        {
+          "grams": 25,
+          "label": "shake",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 18,
+            "cholesterolMg": 0,
+            "fatG": 5,
+            "fiberG": null,
+            "kcal": 120,
+            "proteinG": 1,
+            "satFatG": 1,
+            "sodiumMg": 86,
+            "sugarG": 10,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 12,
+          "label": "mini shake",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 9,
+            "cholesterolMg": 0,
+            "fatG": 2,
+            "fiberG": 0,
+            "kcal": 60,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": 43,
+            "sugarG": 5,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-mix-in-oreo-creme",
+      "name": "Oreo Crème (mix-in)",
+      "portions": [
+        {
+          "grams": 50,
+          "label": "shake",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 23,
+            "cholesterolMg": 0,
+            "fatG": 25,
+            "fiberG": 0,
+            "kcal": 320,
+            "proteinG": 0,
+            "satFatG": 7,
+            "sodiumMg": 48,
+            "sugarG": 23,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 25,
+          "label": "mini shake",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 11,
+            "cholesterolMg": 0,
+            "fatG": 12,
+            "fiberG": 0,
+            "kcal": 160,
+            "proteinG": 0,
+            "satFatG": 3,
+            "sodiumMg": 24,
+            "sugarG": 11,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-mix-in-peanut-butter",
+      "name": "Peanut Butter (mix-in)",
+      "portions": [
+        {
+          "grams": 50,
+          "label": "shake",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 9,
+            "cholesterolMg": 0,
+            "fatG": 29,
+            "fiberG": 3,
+            "kcal": 322,
+            "proteinG": 9,
+            "satFatG": 5,
+            "sodiumMg": 218,
+            "sugarG": 4,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 25,
+          "label": "mini shake",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 4,
+            "cholesterolMg": 0,
+            "fatG": 14,
+            "fiberG": 1,
+            "kcal": 161,
+            "proteinG": 4,
+            "satFatG": 2,
+            "sodiumMg": 109,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-mix-in-reese-s-peanut-butter-cup",
+      "name": "Reese’s Peanut Butter Cup (mix-in)",
+      "portions": [
+        {
+          "grams": 28,
+          "label": "shake",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 15,
+            "cholesterolMg": 2,
+            "fatG": 8,
+            "fiberG": 1,
+            "kcal": 150,
+            "proteinG": 3,
+            "satFatG": 3,
+            "sodiumMg": 98,
+            "sugarG": 14,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 14,
+          "label": "mini shake",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 7,
+            "cholesterolMg": 1,
+            "fatG": 4,
+            "fiberG": null,
+            "kcal": 75,
+            "proteinG": 1,
+            "satFatG": 1,
+            "sodiumMg": 49,
+            "sugarG": 7,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-mix-in-salted-caramel",
+      "name": "Salted Caramel (mix-in)",
+      "portions": [
+        {
+          "grams": 50,
+          "label": "shake",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 37,
+            "cholesterolMg": 2,
+            "fatG": null,
+            "fiberG": 0,
+            "kcal": 155,
+            "proteinG": null,
+            "satFatG": null,
+            "sodiumMg": 290,
+            "sugarG": 28,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 25,
+          "label": "mini shake",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 18,
+            "cholesterolMg": 1,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 77,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 145,
+            "sugarG": 14,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-mix-in-strawberry",
+      "name": "Strawberry (mix-in)",
+      "portions": [
+        {
+          "grams": 80,
+          "label": "shake",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 28,
+            "cholesterolMg": 0,
+            "fatG": null,
+            "fiberG": 1,
+            "kcal": 107,
+            "proteinG": null,
+            "satFatG": 0,
+            "sodiumMg": 12,
+            "sugarG": 24,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 40,
+          "label": "mini shake",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 14,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": null,
+            "kcal": 53,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 6,
+            "sugarG": 12,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-mustard",
+      "name": "Mustard",
+      "portions": [
+        {
+          "grams": 5,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 55,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-onions-grilled-onions",
+      "name": "Onions / Grilled Onions",
+      "portions": [
+        {
+          "grams": 26,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": null,
+            "kcal": 11,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 1,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-orange-juice-blend",
+      "name": "Orange Juice Blend",
+      "portions": [
+        {
+          "grams": 300,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 34,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 140,
+            "proteinG": 1,
+            "satFatG": 0,
+            "sodiumMg": 5,
+            "sugarG": 33,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-pickles-supplier-b",
+      "name": "Pickles (Supplier B)",
+      "portions": [
+        {
+          "grams": 28,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 240,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-pickles-supplier-m",
+      "name": "Pickles (Supplier M)",
+      "portions": [
+        {
+          "grams": 28,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 260,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-relish",
+      "name": "Relish",
+      "portions": [
+        {
+          "grams": 15,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 4,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 16,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 85,
+            "sugarG": 3,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-tomatoes",
+      "name": "Tomatoes",
+      "portions": [
+        {
+          "grams": 52,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": null,
+            "kcal": 8,
+            "proteinG": null,
+            "satFatG": 0,
+            "sodiumMg": 3,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-vanilla-shake-base",
+      "name": "Vanilla Shake Base",
+      "portions": [
+        {
+          "grams": 315,
+          "label": "shake",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 65,
+            "cholesterolMg": 96,
+            "fatG": 25,
+            "fiberG": 0,
+            "kcal": 524,
+            "proteinG": 10,
+            "satFatG": 16,
+            "sodiumMg": 317,
+            "sugarG": 64,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 155,
+          "label": "mini shake",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 33,
+            "cholesterolMg": 48,
+            "fatG": 12,
+            "fiberG": 0,
+            "kcal": 250,
+            "proteinG": 5,
+            "satFatG": 8,
+            "sodiumMg": 157,
+            "sugarG": 32,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-whipped-cream-supplier-a",
+      "name": "Whipped Cream (Supplier A)",
+      "portions": [
+        {
+          "grams": 6,
+          "label": "shake",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 5,
+            "fatG": 1.5,
+            "fiberG": 0,
+            "kcal": 6,
+            "proteinG": 0,
+            "satFatG": 1,
+            "sodiumMg": 0,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 3,
+          "label": "mini shake",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": 2,
+            "fatG": null,
+            "fiberG": 0,
+            "kcal": 3,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "five-guys-whipped-cream-supplier-s",
+      "name": "Whipped Cream (Supplier S)",
+      "portions": [
+        {
+          "grams": 7,
+          "label": "shake",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 5,
+            "fatG": 1.5,
+            "fiberG": 0,
+            "kcal": 7,
+            "proteinG": 0,
+            "satFatG": 1,
+            "sodiumMg": 0,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": 4,
+          "label": "mini shake",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": 2,
+            "fatG": null,
+            "fiberG": 0,
+            "kcal": 4,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    }
+  ],
+  "country": "US",
+  "items": [],
+  "route": "pdf",
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "contentHash": "dec5ffd3b8741a1deb5b3441555e066c4dbd729baaa4e927fe54ad09fae2b71e",
+      "fetchedAt": "2026-12-05",
+      "generatedAt": null,
+      "id": "nutrition",
+      "kind": "pdf",
+      "landingUrl": "https://www.fiveguys.com/nutritional-allergy-information/",
+      "sourceDate": "2026-09-01",
+      "url": "https://www.fiveguys.com/wp-content/uploads/2026/09/Five-Guys-US-Nutrition-Allergen-Guide-English-September-2026.pdf"
+    }
+  ],
+  "spotChecks": [
+    {
+      "addParts": [
+        {
+          "componentKey": "five-guys-bacon-supplier-d",
+          "portionLabel": "1 piece",
+          "quantity": 1
+        }
+      ],
+      "id": "bacon-supplier-d-1-piece-august",
+      "itemKey": null,
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 5,
+        "fatG": 3,
+        "fiberG": 0,
+        "kcal": 36,
+        "proteinG": 3,
+        "satFatG": 1,
+        "sodiumMg": 106,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-05",
+      "removeComponentKeys": [],
+      "where": "Five Guys' August 2026 US guide (https://www.fiveguys.com/wp-content/uploads/2026/08/Five-Guys-US-Nutrition-Allergen-Guide-English-August-2026.pdf, sha256 21a61297), page 1, the row Bacon (1 piece) (Supplier D): a SECOND, older source"
+    },
+    {
+      "addParts": [
+        {
+          "componentKey": "five-guys-hamburger-bun",
+          "portionLabel": "serving",
+          "quantity": 1
+        },
+        {
+          "componentKey": "five-guys-bacon-supplier-s",
+          "portionLabel": "2 pieces",
+          "quantity": 1
+        },
+        {
+          "componentKey": "five-guys-ketchup",
+          "portionLabel": "serving",
+          "quantity": 1
+        }
+      ],
+      "id": "bun-bacon-ketchup-august",
+      "itemKey": null,
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 40,
+        "cholesterolMg": 20,
+        "fatG": 14,
+        "fiberG": 1,
+        "kcal": 340,
+        "proteinG": 12,
+        "satFatG": 5,
+        "sodiumMg": 680,
+        "sugarG": 10,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-05",
+      "removeComponentKeys": [],
+      "where": "Five Guys' August 2026 US guide (https://www.fiveguys.com/wp-content/uploads/2026/08/Five-Guys-US-Nutrition-Allergen-Guide-English-August-2026.pdf, sha256 21a61297), page 1, the rows Bun (77 g), Bacon (2 pieces) (Supplier S) and Ketchup summed by hand: a SECOND, older source, and a sum Five Guys does not print"
+    },
+    {
+      "addParts": [
+        {
+          "componentKey": "five-guys-cheese-supplier-k",
+          "portionLabel": "1 slice",
+          "quantity": 1
+        }
+      ],
+      "id": "cheese-supplier-k-1-slice-august",
+      "itemKey": null,
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": null,
+        "cholesterolMg": 20,
+        "fatG": 6,
+        "fiberG": 0,
+        "kcal": 70,
+        "proteinG": 4,
+        "satFatG": 3.5,
+        "sodiumMg": 300,
+        "sugarG": null,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-05",
+      "removeComponentKeys": [],
+      "where": "Five Guys' August 2026 US guide (https://www.fiveguys.com/wp-content/uploads/2026/08/Five-Guys-US-Nutrition-Allergen-Guide-English-August-2026.pdf, sha256 21a61297), page 1, the row Cheese (1 slice) (Supplier K); its carbs and sugars \"<1\" are not compared: a SECOND, older source"
+    },
+    {
+      "addParts": [
+        {
+          "componentKey": "five-guys-hamburger-bun",
+          "portionLabel": "serving",
+          "quantity": 1
+        }
+      ],
+      "id": "hamburger-bun-august",
+      "itemKey": null,
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 35,
+        "cholesterolMg": 5,
+        "fatG": 8,
+        "fiberG": 1,
+        "kcal": 240,
+        "proteinG": 7,
+        "satFatG": 3,
+        "sodiumMg": 310,
+        "sugarG": 6,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-05",
+      "removeComponentKeys": [],
+      "where": "Five Guys' August 2026 US guide (https://www.fiveguys.com/wp-content/uploads/2026/08/Five-Guys-US-Nutrition-Allergen-Guide-English-August-2026.pdf, sha256 21a61297), page 1, the row Bun (77 g; this guide calls it Hamburger Bun): a SECOND, older source"
+    },
+    {
+      "addParts": [
+        {
+          "componentKey": "five-guys-five-guys-style-fries",
+          "portionLabel": "little",
+          "quantity": 1
+        }
+      ],
+      "id": "little-five-guys-style-fries-august",
+      "itemKey": null,
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 72,
+        "cholesterolMg": 0,
+        "fatG": 23,
+        "fiberG": 8,
+        "kcal": 526,
+        "proteinG": 8,
+        "satFatG": 4,
+        "sodiumMg": 531,
+        "sugarG": 2,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-05",
+      "removeComponentKeys": [],
+      "where": "Five Guys' August 2026 US guide (https://www.fiveguys.com/wp-content/uploads/2026/08/Five-Guys-US-Nutrition-Allergen-Guide-English-August-2026.pdf, sha256 21a61297), page 1, the row Little Five Guys Style (227 g): a SECOND, older source"
+    },
+    {
+      "addParts": [
+        {
+          "componentKey": "five-guys-mix-in-oreo-creme",
+          "portionLabel": "shake",
+          "quantity": 1
+        }
+      ],
+      "id": "oreo-creme-mix-in-shake-august",
+      "itemKey": null,
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 23,
+        "cholesterolMg": 0,
+        "fatG": 25,
+        "fiberG": 0,
+        "kcal": 320,
+        "proteinG": 0,
+        "satFatG": 7,
+        "sodiumMg": 48,
+        "sugarG": 23,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-05",
+      "removeComponentKeys": [],
+      "where": "Five Guys' August 2026 US guide (https://www.fiveguys.com/wp-content/uploads/2026/08/Five-Guys-US-Nutrition-Allergen-Guide-English-August-2026.pdf, sha256 21a61297), page 1, the MIX-INS row Oreo (R) Creme (50 g): a SECOND, older source"
+    },
+    {
+      "addParts": [
+        {
+          "componentKey": "five-guys-vanilla-shake-base",
+          "portionLabel": "mini shake",
+          "quantity": 1
+        }
+      ],
+      "id": "vanilla-shake-base-mini-shake-guide",
+      "itemKey": null,
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 33,
+        "cholesterolMg": 48,
+        "fatG": 12,
+        "fiberG": 0,
+        "kcal": 250,
+        "proteinG": 5,
+        "satFatG": 8,
+        "sodiumMg": 157,
+        "sugarG": 32,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-05",
+      "removeComponentKeys": [],
+      "where": "https://www.fiveguys.com/wp-content/uploads/2026/09/Five-Guys-US-Nutrition-Allergen-Guide-English-September-2026.pdf, page 1, the MINI MILKSHAKES row Mini Vanilla Shake Base (155 g), typed by hand from the prep seat's reading of the PDF on 2026-12-05: a PARSE check, not a second source"
+    }
+  ]
+}

@@ -40,15 +40,73 @@ export const COUNT_NOUN_SINGULAR: Record<string, string> = {
 
 export const COUNT_NOUN_UNITS = new Set(Object.keys(COUNT_NOUN_SINGULAR));
 
+// S202 (route 25): units a quantity HEDGE (`-ish`) or an abbreviating period may trail. ONE list, also read by
+// ingredient-line.ts's stripQuantityHedges().
+export const HEDGEABLE_UNIT_SOURCE = 'g|gr|gms?|grams?|oz|ounces?|lbs?|pounds?|kgs?|kilos?|ml|cups?|tbsp|tsp';
+const HEDGED_UNIT_RE = new RegExp(`^(${HEDGEABLE_UNIT_SOURCE})(?:[-\\s]?ish|\\.)$`);
+
+/**
+ * C6970 D29 -- Spanish unit words, and the tokens after which ingredient-line.ts's consumePartitiveOf() also
+ * skips a `de`/`del` connector. Punch #170 layer 1.
+ *
+ * MEASURED 2026-10-13 (organic, S418 report 5 class A): `2 cucharadas de cream de cacahuate` read the unit
+ * word as part of the food name and resolved to off_00073123 at 1,176 g / 6,915 kcal (label serving 588 g x 2).
+ *
+ * REACH: digit-led lines only (1 of 20 distinct organic Spanish-unit lines); numeral-led lines
+ * (`una taza de arroz`) were unchanged by construction until ingredient-line.ts's rewriteSpanishNumeral() learned
+ * `dos..diez`/`media` (#630) and then `un/una/uno` (s459 ES-ART) before a word in this set. NOT members of this set: the
+ * numerals `un/una/dos/media` (quantities; the part of backend #422 that regressed and HELD it), `pieza(s)`, and `vaso`
+ * (`glass` is not a unit).
+ * `gramo(s)`, `gr`, `grs`, `kilogramo(s)` are already mass units; they are listed here only so `100 gramos de
+ * pollo` also drops its `de`. `g` is deliberately NOT in the set (not Spanish): `100 g de pollo` is unchanged.
+ * s459 ES-UNITSET-KILO: the kilo, the pound (`libra`) and the ounce (`onza`). `kilo(s)` were already mass units
+ * (S202 route 37) but not here, so `un kilo y medio de pollo` kept the article and the fraction in the name and `1 kilo de
+ * pollo` kept its `de`; `libra(s)`, `onza(s)` were no unit at all (`2 libras de pollo` read 2 of `libras de pollo`).
+ * The set's four parse consumers then apply as for `taza`: the article (`una libra` = 1), `y medio`, the word fraction
+ * (`tres cuartos de libra de carne`) and the dropped `de`. `un cuarto de libra con queso` (McDonald's) keeps its name: the
+ * word-fraction rule needs `de <word>` after the unit. `kilo(s)` is also English, so spanish-detect.ts does NOT count it as
+ * a Spanish marker (ENGLISH_UNIT_WORDS there): `a kilo of pasta` stays English.
+ * KNOWN COST, pinned in spanish-kilo-libra-units.test.ts: a chain after `cuarto de libra de` reads as the food
+ * (`[un] cuarto de libra de mcdonalds` = 0.25 lb of `mcdonalds`, 0 MEL events). `16 onzas de agua` is 16 oz of bare `agua`,
+ * which bills water at 0 kcal since #710 (WATER-PRODUCT; deploy 46 cold: 473 g / 0 kcal, s461 pd-litro C02).
+ * s461 ES-UNITSET-LITRO: the litre, volume `l` (as `liter`). `litro(s)` was no unit at all: `2 litros de leche` read 2 of `litros
+ * de leche` and billed 500 g, `dos litros de refresco` 240 g (deploy 46 cold); with it, each reads as its twin `2 liters leche`
+ * (2,000 g). It was held out of ES-UNITSET-KILO only while bare `agua` resolved to a 414 kcal/100 g cracker record; #710 made
+ * `agua` water. The trailing bottle size stays in the name (`una botella de 1 litro de agua`, `coca cola 2 litros`).
+ * s462 ES-SOBRE: the packet, COUNT unit `packet` (as `packet`). `sobre(s)` was no unit at all: `un sobre de avena` read the whole
+ * line as the name and billed a 156 g / 607 kcal default serving, `un sobre de catsup` 100 g / 112 kcal (deploy 49 cold); with it,
+ * each reads as its twin `1 packet avena` and the packet seats bill it (#711 dose, #717 food cap). `sobre` is also the preposition
+ * `on`: it is a unit only where a unit word can stand (after a count, or leading: `sobre de azúcar`), never mid-line (`huevos
+ * sobre pan tostado`). KNOWN COST: `2 sobres de café` reads `café` = coffee (ES-BARE-STAPLE), so it bills brewed coffee 20 g /
+ * 0 kcal where an instant sachet is ~2 g / 5 kcal, exactly as English `2 packets of coffee` does (PKT-COFFEE).
+ */
+export const SPANISH_UNIT_TOKENS: ReadonlySet<string> = new Set([
+  'cucharada', 'cucharadas', 'cucharadita', 'cucharaditas', 'taza', 'tazas', 'mililitro', 'mililitros',
+  'rebanada', 'rebanadas', 'lata', 'latas', 'botella', 'botellas',
+  'puñado', 'puñados', 'punado', 'punados',
+  'gramo', 'gramos', 'gr', 'grs', 'kilogramo', 'kilogramos',
+  'kilo', 'kilos', 'libra', 'libras', 'onza', 'onzas',
+  'litro', 'litros',
+  'sobre', 'sobres',
+]);
+
 export function normalizeUnitToken(tok: string): NormalizedUnit {
-  const token = tok.toLowerCase().trim();
+  const token = tok.toLowerCase().trim().replace(HEDGED_UNIT_RE, '$1');
 
   // Mass units
   const massUnits: Record<string, string> = {
     'g': 'g', 'gram': 'g', 'grams': 'g',
+    // S202 (route 25): gram abbreviations (`gr` is the Spanish one). Exact tokens only. NOT `gs` (Girl Scout); `gr` as grain is a named cost.
+    'gms': 'g', 'gm': 'g', 'grm': 'g', 'grms': 'g', 'gr': 'g', 'grs': 'g', 'gramos': 'g', 'gramo': 'g',
     'oz': 'oz', 'ounce': 'oz', 'ounces': 'oz',
     'lb': 'lb', 'lbs': 'lb', 'pound': 'lb', 'pounds': 'lb',
-    'kg': 'kg', 'kilogram': 'kg', 'kilograms': 'kg'
+    'kg': 'kg', 'kilogram': 'kg', 'kilograms': 'kg',
+    // S202 (route 37): `a kilo` / `half a kilo` / Spanish `kilogramo`. Exact tokens only.
+    'kilo': 'kg', 'kilos': 'kg', 'kgs': 'kg', 'kilogramo': 'kg', 'kilogramos': 'kg',
+    // s459 ES-UNITSET-KILO: Spanish pound and ounce (see SPANISH_UNIT_TOKENS). Exact tokens only.
+    'libra': 'lb', 'libras': 'lb', 'onza': 'oz', 'onzas': 'oz',
+    // British spellings (C70 S239): exact tokens only.
+    'gramme': 'g', 'grammes': 'g', 'kilogramme': 'kg', 'kilogrammes': 'kg'
   };
 
   if (massUnits[token]) {
@@ -63,9 +121,17 @@ export function normalizeUnitToken(tok: string): NormalizedUnit {
     'ml': 'ml', 'milliliter': 'ml', 'milliliters': 'ml',
     'floz': 'floz', 'fl oz': 'floz', 'fluid ounce': 'floz', 'fluid ounces': 'floz',
     'l': 'l', 'liter': 'l', 'liters': 'l',
+    'litre': 'l', 'litres': 'l', 'millilitre': 'ml', 'millilitres': 'ml',
     'pint': 'pint', 'pints': 'pint',
     'quart': 'quart', 'quarts': 'quart',
-    'gallon': 'gallon', 'gallons': 'gallon'
+    'gallon': 'gallon', 'gallons': 'gallon',
+    // C6970 D29: Spanish unit words (see SPANISH_UNIT_TOKENS). Exact tokens only.
+    'cucharada': 'tbsp', 'cucharadas': 'tbsp',
+    'cucharadita': 'tsp', 'cucharaditas': 'tsp',
+    'taza': 'cup', 'tazas': 'cup',
+    'mililitro': 'ml', 'mililitros': 'ml',
+    // s461 ES-UNITSET-LITRO: the Spanish litre (see SPANISH_UNIT_TOKENS). Exact tokens only.
+    'litro': 'l', 'litros': 'l',
   };
 
   if (volumeUnits[token]) {
@@ -124,6 +190,19 @@ export function normalizeUnitToken(tok: string): NormalizedUnit {
     'handful': 'handful', 'handfuls': 'handful',
     'bowl': 'bowl', 'bowls': 'bowl',
     'plate': 'plate', 'plates': 'plate',
+    // s459 AL-b: a pour. Without it `a shot of tequila` kept its article and the whole phrase as the name (qty 1, unit null),
+    // while `1 shot of gin` already read unit `shot` through the unknown-unit partitive path and billed 44 g. A COUNT unit, not
+    // a fixed volume: the serving layer estimates it per drink (isEstimableUnknownUnit), so an espresso shot (~30 ml) and a
+    // spirit shot (~44 ml) each keep their own size. `double`/`triple` stay out (see rewriteDoublePortion() in ingredient-line.ts).
+    'shot': 'shot', 'shots': 'shot',
+    'jigger': 'jigger', 'jiggers': 'jigger',
+    // C6970 D29: Spanish count units. NOT `vaso` (no `glass` unit), NOT `pieza` (out of scope).
+    'rebanada': 'slice', 'rebanadas': 'slice',
+    'lata': 'can', 'latas': 'can',
+    'botella': 'bottle', 'botellas': 'bottle',
+    'puñado': 'handful', 'puñados': 'handful', 'punado': 'handful', 'punados': 'handful',
+    // s462 ES-SOBRE: the packet (see SPANISH_UNIT_TOKENS). Exact tokens only.
+    'sobre': 'packet', 'sobres': 'packet',
   };
 
   if (countUnits[token]) {

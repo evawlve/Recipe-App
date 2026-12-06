@@ -8,6 +8,7 @@
  */
 
 import { type ParsedIngredient } from '../../parse/ingredient-line';
+import { Prisma } from '@prisma/client';
 import { type UnifiedCandidate } from '../gather-candidates';
 import { hasCriticalModifierMismatch } from '../filter-candidates';
 import { extractLeanPercentage, isGenericGroundMeatQuery } from '../simple-rerank';
@@ -22,6 +23,11 @@ import {
     servingLabelCountsPiece,
     inferDiscreteUnit,
 } from '../count-label';
+import { labelCountPerPiece } from './label-count-band';
+import {
+    fractionOneShape, fractionSizeUnit, fractionWholeDecline, fractionWholeEnabled, isFractionOfAnItem,
+    recordIsTheItem, wholeAccepted,
+} from './fraction-whole-item';
 import { logger } from '../../logger';
 import type { FatSecretFoodDetails, FatSecretServing } from '../client';
 import { getCachedFoodWithRelations, cacheFoodToDetails } from '../cache-search';
@@ -29,24 +35,31 @@ import { insertAiServing } from '../ai-backfill';
 import { backfillOnDemand, isDiscreteItem } from '../serving-backfill';
 import { classifyUnit } from '../unit-type';
 import { isAmbiguousUnit, getOrCreateAmbiguousServing } from '../ambiguous-unit-backfill';
-import { isEstimableUnknownUnit } from '../../ai/ambiguous-serving-estimator';
+import { isEstimableUnknownUnit, scoopMaxGrams, packetMaxGrams } from '../../ai/ambiguous-serving-estimator';
 import { extractPrepModifier } from '../preemptive-backfill';
 import { requestAiNutrition, createAiNutritionBudget, type AiNutritionBudget } from '../ai-nutrition-backfill';
 import { AI_NUTRITION_BACKFILL_ENABLED, AI_NUTRITION_HYDRATION_MAX_PER_REQUEST } from '../config';
-import { hydrateOffCandidate } from '../../openfoodfacts/hydrate';
+import { hydrateOffCandidate, type HydratedOffFood } from '../../openfoodfacts/hydrate';
+import { MAX_REAL_GTIN_LENGTH } from '../corrupt-mark';
 import {
     applyOffBareQueryGuard,
+    bareDrinkCupOverride,
     isBareUnitlessQty1,
     usableBareLabelServing,
     isBarePluralRequest,
+    barePairTwin,
     isDoseAnchoredBareQuery,
+    categoryQueryName,
     BARE_LABEL_MIN_GRAMS,
     BARE_LABEL_MAX_GRAMS,
     BARE_MIN_PIECE_SERVING_GRAMS,
 } from '../../servings/bare-query-guard';
 import { buildFatSecretResult } from '../build-fatsecret-result';
+import { normalizeUnitToken } from '../../parse/unit';
+import { expandUnitAbbreviation } from '../../parse/unit-abbreviations';
 import { resolveVolumeGrams, pickVolumeUnits, LARGE_VOLUME_UNIT_SPELLINGS } from '../../units/volume-density';
 import type { FatsecretMappedIngredient } from '../map-ingredient-with-fallback';
+import { isWriteSuppressed, noteRefusedWrite } from '../../write-policy';
 
 /**
  * The volume-unit SPELLINGS `buildOffResult()` accepts. UNCHANGED by the B1a
@@ -193,7 +206,50 @@ function annotateGroundMeatName(foodName: string, query: string): string {
 // Hydration & Serving Selection
 // ============================================================
 
+/**
+ * Per-piece tiers a bare-pair twin may bill on (C70 / S239). Anything else
+ * (a stack/order record, a label default, a flat 100 g) means the twin would
+ * multiply a whole serving, so the ordinary bare dispatch answers instead.
+ */
+const TWIN_TIER_ALLOW = new Set([
+    'seed_count_default', 'label_count_derived', 'label_count_band_derived', 'fs_label_count', 'fs_default_serving',
+    'name_count_derived',
+]);
+
+/**
+ * Hydrate the winner and pick its serving. For a bare pair line (see
+ * barePairTwin() in servings/bare-query-guard.ts) the dispatch first runs on
+ * the DIGIT TWIN's inputs (local copy, qty 2, "2 "-prefixed rawLine) and that
+ * result is kept only when it billed per piece; otherwise the ordinary bare
+ * dispatch (dispatchServing, unchanged) runs. The caller's `parsed` is never
+ * mutated by the twin run. KNOWN COSTS: bare `eggs` stays 1 egg; wire quantity
+ * stays 1 with 2-piece grams; waffles / sausage links / tortillas / hotcakes /
+ * deviled eggs are out; a wrong-identity winner gets 2x of its piece; a
+ * rejected twin costs a second builder run (any AI call it made is spent).
+ */
 export async function hydrateAndSelectServing(
+    candidate: UnifiedCandidate,
+    parsed: ParsedIngredient | null,
+    confidence: number,
+    rawLine: string,
+    aiHydrationBudget?: AiNutritionBudget,
+): Promise<FatsecretMappedIngredient | null> {
+    if (parsed && barePairTwin(parsed, rawLine)) {
+        const twinParsed: ParsedIngredient = { ...parsed, qty: 2 };
+        const twin = await dispatchServing(candidate, twinParsed, confidence, `2 ${rawLine}`, aiHydrationBudget);
+        const tier = twin?.servingTier;
+        const oneServingLabel = /^\s*[\d.]+\s+servings?\b/i.test(twin?.servingDescription ?? '');
+        const keep = !!twin && !!tier && TWIN_TIER_ALLOW.has(tier)
+            && !(tier === 'fs_default_serving' && oneServingLabel);
+        logger.info('serving.bare_pair_twin', { outcome: keep ? 'kept' : 'rejected', tier: tier ?? null, foodId: candidate.id });
+        if (keep && twin) {
+            return { ...twin, rawLine };
+        }
+    }
+    return dispatchServing(candidate, parsed, confidence, rawLine, aiHydrationBudget);
+}
+
+async function dispatchServing(
     candidate: UnifiedCandidate,
     parsed: ParsedIngredient | null,
     confidence: number,
@@ -625,27 +681,41 @@ export async function hydrateAndSelectServing(
                     //
                     // AiGeneratedServing deliberately takes no filter: it has no `source` or
                     // `isAiEstimated` column because every row there is AI by construction.
-                    try {
-                        const { prisma: prismaDb } = await import('../../db');
-                        const staleId = `ai_${candidate.id}_${targetSizeUnit}`;
-                        if (candidate.id.startsWith('fdc_')) {
-                            const fdcId = parseInt(candidate.id.replace('fdc_', ''), 10);
-                            await prismaDb.fdcServing.deleteMany({
-                                where: { fdcId, description: targetSizeUnit, isAiEstimated: true },
-                            });
-                        } else if (candidate.id.startsWith('off_')) {
-                            const barcode = candidate.id.replace('off_', '');
-                            await prismaDb.offServing.deleteMany({
-                                where: { barcode, description: targetSizeUnit, isAiEstimated: true },
-                            });
-                        } else {
-                            await prismaDb.aiGeneratedServing.deleteMany({
-                                where: { foodId: candidate.id, label: targetSizeUnit },
-                            });
+                    //
+                    // REQUEST-SCOPED WRITE SUPPRESSION (nosave=1). A delete is a write: a request that
+                    // persists nothing it computed must not remove a row an earlier request saved
+                    // either (segmentation-cache.ts skips its TTL sweep for the same reason). Same
+                    // key as the writers this branch sits beside (insertAiServing, upsertServing in
+                    // getOrCreateAmbiguousServing): 'aiServing'. The refusal moves no grams: the
+                    // implausible value is discarded for THIS request either way, only the row stays.
+                    if (isWriteSuppressed('aiServing')) {
+                        const staleTable = candidate.id.startsWith('fdc_') ? 'FdcServing'
+                            : candidate.id.startsWith('off_') ? 'OffServing' : 'AiGeneratedServing';
+                        noteRefusedWrite('aiServing', staleTable, `${candidate.id}:${targetSizeUnit}`);
+                        logger.info('hydrate.stale_ai_cache_delete_refused', { foodId: candidate.id, targetSizeUnit });
+                    } else {
+                        try {
+                            const { prisma: prismaDb } = await import('../../db');
+                            const staleId = `ai_${candidate.id}_${targetSizeUnit}`;
+                            if (candidate.id.startsWith('fdc_')) {
+                                const fdcId = parseInt(candidate.id.replace('fdc_', ''), 10);
+                                await prismaDb.fdcServing.deleteMany({
+                                    where: { fdcId, description: targetSizeUnit, isAiEstimated: true },
+                                });
+                            } else if (candidate.id.startsWith('off_')) {
+                                const barcode = candidate.id.replace('off_', '');
+                                await prismaDb.offServing.deleteMany({
+                                    where: { barcode, description: targetSizeUnit, isAiEstimated: true },
+                                });
+                            } else {
+                                await prismaDb.aiGeneratedServing.deleteMany({
+                                    where: { foodId: candidate.id, label: targetSizeUnit },
+                                });
+                            }
+                            logger.info('hydrate.stale_ai_cache_deleted', { foodId: candidate.id, targetSizeUnit });
+                        } catch (e) {
+                            // Ignore delete errors
                         }
-                        logger.info('hydrate.stale_ai_cache_deleted', { foodId: candidate.id, targetSizeUnit });
-                    } catch (e) {
-                        // Ignore delete errors
                     }
 
                     // Don't use this result — fall through without setting servingResult
@@ -925,11 +995,12 @@ export async function hydrateAndSelectServing(
             let bareDefault = null;
             let overrideGrams = 0;
 
+            // s458 PS: a removed part is not the category (categoryQueryName)
             if (parsed.qty === 1) {
-                bareDefault = getBareQueryDefault(parsed.name || candidate.name);
+                bareDefault = getBareQueryDefault((parsed.name && categoryQueryName(parsed.name, rawLine)) || candidate.name);
                 if (bareDefault) overrideGrams = bareDefault.grams;
             } else if (parsed.qty > 3) {
-                bareDefault = getDiscreteLeafyGreenDefault(parsed.name || candidate.name, parsed.qty);
+                bareDefault = getDiscreteLeafyGreenDefault((parsed.name && categoryQueryName(parsed.name, rawLine)) || candidate.name, parsed.qty);
                 if (bareDefault) overrideGrams = bareDefault.grams * parsed.qty;
             }
 
@@ -990,6 +1061,11 @@ export async function hydrateAndSelectServing(
                 maxPerUnit = cap;
                 matchedCapUnit = token;
             }
+        }
+        // A scoop of food is not a scoop of powder, nor a packet of food a packet of sugar — same caps as the
+        // estimator (scoopMaxGrams, packetMaxGrams).
+        if (matchedCapUnit) {
+            maxPerUnit = scoopMaxGrams(matchedCapUnit, candidate.name) ?? packetMaxGrams(matchedCapUnit, candidate.name) ?? maxPerUnit;
         }
 
         if (maxPerUnit) {
@@ -1265,6 +1341,100 @@ export async function hydrateAndSelectServing(
 // ============================================================
 
 import { isSizeQualifier, getOrCreateFdcSizeServings } from '../../usda/fdc-ai-backfill';
+
+/**
+ * Seed keys whose bare-noun ALIAS does not name one piece when a user counts it
+ * (`1 romaine lettuce` is a head, `3 thyme` is sprigs, a `mustard` is a bottle).
+ * Declined, so they keep today's ladder. (Refute, C70 S239.)
+ */
+const FDC_SEED_EXCLUDED_KEYS = new Set([
+    'lettuce leaf', 'thyme', 'rosemary', 'mustard packet', 'chicken skin',
+]);
+
+/** Lowercase, split on non `[a-z&]`, trailing `es`/`s` stripped. NOT `singularizeUnit` (`cookies` -> `cooky`). */
+function fdcSeedTokens(text: string): string[] {
+    return text.toLowerCase().split(/[^a-z&]+/).filter(t => t.length > 0).map(t => t.replace(/(es|s)$/, ''));
+}
+
+/**
+ * C70 S239 ("berry"): a COUNT of a SMALL item on the FDC lane bills qty x the
+ * curated piece seed, instead of an AI "medium" per piece.
+ *
+ * MECHANISM. `3 blueberries` (qty <= 3, strictly unitless) takes the LOW-COUNT arm
+ * of `buildFdcResult()`. The record has no `medium` row of its own, so rung 0
+ * declines and `getOrCreateFdcSizeServings()` asks an AI for "1 medium" of
+ * blueberries. The answer is a serving (about a cup, ~150 g) and is billed PER
+ * PIECE: 3 x 150 = 450 g against ~4.5 g. `4 blueberries` takes the HIGH-COUNT arm
+ * (per-piece AI) and is fine, hence the 3/4 cliff. The OFF lane already runs this
+ * seed table as its rung (B); the FDC lane never consulted it. Measured organic
+ * population 2026-10-19: 0 counted berries, one `three sugar packets` 30 g (truth
+ * ~12 g); this is a determinism / correctness hardening, not a traffic row.
+ *
+ * WHEN IT FIRES (every guard can only DECLINE, so a declined line keeps today's
+ * ladder exactly). Called AFTER the record's own-row step in both count arms:
+ *  - no unit, no unitHint, and the line is not a bare qty-1 request (a bare
+ *    `blueberries` asks for a serving, not one berry);
+ *  - qty >= 1 (`half blueberries` is not 0.75 g);
+ *  - the parsed name holds no digit (`x2 blueberries` leaves `x2` in the name);
+ *  - the RAW line holds no mass/volume unit token, or abbreviation, because the
+ *    parser still LOSES units in some shapes (`1,5 cups blueberries`,
+ *    `1 tblsp almonds`, `1 pkg blueberries`) and the live normalizedForm is often
+ *    already clean, so a name-only guard cannot see the loss. Such a line billed
+ *    ~a cup by accident; the seed would bill 1.5 g, 100x under;
+ *  - every parsed-name token is covered by the candidate's name or the seed key
+ *    (`2 kirkland almonds`, `2x blueberries` decline: a cost, not a regression);
+ *  - the seed key is not one of FDC_SEED_EXCLUDED_KEYS;
+ *  - the seed is < BARE_MIN_PIECE_SERVING_GRAMS (20 g), the codebase's line for
+ *    "a piece is not a serving". Egg, apple, banana, avocado, cucumber keep the
+ *    estimator ladder.
+ *
+ * REFUTED FIXES THIS IS NOT: capping the `medium` estimate (DNB-8: that tier's
+ * correct qty-1 output spans 3 g to 900 g); comparing medium against the record's
+ * `cup` row (cucumber / avocado trip it); reading the record's own `berries` row
+ * as the per-unit weight (the ingest dropped `portion.amount`, so 68 g is 50
+ * berries); widening Fix 49 (lowering the high-count threshold moves every
+ * `2 avocados` onto a different AI question).
+ *
+ * RESIDUALS, deliberately left: `3 cherry tomatoes` on the generic tomato record
+ * is answered by the record's OWN `medium whole` 123 g row (rung 0 precedes this)
+ * -> 369 g; raspberries / blackberries have no seed (seeds live in
+ * src/lib/servings/, outside this row); size words (`jumbo`) are ignored.
+ *
+ * WIRE: a moved FDC line is stamped `seed_count_default`, whose
+ * portionProvenanceForTier() is 'borrowed' (the old tiers gave undefined), so
+ * moved lines newly emit `portionProvenance: 'borrowed'` on /api/nlp/parse.
+ *
+ * Returns grams PER PIECE, or null (today's path).
+ */
+async function fdcSmallPieceSeed(
+    parsed: ParsedIngredient | null,
+    unit: string | undefined,
+    rawLine: string,
+    candidateName: string,
+    qty: number,
+): Promise<number | null> {
+    if (!parsed || unit || parsed.unitHint) return null;
+    if (isBareUnitlessQty1(parsed, rawLine)) return null;
+    if (!(qty >= 1)) return null;
+    const name = parsed.name || '';
+    if (!name || /\d/.test(name)) return null;
+
+    const toks = rawLine.split(/\s+/).map(t => t.replace(/[.,;:!?)]+$/, '')).filter(t => t.length > 0);
+    for (let i = 0; i < toks.length; i++) {
+        const kind = normalizeUnitToken(toks[i]).kind;
+        if (kind === 'mass' || kind === 'volume') return null;
+        if (expandUnitAbbreviation(toks[i], toks[i + 1] ?? '') !== null) return null;
+    }
+
+    const { getDefaultCountServing } = await import('../../servings/default-count-grams');
+    const seed = getDefaultCountServing(name, 'each');
+    if (!seed || !(seed.grams > 0) || seed.grams >= BARE_MIN_PIECE_SERVING_GRAMS) return null;
+    if (seed.key && FDC_SEED_EXCLUDED_KEYS.has(seed.key)) return null;
+
+    const covered = new Set([...fdcSeedTokens(candidateName), ...fdcSeedTokens(seed.key || '')]);
+    if (!fdcSeedTokens(name).every(t => covered.has(t))) return null;
+    return seed.grams;
+}
 
 async function buildFdcResult(
     candidate: UnifiedCandidate,
@@ -1612,6 +1782,18 @@ async function buildFdcResult(
                 });
             }
 
+            // 0b. The curated small-piece seed (C70 S239) — after the record's own row,
+            //     before the sub-piece and AI rungs. See fdcSmallPieceSeed().
+            if (!resolved) {
+                const seedG = await fdcSmallPieceSeed(parsed, unit, rawLine, candidate.name, qty);
+                if (seedG != null) {
+                    grams = qty * seedG;
+                    servingDescription = `${qty} each (${seedG.toFixed(1)}g each)`;
+                    servingTier = 'seed_count_default';
+                    resolved = true;
+                }
+            }
+
             // 1. Try deterministic sub-piece defaults first (cheaper & more reliable than AI)
             if (!resolved && unitHint) {
                 try {
@@ -1735,6 +1917,10 @@ async function buildFdcResult(
                 (hasMiniModifier ? await findOwnFdcSizeServing(fdcId, 'mini') : null)
                 ?? await findOwnFdcSizeServing(fdcId, targetSize);
 
+            const seedG = ownLowCount
+                ? null
+                : await fdcSmallPieceSeed(parsed, unit, rawLine, candidate.name, qty);
+
             if (ownLowCount) {
                 grams = qty * ownLowCount.perUnitGrams;
                 servingDescription = ownLowCount.description;
@@ -1744,6 +1930,11 @@ async function buildFdcResult(
                     gramsPerUnit: ownLowCount.perUnitGrams, totalGrams: grams,
                     description: ownLowCount.description, genuine: ownLowCount.genuine,
                 });
+            } else if (seedG != null) {
+                // The curated small-piece seed (C70 S239): see fdcSmallPieceSeed().
+                grams = qty * seedG;
+                servingDescription = `${qty} each (${seedG.toFixed(1)}g each)`;
+                servingTier = 'seed_count_default';
             } else {
                 const sizes = await getOrCreateFdcSizeServings(fdcId, candidate.name);
 
@@ -1842,7 +2033,8 @@ async function buildFdcResult(
     if (parsed && !parsed.unit && parsed.qty === 1) {
         try {
             const { getBareQueryDefault } = await import('../../ai/ambiguous-serving-estimator');
-            const bareDefault = getBareQueryDefault(parsed.name || candidate.name);
+            // s458 PS: a removed part is not the category (categoryQueryName)
+            const bareDefault = getBareQueryDefault((parsed.name && categoryQueryName(parsed.name, rawLine)) || candidate.name);
             if (bareDefault && grams > bareDefault.grams * 2) {
                 logger.info('fdc.bare_query_inflation_capped', {
                     foodName: candidate.name,
@@ -1880,6 +2072,11 @@ async function buildFdcResult(
             if (cap && (maxPerUnit === undefined || cap < maxPerUnit)) {
                 maxPerUnit = cap; matchedCapUnit = token;
             }
+        }
+        // A scoop of food is not a scoop of powder, nor a packet of food a packet of sugar — same caps as the
+        // estimator (scoopMaxGrams, packetMaxGrams).
+        if (matchedCapUnit) {
+            maxPerUnit = scoopMaxGrams(matchedCapUnit, candidate.name) ?? packetMaxGrams(matchedCapUnit, candidate.name) ?? maxPerUnit;
         }
         if (maxPerUnit) {
             const perUnitGrams = grams / qty;
@@ -2354,6 +2551,23 @@ export function candidateHasVolumeServing(candidate: UnifiedCandidate, unit: str
     return false;
 }
 
+/**
+ * TIE-ONLY (s458 TB): does this record OWN a gram-quantified serving in the
+ * requested volume unit? candidateHasVolumeServing() answers for FDC and OFF and
+ * returns false for FatSecret on purpose (it feeds the cooked-grain SCORE boost);
+ * this predicate adds FatSecret's own household servings ("1 cup shredded"),
+ * because the tie key it feeds must not read a FatSecret record that owns a cup
+ * as serving-less - that is the FatSecret->OFF lane flip measured in s458 TB.
+ */
+export function candidateOwnsVolumeServing(candidate: UnifiedCandidate, unit: string): boolean {
+    if (candidate.source === 'fatsecret') {
+        return !!candidate.servings?.some(s =>
+            typeof s.grams === 'number' && s.grams > 0
+            && servingDescriptionMatchesVolumeUnit(s.description, unit));
+    }
+    return candidateHasVolumeServing(candidate, unit);
+}
+
 // Plausible single-retail-unit bands for package quantities. 'ml' is the
 // beverage archetype (a bottle/can/pouch someone counts as one drink); 'g'
 // is capped low so multi-serve family packages (a 432g Oreo package) never
@@ -2377,31 +2591,221 @@ function packageGramsInBand(qty: number | null | undefined, unitKind: string | n
  * Chobani's hundreds of 150g cups must outvote its handful of half-gallon
  * drinkables, and Gatorade's ml bottles outvote its powder tubs. Requires
  * >=2 sibling SKUs in the winning class.
+ *
+ * PKG-FORM (s459): the vote is FORM-aware in the SIB-FORM sense (see
+ * siblingFormBand() below). A dense record (a drink-mix powder, a hot cocoa
+ * mix, a nut butter, cheese) whose brand's winning class is mostly a lighter
+ * form borrowed that form's package at its own density: `2 kool aid tropical
+ * punch drink mix` (385 kcal/100 g) took Kool-Aid's 236.6 ml bottle median
+ * (sibling kcal median 13) and billed 1,820 kcal; `2 starbucks hot cocoa mix`
+ * took Starbucks' 473.2 ml cup median and billed 4,056 (live cold, deploy 42).
+ * When the gate applies, the vote re-runs over siblings within [0.5x, 2x] of
+ * self's density (Kool-Aid: 2 mix packets, median 31.8 g) and that winner is
+ * taken when it keeps the >= 2 minimum AND its median is LOWER than today's.
+ * Never a refusal: a null here hands the line to the floor / AI rungs below
+ * (DNB-9). Never a raise: of the 3,916 corpus records the gate reaches, 242
+ * re-votes were higher, and the graded raises were mostly wrong (Bertolli
+ * single-serve oil 101 -> 750 g, Birds Eye pancakes 109 -> 220 g).
+ * Callers: rung (D) always passes self's density; the package-unit path passes
+ * it only for a DOSE word (PACKAGE_DOSE_UNITS in buildOffResult()), so a
+ * container word ("1 package of", "a jar of") is never banded.
  */
 async function borrowSiblingPackageGrams(
-    brandName: string | null | undefined
+    brandName: string | null | undefined,
+    selfKcalPer100g?: number | null,
 ): Promise<number | null> {
     const brand = brandName?.trim();
     if (!brand) return null;
     try {
         const { prisma } = await import('../../db');
-        const rows = await prisma.$queryRaw<Array<{ unit: string; med: number | null; n: number }>>`
+        const vote = (band: SiblingFormBand | null) => prisma.$queryRaw<Array<{ unit: string; med: number | null; n: number; kmed?: number | null }>>`
             SELECT "packageQuantityUnit" AS unit,
                    percentile_cont(0.5) WITHIN GROUP (ORDER BY "packageQuantity") AS med,
+                   percentile_cont(0.5) WITHIN GROUP (ORDER BY ${SIBLING_KCAL_SQL}) AS kmed,
                    count(*)::int AS n
             FROM "OffFood"
             WHERE "brandName" ILIKE ${brand}
               AND (("packageQuantityUnit" = 'ml' AND "packageQuantity" BETWEEN ${PACKAGE_BAND.ml.min} AND ${PACKAGE_BAND.ml.max})
                 OR ("packageQuantityUnit" = 'g'  AND "packageQuantity" BETWEEN ${PACKAGE_BAND.g.min} AND ${PACKAGE_BAND.g.max}))
+              AND (${band?.min ?? null}::float8 IS NULL OR ${SIBLING_KCAL_SQL} BETWEEN ${band?.min ?? null}::float8 AND ${band?.max ?? null}::float8)
             GROUP BY 1
             ORDER BY count(*) DESC`;
-        const winner = rows[0];
+        const winner = (await vote(null))[0];
         if (!winner?.med || winner.n < 2) return null;
+        const band = siblingFormBand(selfKcalPer100g, winner.kmed);
+        if (band) {
+            const same = (await vote(band))[0];
+            logger.info('off.build_result.sibling_form_band', {
+                brand, borrow: 'package', selfKcalPer100g, siblingKcal: band.siblingKcal,
+                unit: winner.unit, sameFormUnit: same?.unit ?? null, sameForm: same?.n ?? 0,
+            });
+            if (same?.med && same.n >= 2 && same.med < winner.med) return same.med;
+        }
         return winner.med;
     } catch {
         return null;
     }
 }
+
+/**
+ * PKT-DOSE (s459 wave 9): a DOSE word is a label-scale amount, never a retail
+ * package. A dose word ("3 packets of sugar", "1 packet starbucks hot cocoa
+ * mix", "a packet of fruit snacks") on a record with no label serving of its
+ * own was billed the package rung's answer: the SKU's own in-band package or
+ * the brand's package vote, and a package median is a retail unit. Live cold,
+ * deploy 44: `Granulated sugar` (Everyday) took the store brand's 155 g vote,
+ * `3 packets of sugar` 465 g / 1,855 kcal; `Starbucks Hot Cocoa Mix` 102 g a
+ * packet (its brand's envelopes are 28 g). The caller keeps a record's OWN gram
+ * package (this product's real pack) and caps an own millilitre one (a bottle).
+ *
+ * The dose is a SAME-FORM LABEL median (siblings within [0.5x, 2x] of self's
+ * kcal/100 g, the SIB-FORM band below): first the record's NAME group (the
+ * rung (E) predicate: `granulated sugar` n=29 median 4 g, `fruit snacks` n=64
+ * 23 g); else the brand key's rows whose own label names a dose word
+ * (DOSE_LABEL_WORDS_RE) and whose name carries the record's head noun
+ * (doseHeadNoun(): Starbucks' 9 same-form `mix` envelopes, median 28 g;
+ * Quaker's 67 `oatmeal` packets, 43 g). n >= 3 in either arm, as both label
+ * borrows require.
+ *
+ * The package answer stands unless it exceeds DOSE_PACKAGE_MAX_RATIO x the
+ * dose (doseOverPackage()). A brand that sells the product AS a single-serve
+ * packet already votes a dose-sized package, and there the vote is right where
+ * a label median is not: Swiss Miss's 39.1 g envelope vote vs its 29 g label
+ * median (1.35x), Kool-Aid's 31.8 g same-form packet vote vs 21 g (1.5x). So
+ * the rule only LOWERS, and only on a gross disagreement. A null (no same-form
+ * label group, a 0-kcal record) keeps today's answer: never a refusal (DNB-9).
+ */
+export const DOSE_PACKAGE_MAX_RATIO = 2;
+const DOSE_LABEL_WORDS_RE = '\\m(packets?|sachets?|envelopes?|sticks?|pouch(es)?)\\M';
+
+async function borrowDoseLabelGrams(
+    foodName: string | null | undefined,
+    brandKey: string | null | undefined,
+    selfBarcode: string,
+    selfKcalPer100g: number | null | undefined,
+): Promise<{ grams: number; samples: number; arm: 'name' | 'brand' } | null> {
+    const self = selfKcalPer100g == null ? NaN : Number(selfKcalPer100g);
+    if (!Number.isFinite(self) || self <= 0) return null;
+    const lo = self * SIBLING_FORM_BAND_LO;
+    const hi = self * SIBLING_FORM_BAND_HI;
+    try {
+        const { prisma } = await import('../../db');
+        const nm = foodName?.trim();
+        if (nm && nm.length >= 2) {
+            const row = (await prisma.$queryRaw<Array<{ med: number | null; n: number }>>`
+                SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY "servingGrams") AS med, count(*)::int AS n
+                FROM "OffFood"
+                WHERE lower(name) = lower(${nm})
+                  AND barcode <> ${selfBarcode}
+                  AND "duplicateOfBarcode" IS NULL
+                  AND "corruptReason" IS NULL
+                  AND "servingGrams" BETWEEN ${BARE_LABEL_MIN_GRAMS} AND ${BARE_LABEL_MAX_GRAMS}
+                  AND "servingGrams" <> 100
+                  AND ${SIBLING_KCAL_SQL} BETWEEN ${lo}::float8 AND ${hi}::float8`)[0];
+            if (row?.med && row.n >= 3) return { grams: row.med, samples: row.n, arm: 'name' };
+        }
+        const brand = brandKey?.trim();
+        const head = doseHeadNoun(foodName);
+        if (brand && brand.length >= 2 && head) {
+            const row = (await prisma.$queryRaw<Array<{ med: number | null; n: number }>>`
+                SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY "servingGrams") AS med, count(*)::int AS n
+                FROM "OffFood"
+                WHERE "brandName" ILIKE ${brand}
+                  AND barcode <> ${selfBarcode}
+                  AND "servingGrams" BETWEEN ${BARE_LABEL_MIN_GRAMS} AND ${BARE_LABEL_MAX_GRAMS}
+                  AND "servingGrams" <> 100
+                  AND "servingSize" ~* ${DOSE_LABEL_WORDS_RE}
+                  AND lower(name) LIKE ${'%' + head + '%'}
+                  AND ${SIBLING_KCAL_SQL} BETWEEN ${lo}::float8 AND ${hi}::float8`)[0];
+            if (row?.med && row.n >= 3) return { grams: row.med, samples: row.n, arm: 'brand' };
+        }
+        return null;
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * Exported for tests. The record name's LAST word of >= 3 letters, which the
+ * brand arm requires in a sibling's name: a brand's packets are this product's
+ * dose only when they are the same kind of product. Without it, Annie's mac and
+ * cheese took the brand's 19 g fruit-snack pouches (replay, s459 pd-pkt), and 66
+ * of 70 brand-arm fires in a 600-record corpus sample were other product lines
+ * (Wegmans cake slice -> 28 g, Tesco cookie 6-pack -> 70 g).
+ */
+export function doseHeadNoun(foodName: string | null | undefined): string | null {
+    const words = (foodName ?? '').toLowerCase().match(/[a-z\u00e0-\u00ff]+/g) ?? [];
+    for (let i = words.length - 1; i >= 0; i--) {
+        if (words[i].length >= 3) return words[i];
+    }
+    return null;
+}
+
+/** Exported for tests. True when a package answer is too big to be the dose the line asked for. */
+export function doseOverPackage(packageGrams: number | null | undefined, doseGrams: number | null | undefined): boolean {
+    if (packageGrams == null || doseGrams == null) return false;
+    if (!(doseGrams > 0) || !Number.isFinite(packageGrams)) return false;
+    return packageGrams > DOSE_PACKAGE_MAX_RATIO * doseGrams;
+}
+
+/**
+ * SIB-FORM (s459): a sibling median is a serving of the SAME PRODUCT FORM only
+ * when the siblings are about as dense as the record being billed. A dense
+ * record (a powder, a nut butter, heavy cream) whose siblings are mostly a
+ * lighter form (ready-to-drink cartons, a brand's milk line) borrowed the
+ * lighter form's serving at its own density: `meal replacement shake`, a
+ * 474 kcal/100 g powder, took the 325 g median of 21 same-name cartons
+ * (median 69 kcal/100 g) and billed 1,539.5 kcal; `muscle milk vanilla`, a
+ * 385 kcal/100 g powder, took the brand's 325 g bottle median (1,251 kcal).
+ *
+ * Gate: self >= SIBLING_FORM_DENSE_SELF_KCAL and the sibling kcal median below
+ * self / SIBLING_FORM_MISMATCH_RATIO. Then the borrow re-runs over siblings
+ * within [0.5x, 2x] of self's density and takes that median when >= 3 of them
+ * exist AND their median is LOWER than the unfiltered one: a re-scan never
+ * raises a bill (on a 1,500-record corpus sample of rung (C2) firings, 22 of
+ * 1,171 re-scans were higher, `BIO Salattopping Mix` 150 -> 230 g and
+ * `Raisins` 240 -> 354 g among them). Otherwise the helper KEEPS the
+ * unfiltered median; it never returns null for a group it answered before.
+ * A refusal hands the line to the rungs below, and at rung (C2) that is
+ * DNB-9's trap — measured: `shrimp tacos` refused fell to its own out-of-band
+ * 475 g label (1,908 -> 2,850 kcal). Rung (E) still applies its own admission
+ * rule to the same-form median; see the call site.
+ * Both thresholds are set on the measured all-time borrow population
+ * (s459 pd-sib findings): 250 sits above `Salmon Fillet` 202 (a correct
+ * 120 g borrow from a cod/haddock brand line) and `Fairlife core power elite`
+ * 230 (a per-bottle panel); 3 sits above `Charcuterie Tasting Board` 2.01
+ * (a correct 56 g). A plain density filter on EVERY borrow is refuted: it
+ * moves 21 name-group and 63 brand records, pad thai among them (pd-key).
+ * Light-self/dense-sibling pairs are deliberately NOT gated (a separate,
+ * larger, mostly retailer-median class).
+ * The package vote, borrowSiblingPackageGrams(), applies the same gate to its
+ * winning unit class (PKG-FORM, s459).
+ */
+export const SIBLING_FORM_DENSE_SELF_KCAL = 250;
+export const SIBLING_FORM_MISMATCH_RATIO = 3;
+const SIBLING_FORM_BAND_LO = 0.5;
+const SIBLING_FORM_BAND_HI = 2;
+
+export interface SiblingFormBand { min: number; max: number; siblingKcal: number }
+
+/** Exported for tests. The kcal/100 g band a borrow must restrict its siblings to, or null when no form gate applies. */
+export function siblingFormBand(
+    selfKcalPer100g: number | null | undefined,
+    siblingKcalMedian: number | null | undefined,
+): SiblingFormBand | null {
+    const self = selfKcalPer100g == null ? NaN : Number(selfKcalPer100g);
+    const sib = siblingKcalMedian == null ? NaN : Number(siblingKcalMedian);
+    if (!Number.isFinite(self) || self < SIBLING_FORM_DENSE_SELF_KCAL) return null;
+    if (!Number.isFinite(sib) || sib < 0) return null;
+    if (sib * SIBLING_FORM_MISMATCH_RATIO >= self) return null;
+    return { min: self * SIBLING_FORM_BAND_LO, max: self * SIBLING_FORM_BAND_HI, siblingKcal: sib };
+}
+
+// A sibling's kcal/100 g, NULL unless the JSON value is a number (a cast of a
+// non-numeric string would throw and the catch would refuse every borrow).
+interface NameSiblingBorrow { grams: number; samples: number; p25: number; p75: number }
+
+const SIBLING_KCAL_SQL = Prisma.sql`(CASE WHEN jsonb_typeof("nutrientsPer100g"->'calories') = 'number' THEN ("nutrientsPer100g"->>'calories')::float8 END)`;
 
 /**
  * Median same-brand LABEL serving (bare-serving defaults, Track 3 Jul 2026).
@@ -2421,24 +2825,34 @@ async function borrowSiblingPackageGrams(
 async function borrowSiblingLabelServing(
     brandName: string | null | undefined,
     selfBarcode: string,
+    selfKcalPer100g?: number | null,
 ): Promise<{ grams: number; samples: number; p25?: number; p75?: number } | null> {
     const brand = brandName?.trim();
     if (!brand || brand.length < 2) return null;
     try {
         const { prisma } = await import('../../db');
-        const rows = await prisma.$queryRaw<Array<{ med: number | null; n: number; p25?: number | null; p75?: number | null }>>`
+        const scan = (band: SiblingFormBand | null) => prisma.$queryRaw<Array<{ med: number | null; n: number; p25?: number | null; p75?: number | null; kmed?: number | null }>>`
             SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY "servingGrams") AS med,
                    percentile_cont(0.25) WITHIN GROUP (ORDER BY "servingGrams") AS p25,
                    percentile_cont(0.75) WITHIN GROUP (ORDER BY "servingGrams") AS p75,
+                   percentile_cont(0.5) WITHIN GROUP (ORDER BY ${SIBLING_KCAL_SQL}) AS kmed,
                    count(*)::int AS n
             FROM "OffFood"
             WHERE "brandName" ILIKE ${brand}
               AND barcode <> ${selfBarcode}
               AND "servingGrams" BETWEEN ${BARE_LABEL_MIN_GRAMS} AND ${BARE_LABEL_MAX_GRAMS}
-              AND "servingGrams" <> 100`;
-        const row = rows[0];
+              AND "servingGrams" <> 100
+              AND (${band?.min ?? null}::float8 IS NULL OR ${SIBLING_KCAL_SQL} BETWEEN ${band?.min ?? null}::float8 AND ${band?.max ?? null}::float8)`;
+        let row = (await scan(null))[0];
         if (!row?.med || row.n < 3) return null;
-        return { grams: row.med, samples: row.n, p25: row.p25 ?? undefined, p75: row.p75 ?? undefined };
+        let med: number = row.med;
+        const band = siblingFormBand(selfKcalPer100g, row.kmed);
+        if (band) {
+            const same = (await scan(band))[0];
+            logger.info('off.build_result.sibling_form_band', { brand, selfKcalPer100g, siblingKcal: band.siblingKcal, sameForm: same?.n ?? 0 });
+            if (same?.med && same.n >= 3 && same.med < med) { row = same; med = same.med; }
+        }
+        return { grams: med, samples: row.n, p25: row.p25 ?? undefined, p75: row.p75 ?? undefined };
     } catch {
         return null;
     }
@@ -2477,37 +2891,58 @@ async function borrowSiblingLabelServing(
 async function borrowNameSiblingLabelServing(
     foodName: string | null | undefined,
     selfBarcode: string,
-): Promise<{ grams: number; samples: number; p25: number; p75: number } | null> {
+    selfKcalPer100g?: number | null,
+): Promise<(NameSiblingBorrow & { unbanded?: NameSiblingBorrow }) | null> {
     const nm = foodName?.trim();
     if (!nm || nm.length < 2) return null;
     try {
         const { prisma } = await import('../../db');
-        const rows = await prisma.$queryRaw<
-            Array<{ med: number | null; n: number; p25: number | null; p75: number | null }>
+        const scan = (band: SiblingFormBand | null) => prisma.$queryRaw<
+            Array<{ med: number | null; n: number; p25: number | null; p75: number | null; kmed?: number | null }>
         >`
             SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY "servingGrams") AS med,
                    count(*)::int AS n,
                    percentile_cont(0.25) WITHIN GROUP (ORDER BY "servingGrams") AS p25,
-                   percentile_cont(0.75) WITHIN GROUP (ORDER BY "servingGrams") AS p75
+                   percentile_cont(0.75) WITHIN GROUP (ORDER BY "servingGrams") AS p75,
+                   percentile_cont(0.5) WITHIN GROUP (ORDER BY ${SIBLING_KCAL_SQL}) AS kmed
             FROM "OffFood"
             WHERE lower(name) = lower(${nm})
               AND barcode <> ${selfBarcode}
               AND "duplicateOfBarcode" IS NULL
               AND "corruptReason" IS NULL
               AND "servingGrams" BETWEEN ${BARE_LABEL_MIN_GRAMS} AND ${BARE_LABEL_MAX_GRAMS}
-              AND "servingGrams" <> 100`;
-        const row = rows[0];
+              AND "servingGrams" <> 100
+              AND (${band?.min ?? null}::float8 IS NULL OR ${SIBLING_KCAL_SQL} BETWEEN ${band?.min ?? null}::float8 AND ${band?.max ?? null}::float8)`;
+        const row = (await scan(null))[0];
         if (!row?.med || row.n < 3) return null;
         // p25/p75 come from the same aggregate as `med`, so a non-null med over
         // n >= 3 rows in a [3, 400] band implies both are non-null and >= 3. The
         // fallbacks exist so a NULL can never silently read as a TIGHT group
         // (p75 = Infinity, p25 = 0 both force isTightNameGroup false).
-        return {
+        const unbanded: NameSiblingBorrow = {
             grams: row.med,
             samples: row.n,
             p25: row.p25 ?? 0,
             p75: row.p75 ?? Number.POSITIVE_INFINITY,
         };
+        const band = siblingFormBand(selfKcalPer100g, row.kmed);
+        if (band) {
+            const same = (await scan(band))[0];
+            logger.info('off.build_result.sibling_form_band', { name: nm, selfKcalPer100g, siblingKcal: band.siblingKcal, sameForm: same?.n ?? 0 });
+            // LOWER-only, as in the brand borrow. The same-form median travels WITH
+            // today's unfiltered borrow, so rung (E) can keep a sub-floor borrow
+            // when it would not admit the same-form set (see the call site).
+            if (same?.med && same.n >= 3 && same.med < unbanded.grams) {
+                return {
+                    grams: same.med,
+                    samples: same.n,
+                    p25: same.p25 ?? 0,
+                    p75: same.p75 ?? Number.POSITIVE_INFINITY,
+                    unbanded,
+                };
+            }
+        }
+        return unbanded;
     } catch {
         return null;
     }
@@ -2553,6 +2988,66 @@ export function isTightNameGroup(p25: number, p75: number): boolean {
     if (p75 < p25) return false;
     return p75 / p25 <= NAME_GROUP_TIGHT_RATIO;
 }
+
+/**
+ * Per-piece grams for a CHAIN OFF record whose NAME carries its own piece count
+ * (C70 row 8, 2026-10-20). The synthetic-barcode chain import stores the N-piece
+ * serving panel as per-100 g ("Chick-Fil-A, 4 Grilled Nuggets" 74 kcal = the 4-ct),
+ * so 100 g is N pieces in weight AND kcal and one piece is 100 / N. Measured by SQL
+ * (OffFood, barcode length > 13, servingGrams = 100, name `<brand>, N <noun>s`):
+ * 447 records - wings 118, tenders 58, eggs 22, pancakes 21, strips 20, nuggets 19.
+ * DISPLACES on that class only: label_serving_default (qty x 100 g), the generic
+ * seed (wings 34 g) and count_unit_ai / count_unit_cached for piece/pc lines.
+ * Row 2's brand-led count hoist re-runs its arm after this lands. The id gate is
+ * structural (3 real-GTIN rows share the name shape), never cosmetic.
+ */
+function nameCountPerPieceGrams(
+    candidateId: string,
+    hydrated: HydratedOffFood,
+    itemName: string,
+    labelUnitWord: string | null,
+): { perPiece: number; n: number; noun: string } | null {
+    if (candidateId.replace(/^off_/, '').length <= MAX_REAL_GTIN_LENGTH) return null;
+    if (hydrated.servingGrams !== 100) return null;
+    if (!(labelUnitWord == null || ['serving', 'g', 'gram', 'portion'].includes(labelUnitWord))) return null;
+    const name = hydrated.foodName ?? '';
+    const comma = name.indexOf(', ');
+    if (comma < 0) return null;
+    const remainder = name.slice(comma + 2);
+    const m = remainder.match(/^(\d{1,2})\s+(?:([A-Za-z-]+)\s+)?(?:[A-Za-z-]+\s+){0,2}([A-Za-z]+)\b/);
+    if (!m) return null;
+    const n = +m[1];
+    if (!(n >= 2 && n <= 50)) return null;
+    const firstWord = remainder.split(/\s+/)[1]?.toLowerCase();
+    if (!firstWord || NAME_COUNT_SIZE_WORDS.has(firstWord)) return null;
+    const noun = m[3];
+    if (singularizeUnit(noun) === noun.toLowerCase()) return null;
+    if (!labelPieceMatchesItem(noun, itemName)) return null;
+    const perPiece = 100 / n;
+    if (!(perPiece >= 2 && perPiece <= 50)) return null;
+    return { perPiece, n, noun: noun.toLowerCase() };
+}
+
+// Label unit words that MEASURE an amount rather than name one item: step (E)
+// (label_piece_estimate) may split a one-unit label only when its word is here.
+// Omitting a word forfeits a split (the line keeps label_serving_default); it can
+// never bill lower. Measured top one-unit OFF label words, 2026-11-13 (s457 CB).
+const LABEL_MEASURE_WORDS = new Set([
+    'serving', 'serve', 'portion', 'gram', 'onz', 'ounce', 'cup', 'tbsp', 'tsp',
+    'tablespoon', 'teaspoon', 'scoop', 'tasse', 'mesure',
+]);
+
+// Label unit words that name a CONTAINER of pieces ("1 pack (30 g)" of Doritos,
+// "1 can (40 g)" of Pringles): step (E) may still split these (rf-cb, s457).
+const LABEL_CONTAINER_WORDS = new Set([
+    'package', 'pack', 'pkg', 'packet', 'pouch', 'bag', 'box', 'can', 'container',
+    'carton', 'sachet', 'tube', 'roll', 'sleeve', 'tray', 'tub', 'bottle', 'jar', 'pot',
+]);
+
+const NAME_COUNT_SIZE_WORDS = new Set([
+    'inch', 'inches', 'in', 'oz', 'ounce', 'ounces', 'layer', 'layers', 'for', 'lb', 'lbs',
+    'ml', 'g', 'pack', 'packs', 'pk', 'piece', 'pieces', 'pc', 'pcs',
+]);
 
 // Exported for tests (tier cascade + bare-query guard wire-in).
 export async function buildOffResult(
@@ -2690,7 +3185,11 @@ export async function buildOffResult(
     //     line lands on a constant that was ALREADY going to be at least that
     //     far from the label's own number. Refusal therefore cannot make any
     //     line worse than master billed it. That is all this argument buys —
-    //     and note which HALF of the change it covers.
+    //     and note which HALF of the change it covers. Since s457 S1 it holds
+    //     for NON-light names only: `LIGHT_SOLID_DENSITY_GML` in that module
+    //     (puffed 0.04, below the low edge; the other light classes inside it
+    //     with at most 1.5x of slack) is deliberately outside the bracket, and
+    //     on those names a refused LOW label lands on a constant CLOSER to it.
     //
     //     REFUSALS ARE BOUNDED; ADMISSIONS ARE NOT. When the band ADMITS a
     //     label this branch bills it outright, and nothing here caps how far
@@ -2712,10 +3211,10 @@ export async function buildOffResult(
     //     LABEL's implied density, and labels are a different population from
     //     the estimator's cells. THE LOW EDGE REFUSES GENUINELY LIGHT FOODS.
     //     Popcorn at `1 cup (8 g)` is 0.033 g/ml and is REAL, not corrupt; it
-    //     is refused here and billed the flat-solid 120 g, a ~15x overbill.
-    //     Puffed wheat at `1 cup (15 g)` is 0.0625 and ~8x. Both are exactly
-    //     what master bills — this lane neither causes nor fixes them — so it
-    //     is a KNOWN LIMITATION carried forward, not a regression. It is not
+    //     is still refused here, but since s457 S1 it falls to the puffed light
+    //     class (240 x 0.04 = 9.6 g) instead of the flat-solid 120 g, so the
+    //     refusal costs ~1.2x, not ~15x; puffed wheat at `1 cup (15 g)` lands on
+    //     the same 9.6 g. The low edge itself is unchanged. It is not
     //     narrowed here because nobody in this session could measure the real
     //     OFF label-density distribution (the corpus read was written and
     //     refused by the permission classifier), and moving a threshold on a
@@ -2819,7 +3318,8 @@ export async function buildOffResult(
     // the label/package tiers where the category CAP restores the tsp/scoop
     // dose default. Piece/tub foods (yoplait, snickers, pepper jack) are
     // unaffected: their categories are absent or oz/cup/can-based.
-    const doseAnchored = bareRequest && isDoseAnchoredBareQuery(parsed?.name || '');
+    // s458 PS: a removed part is not the category (categoryQueryName)
+    const doseAnchored = bareRequest && isDoseAnchoredBareQuery(categoryQueryName(parsed?.name || '', rawLine));
 
     // Units where the product's own label serving IS the thing the user asked
     // for ("1 container of yogurt" → the container size on the label). For these,
@@ -2830,6 +3330,16 @@ export async function buildOffResult(
         'pack', 'packs', 'bottle', 'bottles', 'jar', 'jars', 'pouch', 'pouches',
         'tub', 'tubs', 'box', 'boxes', 'bag', 'bags', 'sachet', 'sachets',
         'can', 'cans', 'carton', 'cartons',
+    ]);
+    // PKG-FORM (s459): the package vote's same-density re-vote answers a DOSE
+    // word ("1 packet kool aid" = one mix packet) and a unitless count (rung (D)
+    // below), never a CONTAINER word: "1 package of darigold cheddar slices"
+    // names the retail pack (227 g), and the re-vote billed it 30 g. Replayed:
+    // 9 of the 29 movers were container-word lines that moved AWAY from the
+    // literal pack (s459 pd-pkg / rf-pkg). A container word keeps today's vote.
+    const PACKAGE_DOSE_UNITS = new Set([
+        'packet', 'packets', 'sachet', 'sachets', 'pouch', 'pouches',
+        'serving', 'servings', 'portion', 'portions',
     ]);
 
     // SKU's own net quantity (OFF product_quantity backfill, 207k rows).
@@ -2894,9 +3404,33 @@ export async function buildOffResult(
     if (unit && PACKAGE_LIKE_UNITS.has(unit) && !(hydrated.servingGrams && hydrated.servingGrams > 0)
         && servingWordSibling == null) {
         packageFallbackGrams = packageGrams
-            ?? await borrowSiblingPackageGrams(brandForBorrow);
+            ?? await borrowSiblingPackageGrams(brandForBorrow,
+                PACKAGE_DOSE_UNITS.has(unit) ? (hydrated.nutrientsPer100g?.['calories'] ?? null) : null);
+    }
+    // PKT-DOSE (s459 wave 9): a DOSE word bills a same-form label dose when the
+    // package answer above is more than DOSE_PACKAGE_MAX_RATIO x it (see
+    // borrowDoseLabelGrams()). Container words keep the package. So does a
+    // PACKET word (packet/sachet/pouch) on a record's OWN in-band GRAM package:
+    // that is this product's real pack, and in a 600-record corpus sample (s459
+    // rf-pkt) its 14 packet fires were all a literal pack (cheddar, ham, walnuts,
+    // prosciutto) or a single-serve pack eaten whole (a 50 g olive cup, a 113 g
+    // noodle-soup block), never a better answer. An own MILLILITRE package is a
+    // bottle (mayo, dressing, oil, sauce: 5 of 5 fixed), and a packet of a bottled
+    // liquid is a sachet. A SERVING word always means the label serving.
+    // Kill-switch: SERVING_PACKAGE_DOSE="0" restores the package answer (no build needed).
+    const ownGramPackage = packageGrams != null && hydrated.packageQuantityUnit === 'g'
+        && !(unit && SERVING_WORD_UNITS.has(unit));
+    let packageDose: Awaited<ReturnType<typeof borrowDoseLabelGrams>> = null;
+    if (unit && PACKAGE_DOSE_UNITS.has(unit) && packageFallbackGrams != null && !ownGramPackage
+        && process.env.SERVING_PACKAGE_DOSE !== '0') {
+        const dose = await borrowDoseLabelGrams(
+            hydrated.foodName, brandForBorrow, candidate.id.replace(/^off_/, ''),
+            hydrated.nutrientsPer100g?.['calories'] ?? null,
+        );
+        if (dose && doseOverPackage(packageFallbackGrams, dose.grams)) packageDose = dose;
     }
 
+    let nc: ReturnType<typeof nameCountPerPieceGrams> = null;
     if (unit && weightToGrams[unit]) {
         grams = qty * weightToGrams[unit];
         servingDescription = `${grams.toFixed(1)}g`;
@@ -2964,6 +3498,20 @@ export async function buildOffResult(
             p25: servingWordSibling.p25,
             p75: servingWordSibling.p75,
         });
+    } else if (unit && packageDose != null) {
+        // PKT-DOSE — see packageDose above: a dose word on a SKU with no label
+        // serving whose package answer is a retail unit, not a dose.
+        grams = qty * packageDose.grams;
+        servingDescription = `${qty} ${unit} (~${packageDose.grams.toFixed(0)}g each, label dose)`;
+        servingTier = 'package_dose_label';
+        logger.info('off.build_result.package_dose_label', {
+            foodId: candidate.id,
+            unit,
+            arm: packageDose.arm,
+            doseGrams: packageDose.grams,
+            samples: packageDose.samples,
+            packageGrams: packageFallbackGrams,
+        });
     } else if (unit && PACKAGE_LIKE_UNITS.has(unit) && packageFallbackGrams != null) {
         // Package-like unit with NO label serving ("1 bottle gatorade" on a
         // SKU without servingGrams): the SKU's own net quantity — or the
@@ -2978,6 +3526,20 @@ export async function buildOffResult(
             unit,
             packageGrams: packageFallbackGrams,
             ownLabel: packageGrams != null,
+        });
+    } else if (unit && GENERIC_PIECE_WORDS.has(singularizeUnit(unit)) && Number.isInteger(qty) && qty >= 2
+        && (nc = nameCountPerPieceGrams(candidate.id, hydrated, parsed?.name || hydrated.foodName, labelUnitWord)) != null) {
+        // The record's own name carries its piece count (nameCountPerPieceGrams):
+        // pre-empts getOrCreateAmbiguousServing() on the synthetic-barcode chain class.
+        grams = qty * nc.perPiece;
+        servingDescription = `${qty} ${nc.noun} (${nc.perPiece.toFixed(1)}g each, from the record's own count of ${nc.n})`;
+        servingTier = 'name_count_derived';
+        logger.info('off.build_result.name_count_derived', {
+            foodId: candidate.id,
+            name: hydrated.foodName,
+            recordCount: nc.n,
+            perPieceGrams: nc.perPiece,
+            arm: 'piece',
         });
     } else if (unit && (isAmbiguousUnit(unit) || classifyUnit(unit) === 'count')) {
         // Count/size/unknown units ("slice", "medium", "can", "knob", "rasher"):
@@ -3006,8 +3568,13 @@ export async function buildOffResult(
                 error: ambiguous.error,
             });
         }
-    } else if (!unit && parsed && Number.isInteger(parsed.qty) && parsed.qty >= 1) {
-        // Unitless integer count ("3 baby carrots", "13 tortilla chips").
+    } else if (!unit && parsed && Number.isFinite(parsed.qty) && parsed.qty >= 1) {
+        // Unitless count ("3 baby carrots", "13 tortilla chips"), fractional
+        // ones included (s453, 2026-11-08): `2 and a half cookies` / `2.5
+        // cookies` / `2½ cookies` parse to qty 2.5, no unit, and were gated out
+        // by Number.isInteger here, falling past every per-piece arm to
+        // flat_100g_default (250 g live, where `2 cookies` on the same record
+        // billed 60 g). The (A2) and (A') arms keep their own integer gates.
         const itemNameForCount = parsed.name || hydrated.foodName;
 
         // Bare-plural inversion (PR D pt3, A3): a digitless qty-1 plural
@@ -3035,6 +3602,41 @@ export async function buildOffResult(
                 name: itemNameForCount,
                 servingGrams: hydrated.servingGrams,
             });
+        }
+
+        // (0) LABEL COUNT BAND, ARTICLE-SINGULAR (C70 row 10, 2026-10-20): `a pop
+        // tart` on a `2 pastries (96 g)` label bills ONE piece (48 g), not the
+        // whole two-piece serving rung (1) below would bill. DISPLACES
+        // `bare_label_serving` on article-singular lines only. Admitted only when
+        // the label's per-piece weight is inside the noun's corpus band
+        // (label-count-band.ts) AND clears the bare-piece floor the seed table
+        // uses: a bare `a chip` / `a pretzel` must not bill one 1.5-3 g piece.
+        // The tier is in none of the bare guard's sets (CAP / HEAD_GATED /
+        // REPLACE / DECLARED), so applyOffBareQueryGuard() passes it through.
+        // `one` is stripped from the name by the parser, `a`/`an` are kept; the
+        // article test reads rawLine. A stick of gum etc. (unit `stick`) never
+        // enters this branch.
+        if (grams == null && bareRequest && !barePluralRequest && !doseAnchored
+            && /^\s*(a|an|one)\s/i.test(rawLine)) {
+            const lbs = labelCountPerPiece({
+                servingGrams: hydrated.servingGrams,
+                labelUnitCount,
+                labelUnitWord,
+                itemName: parsed.name || hydrated.foodName,
+                labelDescription: hydrated.servingDescription,
+            });
+            if (lbs && lbs.perPiece >= BARE_MIN_PIECE_SERVING_GRAMS) {
+                grams = lbs.perPiece;
+                servingDescription = `1 ${lbs.noun} (${lbs.perPiece.toFixed(1)}g each, from the label's count of ${lbs.n})`;
+                servingTier = 'label_count_band_derived';
+                logger.info('off.build_result.label_count_band_derived', {
+                    foodId: candidate.id,
+                    name: itemNameForCount,
+                    labelCount: lbs.n,
+                    perPieceGrams: lbs.perPiece,
+                    arm: 'singular',
+                });
+            }
         }
 
         // (1) OWN LABEL SERVING for a bare request (bare-serving defaults,
@@ -3155,6 +3757,59 @@ export async function buildOffResult(
             });
         }
 
+        // (A2) the record's own NAME count on a synthetic-barcode chain record
+        // (nameCountPerPieceGrams) - BEFORE (B), whose seed would bill wings at 34 g.
+        if (grams == null && !barePluralRequest && Number.isInteger(qty) && qty >= 2) {
+            const nc2 = nameCountPerPieceGrams(candidate.id, hydrated, itemNameForCount, labelUnitWord);
+            if (nc2) {
+                grams = qty * nc2.perPiece;
+                servingDescription = `${qty} ${nc2.noun} (${nc2.perPiece.toFixed(1)}g each, from the record's own count of ${nc2.n})`;
+                servingTier = 'name_count_derived';
+                logger.info('off.build_result.name_count_derived', {
+                    foodId: candidate.id,
+                    name: hydrated.foodName,
+                    recordCount: nc2.n,
+                    perPieceGrams: nc2.perPiece,
+                    arm: 'unitless',
+                });
+            }
+        }
+
+        // (A') LABEL COUNT BAND, COUNTED (C70 row 10, 2026-10-20): a unitless
+        // qty >= 2 on a real-GTIN record whose label counts N >= 2 pieces bills
+        // qty x (label grams / N) when that per-piece weight is inside the
+        // noun's corpus band (label-count-band.ts; `three tacos` 384 g -> 192 g,
+        // `2 pop tarts` 192 -> 96). The set-free arm of (A) was REFUTED
+        // (`4 oreo cookies` on `9 cookies (29 g)`); this admits by a measured
+        // band instead and cookies stay out (`cooky` has no band entry).
+        // DISPLACES: `label_serving_default` (qty x a multi-piece serving) AND
+        // `seed_count_default` on counted OFF lines whose label is multi-piece
+        // and in band (`2 eggo waffles` keeps 70 g, tier change only; it moves
+        // either way against the seed: `two sausage links` 90 -> 42.7 g).
+        // The tier is in none of the bare guard's sets (CAP / HEAD_GATED /
+        // REPLACE / DECLARED), so applyOffBareQueryGuard() passes it through.
+        if (grams == null && !barePluralRequest && Number.isInteger(qty) && qty >= 2) {
+            const lb = labelCountPerPiece({
+                servingGrams: hydrated.servingGrams,
+                labelUnitCount,
+                labelUnitWord,
+                itemName: itemNameForCount,
+                labelDescription: hydrated.servingDescription,
+            });
+            if (lb) {
+                grams = qty * lb.perPiece;
+                servingDescription = `${qty} ${lb.noun} (${lb.perPiece.toFixed(1)}g each, from the label's count of ${lb.n})`;
+                servingTier = 'label_count_band_derived';
+                logger.info('off.build_result.label_count_band_derived', {
+                    foodId: candidate.id,
+                    name: itemNameForCount,
+                    labelCount: lb.n,
+                    perPieceGrams: lb.perPiece,
+                    arm: 'counted',
+                });
+            }
+        }
+
         // (B) GENERIC SEED TABLE — curated per-piece for common discrete items with
         // no usable label count (label serving for baby carrots is a ~100g portion,
         // not 1 carrot).
@@ -3229,20 +3884,28 @@ export async function buildOffResult(
         // (airheads 85.78g pack class). Exception: an own ml-band package is
         // a discrete retail beverage ("gatorade" bottle) — drink-the-unit
         // semantics keep the package answer.
-        // Plural bare requests may borrow ONLY on a real brand (snickers,
-        // airheads): the name-token pseudo-brand ("Almonds" → brand 'almonds')
-        // could match junk OFF brands for generic produce plurals.
+        // The record's OWN brandName only, never brandForBorrow's first-token
+        // pseudo-brand — the rule #270's serving-word rung already applies
+        // (#351, Lane A S67). A first token is not a brand line: 'Protein
+        // Shake' borrowed the 13 `Protein`-branded SKUs' 46 g, 'Sunflower seed
+        // kernels' a 355 g drink median, 'Cornbread mix' 355 g. Replayed over
+        // all 408 lines this rung has ever answered (winner-gate, frozen pool,
+        // serving stage, 2026-10-06): 50 brandless lines move — 24 better,
+        // 14 unchanged (the DNB-9 flagships `chomps beef stick` 32 g and
+        // `celsius` 355 g land on package_count_sibling at the same grams),
+        // 12 worse, every one of those a defect of the rung it falls to
+        // (whole-package and garbage-label bills), not of this refusal.
         // Dose-anchored categories skip the borrow too: Ghost's 32.5g
         // two-scoop sibling median must not outrank the 1-scoop pre-workout
         // default (n-serv-43) — the package tiers + category CAP handle it.
         if (
             grams == null && bareRequest && !doseAnchored
-            && (!barePluralRequest || hydrated.brandName != null)
-            && bareLabelGrams == null && brandForBorrow
+            && bareLabelGrams == null && hydrated.brandName
             && !(hydrated.packageQuantityUnit === 'ml' && packageGrams != null)
         ) {
             const sibling = await borrowSiblingLabelServing(
-                brandForBorrow, candidate.id.replace(/^off_/, '')
+                hydrated.brandName, candidate.id.replace(/^off_/, ''),
+                hydrated.nutrientsPer100g?.['calories'] ?? null,
             );
             if (sibling != null) {
                 grams = sibling.grams;
@@ -3250,7 +3913,7 @@ export async function buildOffResult(
                 servingTier = 'bare_sibling_serving';
                 logger.info('off.build_result.bare_sibling_serving', {
                     foodId: candidate.id,
-                    brand: brandForBorrow,
+                    brand: hydrated.brandName,
                     grams: sibling.grams,
                     samples: sibling.samples,
                 });
@@ -3270,7 +3933,7 @@ export async function buildOffResult(
             && pieceNounInName(itemNameForCount) == null
         ) {
             const pkg = packageGrams
-                ?? await borrowSiblingPackageGrams(brandForBorrow);
+                ?? await borrowSiblingPackageGrams(brandForBorrow, hydrated.nutrientsPer100g?.['calories'] ?? null);
             if (pkg != null) {
                 grams = qty * pkg;
                 servingDescription = `${qty} package (${pkg.toFixed(0)}g each)`;
@@ -3284,10 +3947,113 @@ export async function buildOffResult(
             }
         }
 
+        // (E) LABEL SERVING HOLDS >= 3 ESTIMATED PIECES (s456 CXL-1) — a bare
+        // count ("20 skittles") on a record whose label serving ("1 portion
+        // (30 g)") is several pieces billed qty x the WHOLE serving (600 g).
+        // The label stays the anchor; the 'piece' estimate P only COUNTS pieces
+        // (n = round(label / P)) and the bill is qty x label / n. n >= 3: one P
+        // draw is persisted and a whole item (a bar, a frank, a tamal) must
+        // survive a 2.5x under-draw. P < 200: 200 is the estimator's 'piece'
+        // clamp, not a weight (a 355 g can would halve). Lower-only; in none of
+        // the bare guard's sets; writes OffServing (barcode,'piece') on first hit.
+        // ONE WHOLE UNIT (s457 CB): a label that states ONE counted ITEM ("1 bar
+        // (44 g)", "1 sandwich (58 g)", "1 TAMAL") has already said what one of
+        // the thing weighs, so (E) never splits it. Measured: the 'piece' P for
+        // SNICKERS is borrowSiblingServing()'s median over the brand's bite-size
+        // "N pieces" SKUs (9.0 g), n = 5, and `2 snickers` billed 17.6 g for 88.
+        // A MEASURE label still splits ("1 portion", "1 ONZ", and "1 serving",
+        // which every gram-only label normalizes to), and so does a CONTAINER
+        // label: `10 doritos` on "1 pack (30 g)" bills 18.75 g, and refusing it
+        // billed 300 (rf-cb replay; `12 pringles` "1 can (40 g)" 480). The cost:
+        // `2 kit kats` on "1 package (42 g)" still splits (16.8 g for 84) until
+        // the sibling borrow is fixed. Words under 3 letters never refuse ((A)'s
+        // length floor). A refusal only REVERTS to label_serving_default, never
+        // bills lower. Placed before the estimator call, so a refused record
+        // mints no OffServing row.
+        const labelIsOneWholeUnit = labelUnitCount === 1 && labelUnitWord != null
+            && labelUnitWord.length >= 3 && !LABEL_MEASURE_WORDS.has(labelUnitWord)
+            && !LABEL_CONTAINER_WORDS.has(labelUnitWord);
+        if (grams == null && !barePluralRequest && !bareRequest && qty >= 2
+            && hydrated.servingGrams && hydrated.servingGrams > 0 && !labelIsOneWholeUnit) {
+            const amb = await getOrCreateAmbiguousServing(
+                candidate.id, hydrated.foodName, 'piece', brandForBorrow
+            );
+            if ((amb.status === 'success' || amb.status === 'cached')
+                && amb.grams && amb.grams > 0 && amb.grams < 200) {
+                const n = Math.round(hydrated.servingGrams / amb.grams);
+                if (n >= 3) {
+                    const per = hydrated.servingGrams / n;
+                    grams = qty * per;
+                    servingDescription = `${qty} piece (${per.toFixed(1)}g each, label ~ ${n} pieces)`;
+                    servingTier = 'label_piece_estimate';
+                    logger.info('off.build_result.label_piece_estimate', {
+                        foodId: candidate.id,
+                        labelGrams: hydrated.servingGrams,
+                        estimatePerPiece: amb.grams,
+                        n,
+                        status: amb.status,
+                    });
+                }
+            }
+        }
+
         // Still no per-piece weight for a counted item: flag it so the fallback
         // below bills a single bounded serving instead of 100g * count.
         if (grams == null) {
             unitlessCountUnresolved = true;
+        }
+    }
+
+    // A FRACTION OF ONE ITEM (s461 WHOLE-ONE; the rule and its four predicates:
+    // fraction-whole-item.ts). A unit-less qty < 1 never enters the count branch
+    // above (it needs qty >= 1), so it lands here and bills qty x the label serving
+    // or qty x the 100 g floor. When the line says `half a <item>` and that "one" is
+    // a portion (`1 portion (85 g)`, `100.0g`, no label), bill qty x the item's
+    // `whole` weight instead: the same rung `1/2 whole <item>` takes above (seed,
+    // OffServing row, sibling, estimate). Raise-only. Kill switch: SERVING_FRACTION_WHOLE="0".
+    // A SYNTHETIC-BARCODE chain record keeps today's bill when it has a label: its `100g`
+    // label and panel describe the MENU ITEM (`Taco Bell, Mexican Pizza` reads 550 kcal per
+    // `100g`, the whole pizza's 540), so the item's real grams x that panel over-bills it
+    // (replay: `half a taco bell mexican pizza` 275 -> 660 kcal). Same predicate as (A2).
+    if ((grams == null || servingDescription == null) && !unit && fractionWholeEnabled()
+        && isFractionOfAnItem(parsed, rawLine)) {
+        const hasLabel = !!(hydrated.servingGrams && hydrated.servingGrams > 0);
+        const oneGrams = hasLabel ? hydrated.servingGrams! : 100;
+        const syntheticChainLabel = hasLabel
+            && candidate.id.replace(/^off_/, '').length > MAX_REAL_GTIN_LENGTH;
+        const shape = fractionOneShape(hasLabel ? hydrated.servingDescription : null,
+            parsed?.name || hydrated.foodName);
+        if (shape === 'portion' && !syntheticChainLabel
+            && recordIsTheItem(hydrated.foodName, parsed?.name)) {
+            // r2 (s461 pd-whole2): a panel that cannot be a prepared whole item, a
+            // below-standard size, a package or a bottle-sold pour keeps today's bill
+            // BEFORE the estimate; a named size asks its own unit (`half a small fries`
+            // -> `small`); the whole must clear the cap and, on a bare-mass label, a 1.5x
+            // margin (predicates 5-8, fraction-whole-item.ts).
+            const declined = fractionWholeDecline({
+                itemName: parsed?.name, recordName: hydrated.foodName, rawLine,
+                per100: hydrated.nutrientsPer100g,
+            });
+            if (declined) {
+                logger.info('off.build_result.fraction_whole_item', {
+                    foodId: candidate.id, qty, oneGrams, labelled: hasLabel, declined, taken: false,
+                });
+            } else {
+                const askUnit = fractionSizeUnit(parsed) ?? 'whole';
+                const whole = await getOrCreateAmbiguousServing(
+                    candidate.id, hydrated.foodName, askUnit, brandForBorrow
+                );
+                const wholeGrams = (whole.status === 'success' || whole.status === 'cached') ? whole.grams : null;
+                if (wholeAccepted(wholeGrams, oneGrams, hasLabel ? hydrated.servingDescription : null)) {
+                    grams = qty * wholeGrams!;
+                    servingDescription = `${qty} ${askUnit} (${wholeGrams!.toFixed(1)}g each)`;
+                    servingTier = 'fraction_whole_item';
+                }
+                logger.info('off.build_result.fraction_whole_item', {
+                    foodId: candidate.id, qty, oneGrams, labelled: hasLabel, askUnit,
+                    wholeGrams, status: whole.status, taken: servingTier === 'fraction_whole_item',
+                });
+            }
         }
     }
 
@@ -3425,9 +4191,22 @@ export async function buildOffResult(
         const barePlural = isBarePluralRequest(
             parsed, rawLine, parsed?.name || hydrated.foodName
         );
-        const nameSib = await borrowNameSiblingLabelServing(
-            hydrated.foodName, candidate.id.replace(/^off_/, '')
+        const borrowed = await borrowNameSiblingLabelServing(
+            hydrated.foodName, candidate.id.replace(/^off_/, ''),
+            hydrated.nutrientsPer100g?.['calories'] ?? null,
         );
+        // SIB-FORM (s459): a same-form median this rung would not admit (a
+        // non-tight set under the floor) leaves the 100 g floor. On a corpus sample
+        // of 321 rung-(E) firings that is LOWER than today's light-form raise in
+        // 106 of 107 (powder `lemonade` 240 -> 100 g, `Pina colada` 105 -> 100 g).
+        // The one exception, today's borrow already UNDER the floor (a tight group
+        // lowered it: `potato wedges` 85 g), keeps that borrow: never a raise.
+        const floorGrams: number = grams;
+        const admits = (s: NameSiblingBorrow): boolean => s.grams !== floorGrams
+            && (barePlural ? isTightNameGroup(s.p25, s.p75) : (s.grams > floorGrams || isTightNameGroup(s.p25, s.p75)));
+        const nameSib = borrowed?.unbanded && !admits(borrowed)
+            && admits(borrowed.unbanded) && borrowed.unbanded.grams < floorGrams
+            ? borrowed.unbanded : borrowed;
         const tightGroup = nameSib != null && isTightNameGroup(nameSib.p25, nameSib.p75);
         // SINGULAR: raise unconditionally, lower only into a tight group (#252).
         // PLURAL:   tight group only, either direction.
@@ -3455,6 +4234,29 @@ export async function buildOffResult(
                 p75: nameSib.p75,
             });
         }
+    }
+
+    // Bare prepared drink -> a 240 g cup (S202, companion to PR 502). PR 502 puts a bare
+    // `latte` on a drink panel, but the record's own serving is often a sachet or the
+    // 100 g floor, which bills a cup of coffee as 14 g. This rung sits AFTER rung (E)
+    // (which has no upper bound) so it is raise-only against every rung above it. It
+    // lives here, not in applyOffBareQueryGuard(), because buildFatSecretResult() also
+    // calls that guard and this rule must be OFF-only by structure.
+    const drinkCup = bareDrinkCupOverride({
+        grams,
+        parsed,
+        rawLine,
+        queryName: parsed?.name || '',
+        foodName: hydrated.foodName,
+        kcalPer100g: hydrated.nutrientsPer100g?.['calories'] ?? null,
+    });
+    if (drinkCup) {
+        logger.info('off.build_result.bare_prepared_drink_cup', { foodId: candidate.id, previousTier: servingTier, previousGrams: grams, grams: drinkCup.grams });
+        grams = drinkCup.grams;
+        servingDescription = drinkCup.servingDescription;
+        // Literal, not `drinkCup.servingTier`: the tier census scan resolves literals and
+        // would otherwise list a new indirect pass-through it has no allowlist entry for.
+        servingTier = 'bare_prepared_drink_cup';
     }
 
     const factor = grams / 100;

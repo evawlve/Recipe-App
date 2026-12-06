@@ -31,7 +31,7 @@ jest.mock('@supabase/supabase-js', () => ({
 
 jest.mock('@/lib/db', () => ({
   prisma: {
-    nlpRequestLog: { count: jest.fn(), create: jest.fn() },
+    nlpRequestLog: { count: jest.fn(), create: jest.fn(), deleteMany: jest.fn(async () => ({ count: 0 })) },
     mappingEventLog: { createMany: jest.fn().mockResolvedValue({ count: 0 }) },
   },
 }));
@@ -169,8 +169,9 @@ describe('/api/nlp/parse portionProvenance', () => {
     // The complete key set of a mapped, honest line as /api/nlp/parse emitted it
     // before this field (funnelStage/dropReason are undefined here and JSON drops
     // them). If this list changes, the wire changed for EVERY honest row.
+    // s481 SERVING-WORDS: `spinach` states no amount, so `amountAssumed` is the one key added.
     expect(Object.keys(item).sort()).toEqual([
-      'brandName', 'foodId', 'foodName', 'grams', 'matchConfidence', 'mealType',
+      'amountAssumed', 'brandName', 'foodId', 'foodName', 'grams', 'matchConfidence', 'mealType',
       'nutrition', 'nutritionPer100g', 'quantity', 'rawText', 'servingConfidence',
       'servingOptions', 'source', 'unit',
     ]);

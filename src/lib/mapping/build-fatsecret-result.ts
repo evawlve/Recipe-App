@@ -33,6 +33,7 @@ import { FATSECRET_REFRESH_DAYS } from './config';
 import {
     singularizeUnit, inferDiscreteUnit, extractLabelServingUnit,
     servingLabelCountsPiece, labelLeadingCount, labelPieceMatchesItem, labelFractionQuantity,
+    labelLeadingQuantity,
 } from './count-label';
 import {
     num,
@@ -44,6 +45,7 @@ import { FS_SERVING_MACROS_ONLY_EST_TIER } from './serving-ai-tiers';
 import {
     applyOffBareQueryGuard, isBarePluralRequest, isBareUnitlessQty1,
     usableBareLabelServing, BARE_MIN_PIECE_SERVING_GRAMS, BARE_LABEL_MIN_GRAMS,
+    drinkCupSizeRow,
 } from '../servings/bare-query-guard';
 import { volumeToGrams, VOLUME_UNIT_ML } from '../units/volume-density';
 // Ambiguous/count-unit resolution, shared with the OFF and FDC cascades. Safe
@@ -51,6 +53,11 @@ import { volumeToGrams, VOLUME_UNIT_ML } from '../units/volume-density';
 // there is no cycle back through map-ingredient-with-fallback.
 import { isAmbiguousUnit, getOrCreateAmbiguousServing } from './ambiguous-unit-backfill';
 import { classifyUnit } from './unit-type';
+import { isPreparedDrinkLine, recordCupSizeClass } from './drink-cup-size';
+import {
+    fractionSizeUnit, fractionWholeDecline, fractionWholeFsEnabled, fsFractionCutUnit, fsFractionOneIsPortion, fsFractionWholeDecline,
+    isFractionOfAnItem, recordIsTheItem, wholeAccepted,
+} from './serving/fraction-whole-item';
 // Leading-quantity parsing for serving labels ("1/2 cup" -> 0.5, "1 1/4 cups"
 // -> 1.25). The ONE owner of that grammar; it has no imports of its own, so
 // there is no cycle risk here. Deliberately NOT a local copy: 40.1% of the
@@ -60,6 +67,7 @@ import { parseQuantityTokens } from '../parse/quantity';
 import type { ParsedIngredient } from '../parse/ingredient-line';
 import type { UnifiedCandidate } from './gather-candidates';
 import type { FatsecretMappedIngredient } from './map-ingredient-with-fallback';
+import { SPIRIT_WORD_RE } from './filter-candidates';
 
 // ============================================================
 // Local copies of unexported map-ingredient-with-fallback helpers.
@@ -82,6 +90,36 @@ function requestBillsByServing(parsed: ParsedIngredient | null): boolean {
  * replaces a positional pick — see the reasoning there.
  */
 const EXPLICIT_ONE_SERVING_RE = /^\s*1\s+serving\b/i;
+
+/**
+ * A SPIRIT IS ONE POUR, NOT ONE FLUID OUNCE (s461 BARE-SPIRIT-POUR). FatSecret's generic Rum fs_7582, Vodka
+ * fs_7731, Tequila fs_305929, Whiskey fs_7693, Bourbon fs_307205 and Gin (90 Proof) fs_37734 declare
+ * "1 fl oz (no ice)" / "1 fl oz" (28 g) as their default serving, and each carries its own drink beside it:
+ * "1 jigger" / "1 jigger 1.5 fl oz", 42 g (box, read-only, 2026-11-16). A unitless request for a spirit
+ * (`tequila`, `a whiskey`, `1 rum`, `2 tequilas`) counts drinks, so each drink is the record's own pour row.
+ * Generic Gin fs_7581 already declares "1 jigger" and is unchanged.
+ *
+ * All four conditions are properties of the RECORD, never a list of lines:
+ *  - the declared default is a `1 fl oz` row (a brand record declaring "1 serving" / "1 shot" is left alone);
+ *  - the panel is ethanol only: > 150 kcal/100 g, protein 0, fat 0, carbs < 1 g (whiskey carries 0.1), so a
+ *    cocktail, a liqueur or a seltzer never qualifies;
+ *  - the name is a spirit (SPIRIT_WORD_RE, owned by filter-candidates.ts);
+ *  - the record has a `1 jigger` / `1 shot` row (the caller passes `usableServings`, which all carry grams).
+ *    No row, no change: no 42 g is synthesised and a "1 serving" row is not read as a pour.
+ * The caller adds the fifth, about the REQUEST: no unit at all, so `a whiskey` = `1 whiskey` and `2 tequilas` is
+ * two pours. A line with a unit keeps its own path: `a shot of` (#688 made `shot` a count unit, estimated per
+ * drink), `1.5 oz`, `a dash of`, `a bottle of`.
+ */
+const FL_OZ_DEFAULT_RE = /^\s*1\s+fl\.?\s*oz\b/i;
+const SPIRIT_POUR_ROW_RE = /^\s*1\s+(?:jigger|shot)\b/i;
+function spiritPourRow(
+    servings: FsServingView[], declaredDefault: FsServingView | undefined, foodName: string, per100: Macros | null,
+): FsServingView | undefined {
+    if (!declaredDefault || !FL_OZ_DEFAULT_RE.test(declaredDefault.description)) return undefined;
+    if (!per100 || per100.kcal <= 150 || per100.protein !== 0 || per100.fat !== 0 || per100.carbs >= 1) return undefined;
+    if (!SPIRIT_WORD_RE.test(foodName)) return undefined;
+    return servings.find(s => SPIRIT_POUR_ROW_RE.test(s.description));
+}
 
 const WEIGHT_TO_GRAMS: Record<string, number> = {
     'g': 1, 'gram': 1, 'grams': 1,
@@ -283,6 +321,91 @@ function declaredVolumeUnitGrams(s: FsServingView, unit: string): number | null 
 }
 
 // ============================================================
+// Panel-less records under a count unit (s459 AL-b0)
+// ============================================================
+
+/** `piece` and `pc` count the same thing; every other noun matches only itself. */
+const PIECE_WORDS = new Set(['piece', 'pc']);
+function sameCountNoun(token: string, noun: string): boolean {
+    const t = singularizeUnit(token);
+    return t === noun || (PIECE_WORDS.has(noun) && PIECE_WORDS.has(t));
+}
+
+/**
+ * How many of the requested unit `noun` a PANEL-LESS record's macro serving
+ * holds, as the record ITSELF states it — or null when it does not say. Two
+ * statements count, and nothing else:
+ *
+ *  1. THE SERVING LABEL NAMES THE NOUN: "1 quesadilla", "2 cookies",
+ *     "1 serving" for `serving`. Its leading quantity is the answer.
+ *  2. THE LABEL IS THE GENERIC "1 serving" AND THE RECORD NAME NAMES THE NOUN:
+ *     "Pepperoni - Personal Pan Pizza Slice" for `slice`, "Chili Small" for
+ *     `small`, "Chicken Nuggets - 4 Pieces" for `piece` (4). The answer is the
+ *     integer directly before the noun, else 1. REFUSED when the name carries
+ *     any number that does not directly precede the noun — in "Classic Bone-in
+ *     Wings - 6 Pieces" (650 kcal) or "30 Count Boneless Wings" (1,820 kcal)
+ *     the count is of something else, and reading `wing` as 1 per serving
+ *     would bill `6 wings` at 6 x 650. (Names sampled 2026-11-15, box: chain
+ *     records enumerate the whole serving, "Chicken Nuggets - 6 Pieces" 260.)
+ *
+ * No lexicon and no size table: `small fries` on "World Famous Fries - Kids"
+ * says nothing about `small`, so it stays unresolved.
+ */
+function panellessUnitsPerServing(s: FsServingView, foodName: string, noun: string): number | null {
+    if (!noun) return null;
+    const labelWord = extractLabelServingUnit(s.description);
+    if (labelWord && sameCountNoun(labelWord, noun)) {
+        const q = labelLeadingQuantity(s.description);
+        return q != null && q > 0 ? q : 1;
+    }
+    if (!EXPLICIT_ONE_SERVING_RE.test(s.description)) return null;
+    const tokens = (foodName || '').toLowerCase().match(/[a-z]+|\d+(?:\.\d+)?/g) ?? [];
+    let named = false;
+    let count: number | null = null;
+    for (let i = 0; i < tokens.length; i++) {
+        if (/^\d/.test(tokens[i])) {
+            const n = Number(tokens[i]);
+            const next = tokens[i + 1];
+            if (!next || !sameCountNoun(next, noun) || !Number.isInteger(n) || n < 1) return null;
+            if (count != null && count !== n) return null;
+            count = n;
+        } else if (sameCountNoun(tokens[i], noun)) {
+            named = true;
+        }
+    }
+    return named ? (count ?? 1) : null;
+}
+
+/** A serving label that states a MASS, or a fluid volume: "1 1/2 oz", "28 g", "12 fl oz". */
+const LABEL_MEASURE_RE = /^\s*(?:\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)\s*(fl\.?\s*oz|fluid\s+ounces?|oz|ounces?|grams?|g)(?![a-z])/i;
+
+/**
+ * Grams of a serving whose LABEL states its mass (or a fluid volume), or null.
+ * Used only for panel-less records, whose servings carry no grams: "1 1/2 oz" on
+ * Fireball (fs_4709204) is 42.5 g, and a `shot` estimate is then billed against
+ * it instead of dropping the record.
+ *
+ * MASS AND FLUID OUNCES ONLY. A `cup`/`tbsp`/`tsp`/`ml` label needs a density
+ * to meet a gram estimate, and the category density misreads the foods these
+ * records are: `a bowl of kimchi jjigae` on "Kimchi Jjigae" (`1 cup` 295 kcal)
+ * read the stew as a 0.5 g/ml solid, 120 g a cup, and billed a 300 g bowl at
+ * 737 kcal against today's 387 (replay, 2026-11-15). A fluid-ounce label is a
+ * pourable by construction, so it takes the owner's flat pourable figure
+ * (`VOLUME_UNIT_ML['fl oz']`, 1 g/ml) and no classifier.
+ */
+function measureLabelGrams(s: FsServingView): number | null {
+    const m = (s.description ?? '').match(LABEL_MEASURE_RE);
+    if (!m) return null;
+    const q = labelLeadingQuantity(s.description);
+    if (q == null || !(q > 0)) return null;
+    const u = m[1].toLowerCase();
+    const g = /^(fl|fluid)/.test(u) ? q * VOLUME_UNIT_ML['fl oz']
+        : /^(oz|ounce)/.test(u) ? q * WEIGHT_TO_GRAMS['oz']
+            : q;
+    return Number.isFinite(g) && g > 0 ? g : null;
+}
+
+// ============================================================
 // Builder
 // ============================================================
 
@@ -454,6 +577,25 @@ export async function buildFatSecretResult(
             foodId: candidate.id, unit, foodName, qty,
         });
     }
+
+    // The serving the macro-only fallback bills (see there for why the `100 g`
+    // panel row is demoted). Chosen once, because the panel-less count-unit
+    // step in (c2) must reason about the SAME serving the fallback will bill.
+    const macroServingPick: FsServingView | undefined = (() => {
+        const macroServings = servings.filter(s => servingMacros(s.nutrients) != null);
+        const nonPanelMacroServings = macroServings.filter(
+            s => !(panelIsInvertible && isPer100gPanelServing(s)));
+        const macroPool = nonPanelMacroServings.length > 0 ? nonPanelMacroServings : macroServings;
+        return (row?.defaultServingId
+            ? macroPool.find(s => s.servingId === row!.defaultServingId)
+            : undefined)
+            ?? macroPool[0];
+    })();
+    /**
+     * Servings the macro-only fallback bills for a panel-less record that
+     * declares its units per serving, used ONLY when the (c2) estimate fails.
+     */
+    let macroServingsBilled: number | null = null;
 
     // 3. Gram resolution cascade.
     let grams: number | null = null;
@@ -861,7 +1003,51 @@ export async function buildFatSecretResult(
         // mirroring `buildOffResult()`: a serving the label genuinely enumerates
         // still wins ("2 bars" on a record with a "1 bar" serving never reaches
         // here), and a resolved container weight outranks a lead piece.
-        if (grams == null && unit
+        //
+        // A RECORD WITH NO PER-100G PANEL CANNOT BILL THE GRAMS THIS STEP
+        // RETURNS (s459 AL-b0). Every panel-less FatSecret record carries its
+        // macros on a gram-less serving (3,477 of 24,160 persisted records, 0 of
+        // them with a gram-bearing serving — measured 2026-11-15, box), so the
+        // estimate below leaves `pickedServing` null, step 4 finds neither a
+        // serving to scale nor a panel, logs `no_macros_for_serving` and returns
+        // null — and the mapper bills the NEXT candidate
+        // (`fallback_after_serving_failure`). `1 shot of cinnamon whiskey` lost
+        // Fireball (125 kcal) to "Cinnamon Whiskey Caramels" that way.
+        //
+        // NOT "skip this step whenever there is no panel": billing the serving
+        // x qty is right only when the serving IS one of the requested unit.
+        // `10 piece wendys nuggets` on "Chicken Nuggets - 4 Pieces" (1 serving =
+        // 170 kcal) would bill 1,700 kcal; `small fries` on "World Famous Fries
+        // - Kids" would bill a kids' portion. So the record must SAY how many of
+        // the unit its serving holds — `panellessUnitsPerServing()` — or its
+        // serving must be labelled as a measure ("1 1/2 oz",
+        // `measureLabelGrams()`). Either way the serving gets a weight in the
+        // estimate's own grams, so step 4 bills the RECORD's macros and the
+        // displayed grams stay the estimate (a large coffee is ~500 g, not the
+        // 2.5 g a 2.0 kcal/g density gives its 5 kcal). A record that says
+        // neither keeps today's behaviour.
+        const panellessCountUnit = !per100 && usableServings.length === 0 && unit != null
+            && (isAmbiguousUnit(unit) || classifyUnit(unit) === 'count');
+        const declaredUnitsPerServing = grams == null && panellessCountUnit && macroServingPick
+            ? panellessUnitsPerServing(macroServingPick, foodName, singularizeUnit(unit!))
+            : null;
+        // A CUP SIZE THE RECORD ITSELF IS (s459 LATTE-c): `a large matcha latte` on
+        // `Matcha Latte (Venti)` asks for exactly the cup the record describes, so its own serving
+        // answers and no estimate is asked for (live, deploy 40: `a large matcha latte` on the Tall
+        // record took a 250 g AI cup, below the record's own 340 g). Prepared-drink lines only, and
+        // only when the record name states that ONE size (recordCupSizeClass(): tall = small,
+        // grande = medium, venti = large); a size the record does not state keeps the estimate.
+        // The skip falls through to the declared default / macro-only serving below. The record must
+        // carry a per-100 g panel, so that serving's grams are the panel inversion; a panel-less
+        // record would bill the same kcal on fabricated 2.0 kcal/g grams (`a medium dunkin latte`
+        // displayed 50 g in replay r1), so it keeps the estimate.
+        const unitIsRecordCup = per100 != null && unit != null && /^(small|medium|large)$/i.test(unit)
+            && recordCupSizeClass(foodName) === unit.toLowerCase()
+            && isPreparedDrinkLine(parsed?.name || '', rawLine);
+        if (unitIsRecordCup) {
+            logger.info('fs.build_result.unit_is_record_cup', { foodId: candidate.id, unit, foodName });
+        }
+        if (grams == null && unit && !unitIsRecordCup
             && (isAmbiguousUnit(unit) || classifyUnit(unit) === 'count')) {
             const ambiguous = await getOrCreateAmbiguousServing(
                 candidate.id, foodName, unit, brandName
@@ -871,6 +1057,23 @@ export async function buildFatSecretResult(
                 grams = qty * ambiguous.grams;
                 servingDescription = `${qty} ${unit} (${ambiguous.grams.toFixed(1)}g each)`;
                 servingTier = ambiguous.status === 'cached' ? 'count_unit_cached' : 'count_unit_ai';
+                // Panel-less record (no serving grams, no panel): give its macro
+                // serving a weight so step 4 can scale its macros by these grams.
+                // Declared units per serving: the serving weighs that many
+                // estimated units. A measure label: the label states the weight.
+                // Without either, step 4 drops the record.
+                const servingGrams = declaredUnitsPerServing != null
+                    ? declaredUnitsPerServing * ambiguous.grams
+                    : panellessCountUnit && macroServingPick
+                        ? measureLabelGrams(macroServingPick) : null;
+                if (servingGrams != null) {
+                    pickedServing = { ...macroServingPick!, grams: servingGrams };
+                    logger.info('fs.build_result.panelless_serving_weighed', {
+                        foodId: candidate.id, unit, servingGrams,
+                        unitsPerServing: declaredUnitsPerServing,
+                        serving: macroServingPick!.description,
+                    });
+                }
                 logger.info('fs.build_result.unit_serving_resolved', {
                     foodId: candidate.id,
                     unit,
@@ -883,6 +1086,12 @@ export async function buildFatSecretResult(
                     unit,
                     error: ambiguous.error,
                 });
+                // No estimate: a record that declared its units per serving
+                // still bills its own macros, on the macro-only fallback's
+                // fabricated weight, rather than dropping out.
+                if (declaredUnitsPerServing != null) {
+                    macroServingsBilled = qty / declaredUnitsPerServing;
+                }
             }
         }
 
@@ -943,8 +1152,15 @@ export async function buildFatSecretResult(
                     : undefined)
                 ?? usableServings.find(s => EXPLICIT_ONE_SERVING_RE.test(s.description))
                 ?? usableServings[0];
-            const defaultServing = declaredDefault && bareServingUsable(declaredDefault)
-                ? declaredDefault
+            const pourRow = !unit ? spiritPourRow(usableServings, declaredDefault, foodName, per100) : undefined;
+            if (pourRow) {
+                logger.info('fs.build_result.spirit_pour_row', {
+                    foodId: candidate.id, from: declaredDefault?.description, to: pourRow.description,
+                });
+            }
+            const pickedDefault = pourRow ?? declaredDefault;
+            const defaultServing = pickedDefault && bareServingUsable(pickedDefault)
+                ? pickedDefault
                 : undefined;
             if (declaredDefault && !defaultServing) {
                 logger.info('fs.build_result.bare_default_serving_out_of_band', {
@@ -983,15 +1199,7 @@ export async function buildFatSecretResult(
             // never drop: when the panel row is the ONLY thing carrying macros it
             // is still the record's whole nutrition and billing it beats
             // returning nothing.
-            const macroServings = servings.filter(s => servingMacros(s.nutrients) != null);
-            const nonPanelMacroServings = macroServings.filter(
-                s => !(panelIsInvertible && isPer100gPanelServing(s)));
-            const macroPool = nonPanelMacroServings.length > 0 ? nonPanelMacroServings : macroServings;
-            const macroServing =
-                (row?.defaultServingId
-                    ? macroPool.find(s => s.servingId === row!.defaultServingId)
-                    : undefined)
-                ?? macroPool[0];
+            const macroServing = macroServingPick;
             if (macroServing) {
                 const m = servingMacros(macroServing.nutrients)!;
                 // Invert the record's own per-100g panel when it has one: that
@@ -1027,10 +1235,16 @@ export async function buildFatSecretResult(
                     });
                 } else {
                 macroServing.grams = estPerServingGrams;
-                grams = qty * estPerServingGrams;
-                servingDescription = qty === 1
-                    ? macroServing.description
-                    : `${qty} x ${macroServing.description}`;
+                // `macroServingsBilled` is set only when a panel-less record
+                // declared its units per serving and the (c2) estimate failed
+                // (qty / units-per-serving); otherwise qty.
+                const servingsBilled = macroServingsBilled ?? qty;
+                grams = servingsBilled * estPerServingGrams;
+                servingDescription = macroServingsBilled != null
+                    ? `${qty} ${unit} (${+servingsBilled.toFixed(3)} x ${macroServing.description})`
+                    : qty === 1
+                        ? macroServing.description
+                        : `${qty} x ${macroServing.description}`;
                 // TWO BRANCHES, TWO TIERS. `fromPanel` recovered a REAL weight by
                 // inverting the record's own panel; the fallback FABRICATED one at a
                 // flat 2.0 kcal/g. They are stamped separately so the fabricated half
@@ -1069,6 +1283,53 @@ export async function buildFatSecretResult(
         pickedServing = null;
     }
 
+    // A FRACTION OF ONE ITEM, THE FATSECRET TWIN (s462 WHOLE-ONE-FS; the rule and its
+    // predicates: serving/fraction-whole-item.ts, which buildOffResult() also asks).
+    // `half a rotisserie chicken` on fs_2314048 (Wal-Mart, default `3 oz` 84 g) billed
+    // 0.5 x 84 = 42 g. When the line says `half a <item>`, the record is the item, and
+    // the "one" it billed is a portion by FatSecret's label convention (no serving, a bare
+    // mass, or `1 serving (N g)`: fsFractionOneIsPortion()), bill qty x the item's `whole`
+    // weight, with the OFF rule's class guards. A branded `1 serving` is the menu item and
+    // keeps today's bill; so does every label naming the item, a size or a piece. r2 adds the
+    // FatSecret half's own guards (fsFractionWholeDecline()): a branded bare mass is a portion of
+    // one item only above 2 oz and up to 4 oz (a slice of deli ham below, a 6 oz acai bowl above),
+    // and a dried form is not the fresh item. s463 (fsFractionCutUnit()): a large fish's whole is the fish or a side,
+    // so `half a salmon` asks the `fillet`, as `half a small fries` asks `small`.
+    // NOT PERSISTED: an `fs_` id has no serving table (hasServingWriteTarget() in
+    // ambiguous-unit-backfill.ts, DNB-1/DNB-2), so the estimate is asked on every request,
+    // exactly as `1/2 whole <item>` on a FatSecret record already is (`count_unit_ai`).
+    // Kill switches: SERVING_FRACTION_WHOLE_FS="0" (this half), SERVING_FRACTION_WHOLE="0" (both).
+    if ((servingTier === 'fs_default_serving' || servingTier === 'fs_per100g_fallback')
+        && !unit && fractionWholeFsEnabled() && isFractionOfAnItem(parsed, rawLine)) {
+        const label = servingTier === 'fs_default_serving' ? (pickedServing?.description ?? null) : null;
+        const oneGrams = servingTier === 'fs_default_serving' && pickedServing?.grams ? pickedServing.grams : 100;
+        if (fsFractionOneIsPortion(label) && recordIsTheItem(foodName, parsed?.name)) {
+            const declined = fsFractionWholeDecline({
+                itemName: parsed?.name, recordName: foodName, brandName, label, oneGrams,
+            }) ?? fractionWholeDecline({
+                itemName: parsed?.name, recordName: foodName, rawLine, per100: per100 ? { ...per100 } : null,
+            });
+            if (declined) {
+                logger.info('fs.build_result.fraction_whole_item', {
+                    foodId: candidate.id, qty, oneGrams, label, declined, taken: false,
+                });
+            } else {
+                const askUnit = fractionSizeUnit(parsed) ?? fsFractionCutUnit(foodName) ?? 'whole';
+                const whole = await getOrCreateAmbiguousServing(candidate.id, foodName, askUnit, brandName);
+                const wholeGrams = (whole.status === 'success' || whole.status === 'cached') ? whole.grams : null;
+                const taken = wholeAccepted(wholeGrams, oneGrams, label);
+                if (taken) {
+                    grams = qty * wholeGrams!;
+                    servingDescription = `${qty} ${askUnit} (${wholeGrams!.toFixed(1)}g each)`;
+                    servingTier = 'fraction_whole_item';
+                }
+                logger.info('fs.build_result.fraction_whole_item', {
+                    foodId: candidate.id, qty, oneGrams, label, askUnit, wholeGrams, status: whole.status, taken,
+                });
+            }
+        }
+    }
+
     // Bare-query guard parity (PR D pt3 Lever A, reused generically): the
     // guard's entry point is tier-keyed on the OFF tier names, so map the two
     // fs tiers it should police onto their OFF semantic twins —
@@ -1103,6 +1364,24 @@ export async function buildFatSecretResult(
             servingDescription = bareOverride.servingDescription;
             servingTier = bareOverride.servingTier;
         }
+    }
+
+    // A cup word bills the record's OWN size row (s459 LATTE-b; the rule and its guards:
+    // drinkCupSizeRow() in bare-query-guard). `a grande chai latte` on fs_10975795 billed the
+    // `1 cup` 204 g default because `grande` is no unit; the record's `1 medium` row (408 g) is
+    // the cup it names. After every rung and the bare guard, so it is raise-only against all
+    // of them; a record without the row keeps today's bill. The tier is the one `a medium chai
+    // latte` already takes on the same row.
+    const cupRow = drinkCupSizeRow({ parsed, rawLine, foodName, kcalPer100g: per100?.kcal ?? null });
+    const cupRowServing = cupRow ? usableServings.find(s => servingMatchesNoun(s, cupRow)) : undefined;
+    if (cupRowServing && cupRowServing.grams! > grams) {
+        logger.info('fs.build_result.drink_cup_size_row', {
+            foodId: candidate.id, row: cupRowServing.description, previousTier: servingTier, previousGrams: grams,
+        });
+        grams = cupRowServing.grams!;
+        servingDescription = `1 ${cupRow} (${grams.toFixed(1)}g each)`;
+        servingTier = 'fs_label_count';
+        pickedServing = cupRowServing;
     }
 
     // 4. Macros: per-serving macros scaled by grams are the most accurate

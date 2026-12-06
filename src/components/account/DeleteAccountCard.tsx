@@ -16,13 +16,18 @@ import { Label } from '@/components/ui/label';
 //                page so the sign-in lands back here;
 //   signed-in  → the account's email, what the deletion covers, a typed-DELETE
 //                confirmation, and the call to DELETE /api/account/delete;
-//   done       → the request was ACCEPTED. Deliberately not "deleted": the
-//                route answers success even when its Supabase Auth step fails
-//                (it logs and falls through), so this client cannot prove the
-//                auth account is gone and must not claim it.
+//   done       → the request was ACCEPTED. Since backend #471 the route deletes
+//                the Supabase auth user FIRST and answers 502/503 when that
+//                fails, so a 200 does mean the account is gone; the cleanup
+//                after it (the parked web app's rows, the request log) can
+//                still fail on a 200, so the copy never says "everything has
+//                been deleted".
 //
 // Auth state is read with the browser client's getUser(), never the server-side
-// getCurrentUser() (it needs the database). The fetch → signOut sequence is the
+// getCurrentUser() (it needs the database). The request itself authenticates
+// with the same-origin Supabase cookie, which the route accepts ('cookie' in
+// authenticateRequest()) and resolves through getCurrentUser() — so the route
+// needs a reachable DATABASE_URL on whatever origin serves this page. The fetch → signOut sequence is the
 // one SettingsPanel.handleDeleteAccount() used for the parked web app; its two
 // confirm() dialogs are replaced by the typed confirmation.
 

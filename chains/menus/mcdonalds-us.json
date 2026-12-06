@@ -1,0 +1,2230 @@
+{
+  "chain": "mcdonalds-us",
+  "chainName": "McDonald's",
+  "components": [
+    {
+      "key": "300037",
+      "name": "Ketchup",
+      "portions": [],
+      "removalKeys": [
+        "ketchup"
+      ]
+    },
+    {
+      "key": "300038",
+      "name": "100% Beef Patty",
+      "portions": [],
+      "removalKeys": [
+        "patty",
+        "beef patty"
+      ]
+    },
+    {
+      "key": "300041",
+      "name": "Onions",
+      "portions": [],
+      "removalKeys": [
+        "onion"
+      ]
+    },
+    {
+      "key": "300042",
+      "name": "Pickle Slices",
+      "portions": [],
+      "removalKeys": [
+        "pickle"
+      ]
+    },
+    {
+      "key": "300044",
+      "name": "Mustard",
+      "portions": [],
+      "removalKeys": [
+        "mustard"
+      ]
+    },
+    {
+      "key": "300067",
+      "name": "Egg",
+      "portions": [],
+      "removalKeys": [
+        "egg"
+      ]
+    },
+    {
+      "key": "300098",
+      "name": "Shredded Lettuce",
+      "portions": [],
+      "removalKeys": [
+        "lettuce"
+      ]
+    },
+    {
+      "key": "300310",
+      "name": "Salted Butter",
+      "portions": [],
+      "removalKeys": [
+        "butter"
+      ]
+    },
+    {
+      "key": "300430",
+      "name": "Mayonnaise",
+      "portions": [],
+      "removalKeys": [
+        "mayo"
+      ]
+    },
+    {
+      "key": "300654",
+      "name": "Clarified Butter",
+      "portions": [],
+      "removalKeys": [
+        "butter"
+      ]
+    },
+    {
+      "key": "300708",
+      "name": "McChicken Patty",
+      "portions": [],
+      "removalKeys": [
+        "patty",
+        "chicken patty"
+      ]
+    },
+    {
+      "key": "301502",
+      "name": "Onions",
+      "portions": [],
+      "removalKeys": [
+        "onion"
+      ]
+    },
+    {
+      "key": "301516",
+      "name": "Quarter Pound Bun",
+      "portions": [],
+      "removalKeys": [
+        "bun"
+      ]
+    },
+    {
+      "key": "301518",
+      "name": "Pasteurized Process American Cheese",
+      "portions": [],
+      "removalKeys": [
+        "cheese"
+      ]
+    },
+    {
+      "key": "301533",
+      "name": "English Muffin",
+      "portions": [],
+      "removalKeys": [
+        "english muffin",
+        "muffin"
+      ]
+    },
+    {
+      "key": "301554",
+      "name": "Big Mac Sauce",
+      "portions": [],
+      "removalKeys": [
+        "big mac sauce",
+        "special sauce",
+        "sauce"
+      ]
+    },
+    {
+      "key": "301574",
+      "name": "Quarter Pound 100% Beef Patty",
+      "portions": [],
+      "removalKeys": [
+        "patty",
+        "beef patty"
+      ]
+    },
+    {
+      "key": "301578",
+      "name": "Regular Bun",
+      "portions": [],
+      "removalKeys": [
+        "bun"
+      ]
+    },
+    {
+      "key": "301639",
+      "name": "Canadian Bacon",
+      "portions": [],
+      "removalKeys": [
+        "canadian bacon",
+        "bacon"
+      ]
+    },
+    {
+      "key": "302510",
+      "name": "Big Mac Bun",
+      "portions": [],
+      "removalKeys": [
+        "bun"
+      ]
+    }
+  ],
+  "country": "US",
+  "items": [
+    {
+      "aliases": [],
+      "key": "200298",
+      "name": "Egg McMuffin",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 30,
+        "cholesterolMg": null,
+        "fatG": 13,
+        "fiberG": 2,
+        "kcal": 310,
+        "proteinG": 17,
+        "satFatG": 6,
+        "sodiumMg": 770,
+        "sugarG": 3,
+        "transFatG": null
+      },
+      "parts": [
+        {
+          "componentKey": "301533",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 27,
+            "cholesterolMg": null,
+            "fatG": 1,
+            "fiberG": 2,
+            "kcal": 140,
+            "proteinG": 5,
+            "satFatG": 0,
+            "sodiumMg": 260,
+            "sugarG": 2,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 54.5,
+          "isDefault": true,
+          "kcalPublished": 140,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": null,
+            "fatG": 12,
+            "fiberG": 0,
+            "kcal": 170,
+            "proteinG": 12,
+            "satFatG": 6,
+            "sodiumMg": 510,
+            "sugarG": 1,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "300067",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": null,
+            "fatG": 5,
+            "fiberG": 0,
+            "kcal": 76.9,
+            "proteinG": 6,
+            "satFatG": 1.5,
+            "sodiumMg": 70,
+            "sugarG": 0,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 51.6,
+          "isDefault": true,
+          "kcalPublished": 80,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 29,
+            "cholesterolMg": null,
+            "fatG": 8,
+            "fiberG": 2,
+            "kcal": 230,
+            "proteinG": 11,
+            "satFatG": 4.5,
+            "sodiumMg": 700,
+            "sugarG": 3,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "301639",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": null,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 14.9,
+            "proteinG": 3,
+            "satFatG": 0,
+            "sodiumMg": 220,
+            "sugarG": 1,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 14.9,
+          "isDefault": true,
+          "kcalPublished": 15,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 29,
+            "cholesterolMg": null,
+            "fatG": 13,
+            "fiberG": 2,
+            "kcal": 290,
+            "proteinG": 14,
+            "satFatG": 6,
+            "sodiumMg": 550,
+            "sugarG": 2,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "301518",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": null,
+            "fatG": 4,
+            "fiberG": 0,
+            "kcal": 50.1,
+            "proteinG": 2,
+            "satFatG": 2,
+            "sodiumMg": 210,
+            "sugarG": 1,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 14.2,
+          "isDefault": true,
+          "kcalPublished": 50,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 28,
+            "cholesterolMg": null,
+            "fatG": 9,
+            "fiberG": 2,
+            "kcal": 260,
+            "proteinG": 15,
+            "satFatG": 4,
+            "sodiumMg": 560,
+            "sugarG": 2,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "300310",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": null,
+            "fatG": 2,
+            "fiberG": 0,
+            "kcal": 21.9,
+            "proteinG": 0,
+            "satFatG": 1,
+            "sodiumMg": 20,
+            "sugarG": 0,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 3,
+          "isDefault": true,
+          "kcalPublished": 20,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 30,
+            "cholesterolMg": null,
+            "fatG": 11,
+            "fiberG": 2,
+            "kcal": 280,
+            "proteinG": 17,
+            "satFatG": 5,
+            "sodiumMg": 750,
+            "sugarG": 3,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "300654",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": null,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 1.8,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 0.2,
+          "isDefault": true,
+          "kcalPublished": 0,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 30,
+            "cholesterolMg": null,
+            "fatG": 13,
+            "fiberG": 2,
+            "kcal": 300,
+            "proteinG": 17,
+            "satFatG": 6,
+            "sodiumMg": 770,
+            "sugarG": 3,
+            "transFatG": null
+          }
+        }
+      ],
+      "servingG": 138.3,
+      "sourceId": "dnaapp",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "200438",
+      "name": "McChicken",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 38,
+        "cholesterolMg": null,
+        "fatG": 21,
+        "fiberG": 1,
+        "kcal": 390,
+        "proteinG": 14,
+        "satFatG": 3.5,
+        "sodiumMg": 560,
+        "sugarG": 4,
+        "transFatG": null
+      },
+      "parts": [
+        {
+          "componentKey": "300708",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 10,
+            "cholesterolMg": null,
+            "fatG": 8,
+            "fiberG": 0,
+            "kcal": 148.6,
+            "proteinG": 9,
+            "satFatG": 1.5,
+            "sodiumMg": 270,
+            "sugarG": 0,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 61.1,
+          "isDefault": true,
+          "kcalPublished": 150,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 28,
+            "cholesterolMg": null,
+            "fatG": 13,
+            "fiberG": 1,
+            "kcal": 240,
+            "proteinG": 5,
+            "satFatG": 2,
+            "sodiumMg": 290,
+            "sugarG": 4,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "301578",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 27,
+            "cholesterolMg": null,
+            "fatG": 2,
+            "fiberG": 1,
+            "kcal": 141.7,
+            "proteinG": 5,
+            "satFatG": 0,
+            "sodiumMg": 220,
+            "sugarG": 4,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 50.7,
+          "isDefault": true,
+          "kcalPublished": 140,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 11,
+            "cholesterolMg": null,
+            "fatG": 19,
+            "fiberG": 0,
+            "kcal": 250,
+            "proteinG": 9,
+            "satFatG": 3.5,
+            "sodiumMg": 340,
+            "sugarG": 0,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "300098",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": null,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 2,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 14.2,
+          "isDefault": true,
+          "kcalPublished": 0,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 37,
+            "cholesterolMg": null,
+            "fatG": 21,
+            "fiberG": 1,
+            "kcal": 390,
+            "proteinG": 14,
+            "satFatG": 3.5,
+            "sodiumMg": 560,
+            "sugarG": 4,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "300430",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": null,
+            "fatG": 11,
+            "fiberG": 0,
+            "kcal": 100.7,
+            "proteinG": 0,
+            "satFatG": 1.5,
+            "sodiumMg": 60,
+            "sugarG": 0,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 13.5,
+          "isDefault": true,
+          "kcalPublished": 100,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 37,
+            "cholesterolMg": null,
+            "fatG": 10,
+            "fiberG": 1,
+            "kcal": 290,
+            "proteinG": 14,
+            "satFatG": 2,
+            "sodiumMg": 500,
+            "sugarG": 4,
+            "transFatG": null
+          }
+        }
+      ],
+      "servingG": 139.4,
+      "sourceId": "dnaapp",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "200463",
+      "name": "Big Mac",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 45,
+        "cholesterolMg": null,
+        "fatG": 34,
+        "fiberG": 3,
+        "kcal": 580,
+        "proteinG": 25,
+        "satFatG": 11,
+        "sodiumMg": 1060,
+        "sugarG": 7,
+        "transFatG": null
+      },
+      "parts": [
+        {
+          "componentKey": "302510",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 37,
+            "cholesterolMg": null,
+            "fatG": 2,
+            "fiberG": 2,
+            "kcal": 194,
+            "proteinG": 7,
+            "satFatG": 0,
+            "sodiumMg": 310,
+            "sugarG": 4,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 68.9,
+          "isDefault": true,
+          "kcalPublished": 190,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 8,
+            "cholesterolMg": null,
+            "fatG": 32,
+            "fiberG": 1,
+            "kcal": 390,
+            "proteinG": 18,
+            "satFatG": 11,
+            "sodiumMg": 750,
+            "sugarG": 3,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "300038",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": null,
+            "fatG": 14,
+            "fiberG": 0,
+            "kcal": 187.6,
+            "proteinG": 15,
+            "satFatG": 6,
+            "sodiumMg": 310,
+            "sugarG": 0,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 61.2,
+          "isDefault": true,
+          "kcalPublished": 190,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 44,
+            "cholesterolMg": null,
+            "fatG": 20,
+            "fiberG": 3,
+            "kcal": 390,
+            "proteinG": 10,
+            "satFatG": 5,
+            "sodiumMg": 750,
+            "sugarG": 7,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "300098",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": null,
+            "fatG": 0,
+            "fiberG": 1,
+            "kcal": 4,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 1,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 28.4,
+          "isDefault": true,
+          "kcalPublished": 0,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 44,
+            "cholesterolMg": null,
+            "fatG": 34,
+            "fiberG": 2,
+            "kcal": 580,
+            "proteinG": 25,
+            "satFatG": 11,
+            "sodiumMg": 1060,
+            "sugarG": 6,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "301554",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 4,
+            "cholesterolMg": null,
+            "fatG": 14,
+            "fiberG": 0,
+            "kcal": 140,
+            "proteinG": 1,
+            "satFatG": 2,
+            "sodiumMg": 130,
+            "sugarG": 2,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 28,
+          "isDefault": true,
+          "kcalPublished": 140,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 41,
+            "cholesterolMg": null,
+            "fatG": 20,
+            "fiberG": 3,
+            "kcal": 440,
+            "proteinG": 24,
+            "satFatG": 9,
+            "sodiumMg": 930,
+            "sugarG": 5,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "301518",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": null,
+            "fatG": 4,
+            "fiberG": 0,
+            "kcal": 50.1,
+            "proteinG": 3,
+            "satFatG": 2,
+            "sodiumMg": 200,
+            "sugarG": 1,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 14.2,
+          "isDefault": true,
+          "kcalPublished": 50,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 44,
+            "cholesterolMg": null,
+            "fatG": 30,
+            "fiberG": 3,
+            "kcal": 530,
+            "proteinG": 22,
+            "satFatG": 9,
+            "sodiumMg": 860,
+            "sugarG": 6,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "300042",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": null,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0.6,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 80,
+            "sugarG": 0,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 8,
+          "isDefault": true,
+          "kcalPublished": 0,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 45,
+            "cholesterolMg": null,
+            "fatG": 34,
+            "fiberG": 3,
+            "kcal": 580,
+            "proteinG": 25,
+            "satFatG": 11,
+            "sodiumMg": 980,
+            "sugarG": 7,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "300041",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": null,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 5,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 7.9,
+          "isDefault": true,
+          "kcalPublished": 0,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 44,
+            "cholesterolMg": null,
+            "fatG": 34,
+            "fiberG": 3,
+            "kcal": 580,
+            "proteinG": 25,
+            "satFatG": 11,
+            "sodiumMg": 1060,
+            "sugarG": 7,
+            "transFatG": null
+          }
+        }
+      ],
+      "servingG": 216.6,
+      "sourceId": "dnaapp",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "200466",
+      "name": "Quarter Pounder with Cheese",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 42,
+        "cholesterolMg": null,
+        "fatG": 26,
+        "fiberG": 2,
+        "kcal": 520,
+        "proteinG": 30,
+        "satFatG": 12,
+        "sodiumMg": 1140,
+        "sugarG": 10,
+        "transFatG": null
+      },
+      "parts": [
+        {
+          "componentKey": "301574",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": null,
+            "fatG": 16,
+            "fiberG": 0,
+            "kcal": 219.2,
+            "proteinG": 18,
+            "satFatG": 7,
+            "sodiumMg": 210,
+            "sugarG": 0,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 77.5,
+          "isDefault": true,
+          "kcalPublished": 220,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 42,
+            "cholesterolMg": null,
+            "fatG": 10,
+            "fiberG": 2,
+            "kcal": 300,
+            "proteinG": 12,
+            "satFatG": 5,
+            "sodiumMg": 930,
+            "sugarG": 10,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "301516",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 34,
+            "cholesterolMg": null,
+            "fatG": 2,
+            "fiberG": 1,
+            "kcal": 180.2,
+            "proteinG": 6,
+            "satFatG": 0,
+            "sodiumMg": 260,
+            "sugarG": 6,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 62.7,
+          "isDefault": true,
+          "kcalPublished": 180,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 8,
+            "cholesterolMg": null,
+            "fatG": 24,
+            "fiberG": 1,
+            "kcal": 340,
+            "proteinG": 24,
+            "satFatG": 12,
+            "sodiumMg": 880,
+            "sugarG": 4,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "301518",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": null,
+            "fatG": 8,
+            "fiberG": 0,
+            "kcal": 100.3,
+            "proteinG": 5,
+            "satFatG": 4,
+            "sodiumMg": 410,
+            "sugarG": 1,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 28.4,
+          "isDefault": true,
+          "kcalPublished": 100,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 40,
+            "cholesterolMg": null,
+            "fatG": 18,
+            "fiberG": 2,
+            "kcal": 420,
+            "proteinG": 25,
+            "satFatG": 8,
+            "sodiumMg": 730,
+            "sugarG": 9,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "300037",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 4,
+            "cholesterolMg": null,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 16,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 160,
+            "sugarG": 3,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 16,
+          "isDefault": true,
+          "kcalPublished": 15,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 38,
+            "cholesterolMg": null,
+            "fatG": 26,
+            "fiberG": 2,
+            "kcal": 500,
+            "proteinG": 30,
+            "satFatG": 12,
+            "sodiumMg": 980,
+            "sugarG": 7,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "300042",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": null,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0.6,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 80,
+            "sugarG": 0,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 8,
+          "isDefault": true,
+          "kcalPublished": 0,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 42,
+            "cholesterolMg": null,
+            "fatG": 26,
+            "fiberG": 2,
+            "kcal": 520,
+            "proteinG": 30,
+            "satFatG": 12,
+            "sodiumMg": 1060,
+            "sugarG": 10,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "301502",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": null,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 3,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 1,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 7.5,
+          "isDefault": true,
+          "kcalPublished": 0,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 42,
+            "cholesterolMg": null,
+            "fatG": 26,
+            "fiberG": 2,
+            "kcal": 520,
+            "proteinG": 30,
+            "satFatG": 12,
+            "sodiumMg": 1140,
+            "sugarG": 9,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "300044",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": null,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0.3,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 0.5,
+          "isDefault": true,
+          "kcalPublished": 0,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 42,
+            "cholesterolMg": null,
+            "fatG": 26,
+            "fiberG": 2,
+            "kcal": 520,
+            "proteinG": 30,
+            "satFatG": 12,
+            "sodiumMg": 1140,
+            "sugarG": 10,
+            "transFatG": null
+          }
+        }
+      ],
+      "servingG": 200.5,
+      "sourceId": "dnaapp",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "200476",
+      "name": "Double Quarter Pounder with Cheese",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 43,
+        "cholesterolMg": null,
+        "fatG": 42,
+        "fiberG": 2,
+        "kcal": 740,
+        "proteinG": 48,
+        "satFatG": 20,
+        "sodiumMg": 1360,
+        "sugarG": 10,
+        "transFatG": null
+      },
+      "parts": [
+        {
+          "componentKey": "301574",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": null,
+            "fatG": 32,
+            "fiberG": 0,
+            "kcal": 438.3,
+            "proteinG": 36,
+            "satFatG": 15,
+            "sodiumMg": 430,
+            "sugarG": 0,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 155,
+          "isDefault": true,
+          "kcalPublished": 440,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 42,
+            "cholesterolMg": null,
+            "fatG": 10,
+            "fiberG": 2,
+            "kcal": 300,
+            "proteinG": 12,
+            "satFatG": 5,
+            "sodiumMg": 930,
+            "sugarG": 10,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "301516",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 34,
+            "cholesterolMg": null,
+            "fatG": 2,
+            "fiberG": 1,
+            "kcal": 180.2,
+            "proteinG": 6,
+            "satFatG": 1,
+            "sodiumMg": 270,
+            "sugarG": 6,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 62.7,
+          "isDefault": true,
+          "kcalPublished": 180,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 9,
+            "cholesterolMg": null,
+            "fatG": 40,
+            "fiberG": 1,
+            "kcal": 560,
+            "proteinG": 42,
+            "satFatG": 19,
+            "sodiumMg": 1090,
+            "sugarG": 4,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "301518",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": null,
+            "fatG": 8,
+            "fiberG": 0,
+            "kcal": 100.3,
+            "proteinG": 5,
+            "satFatG": 5,
+            "sodiumMg": 410,
+            "sugarG": 1,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 28.4,
+          "isDefault": true,
+          "kcalPublished": 100,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 40,
+            "cholesterolMg": null,
+            "fatG": 34,
+            "fiberG": 2,
+            "kcal": 640,
+            "proteinG": 43,
+            "satFatG": 15,
+            "sodiumMg": 950,
+            "sugarG": 9,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "300037",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 4,
+            "cholesterolMg": null,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 16,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 170,
+            "sugarG": 3,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 16,
+          "isDefault": true,
+          "kcalPublished": 15,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 39,
+            "cholesterolMg": null,
+            "fatG": 42,
+            "fiberG": 2,
+            "kcal": 720,
+            "proteinG": 48,
+            "satFatG": 20,
+            "sodiumMg": 1190,
+            "sugarG": 7,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "300042",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": null,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0.6,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 90,
+            "sugarG": 0,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 8,
+          "isDefault": true,
+          "kcalPublished": 0,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 43,
+            "cholesterolMg": null,
+            "fatG": 42,
+            "fiberG": 2,
+            "kcal": 740,
+            "proteinG": 48,
+            "satFatG": 20,
+            "sodiumMg": 1270,
+            "sugarG": 10,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "301502",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": null,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 3,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 7.5,
+          "isDefault": true,
+          "kcalPublished": 0,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 42,
+            "cholesterolMg": null,
+            "fatG": 42,
+            "fiberG": 2,
+            "kcal": 740,
+            "proteinG": 48,
+            "satFatG": 20,
+            "sodiumMg": 1360,
+            "sugarG": 10,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "300044",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": null,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0.3,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 10,
+            "sugarG": 0,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 0.5,
+          "isDefault": true,
+          "kcalPublished": 0,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 43,
+            "cholesterolMg": null,
+            "fatG": 42,
+            "fiberG": 2,
+            "kcal": 740,
+            "proteinG": 48,
+            "satFatG": 20,
+            "sodiumMg": 1350,
+            "sugarG": 10,
+            "transFatG": null
+          }
+        }
+      ],
+      "servingG": 278.1,
+      "sourceId": "dnaapp",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "200477",
+      "name": "Hamburger",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 30,
+        "cholesterolMg": null,
+        "fatG": 9,
+        "fiberG": 1,
+        "kcal": 250,
+        "proteinG": 12,
+        "satFatG": 3.5,
+        "sodiumMg": 510,
+        "sugarG": 5,
+        "transFatG": null
+      },
+      "parts": [
+        {
+          "componentKey": "301578",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 27,
+            "cholesterolMg": null,
+            "fatG": 2,
+            "fiberG": 1,
+            "kcal": 141.7,
+            "proteinG": 5,
+            "satFatG": 0.5,
+            "sodiumMg": 220,
+            "sugarG": 3,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 50.7,
+          "isDefault": true,
+          "kcalPublished": 140,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": null,
+            "fatG": 7,
+            "fiberG": 0,
+            "kcal": 100,
+            "proteinG": 7,
+            "satFatG": 3,
+            "sodiumMg": 290,
+            "sugarG": 2,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "300038",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": null,
+            "fatG": 7,
+            "fiberG": 0,
+            "kcal": 93.8,
+            "proteinG": 7,
+            "satFatG": 3.5,
+            "sodiumMg": 150,
+            "sugarG": 0,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 30.6,
+          "isDefault": true,
+          "kcalPublished": 90,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 30,
+            "cholesterolMg": null,
+            "fatG": 2,
+            "fiberG": 1,
+            "kcal": 150,
+            "proteinG": 5,
+            "satFatG": 0,
+            "sodiumMg": 360,
+            "sugarG": 5,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "300037",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": null,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 7.8,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 80,
+            "sugarG": 1,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 7.8,
+          "isDefault": true,
+          "kcalPublished": 10,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 28,
+            "cholesterolMg": null,
+            "fatG": 9,
+            "fiberG": 1,
+            "kcal": 240,
+            "proteinG": 12,
+            "satFatG": 3.5,
+            "sodiumMg": 430,
+            "sugarG": 4,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "300042",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": null,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0.3,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 40,
+            "sugarG": 0,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 4,
+          "isDefault": true,
+          "kcalPublished": 0,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 30,
+            "cholesterolMg": null,
+            "fatG": 9,
+            "fiberG": 1,
+            "kcal": 250,
+            "proteinG": 12,
+            "satFatG": 3.5,
+            "sodiumMg": 470,
+            "sugarG": 5,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "300041",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": null,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 2.4,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 3.9,
+          "isDefault": true,
+          "kcalPublished": 0,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 29,
+            "cholesterolMg": null,
+            "fatG": 9,
+            "fiberG": 1,
+            "kcal": 240,
+            "proteinG": 12,
+            "satFatG": 3.5,
+            "sodiumMg": 510,
+            "sugarG": 5,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "300044",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": null,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0.3,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 0.5,
+          "isDefault": true,
+          "kcalPublished": 0,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 30,
+            "cholesterolMg": null,
+            "fatG": 9,
+            "fiberG": 1,
+            "kcal": 250,
+            "proteinG": 12,
+            "satFatG": 3.5,
+            "sodiumMg": 510,
+            "sugarG": 5,
+            "transFatG": null
+          }
+        }
+      ],
+      "servingG": 97.6,
+      "sourceId": "dnaapp",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "200480",
+      "name": "Cheeseburger",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 31,
+        "cholesterolMg": null,
+        "fatG": 13,
+        "fiberG": 2,
+        "kcal": 300,
+        "proteinG": 15,
+        "satFatG": 6,
+        "sodiumMg": 720,
+        "sugarG": 6,
+        "transFatG": null
+      },
+      "parts": [
+        {
+          "componentKey": "301578",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 27,
+            "cholesterolMg": null,
+            "fatG": 2,
+            "fiberG": 2,
+            "kcal": 141.7,
+            "proteinG": 5,
+            "satFatG": 0,
+            "sodiumMg": 230,
+            "sugarG": 4,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 50.7,
+          "isDefault": true,
+          "kcalPublished": 140,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 4,
+            "cholesterolMg": null,
+            "fatG": 11,
+            "fiberG": 0,
+            "kcal": 150,
+            "proteinG": 10,
+            "satFatG": 6,
+            "sodiumMg": 490,
+            "sugarG": 2,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "300038",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": null,
+            "fatG": 7,
+            "fiberG": 0,
+            "kcal": 93.8,
+            "proteinG": 7,
+            "satFatG": 3.5,
+            "sodiumMg": 160,
+            "sugarG": 0,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 30.6,
+          "isDefault": true,
+          "kcalPublished": 90,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 31,
+            "cholesterolMg": null,
+            "fatG": 6,
+            "fiberG": 2,
+            "kcal": 200,
+            "proteinG": 8,
+            "satFatG": 2.5,
+            "sodiumMg": 560,
+            "sugarG": 6,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "301518",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": null,
+            "fatG": 4,
+            "fiberG": 1,
+            "kcal": 50.1,
+            "proteinG": 3,
+            "satFatG": 2.5,
+            "sodiumMg": 210,
+            "sugarG": 1,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 14.2,
+          "isDefault": true,
+          "kcalPublished": 50,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 30,
+            "cholesterolMg": null,
+            "fatG": 9,
+            "fiberG": 1,
+            "kcal": 250,
+            "proteinG": 12,
+            "satFatG": 3.5,
+            "sodiumMg": 510,
+            "sugarG": 5,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "300037",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": null,
+            "fatG": 0,
+            "fiberG": 1,
+            "kcal": 7.8,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 80,
+            "sugarG": 2,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 7.8,
+          "isDefault": true,
+          "kcalPublished": 10,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 29,
+            "cholesterolMg": null,
+            "fatG": 13,
+            "fiberG": 1,
+            "kcal": 290,
+            "proteinG": 15,
+            "satFatG": 6,
+            "sodiumMg": 640,
+            "sugarG": 4,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "300042",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": null,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0.3,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 50,
+            "sugarG": 0,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 4,
+          "isDefault": true,
+          "kcalPublished": 0,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 31,
+            "cholesterolMg": null,
+            "fatG": 13,
+            "fiberG": 2,
+            "kcal": 300,
+            "proteinG": 15,
+            "satFatG": 6,
+            "sodiumMg": 670,
+            "sugarG": 6,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "300041",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": null,
+            "fatG": 0,
+            "fiberG": 1,
+            "kcal": 2.4,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 3.9,
+          "isDefault": true,
+          "kcalPublished": 0,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 31,
+            "cholesterolMg": null,
+            "fatG": 13,
+            "fiberG": 1,
+            "kcal": 290,
+            "proteinG": 15,
+            "satFatG": 6,
+            "sodiumMg": 720,
+            "sugarG": 6,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "300044",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": null,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0.3,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 10,
+            "sugarG": 0,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 0.5,
+          "isDefault": true,
+          "kcalPublished": 0,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 31,
+            "cholesterolMg": null,
+            "fatG": 13,
+            "fiberG": 2,
+            "kcal": 300,
+            "proteinG": 15,
+            "satFatG": 6,
+            "sodiumMg": 710,
+            "sugarG": 6,
+            "transFatG": null
+          }
+        }
+      ],
+      "servingG": 111.8,
+      "sourceId": "dnaapp",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "200491",
+      "name": "McDouble",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 32,
+        "cholesterolMg": null,
+        "fatG": 20,
+        "fiberG": 2,
+        "kcal": 390,
+        "proteinG": 22,
+        "satFatG": 9,
+        "sodiumMg": 920,
+        "sugarG": 6,
+        "transFatG": null
+      },
+      "parts": [
+        {
+          "componentKey": "300038",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": null,
+            "fatG": 14,
+            "fiberG": 0,
+            "kcal": 187.6,
+            "proteinG": 14,
+            "satFatG": 6.5,
+            "sodiumMg": 320,
+            "sugarG": 0,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 61.2,
+          "isDefault": true,
+          "kcalPublished": 190,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 32,
+            "cholesterolMg": null,
+            "fatG": 6,
+            "fiberG": 2,
+            "kcal": 210,
+            "proteinG": 8,
+            "satFatG": 2.5,
+            "sodiumMg": 600,
+            "sugarG": 6,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "301578",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 27,
+            "cholesterolMg": null,
+            "fatG": 2,
+            "fiberG": 1,
+            "kcal": 141.7,
+            "proteinG": 5,
+            "satFatG": 0,
+            "sodiumMg": 230,
+            "sugarG": 4,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 50.7,
+          "isDefault": true,
+          "kcalPublished": 140,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 5,
+            "cholesterolMg": null,
+            "fatG": 18,
+            "fiberG": 1,
+            "kcal": 250,
+            "proteinG": 17,
+            "satFatG": 9,
+            "sodiumMg": 690,
+            "sugarG": 2,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "301518",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": null,
+            "fatG": 4,
+            "fiberG": 1,
+            "kcal": 50.1,
+            "proteinG": 2,
+            "satFatG": 2,
+            "sodiumMg": 210,
+            "sugarG": 1,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 14.2,
+          "isDefault": true,
+          "kcalPublished": 50,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 31,
+            "cholesterolMg": null,
+            "fatG": 16,
+            "fiberG": 1,
+            "kcal": 340,
+            "proteinG": 20,
+            "satFatG": 7,
+            "sodiumMg": 710,
+            "sugarG": 5,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "300042",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": null,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0.6,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 90,
+            "sugarG": 0,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 8,
+          "isDefault": true,
+          "kcalPublished": 0,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 32,
+            "cholesterolMg": null,
+            "fatG": 20,
+            "fiberG": 2,
+            "kcal": 390,
+            "proteinG": 22,
+            "satFatG": 9,
+            "sodiumMg": 830,
+            "sugarG": 6,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "300041",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": null,
+            "fatG": 0,
+            "fiberG": 1,
+            "kcal": 5,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 7.9,
+          "isDefault": true,
+          "kcalPublished": 0,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 31,
+            "cholesterolMg": null,
+            "fatG": 20,
+            "fiberG": 1,
+            "kcal": 390,
+            "proteinG": 22,
+            "satFatG": 9,
+            "sodiumMg": 920,
+            "sugarG": 6,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "300037",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": null,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 7.8,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 80,
+            "sugarG": 2,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 7.8,
+          "isDefault": true,
+          "kcalPublished": 10,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 30,
+            "cholesterolMg": null,
+            "fatG": 20,
+            "fiberG": 2,
+            "kcal": 390,
+            "proteinG": 22,
+            "satFatG": 9,
+            "sodiumMg": 840,
+            "sugarG": 4,
+            "transFatG": null
+          }
+        },
+        {
+          "componentKey": "300044",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": null,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 0.3,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 10,
+            "sugarG": 0,
+            "transFatG": null
+          },
+          "contributionBasis": "kcal-per-100g-x-grams; macros leave-one-out",
+          "grams": 0.5,
+          "isDefault": true,
+          "kcalPublished": 0,
+          "portionLabel": null,
+          "quantity": null,
+          "without": {
+            "addedSugarG": null,
+            "carbsG": 32,
+            "cholesterolMg": null,
+            "fatG": 20,
+            "fiberG": 2,
+            "kcal": 390,
+            "proteinG": 22,
+            "satFatG": 9,
+            "sodiumMg": 910,
+            "sugarG": 6,
+            "transFatG": null
+          }
+        }
+      ],
+      "servingG": 150.3,
+      "sourceId": "dnaapp",
+      "variant": null
+    }
+  ],
+  "route": "chrome",
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "contentHash": null,
+      "fetchedAt": "2026-11-14",
+      "generatedAt": null,
+      "id": "dnaapp",
+      "kind": "chrome",
+      "landingUrl": "https://www.mcdonalds.com/us/en-us/about-our-food/nutrition-calculator.html",
+      "sourceDate": null,
+      "url": "https://www.mcdonalds.com/dnaapp/itemDetails"
+    }
+  ],
+  "spotChecks": [
+    {
+      "addParts": [],
+      "id": "big-mac-no-sauce",
+      "itemKey": "200463",
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 41,
+        "cholesterolMg": null,
+        "fatG": 20,
+        "fiberG": null,
+        "kcal": 440,
+        "proteinG": 24,
+        "satFatG": null,
+        "sodiumMg": 930,
+        "sugarG": null,
+        "transFatG": null
+      },
+      "observedAt": "2026-11-14",
+      "removeComponentKeys": [
+        "301554"
+      ],
+      "where": "mcdonalds.com nutrition calculator, Big Mac Sauce unticked"
+    },
+    {
+      "addParts": [],
+      "id": "mcchicken-no-mayo",
+      "itemKey": "200438",
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 37,
+        "cholesterolMg": null,
+        "fatG": 10,
+        "fiberG": null,
+        "kcal": 290,
+        "proteinG": 14,
+        "satFatG": null,
+        "sodiumMg": null,
+        "sugarG": null,
+        "transFatG": null
+      },
+      "observedAt": "2026-11-14",
+      "removeComponentKeys": [
+        "300430"
+      ],
+      "where": "mcdonalds.com nutrition calculator, Mayonnaise unticked"
+    },
+    {
+      "addParts": [],
+      "id": "qpc-no-cheese",
+      "itemKey": "200466",
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": null,
+        "cholesterolMg": null,
+        "fatG": null,
+        "fiberG": null,
+        "kcal": 420,
+        "proteinG": null,
+        "satFatG": null,
+        "sodiumMg": null,
+        "sugarG": null,
+        "transFatG": null
+      },
+      "observedAt": "2026-11-14",
+      "removeComponentKeys": [
+        "301518"
+      ],
+      "where": "mcdonalds.com nutrition calculator, American Cheese unticked"
+    }
+  ]
+}

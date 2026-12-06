@@ -240,12 +240,315 @@ const BEVERAGE_RE = new RegExp([
 ].join(''), 'i');
 
 /**
+ * POURABLE DAIRY AND COLA BRAND NAMES — the third slice of "foods that pour"
+ * (route 5, 2026-10-17). Neither LIQUID_RE nor BEVERAGE_RE reaches `half and
+ * half`, `heavy / whipping / light cream` or a cola brand name, so they billed
+ * the dry 0.5 g/ml: `a tablespoon of half and half` 7.5 g, `1 cup of coke` 120 g
+ * (live, x12). They pour at ~1 g/ml like the rest of the class.
+ *
+ * THE MEASUREMENT. Over the 4,102-seed coverage corpus 23 move, ALL solid ->
+ * beverage; over the 2,094 distinct candidate names of the record-side census
+ * 69 move, 0 false. The "Zero Sugar" names go 204 -> 240 g/cup (the base read
+ * the sugar density), not x2.
+ *
+ * WHY THE LAST SLOT. Like BEVERAGE_RE this is checked after liquid and paste,
+ * so only `solid` -> `beverage` can move and NO NUMBER moves (the module
+ * header's rule): the beverage class bills exactly what `liquid` bills.
+ *
+ * WHY `creamer` IS ABSENT. Powdered creamers carry the same name as liquid
+ * ones: `Cofee creamer` is 500 kcal/100 g, and billing it at 1 g/ml took it
+ * 600 -> 1200 kcal in the r0 cut.
+ *
+ * WHY `single` / `double` cream ARE ABSENT. `Double Cream Brie` and `Double
+ * Cream Gouda` are cheeses.
+ *
+ * THE EXCLUDE LIST blocks the made-up false positives the tokens would
+ * otherwise sweep in: Coke Glazed Ham, Dr Pepper Ribs, Sprite Gummies, Heavy
+ * Cream Biscuits, Half and Half Pizza (and ice cream, pie, cake, powdered).
+ *
+ * PRE-EXISTING TRAPS THE CENSUS SURFACED, NOT FIXED HERE: "...Powdered Coffee
+ * Creamer" already bills 1 g/ml through BEVERAGE_RE's `coffee`; "Ultra
+ * Pasteurized" reads PASTE (the `paste` substring); "Coke Float" reads the oats
+ * density (`oat` in "Float").
+ */
+const POUR_EXTRA_RE = /\bhalf[\s-]*(?:and|&|n'?|'n'?)[\s-]*half\b|\b(?:heavy|whipping|light|table)\s+cream\b|\b(?:coke|pepsi|sprite|dr\.?\s*pepper|mountain dew|fanta|7\s*up)\b/i;
+const POUR_EXTRA_EXCLUDE_RE = /\b(?:powder(?:ed)?|ice cream|whipped|float|cheese|pie|cake|cookies?|bars?|glazed?|wings?|ribs?|pulled|pork|chicken|ham|gumm(?:y|ies)|candy|biscuits?|pizza|flavou?r(?:ed)?|bundt)\b/i;
+
+/**
+ * SOUPS AND STEWS — the fourth slice of "foods that pour" (2026-10-31, D29).
+ * `LIQUID_RE` names no soup token, so every soup line WITHOUT a declared label
+ * volume billed a cup at the dry-solid 0.5 g/ml = 120 g, where a label that
+ * declares its volume reads 240-250 (split pea 250, tomato 244, miso 240,
+ * lobster bisque 248, italian wedding 244).
+ *
+ * THE MEASUREMENT (60-day MappingEventLog on the box, 2026-10-31; re-derive):
+ *   select "rawLine","servingTier",grams,"foodName","noCache" from "MappingEventLog"
+ *   where "createdAt" >= now() - interval '60 days'
+ *   and "rawLine" ~* 'soup|chowder|bisque|stew|gumbo|caldo|minestrone'
+ *   and "rawLine" ~* 'cup' order by "createdAt" desc;
+ * `a cup of soup` x7, `a cup of broccoli cheddar soup`, `cup of french onion
+ * soup`, `a cup of caldo de res` x2 and `a cup of navy bean soup` all read 120
+ * g (tiers volume_unit and fs_volume_density).
+ *
+ * WHY A FOURTH SLICE, NOT NEW TOKENS IN LIQUID_RE. Same blast-radius argument as
+ * BEVERAGE_RE / POUR_EXTRA_RE: checked LAST, so only `solid` -> `beverage` can
+ * move and NO NUMBER moves. Soup joins the `beverage` class, which bills the
+ * liquid numbers cell for cell; the soup and drink populations are therefore no
+ * longer separately countable by class (re-count by name if needed). No density
+ * is changed for rice / grain / legume / dairy (the "Do not fix this back" notes).
+ *
+ * WHY WORD-BOUNDED AND WHY `chili` IS ABSENT. `chili` is a flavour word (1,886
+ * OFF names, about half not a dish: sweet chili chips, chili lime candy, chili
+ * dog), the D3 trap BEVERAGE_RE names. `noodle` is deliberately NOT excluded:
+ * chicken noodle soup is the commonest soup there is. `ramen`, `cup noodles`
+ * and `cup-a-soup` are excluded (dry / instant). Substrings were refuted:
+ * `mix` hits mixed, `base` hits based, `cube` hits cubed.
+ *
+ * THE CENSUS (2026-10-31; base vs this change, names classified by
+ * `resolveVolumeGrams()`):
+ *   - coverage corpus `scripts/eval/coverage-corpus-2026-08-08.tsv` col 3:
+ *     53 move, ALL solid -> beverage, 0 false;
+ *   - distinct 60-day MEL `foodName`: 46 move, 0 false by name (Osem `Consomme`,
+ *     a powder at 250 kcal/100 g, is false by PANEL only);
+ *   - record side (this module classifies the MATCHED RECORD's name): OffFood
+ *     6,154 and FatSecretFood 440 distinct soup-token names move; the
+ *     false-marker grep over them leaves only soup/stew names that also say
+ *     chili (88), 2 `stew meat`, 1 `popcorn`.
+ *
+ * KNOWN LIMITATION: the class reads the NAME, not the panel. 28% of soup-named
+ * OFF records carry > 200 kcal/100 g (dry cup-soups, flakes, per-bowl panels,
+ * unlabelled condensed SKUs) and their bill doubles with the grams. The cure is
+ * label volume, not this slice.
+ */
+const SOUP_RE = /\b(?:soup[es]?|chowders?|bisques?|gumbo|minestrone|consomm[eé]|gazpacho|borscht|caldo|pho|stews?)\b/i;
+const SOUP_EXCLUDE_RE = /\b(?:mix(?:es)?|powder(?:ed)?|bouillon|cubes?|packets?|instant|dry|dried|dehydrated|ramen|cup noodles?|cup[- ]?a[- ]?soup|cup soups?|seasonings?|base|concentrate|flakes|crisps?|chips|crackers|flavou?r(?:ed|s)?|starter|kits?|dumplings?|m[eé]lange|bread bowl|sandwich(?:es)?|burritos?|stew (?:meat|beef)|for stew|stewing)\b/i;
+
+/**
  * Dense pastes and spreads, ~1 g/ml rather than the dry-goods default.
  * Verbatim from the OFF path — this is the list that made `2 tbsp peanut
  * butter` bill ~32 g instead of 15 g.
  */
 const PASTE_RE =
     /butter|spread|hummus|yogurt|yoghurt|honey|mayo|mayonnaise|jam|jelly|nutella|tahini|cream cheese|sour cream|ricotta|paste|dressing|ketchup|mustard/i;
+
+/**
+ * SPANISH-NAMED LIQUIDS AND PASTES — the fifth and sixth slices (2026-11-01,
+ * C6970-D30). Every regex above carries English tokens only (plus `horchata`,
+ * `caldo`), so a record NAMED `Leche` or `Crema de cacahuate` was a `solid` at
+ * the dry 0.5 g/ml: two cups of milk billed 240 g (should be 480), two
+ * tablespoons of peanut butter 15 g (should be ~32).
+ *
+ * THE MEASUREMENT (60-day MappingEventLog on the box, 2026-11-01; re-derive):
+ *   select "rawLine","foodName","servingTier",grams,"noCache",count(*)
+ *   from "MappingEventLog" where "createdAt" >= now() - interval '60 days'
+ *   and "rawLine" ~* '(^|[^[:alpha:]])(leche|jugo|agua|aceite|crema|mantequilla|miel|yogur|salsa|vinagre|mayonesa|mostaza|mermelada|aderezo|cajeta|horchata|atole|refresco|licuado|batido)([^[:alpha:]]|$)'
+ *   and "rawLine" ~* '(taza|cucharad|vaso|ml|litro|onza)' group by 1,2,3,4,5 order by 6 desc;
+ * Only 3 of those events are a volume tier (`2 tazas de leche`, `dos tazas de
+ * leche`, `2 cucharadas de crema de cacahuate`), and all three are
+ * `isSpanishLine()`-true and translated to an English key by #631, so this
+ * row's live reach is code-switched / English lines and search picks landing on
+ * Spanish-named RECORDS (the record-side population is the row).
+ *
+ * HEAD-ANCHORED: Spanish is head-initial, so the food is the FIRST word and a
+ * token later in the name is a modifier (`Chocolate con leche`, `Noix de cajou
+ * au miel`, `Tacos with salsa verde`). The unanchored cut flipped ~3,576 OFF
+ * names at ~23 % false (miel ~50 %, crema ~37 %, leche ~35 %, salsa 11 %).
+ * Anchored, it gives up brand-first names (`Lala Leche entera`), `Arroz con
+ * leche`, `Tamarindo Agua Fresca` — they stay at today's 0.5.
+ *
+ * OUT, with numbers: `salsa` (11 % false in an 80-sample; 241 of 2,498 flips
+ * carry a dish marker), `nata` (9 of 23 false: Pasteis/Gorditas de nata),
+ * `atole` (6 of 8 records 333-372 kcal/100 g, powders), `batido(s)` (350-392
+ * kcal/100 g, powders), `dulce de leche` (its one cached identity is an ice
+ * cream). Dead tokens `mayonesa`, `nutella`, `yogurt` are already PASTE_RE
+ * substrings and are not re-listed.
+ *
+ * WHY TWO SLICES CHECKED LAST. Same blast-radius argument as BEVERAGE_RE /
+ * POUR_EXTRA_RE / SOUP_RE: they test only a name that is otherwise `solid`, so
+ * only `solid` -> `paste` | `beverage` can move and NO NUMBER moves. These names
+ * JOIN the existing `paste` / `beverage` classes and are no longer separately
+ * countable by class. Paste is tested BEFORE pour so `Crema de cacahuate` is a
+ * paste while bare `Crema` pours. Not new tokens in LIQUID_RE / PASTE_RE: those
+ * are unanchored substrings (the "Do not fix this back" notes).
+ *
+ * THE CENSUS (2026-11-01; base vs this change, names classified by
+ * `resolveVolumeGrams()`; names, not rows): CENSUS_PLACEHOLDER
+ *
+ * KNOWN LIMITATION: the class reads the NAME, not the panel. 93 of 322
+ * POUR-flipped OFF records (aceite excluded) carry > 200 kcal/100 g, mostly
+ * cream / condensed milk / nut spreads; the panel-wrong ones are ~11 names
+ * (powdered milk named `Leche`, dry `Crema de ...` soups) plus two panel errors
+ * (`Crema Mexicana` 1,180, `Crema Estilo Salvadorena` 1,200 kcal). The cure is
+ * label volume, not these slices.
+ */
+const ES_PASTE_RE = /^[^\p{L}]*(?:crema de (?:cacahuate|cacahuete|man[ií]|avellanas?|almendras?)|mantequilla(?: de (?:cacahuate|man[ií]|almendras?))?|miel|cajeta|mermelada|aderezo|yogur|queso crema|mostaza)(?![\p{L}\p{N}])/iu;
+const ES_POUR_RE = /^[^\p{L}]*(?:leche|jugo|agua|aceite|vinagre|crema|refresco|licuados?)(?![\p{L}\p{N}])/iu;
+const ES_EXCLUDE_RE = /(?<![\p{L}\p{N}])(?:en polvo|polvo|nido|instant\w*|helad[ao]s?|paletas?|galletas?|barras?|barritas?|cereal(?:es)?|caramelos?|chips|totopos?|tortillas?|botanas?|pastel(?:es)?|flan(?:es)?|gelatinas?|mix|mezcla|sazonador|condimento|seasoning|ice ?cream|gelato|cakes?|cookies?|bars?|candy|powder|whey|gainer|protein|pops|batida|montada|chantilly|crema d[ei] (?:arroz|riso)|crema e (?:aroma|gusto)|y cebolla|y especias|knorr|beans?|trencito)(?![\p{L}\p{N}])/iu;
+
+/**
+ * DRESSINGS, DIPS AND CONDIMENT SPREADS — the seventh slice (s459 R-DENS,
+ * 2026-11-15). `dressing`, `mayo`, `mustard`, `hummus` and `tahini` are
+ * PASTE_RE tokens, but a record NAMED for the condiment alone (`Ranch`,
+ * `Pesto`, `Tzatziki`, `Thousand island`, `French Onion Dip`) carried no
+ * token, so it was a `solid` at the dry 0.5 g/ml: `2 tbsp ranch` billed 15 g /
+ * 55 kcal on FatSecret `Ranch` (HEB), `a cup of tzatziki` 120 g. The paste
+ * cell (16 g/tbsp, 250 g/cup) is what `2 tbsp ranch dressing` already bills.
+ *
+ * THE DENSITY, MEASURED (FatSecretServing + FdcServing volume rows, grams /
+ * millilitres, median [p25, p75]): ranch 1.00 [1.00, 1.06] n=95, vinaigrette
+ * 1.00 n=35, aioli 0.93 n=9, thousand island 1.08 n=16, guacamole 1.00 n=14,
+ * tzatziki 1.00 n=15, pesto 1.00 n=13, chimichurri 1.00 n=5, dip 1.00 n=67.
+ * Many FatSecret volume rows are FatSecret's own unit conversion, so read these
+ * as "~1 g/ml, not 0.5", not as a calibration. Re-derive: s459 pd-dens
+ * `replay/labeldens.py` over `org/fs-volume-servings.psv`.
+ *
+ * WHY THE LAST SLOT. Like the slices above it tests only a name that is
+ * otherwise `solid`, so only `solid` -> `paste` can move and NO NUMBER moves;
+ * these names join the `paste` class and are not separately countable by class.
+ *
+ * THE EXCLUDE LIST is the census, not a guess. The tokens are flavour words on
+ * snacks (`Cool Ranch`, Pringles `Dill Pickle & Ranch`, veggie straws), names
+ * on dry mixes and seasonings, and components of dishes (`Pesto Ravioli`,
+ * `French Dip`, `Veggies & Dip`). The `& ranch` / `and ranch` arm reads the
+ * flavour-pair shape; `ranch dip` / `ranch dressing` keep the class. The
+ * `with` / `au` arm reads the condiment as an ACCOMPANIMENT (`Olives with
+ * Pesto`, `Saumon au pesto`); the token before the connector keeps the class.
+ * Every exclusion only returns a name to its BASE class, so widening this list
+ * cannot move a bill; narrowing it can.
+ *
+ * OUT, with numbers: `gravy` (24% of the 274 OFF gravy names that would move
+ * carry > 35 g carbs / 100 g: Bisto-style granules named only `Gravy`; 0
+ * organic volume lines), `salsa` (pinned solid by the Spanish slice's census,
+ * 11% false), `queso` (crumbling cheese, 0.55 g/ml), `caesar` and `blue
+ * cheese` (salads and crumbles; their dressings already say `dressing`).
+ *
+ * THE CENSUS (2026-11-15; base vs this change over names classified by
+ * `resolveVolumeGrams()`; distinct names): OffFood 2,278 of 46,392 move;
+ * FatSecretFood 96 of 20,377 (0 false by name); FdcFood 1; MappingEventLog
+ * foodName 38 of 7,165 (all condiments); coverage corpus 26 of 4,102. Every
+ * move is solid -> paste. FALSE RATE, OFF, graded by name and panel
+ * (REASONING): a held-out md5 sample of 200 movers reads 17 not-a-condiment
+ * (7 flavour-named snacks, 1 dry mix, 9 dishes) + 4 borderline. Re-derive:
+ * s459 rf-dens `org/off-r1-holdout200.tsv`.
+ *
+ * KNOWN LIMITATION: the class reads the NAME, not the panel, so a snack or mix
+ * whose name is only the flavour (`Basilic et Pesto` crackers) bills the paste
+ * cell if a volume line ever lands on it. The cure is label volume.
+ */
+const CONDIMENT_TOKENS = '(?:ranch|vinaigrettes?|aiolis?|thousand island|guacamole|guac|tzatziki|baba g?h?an[ao]u(?:sh|j)|pesto|chimichurri|remoulade|tapenade|dips?)';
+const CONDIMENT_RE = new RegExp('\\b' + CONDIMENT_TOKENS + '\\b', 'i');
+const CONDIMENT_EXCLUDE_RE = new RegExp('\\b(?:' + [
+    // Dry forms: the mix / seasoning / powder of the same name.
+    'seasonings?|mix(?:es)?|powder(?:ed)?|packets?|dry|cubes?|instant|starter|blend|spices?|breading|crust',
+    // Snacks flavoured with the token (Cool Ranch, Pringles Mingles, veggie straws).
+    'chips?|chipsy|crisps?|crackers?|pretzels?|popcorn|puffcorn|puffs?|straws?|snacks?|twists|crunch\\w*|poppers|poppables',
+    'ripples|grooves|mingles|selects|thins?|nuggets|pops|korn|corn|chickpeas|peas|nuts?|cornnuts|kernels|seeds?|almonds?|cashews?|peanuts?',
+    'rice cakes?|doritos|takis|bugles|pringles?|lays|cheez[- ]?its?|sunchips|cool ranch|flamin\\W*|hint of|veggie harvest',
+    // Dishes, breads and pastas that carry the condiment as a component.
+    'wings?|chicken|turkey|beef|pork|lamb|steaks?|burgers?|wraps?|sandwich(?:es)?|club|italians|kofta|dogs?|pizz\\w*',
+    // s459 rf-dens: dish heads the 320-name sample and the token census found leaking (a dish NAMED with the condiment).
+    'poulet|pollo(?! loco)|chick|thighs?|sausages?|shrimp|prawns|tofu|rice|riced|meatballs?|quiche|cod|tilapia|fillets?|saumon|sardines?|cabillaud',
+    'lasagn\\w*|shells|panini|arancini|pinsa|linguin\\w*|cappellacci|girasoli|orzo|risotto|burritos?|quesadillas?|calzones?|kebabs?',
+    'croissants?|muffins?|samosas?|cr[eê]pes?|cakes?|meals?|grissini|breadsticks?|taralli\\w*|c[eé]leri|coleslaw|mushrooms|sprouts|broccoli|cauliflower|beans|florets|tri tip|jerky|curds',
+    // ... and snack forms named by the flavour.
+    'snaps|crispers|kettle|wavy|dippers|balls|thinables|goldfish|rings|rubs?|cones?|knorr|würzmischung',
+    // The condiment as an ACCOMPANIMENT: the token after `with` / `w/` / `avec` / `au(x)` (`Olives with Pesto`, `Saumon au
+    // pesto`). The token BEFORE the connector keeps the class (`Basil pesto with fresh fennel`, `Guacamole with Tomatoes`).
+    '(?:with|avec|aux?)\\b.*\\b' + CONDIMENT_TOKENS, 'w/.*\\b' + CONDIMENT_TOKENS,
+    'pasta|p[aâ]tes?|raviol\\w*|tortell\\w*|fus[ie]lli|tagliatell\\w*|penne\\w*|linguine|fettuccine|cavatappi|trofie|caserecce|mezzal\\w*|mezzel\\w*',
+    'saccottini|spaghetti|macaroni|mac|gnocchi|noodles?|ramen|quinoa|grits|salads?|salade|bowls?|potato(?:es)?|fries|fry|tots',
+    'croutons|bread|focaccia|bagels?|sourdough|flatbread|palmiers?|swirls|crumbles|toast|biscuits?|rolls?|tortillas?|tacos?',
+    'tostadas?|nachos|falafel|tuna|salmon|fish|poisson|eggs?|scramble|meatloaf|pies?|bakes?|trays?|platters?|carrots|veggies|french dip',
+    'cookies|fudge|chocolate|cheddar|mozzarella|feta|jack|vegetables|m[eé]lange|flavou?r(?:ed)?|style|bites|sticks|kits?',
+    // Names where `ranch` is not the dressing.
+    'ranchero|rancheros|torn ranch|christopher ranch|kewl ranch|niman ranch|ranch 99|99 ranch|ranch hand|(?<=(?:&|\\band)\\s)ranch(?! dip| dressing)',
+].join('|') + ')\\b', 'i');
+
+/**
+ * WET FRESH DAIRY — the eighth slice (s459 DENS-2, 2026-11-15). `yogurt`,
+ * `cream cheese`, `sour cream` and `ricotta` are PASTE_RE tokens, but cottage
+ * cheese, skyr, quark, labneh and creme fraiche carried none, so a record
+ * NAMED for them was a `solid` at the dry 0.5 g/ml: `0.5 cup cottage cheese`
+ * billed 60 g on OFF `Cottage cheese` (cold, `volume_unit`), where the label
+ * reads 113 g. The paste cell (250 g/cup, 125 g the half cup) is what `1 cup
+ * greek yogurt` already bills.
+ *
+ * THIS IS NOT THE CATEGORY-DENSITY NOTE BELOW. "rice/grain/dairy stay at 0.5"
+ * in `resolveVolumeGrams()` keeps `dairy` / `cheese` out of
+ * DRY_GRANULE_DENSITY_CATEGORIES: a GRANULAR density must not reach a
+ * high-water food, which "should use liquid/paste/label servings" (the
+ * `density.ts` note). This slice is the paste route that note names, and
+ * the category gate is untouched.
+ *
+ * THE DENSITY, MEASURED (OFF servingSize labels + FatSecretServing +
+ * FdcServing volume rows, grams / millilitres, median [p25, p75]): cottage
+ * 0.94 [0.94, 0.94] n=596; skyr / quark / labneh 0.96 [0.94, 1.00] n=52;
+ * creme fraiche 1.00 n=9. Shredded / grated cheese reads 0.47 (n=2,007) and
+ * ice cream 0.57 (n=5,192), so neither is in this class. Re-derive: s459
+ * pd-cot `replay/dairydens.py`.
+ *
+ * WHY THE LAST SLOT. Like the slices above it tests only a name that is
+ * otherwise `solid`, so only `solid` -> `paste` can move and NO NUMBER moves.
+ * `cottage` is admitted only as `cottage cheese` (or `cheese, cottage` /
+ * `queso cottage`): alone it names Cottage Pie, Cottage Bread, Cottage Bacon.
+ *
+ * THE EXCLUDE LIST returns to BASE the dishes, bakes and dry forms that carry
+ * the token (pierogi, cottage-cheese-crust pizza, pancakes, bars, paneer named
+ * `Indian cottage cheese`, dry-curd cottage cheese at ~0.6 g/ml) and the
+ * token as an ACCOMPANIMENT (`Pancakes with cottage cheese`); the token before
+ * the connector keeps the class (`Cottage Cheese with Pineapple`).
+ */
+const WET_DAIRY_TOKENS = '(?:cottage\\s*ch(?:ee?|er)se|cheese,?\\s*cottage|queso cottage|skyr|quark|labneh?|cr[eè]me fra[iî]che|fromage (?:frais|blanc))';
+const WET_DAIRY_RE = new RegExp('\\b' + WET_DAIRY_TOKENS + '\\b', 'i');
+const WET_DAIRY_EXCLUDE_RE = new RegExp('\\b(?:' + [
+    // Dry and powdered forms.
+    'dry|dried|freeze[- ]dried|powder(?:ed)?|mix(?:es)?|whey|protein powder',
+    // Frozen desserts read ~0.57 g/ml (ice cream labels).
+    'ice ?cream|frozen|gelato',
+    // Paneer is a pressed cheese, sold as `Indian cottage cheese`.
+    'paneer|panir|panerir|indian|tikka',
+    // Dishes and bakes that carry the token as a filling, topping or crust.
+    'pierogi\\w*|perogies|erogies|dumplings?|vareniki|blintz\\w*|pancakes?|crepes?|cr[eê]pes?|pies?|crust|pizzas?|lasagn\\w*|ravioli|pasta|casserole|bake[ds]?|muffins?',
+    'breads?|buns?|rolls?|bagels?|toast|crackers?|chips|cookies?|cakes?|cheesecakes?|bars?|bites|balls|sandwich(?:es)?|wraps?|meatballs?|plates?|platters?|salads?',
+    'flatbreads?|sourdough|granola|snacks?|riegel|\\w*kuchen|torten?|baguels?|macaroni|teig\\w*|g[aâ]che|schogetten|potato(?:es)?|spinach|pinards|peas?|pressed|p[aâ]te ferme',
+    // The token as an accompaniment: AFTER `with` / `w/` / `avec` / `au(x)`.
+    '(?:with|avec|aux?)\\b.*\\b' + WET_DAIRY_TOKENS, 'w/.*\\b' + WET_DAIRY_TOKENS,
+].join('|') + ')\\b', 'i');
+
+/**
+ * Light dry solids (s457 S1). A record name with no liquid/paste/beverage/category
+ * token otherwise bills 240 x 0.5 = 120 g a cup, which is 3-12x too heavy for a
+ * cup of dry cereal or popcorn. Per-class density (g/ml, so g per 240 ml cup):
+ *
+ *   cereal 0.15 (36 g/cup)  — FatSecretServing Cheerios 30, Corn Flakes 28,
+ *                             Rice Krispies 26 g/cup; OFF cup-label median 40 g
+ *                             over 2,497 names.
+ *   puffed 0.04 (9.6 g/cup) — FDC 173141 popcorn 7.9 g/cup, FatSecret Puffed
+ *                             Rice 14 g/cup.
+ *
+ * WHY THIS RUNS FIRST: the liquid/paste tests are substring tests, and `butter`,
+ * `honey` and `oil` put "Movie Theater Butter Popcorn", "Honey Nut Cheerios" and
+ * "Popcorn, oil-popped" on PASTE (250 g/cup). The class test claims the name
+ * before they can (hence the `!lightClass &&` on every pour/paste flag below).
+ * Label rungs (label_unit_match, off_label_volume, fs_label_volume*,
+ * fdc_label_volume) precede this constant and are untouched.
+ *
+ * Both regexes are paired with an EXCLUDE list so that cooked, sweetened,
+ * coated, bar/granola and dish names stay on the old default.
+ */
+export type LightSolidClass = 'cereal' | 'puffed';
+export const LIGHT_SOLID_DENSITY_GML: Readonly<Record<LightSolidClass, number>> = { cereal: 0.15, puffed: 0.04 };
+const CEREAL_RE = /\b(?:cereals?|cheerios|(?:corn|bran|frosted|wheat|multi[- ]?grain|whole[- ]grain|honey) ?flakes|krispies|chex|kix|crispy rice|crisp rice)\b/i;
+const CEREAL_EXCLUDE_RE = /\b(?:bars?|treats?|cookies?|cakes?|muffins?|ice cream|yogh?urts?|parfaits?|milk|smoothies?|shakes?|drinks?|powder|whey|mix|granola|muesli|oats|oat bran|oatmeal|porridge|hot|cooked|prepared|cream of|creamy|cracked|farina|grits|malt[- ]o[- ]meal|raisin bran|all[- ]?bran|bran buds|fiber one|grape[- ]?nuts|nuggets|mini[- ]?wheats|shredded wheat|squares|clusters|bites|baby|infant|toddler|gerber|single grain|\d[- ]?grain|millet|superseed|bear naked|crumbs|coating|breading|egg whites?|chivda|crackers?|barras?|barritas?|isolate|kind|dark chocolate|galletas?|biscuits?|instant|crema|spread|salad|chicken|noodles|nestum)\b/i;
+
+const PUFFED_RE = /\b(?:pop(?:ped)?corn|kettle corn|boom chicka pop|skinny ?pop|smartfood|puffed (?:rice|wheat|corn|millet|kamut|quinoa|amaranth))\b/i;
+const PUFFED_EXCLUDE_RE = /\b(?:kernels?|unpopped|yellow|white popcorn|microwave|popcorn (?:oil|salt|seasoning|butter|topping|rice|cornmeal)|coated|chicken|shrimp|fish|jelly beans?|cand(?:y|ies)|caramel|toffee|candied|chocolate|drizzled?|clusters|cracker jack|balls?|bars?|cakes?|crackers?|chips|ice cream|gumm(?:y|ies)|seeds?|gourmet|premium|munch|pressed|partially|peanuts?|mix|factory|sweetened|honey|frosted|chick'?n|bites|nuggets|cauliflower|bucket|kit|mushroom|tins?|syrup|patty|burgers?|coating|cracklins|pork|squid|slim jim|poppycock|carm[ae]l|glazed|pecans?|jelly|belly|gummi|whey)\b/i;
+
+export function lightSolidClass(name: string): LightSolidClass | null {
+    if (PUFFED_RE.test(name) && !PUFFED_EXCLUDE_RE.test(name)) return 'puffed';
+    if (CEREAL_RE.test(name) && !CEREAL_EXCLUDE_RE.test(name)) return 'cereal';
+    return null;
+}
 
 /**
  * `beverage` bills exactly what `liquid` bills — see BEVERAGE_RE. It is a
@@ -259,8 +562,10 @@ export interface VolumeGrams {
     perUnit: Record<string, number>;
     /** Which branch decided it — logged, so a wrong bill is traceable to a rule. */
     volumeClass: VolumeClass;
-    /** g/ml actually used for solids (category density, or the 0.5 default). */
+    /** g/ml actually used for solids (light class, category density, or the 0.5 default). */
     solidDensity: number;
+    /** S1: the light-solid class that set solidDensity, or null. */
+    lightClass: LightSolidClass | null;
 }
 
 /**
@@ -284,15 +589,26 @@ export interface VolumeGrams {
 export function resolveVolumeGrams(...names: Array<string | null | undefined>): VolumeGrams {
     const name = names.find(n => n && n.trim().length > 0)?.trim() ?? '';
 
-    const isLiquid = LIQUID_RE.test(name);
-    const isPaste = !isLiquid && PASTE_RE.test(name);
+    const lightClass = lightSolidClass(name);
+    const isLiquid = !lightClass && LIQUID_RE.test(name);
+    const isPaste = !lightClass && !isLiquid && PASTE_RE.test(name);
     // Checked LAST, so this tier can only ever claim a name that would otherwise
     // be a `solid`. That ordering is the whole blast-radius argument for B1b —
     // see BEVERAGE_RE. `Port Wine Cheese Spread` is the case it protects: it
     // carries a beverage token and is a spread.
-    const isBeverage = !isLiquid && !isPaste && BEVERAGE_RE.test(name);
-    /** Pours at ~1 g/ml, by either vocabulary. */
-    const isPourable = isLiquid || isBeverage;
+    const isBeverage = !lightClass && !isLiquid && !isPaste && (BEVERAGE_RE.test(name) || (POUR_EXTRA_RE.test(name) && !POUR_EXTRA_EXCLUDE_RE.test(name)) || (SOUP_RE.test(name) && !SOUP_EXCLUDE_RE.test(name)));
+    // Spanish-named record slices, LAST and head-anchored — see ES_PASTE_RE.
+    const isEsPaste = !lightClass && !isLiquid && !isPaste && !isBeverage && ES_PASTE_RE.test(name) && !ES_EXCLUDE_RE.test(name);
+    const isEsPour = !lightClass && !isLiquid && !isPaste && !isBeverage && !isEsPaste && ES_POUR_RE.test(name) && !ES_EXCLUDE_RE.test(name);
+    /** Pours at ~1 g/ml, by any vocabulary. */
+    const isPourable = isLiquid || isBeverage || isEsPour;
+    // Dressings, dips and condiment spreads, LAST — see CONDIMENT_RE.
+    const isCondiment = !lightClass && !isLiquid && !isPaste && !isBeverage && !isEsPaste && !isEsPour
+        && CONDIMENT_RE.test(name) && !CONDIMENT_EXCLUDE_RE.test(name);
+    // Wet fresh dairy (cottage cheese, skyr, quark, labneh), LAST — see WET_DAIRY_RE.
+    const isWetDairy = !lightClass && !isLiquid && !isPaste && !isBeverage && !isEsPaste && !isEsPour && !isCondiment
+        && WET_DAIRY_RE.test(name) && !WET_DAIRY_EXCLUDE_RE.test(name);
+    const isPasteLike = isPaste || isEsPaste || isCondiment || isWetDairy;
 
     // Dry-solid density: prefer the food's category density (sugar 0.85, flour
     // 0.53, oats 0.36 …) over a flat 0.5, which under-weighted DENSE solids by
@@ -304,16 +620,18 @@ export function resolveVolumeGrams(...names: Array<string | null | undefined>): 
     // conservatism — do not widen it without re-running those cases.
     let solidDensity = 0.5;
     const category = inferCategoryFromName(name);
-    if (category && DRY_GRANULE_DENSITY_CATEGORIES.has(category)) {
+    if (lightClass) {
+        solidDensity = LIGHT_SOLID_DENSITY_GML[lightClass];
+    } else if (category && DRY_GRANULE_DENSITY_CATEGORIES.has(category)) {
         const catDensity = categoryDensity(category);
         if (catDensity && catDensity > 0) solidDensity = catDensity;
     }
 
-    const cupG = isPourable ? 240 : isPaste ? 250 : 240 * solidDensity;
-    const tbspG = isPourable ? 15 : isPaste ? 16 : 15 * solidDensity;
-    const tspG = isPourable ? 5 : isPaste ? 5.3 : 5 * solidDensity;
-    const mlG = isPourable ? 1 : isPaste ? 1 : solidDensity;
-    const flozG = isPourable ? 30 : isPaste ? 30 : 30 * solidDensity;
+    const cupG = isPourable ? 240 : isPasteLike ? 250 : 240 * solidDensity;
+    const tbspG = isPourable ? 15 : isPasteLike ? 16 : 15 * solidDensity;
+    const tspG = isPourable ? 5 : isPasteLike ? 5.3 : 5 * solidDensity;
+    const mlG = isPourable ? 1 : isPasteLike ? 1 : solidDensity;
+    const flozG = isPourable ? 30 : isPasteLike ? 30 : 30 * solidDensity;
 
     return {
         perUnit: {
@@ -339,8 +657,9 @@ export function resolveVolumeGrams(...names: Array<string | null | undefined>): 
             'dash': 0.6, 'dashes': 0.6,
             'pinch': 0.3, 'pinches': 0.3,
         },
-        volumeClass: isLiquid ? 'liquid' : isBeverage ? 'beverage' : isPaste ? 'paste' : 'solid',
+        volumeClass: isLiquid ? 'liquid' : (isBeverage || isEsPour) ? 'beverage' : isPasteLike ? 'paste' : 'solid',
         solidDensity,
+        lightClass,
     };
 }
 

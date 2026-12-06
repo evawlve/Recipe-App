@@ -7,10 +7,14 @@
 
 import { logger } from '../logger';
 import { extractModifierConstraints, applyModifierConstraints, type ModifierConstraints, type ConstraintResult } from './modifier-constraints';
-import { detectGrainCookingContext } from './filter-candidates';
-import { assessRankTimePlausibility } from './macro-plausibility';
+import { COVERAGE_SPELLING_FOLD, detectGrainCookingContext, isExplicitCookedGrainVolumeLine } from './filter-candidates';
+import { DRY_GRAIN_PANEL_MIN_KCAL_PER_100G } from './estimate-state-guard';
+import { assessRankTimePlausibility, nonAlcoholicDrinkReason } from './macro-plausibility';
+import { CAFE_CUP_SIZE_WORDS, isPreparedDrinkLine } from './drink-cup-size';
 import { isDenylistedOffRecord } from './corrupt-denylist';
 import { normalizeNameKey } from '../search/dedupe-candidates';
+import { applyBrandSpellingRepair, findBrandSpellingRepair, type BrandSpellingRepair } from './brand-spelling-repair';
+import { findScoopPowderRepick, SCOOP_POWDER_REPICK } from './scoop-powder-repick';
 
 export interface RerankCandidate {
     id: string;
@@ -42,6 +46,14 @@ export interface RerankCandidate {
      * silently flatten a can/bar/sleeve request to 100g.
      */
     servingLabelMatch?: boolean;
+    /**
+     * TIE-ONLY, never scored (s458 TB). True when the request names an explicit
+     * volume unit the serving matcher understands (cup / tbsp / tsp / fl oz / l /
+     * pint / quart / gallon) and this record OWNS a gram-quantified serving in that
+     * unit; false when the request names one and the record does not; undefined for
+     * every other request. Read only by the last tiebreaker before the id seat.
+     */
+    volumeServingMatch?: boolean;
 }
 
 export interface AiNutritionEstimate {
@@ -158,6 +170,11 @@ export interface RerankOutcome {
     candidateCount: number;
     /** Candidates the reranker scored. 0 on the short-circuit paths. */
     scoredCount: number;
+    /** LOG-ONLY (2026-10-01, Lane A S64). The brand-spelling repair applied
+     *  before scoring (brand-spelling-repair.ts): the user's token, the pool
+     *  brand it was read as, and the record that anchored it. Null when none
+     *  fired; absent on the short-circuit paths and on older log entries. */
+    brandSpelling?: BrandSpellingRepair | null;
 }
 
 // ============================================================
@@ -295,9 +312,10 @@ function normalizeCandidateNameForScoring(candidateName: string, query: string):
 // NEVER stripped — they change what the food IS, not how it's prepared.
 
 /** Prep words that describe physical cutting/shape — safe to strip */
+// NOT 'mashed' (C70 S239, cloud-36 C8): "mashed potatoes" is a dish, not raw potatoes (#509's normalization twin).
 const PREP_CUTTING_WORDS = new Set([
     'cut', 'diced', 'chopped', 'minced', 'sliced', 'julienned', 'cubed',
-    'halved', 'quartered', 'shredded', 'grated', 'mashed', 'torn',
+    'halved', 'quartered', 'shredded', 'grated', 'torn',
     'strips', 'chunks', 'pieces', 'rings', 'wedges',
 ]);
 
@@ -738,6 +756,33 @@ const PROCESSED_MEAT_SKIP_TERMS = [
     'patty', 'patties', 'sausage', 'hot dog', 'jerky',
 ];
 
+/**
+ * A soup or a stew is a DISH, not plain meat, whatever meat it names (s479 CALDO-CUP). PLAIN_MEAT_QUERIES is a SUBSTRING
+ * test, so `chicken soup` read as plain chicken: every real chicken soup (3 to 8 g carbs per 100 g, its noodles and
+ * vegetables) was charged 0.25 or 0.40, and a record whose panel is not a soup's was not. With OFF Lew's & Son "Chicken
+ * Soup" (97 kcal, 15.9 g protein, 2 g carbs) in the pool it won 1.116 to 0.916 and a cup billed 232 kcal; a 20 kcal "Beef
+ * stew" and a 24 kcal "Chicken Stew" won the same way. So the check is waived when all four hold:
+ *   - the QUERY is the dish: no cut of meat and no `dumplings` follows the word. `beef stew meat`, `stew beef`, `beef soup bones`
+ *     stay meat; `chicken soup dumplings` are dumplings (17 g carbs), and a "Chicken Dumpling Soup" would pass them.
+ *   - the CANDIDATE is named one too. Without this arm a brand-narrowed pool (`Homemade Beef Stew`: a cutlet and a jerky)
+ *     cleared the confidence floor and billed the jerky.
+ *   - its panel is a served soup's, at most SOUP_MAX_CARBS_PER_100G and SOUP_MAX_KCAL_PER_100G: a dry mix or a noodle pack (46 to
+ *     75 g carbs) is still charged, and so is a protein or bone-broth powder (5 to 15 g carbs, 320 to 440 kcal).
+ *   - it is not `cream of ...`: there the charge keeps a condensed can behind the served soup (a cup would double).
+ * Closed at soup and stew. The whole-query rule for every dish (`orange chicken`, `chicken caesar salad`) was built and HELD
+ * (2026-10-25, 86743c1c): it moved chain dishes to other brands. `chili` is out (a flavour and two brand names); `broth`,
+ * `stock` and `bouillon` are out (near zero carbs when served, so the check is right about them).
+ */
+const SOUP_DISH_QUERY = /\b(?:soups?|stews?)\b(?!\s+(?:dumplings?|meats?|bones?|beef|pork|lamb|veal|chicken|turkey|cubes?|chunks?)\b)/i;
+const SOUP_DISH_NAME = /\b(?:soups?|stews?)\b(?!\s+dumplings?\b)/i;
+const SOUP_MAX_CARBS_PER_100G = 15;
+const SOUP_MAX_KCAL_PER_100G = 250;
+
+function isServedSoup(query: string, name: string, panel: { kcal: number; carbs: number }): boolean {
+    return SOUP_DISH_QUERY.test(query) && !/\bcream of\b/i.test(query) && SOUP_DISH_NAME.test(name)
+        && panel.carbs <= SOUP_MAX_CARBS_PER_100G && panel.kcal <= SOUP_MAX_KCAL_PER_100G;
+}
+
 function getProcessedMeatPenalty(query: string, candidate: RerankCandidate): number {
     const queryLower = query.toLowerCase();
 
@@ -753,6 +798,7 @@ function getProcessedMeatPenalty(query: string, candidate: RerankCandidate): num
 
     // Plain meat has 0-1g carbs/100g. Anything >2g is processed/seasoned.
     const carbsPer100g = candidate.nutrition.carbs;
+    if (isServedSoup(query, candidate.name, candidate.nutrition)) return 0;
     if (carbsPer100g > 2) {
         logger.debug('getProcessedMeatPenalty.fired', {
             query,
@@ -802,6 +848,8 @@ function tokenize(text: string): string[] {
 /** Check if two tokens match (including synonyms) */
 function tokensMatch(queryToken: string, candidateToken: string): boolean {
     if (queryToken === candidateToken) return true;
+    // s456 BB: the admission layer's spelling folds, both directions, so a requested `barbecue` is not charged VARIANT_QUALIFIER_PENALTY on `BBQ` (ASC rows 28/29). Every tokensMatch() caller inherits it; getWordCoverageBonus() folds separately, through coverageSpellingMatch() (s457 R2).
+    if ((COVERAGE_SPELLING_FOLD[queryToken] ?? queryToken) === (COVERAGE_SPELLING_FOLD[candidateToken] ?? candidateToken)) return true;
     const synonyms = SYNONYMS[queryToken];
     return synonyms ? synonyms.includes(candidateToken) : false;
 }
@@ -949,6 +997,16 @@ function getModifierMatchBoost(query: string, candidateName: string): number {
     return matchRatio * WEIGHTS.MODIFIER_MATCH_BOOST;
 }
 
+// s457 R2: getWordCoverageBonus() honours the admission layer's spelling folds (bbq<->barbecue, doughnut<->donut, ...), plural-
+// tolerant. ADDITIVE and fold-only: it fires only when at least one word IS a fold spelling, so it never takes coverage away and
+// never adds a plain plural match (`berries`/`berry`) the predicate below does not already make.
+function coverageSpellingMatch(queryWord: string, candidateWord: string): boolean {
+    const fq = COVERAGE_SPELLING_FOLD[queryWord] ?? COVERAGE_SPELLING_FOLD[stem(queryWord)];
+    const fc = COVERAGE_SPELLING_FOLD[candidateWord] ?? COVERAGE_SPELLING_FOLD[stem(candidateWord)];
+    if (fq === undefined && fc === undefined) return false;
+    return (fq ?? stem(queryWord)) === (fc ?? stem(candidateWord));
+}
+
 /**
  * Calculate bonus for candidates where ALL query words appear in order.
  * 
@@ -990,7 +1048,8 @@ function getWordCoverageBonus(query: string, candidateName: string): number {
                 qWord === cWord + 's' ||
                 qWord === cWord + 'es' ||
                 cWord.startsWith(qWord) ||
-                qWord.startsWith(cWord)
+                qWord.startsWith(cWord) ||
+                coverageSpellingMatch(qWord, cWord)
             )
         );
 
@@ -1315,7 +1374,15 @@ function computeSimpleScore(candidate: RerankCandidate, query: string, isBranded
 
         // Check if query effectively IS the brand or contains it clearly
         // e.g. query "egg beaters" matches brand "egg beaters"
-        const queryContainsBrand = queryLower.includes(brandLower) || brandLower.includes(queryLower);
+        // The third arm folds the period out of both sides (foldBrandPunct) so
+        // brand "Dr. Pepper" is contained in the line "diet dr pepper". It is a
+        // whole-token test, padded with spaces, because a folded initialism is
+        // short ("U.S." -> "us" would otherwise match "hummus"); an empty fold
+        // (a brand that is only punctuation) never matches.
+        const foldedBrand = foldBrandPunct(brandLower);
+        const queryContainsBrand = queryLower.includes(brandLower) || brandLower.includes(queryLower)
+            || (foldedBrand.length > 0
+                && (' ' + foldBrandPunct(queryLower) + ' ').includes(' ' + foldedBrand + ' '));
 
         if (queryContainsBrand) {
             // User asked for this brand - give a positive bonus (not just zero penalty).
@@ -1492,7 +1559,7 @@ function computeNutritionScore(
  * make the brand reading unambiguous ("ghost protein", "built bar") as opposed
  * to coincidental English usage ("ghost pepper", "one apple").
  */
-const BRAND_PRODUCT_CONTEXT_TOKENS = new Set([
+export const BRAND_PRODUCT_CONTEXT_TOKENS: ReadonlySet<string> = new Set([
     'protein', 'whey', 'isolate', 'casein', 'powder', 'shake', 'bar', 'bars',
     'energy', 'drink', 'preworkout', 'pre-workout', 'bcaa', 'aminos',
     'creatine', 'gamer', 'greens', 'electrolytes', 'hydration',
@@ -1547,6 +1614,27 @@ export function hasDecisiveBrandContext(text: string, targetBrand: string): bool
  */
 function foldApostrophes(token: string): string {
     return token.replace(/['’`]/g, '');
+}
+
+/**
+ * The same defect as foldApostrophes(), with a period. The tokenizer keeps `.`
+ * glued inside its token, so a record branded "Dr. Pepper" yields `dr.` while
+ * the line (and the detector's brand) say `dr pepper`. Measured 2026-10-25 on
+ * the gate snapshot (DEBUG_RERANK_SCORES): for `diet dr pepper`, fs_51053
+ * "Diet Dr. Pepper" [Dr. Pepper] lost DECISIVE_BRAND_BOOST and the brand bonus
+ * to Arby's fs_127590169 "Diet Dr Pepper", which matches through its NAME
+ * token `dr` (1.445 vs 1.045). Population (box, 2026-10-25):
+ *   select count(*), count(distinct "brandName") from "FatSecretFood"
+ *   where "brandName" like '%.%';   -- 108 | 44  (OffFood: 26248 | 7075)
+ *
+ * A period is removed unless a digit sits on BOTH sides, so `dr.` -> `dr`,
+ * `a.1.` -> `a1`, and a decimal `1.5` is left alone. Admit-only in the same
+ * sense as the apostrophe fold: dropping a character can only merge token
+ * forms. Initialisms fold short ("U.S." -> `us`), which is why the
+ * computeSimpleScore() use is a whole-token test and never a bare substring.
+ */
+export function foldBrandPunct(s: string): string {
+    return s.replace(/(?<!\d)\.|\.(?!\d)/g, '');
 }
 
 /**
@@ -1624,15 +1712,17 @@ function brandPhrasePresentInText(text: string, targetBrand: string): boolean {
  *
  * Comparison is apostrophe-insensitive on both sides (see foldApostrophes) so
  * "Member's Mark" / "members mark" / "Members Mark" are one brand, not three.
+ * It is period-insensitive the same way (see foldBrandPunct), so "Dr. Pepper"
+ * and "dr pepper" are one brand.
  */
 export function candidateMatchesTargetBrand(brandName: string | undefined, candidateName: string, targetBrand: string): boolean {
     const brandTokens = targetBrand.toLowerCase().trim().split(/\s+/).filter(Boolean);
     if (brandTokens.length === 0) return false;
-    const target = foldApostrophes(brandTokens[0]);
+    const target = foldBrandPunct(foldApostrophes(brandTokens[0]));
     if (target.length === 0) return false;
     const candTokens = `${candidateName} ${brandName ?? ''}`.toLowerCase()
         .split(/[\s,()[\]{}]+/)
-        .map(foldApostrophes)
+        .map(t => foldBrandPunct(foldApostrophes(t)))
         .filter(Boolean);
     return candTokens.includes(target);
 }
@@ -1704,12 +1794,17 @@ const VARIANT_STOPWORDS = new Set([
     'slices', 'piece', 'pieces', 'pc', 'pcs', 'ct', 'count', 'meal',
 ]);
 
-/** Resolve an explicit size class from free text, or null if none present. */
-function resolveVariantSize(text: string): string | null {
+/**
+ * Resolve an explicit size class from free text, or null if none present.
+ * `cupWords` also reads the cafe cup words (tall = small, grande = medium, venti = large, short,
+ * trenta; CAFE_CUP_SIZE_WORDS in drink-cup-size.ts). Callers pass it only on a prepared-drink
+ * line: `short` and `grande` are ordinary words elsewhere (`short ribs`, `burrito grande`).
+ */
+function resolveVariantSize(text: string, cupWords = false): string | null {
     const lower = text.toLowerCase();
     if (/\b(?:extra[\s-]?large|x[\s-]?large|xl)\b/.test(lower)) return 'xlarge';
     for (const tok of tokenize(text)) {
-        const mapped = VARIANT_SIZE_TOKENS[tok];
+        const mapped = VARIANT_SIZE_TOKENS[tok] ?? (cupWords ? CAFE_CUP_SIZE_WORDS[tok] : undefined);
         if (mapped) return mapped;
     }
     return null;
@@ -1760,13 +1855,16 @@ function computeBrandVariantAdjustment(
     rawText: string,
     candidate: RerankCandidate,
     targetBrand: string | undefined,
+    cupWords = false,
 ): BrandVariantBreakdown {
     let adjustment = 0;
     let sizeMismatch = false;
     let countMismatch = false;
 
-    const qSize = resolveVariantSize(rawText);
-    const cSize = resolveVariantSize(candidate.name);
+    // Cup words on the candidate are read only when the LINE named a size, so a sizeless
+    // branded drink line (`starbucks matcha latte`) scores exactly as before.
+    const qSize = resolveVariantSize(rawText, cupWords);
+    const cSize = resolveVariantSize(candidate.name, cupWords && qSize != null);
     if (qSize) {
         if (cSize === qSize) adjustment += VARIANT_SIZE_MATCH_BOOST;
         else if (cSize && cSize !== qSize) { adjustment -= VARIANT_SIZE_MISMATCH_PENALTY; sizeMismatch = true; }
@@ -1797,6 +1895,23 @@ function computeBrandVariantAdjustment(
     }
 
     return { adjustment, sizeMismatch, countMismatch, extraQualifiers };
+}
+
+/**
+ * The size half alone, for an UNBRANDED prepared-drink line that names a cup (s459 LATTE-c):
+ * a candidate whose name states a DIFFERENT size takes the mismatch penalty; nothing is boosted,
+ * so a size-named chain record never climbs over a generic one, and the count / qualifier halves
+ * stay branded-only. `a venti matcha latte`: Starbucks Tall / Short / Grande drop, Venti keeps its
+ * score (they tied within 0.001). The caller applies it only when a candidate of the asked size is in
+ * the pool.
+ */
+function computeDrinkCupSizeAdjustment(qSize: string, candidate: RerankCandidate): BrandVariantBreakdown {
+    const cSize = resolveVariantSize(candidate.name, true);
+    const sizeMismatch = cSize != null && cSize !== qSize;
+    return {
+        adjustment: sizeMismatch ? -VARIANT_SIZE_MISMATCH_PENALTY : 0,
+        sizeMismatch, countMismatch: false, extraQualifiers: [],
+    };
 }
 
 /**
@@ -1975,6 +2090,18 @@ function shortCircuitOutcome(
     };
 }
 
+// Word-level query/name tokens for the brand macro-consensus pass. tokenize()
+// stems, so wings/wing and cookies/cookie match.
+function consensusQueryTokens(query: string, targetBrand: string): string[] {
+    const brand = new Set(tokenize(targetBrand));
+    return [...new Set(tokenize(query))]
+        .filter(t => t.length > 2 && !brand.has(t) && !VARIANT_STOPWORDS.has(t));
+}
+function consensusNameTokens(name: string, targetBrand: string): Set<string> {
+    const brand = new Set(tokenize(targetBrand));
+    return new Set(tokenize(name).filter(t => t.length > 2 && !brand.has(t) && !VARIANT_STOPWORDS.has(t)));
+}
+
 export function simpleRerank(
     query: string,
     candidates: RerankCandidate[],
@@ -2040,6 +2167,21 @@ export function simpleRerank(
         };
     }
 
+    // A brand the user spelled one or two letters off (`ryze` for Ryse,
+    // `Drizzliscious` for Drizzilicious): retrieval found that brand's records,
+    // and the scoring below credits a brand only by exact spelling. When exactly
+    // one pool brand licenses it, score the line as if the user had spelled the
+    // brand that way. Rules and measurements: brand-spelling-repair.ts.
+    const brandSpelling = findBrandSpellingRepair(query, candidates);
+    if (brandSpelling) {
+        query = applyBrandSpellingRepair(query, brandSpelling);
+        if (rawLine) rawLine = applyBrandSpellingRepair(rawLine, brandSpelling);
+        if (!targetBrand?.trim() || targetBrand.trim().toLowerCase() === brandSpelling.from) {
+            targetBrand = brandSpelling.to;
+        }
+        logger.info('simple_rerank.brand_spelling_repaired', { ...brandSpelling, query, targetBrand });
+    }
+
     // Step 4: Extract modifier constraints from the raw line (or query)
     const constraints = extractModifierConstraints(rawLine || query);
 
@@ -2063,19 +2205,23 @@ export function simpleRerank(
     // ("white rice" → "rice"), so check the RAW line — "1 cup white rice" must
     // not partition up "cooked wild rice" over a cooked white-rice record.
     const grainSoftCooked = !!detectGrainCookingContext(rawLine || query, query).softCooked;
+    // Explicit-cooked twin (C6970 s396, 2026-10-27): "1 cup cooked oats" gets the same
+    // preference as "1 cup oats" — see isExplicitCookedGrainVolumeLine(). Parity inside
+    // simpleRerank() only; the mapper's softCooked reads are unchanged.
+    const grainCookedPreference = grainSoftCooked || isExplicitCookedGrainVolumeLine(rawLine || query, query);
     const GRAIN_VARIETY_TOKENS = ['white', 'brown', 'wild', 'jasmine', 'basmati', 'black', 'red', 'glutinous', 'sticky'];
     const rawLower = (rawLine || query).toLowerCase();
-    const queryVarieties = grainSoftCooked
+    const queryVarieties = grainCookedPreference
         ? GRAIN_VARIETY_TOKENS.filter(v => new RegExp(`\\b${v}\\b`).test(rawLower))
         : [];
     // Raw-line food tokens for the within-partition tiebreak ("white rice
     // cooked" covers 2 of {white, rice}; "cream of rice cooked" covers 1).
     const GRAIN_LINE_NOISE = new Set(['cup', 'cups', 'bowl', 'bowls', 'serving', 'servings', 'one', 'two', 'three', 'and', 'with', 'the']);
-    const rawFoodTokens = grainSoftCooked
+    const rawFoodTokens = grainCookedPreference
         ? rawLower.split(/[^a-z]+/).filter(t => t.length > 2 && !GRAIN_LINE_NOISE.has(t))
         : [];
     const isCookedGrainCandidate = (c: RerankCandidate): boolean => {
-        if (!grainSoftCooked) return false;
+        if (!grainCookedPreference) return false;
         // Nutrition window: cooked grains run ~97-170 kcal with carbs >= ~20;
         // dry grains ~330-380. The carbs floor keeps low-kcal NON-grain rows
         // (rice milk at 47 kcal / 9g carbs) out of the partition.
@@ -2084,6 +2230,11 @@ export function simpleRerank(
                 && c.nutrition.kcal > 60 && c.nutrition.kcal <= 250
                 && c.nutrition.carbs >= 12);
         if (!looksCooked) return false;
+        // Dry-panel veto (C6970 s410): a record NAMED cooked whose per-100 g panel is dry is not a
+        // cooked record. Mechanism: OFF off_20720155 "Basmati rice (cooked)" is labelled per 100 g RAW
+        // (369 kcal) and won `a cup of cooked basmati rice` over cooked basmati records at 121-153 kcal.
+        // Re-derive: cooked-name-dry-panel-veto.test.ts. A missing panel (or per100g false) is not dry.
+        if (c.nutrition?.per100g === true && c.nutrition.kcal >= DRY_GRAIN_PANEL_MIN_KCAL_PER_100G) return false;
         if (queryVarieties.length > 0) {
             const nameLower = c.name.toLowerCase();
             const candVarieties = GRAIN_VARIETY_TOKENS.filter(v => new RegExp(`\\b${v}\\b`).test(nameLower));
@@ -2113,9 +2264,11 @@ export function simpleRerank(
     const isPlausibilityFloorHit = (c: RerankCandidate): boolean => {
         if (!plausibilityPartitionActive) return false;
         if (isDenylistedOffRecord(c.id)) return true;
+        // s459 AL-a: a non-alcoholic record for an alcoholic-drink query (name marker, or a panel with no alcohol share).
+        if (nonAlcoholicDrinkReason(query, c.name, c.brandName, c.nutrition?.per100g ? c.nutrition : null, rawLine) != null) return true;
         // No per-100g nutrition → nothing to assess → not flagged.
         if (!c.nutrition?.per100g) return false;
-        return assessRankTimePlausibility(query, c.name, c.nutrition).floorHit;
+        return assessRankTimePlausibility(query, c.name, c.nutrition, rawLine).floorHit;
     };
 
     // Same-brand variant precision (restaurant/QSR fix, Jul 2026): honor the
@@ -2131,8 +2284,23 @@ export function simpleRerank(
     const emptyBrandVariant: BrandVariantBreakdown = {
         adjustment: 0, sizeMismatch: false, countMismatch: false, extraQualifiers: [],
     };
+    // Cafe cup sizes (s459 LATTE-c): on a prepared-drink line the cup words count as sizes, on a
+    // branded line inside the adjustment above, and on an UNBRANDED line as the size-mismatch
+    // penalty alone (computeDrinkCupSizeAdjustment()), only when the line names a size.
+    // Kill-switch: RANK_DRINK_CUP_SIZE="0" restores today's ordering.
+    const drinkCupActive = process.env.RANK_DRINK_CUP_SIZE !== '0' && process.env.RANK_BRAND_VARIANT !== '0'
+        && isPreparedDrinkLine(query, rawLine);
+    // A RE-PICK, never a demotion into another food: the unbranded penalty applies only when a
+    // candidate of the asked size is in this pool. `a large iced matcha latte` has Starbucks Tall /
+    // Grande in the window and Venti outside it; demoting the two let a canned RTD win (replay r1).
+    const lineCupSize = drinkCupActive && !brandVariantActive
+        ? resolveVariantSize(brandVariantRawText, true) : null;
+    const unbrandedCupSize = lineCupSize && candidates.some(c => resolveVariantSize(c.name, true) === lineCupSize)
+        ? lineCupSize : null;
     const brandVariantOf = (c: RerankCandidate): BrandVariantBreakdown =>
-        brandVariantActive ? computeBrandVariantAdjustment(brandVariantRawText, c, targetBrand) : emptyBrandVariant;
+        brandVariantActive ? computeBrandVariantAdjustment(brandVariantRawText, c, targetBrand, drinkCupActive)
+            : unbrandedCupSize ? computeDrinkCupSizeAdjustment(unbrandedCupSize, c)
+                : emptyBrandVariant;
 
     // Score all candidates (base score + nutrition score + modifier constraints)
     const scored = candidates
@@ -2271,6 +2439,35 @@ export function simpleRerank(
             const kcalOutliers = outliersOf(
                 siblings.map(s => s.candidate.nutrition!.kcal),
                 CONSENSUS_MIN_KCAL_MEDIAN, CONSENSUS_KCAL_OUTLIER_DEV);
+            const proteinVals = siblings.map(s => s.candidate.nutrition!.protein ?? 0);
+            const kcalVals = siblings.map(s => s.candidate.nutrition!.kcal);
+            const agreeIdx = (values: number[]): number[] => {
+                const med = median(values);
+                if (med <= 0) return [];
+                return values.map((v, i) => [v, i] as const)
+                    .filter(([v]) => Math.abs(v - med) / med <= CONSENSUS_AGREE_TOLERANCE)
+                    .map(([, i]) => i);
+            };
+            const qT = consensusQueryTokens(query, targetBrand!);
+            const nameT = siblings.map(s => new Set(tokenize(s.candidate.name)));
+            // Exempt a flagged outlier only when the agreeing majority is
+            // demonstrably a DIFFERENT named variant: the outlier names a query
+            // token no majority record names, AND every majority record names a
+            // token that neither the query nor the outlier names.
+            const qSet = new Set(tokenize(query));
+            const exemptDifferentVariant = (flagged: Set<number>, values: number[]): void => {
+                const ag = agreeIdx(values);
+                if (ag.length === 0) return;
+                for (const i of [...flagged]) {
+                    const own = qT.filter(t => nameT[i].has(t));
+                    const outlierNamesUnshared = own.some(t => ag.every(j => !nameT[j].has(t)));
+                    const majorityIsOtherVariant = ag.every(j => [...consensusNameTokens(siblings[j].candidate.name, targetBrand!)]
+                        .some(t => !qSet.has(t) && !nameT[i].has(t)));
+                    if (outlierNamesUnshared && majorityIsOtherVariant) flagged.delete(i);
+                }
+            };
+            exemptDifferentVariant(proteinOutliers, proteinVals);
+            exemptDifferentVariant(kcalOutliers, kcalVals);
             siblings.forEach((s, i) => {
                 if (proteinOutliers.has(i) || kcalOutliers.has(i)) {
                     s.score -= WEIGHTS.CONSENSUS_OUTLIER_PENALTY;
@@ -2309,7 +2506,7 @@ export function simpleRerank(
         // partition, prefer candidates covering more raw-line food tokens
         // ("white rice cooked" over "cream of rice cooked" for "white rice"),
         // then fall through to score order.
-        if (grainSoftCooked) {
+        if (grainCookedPreference) {
             const aCooked = a.grainCookedBoost > 0 ? 1 : 0;
             const bCooked = b.grainCookedBoost > 0 ? 1 : 0;
             if (aCooked !== bCooked) return bCooked - aCooked;
@@ -2376,6 +2573,18 @@ export function simpleRerank(
             }
         }
 
+        // Tiebreaker 4 (s458 TB): an exact tie that nothing above settled, on a
+        // request in an explicit volume unit, goes to a record that OWNS a serving
+        // in that unit; the other falls to the density rung (`volume_unit`, a
+        // borrowed tier) - `1 tbsp creamer` billed 7.5 g that way against its tied
+        // twin's own `1 Tbsp (15 ml)`. Volume units only: for counts and containers
+        // serving-richness is a SOURCE property and the same key turns into a
+        // FatSecret->OFF lane preference (serving-class-keys report, A7 K2).
+        // The flag is undefined outside volume requests, so this is inert there.
+        const aVol = a.candidate.volumeServingMatch ? 1 : 0;
+        const bVol = b.candidate.volumeServingMatch ? 1 : 0;
+        if (aVol !== bVol) return bVol - aVol;
+
         // Final tiebreaker: sort by ID for absolute determinism
         return a.candidate.id.localeCompare(b.candidate.id);
     });
@@ -2419,6 +2628,18 @@ export function simpleRerank(
             );
         });
         console.log();
+    }
+
+    // Scoop re-pick (s459 SCOOP-PICK): on a scoop line, a ready-to-drink winner gives its seat to a
+    // powder record of the same product scored below it — a re-pick inside one product, never a
+    // demotion into another food. Pool, panel and confidence guards: scoop-powder-repick.ts.
+    // Kill-switch: RANK_SCOOP_POWDER="0".
+    const scoopRepickIndex = findScoopPowderRepick(scored, query, rawLine);
+    const scoopRepickFrom = scoopRepickIndex > 0 ? scored[0].candidate.id : null;
+    if (scoopRepickIndex > 0) {
+        const [repicked] = scored.splice(scoopRepickIndex, 1);
+        scored.unshift(repicked);
+        logger.info('simple_rerank.scoop_powder_repick', { query, rawLine, from: scoopRepickFrom, to: repicked.candidate.id });
     }
 
     const top = scored[0];
@@ -2493,7 +2714,11 @@ export function simpleRerank(
     // "rice" vs "white medium-grain cooked unenriched rice") — floor its
     // confidence so the deliberate cooked preference isn't discarded by the
     // minimum-confidence rejection below and re-replaced with the dry top1.
-    if (grainSoftCooked && top.grainCookedBoost > 0) {
+    // Since 2026-10-27 this also covers explicit-cooked grain volume lines
+    // (grainCookedPreference): `1 cup cooked oats` with the dry 389 kcal estimate read
+    // 0.596 and declined; it now reads 0.771 here. Re-derive:
+    // src/lib/mapping/__tests__/explicit-cooked-grain-floor.test.ts.
+    if (grainCookedPreference && top.grainCookedBoost > 0) {
         confidence = Math.max(confidence, 0.75);
         reason = 'cooked_grain_preference';
     }
@@ -2550,6 +2775,11 @@ export function simpleRerank(
     if (soleSurvivor && (reason === 'simple_rerank' || reason === 'close_match')) {
         reason = 'sole_survivor';
     }
+    // A scoop re-pick ALWAYS carries its own reason (confidence untouched): finalizeAndSaveResult()
+    // reads it to serve the powder without writing it under the unitless key.
+    if (scoopRepickFrom) {
+        reason = SCOOP_POWDER_REPICK;
+    }
 
     logger.debug('simple_rerank.result', {
         query,
@@ -2600,6 +2830,7 @@ export function simpleRerank(
         rerankReason: reason,
         candidateCount: candidates.length,
         scoredCount: scored.length,
+        brandSpelling,
     });
 
     // MINIMUM CONFIDENCE THRESHOLD (Jan 2026)
@@ -2677,6 +2908,7 @@ export function toRerankCandidate(candidate: {
     };
     countLabelMatch?: boolean;
     servingLabelMatch?: boolean;
+    volumeServingMatch?: boolean;
 }): RerankCandidate {
     // Some FDC entries have doubled descriptions (a known FDC data quality issue).
     // e.g. "peeled plum tomatoes peeled plum tomatoes" → "peeled plum tomatoes"
@@ -2701,5 +2933,6 @@ export function toRerankCandidate(candidate: {
         nutrition: candidate.nutrition,
         countLabelMatch: candidate.countLabelMatch,
         servingLabelMatch: candidate.servingLabelMatch,
+        volumeServingMatch: candidate.volumeServingMatch,
     };
 }

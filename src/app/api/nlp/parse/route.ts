@@ -12,6 +12,8 @@ import { encodeSseFrame, PARSE_STREAM_HEADERS, type ParseStreamSegmenter, type P
 // Supabase env. The client is now built lazily, on the first bearer, in
 // src/lib/supabase/admin.ts; the dev-key path never builds it at all.
 import { authenticateRequest } from '@/lib/auth/request-auth';
+// Keyed hash of the bearer's user id for MappingEventLog.userHash (s457 UID-1). Pure (node:crypto only).
+import { hashUserIdForTelemetry, MEL_USER_HASH_DEV } from '@/lib/auth/telemetry-user-hash';
 // Pure (its only import is a type), so static is free. Owns the limit defaults, the
 // per-request env read, the "did this request do paid work?" predicate, and the
 // process-local in-flight cap and reservation-error breaker.
@@ -20,8 +22,14 @@ import {
   acquireInflight, releaseInflight,
   recordReservationFailure, recordReservationSuccess, reservationFailsClosed,
   isReservationTimeout, RESERVATION_TX_MAX_WAIT_MS, RESERVATION_TX_TIMEOUT_MS,
+  pruneRequestLog,
 } from '@/lib/nlp/parse-rate-limit';
 import { isNoSaveTester } from '@/lib/nlp/nosave-testers';
+import { isPourOntoSecondFood, restoreLeadingPour } from '@/lib/parse/loose-measures';
+import { maskKeptDishNames } from '@/lib/nlp/kept-dish-names';
+import { cookingStateFor } from '@/lib/nlp/cooking-state';
+import { amountAssumedFor } from '@/lib/nlp/amount-assumed';
+import { displayFdcName } from '@/lib/search/display-fdc-name';
 // Pure (no imports), so static is free. The per-request input bounds and their 413 copy.
 import {
   MAX_PARSE_BODY_BYTES, contentLengthTooLarge, readBodyTextWithin, checkParseBounds,
@@ -40,7 +48,7 @@ type ParsedInputItem = {
 };
 
 const MEAL_SUFFIX = /\s*(?:for|at|as)\s+(breakfast|lunch|dinner|snacks?)\s*\.?\s*$/i;
-const MULTI_ITEM_SIGNALS = /[,;\n+&]|\b(?:and|with|plus)\b/i;
+const MULTI_ITEM_SIGNALS = /[,;\n+&]|\b(?:and|with|plus|con|y)\b/i;
 
 /**
  * Short text with no list separators describes exactly one food item; the
@@ -61,7 +69,9 @@ function singleItemFromText(text: string): ParsedInputItem | null {
     rawText = trimmed.slice(0, mealMatch.index).trim();
   }
 
-  if (rawText.length === 0 || MULTI_ITEM_SIGNALS.test(rawText)) return null;
+  if (rawText.length === 0 || MULTI_ITEM_SIGNALS.test(maskKeptDishNames(rawText))) return null;
+  // S202 (cloud-35 F9): `a splash of syrup on pancakes` is two foods — let the segmenter split it.
+  if (isPourOntoSecondFood(rawText)) return null;
   if (rawText.split(/\s+/).length > 6) return null;
 
   return { rawText, mealType, brand: '', normalizedForm: '' };
@@ -90,6 +100,8 @@ export async function POST(req: NextRequest) {
   let isDevBypass = auth.via === 'key';
   const userId = auth.userId;
   const userEmail = auth.email;
+  // MappingEventLog.userHash: keyed on auth.via, NEVER isDevBypass: an @google.com bearer is a real account (s457 UID-1)
+  const melUserHash = auth.via === 'key' ? MEL_USER_HASH_DEV : hashUserIdForTelemetry(auth.userId);
 
   // Check if user email qualifies for the dev/test bypass. The review domain ONLY — the
   // 'test'/'dev' substring checks were removed 2026-08-20: any real user whose address
@@ -216,6 +228,15 @@ export async function POST(req: NextRequest) {
           }, { status: 429 });
         }
         reservedId = reservation.reservedId;
+
+        // Retention (S68): a row was reserved and the transaction has committed, so the prune
+        // runs OUTSIDE it and the advisory lock. Throttled per process; a failure here never
+        // fails a parse, never refunds, never touches `inflight`.
+        try {
+          await pruneRequestLog(prisma);
+        } catch (err) {
+          console.warn('[nlp-parse] request-log prune failed', err);
+        }
       } catch (dbErr) {
         if (isReservationTimeout(dbErr)) {
           await settle(false);
@@ -240,12 +261,25 @@ export async function POST(req: NextRequest) {
     const { canonicalizeSegLine } = await import('@/lib/nlp/seg-line-key');
     const { lookupSegmentationCache, writeSegmentationCache } = await import('@/lib/nlp/segmentation-cache');
     const { forceSegmentText } = await import('@/lib/nlp/heuristic-segmenter');
+    const { foldTrailingQuantityClauses } = await import('@/lib/nlp/trailing-quantity-fold');
+    const { resolveSelfCorrections } = await import('@/lib/nlp/self-correction');
+    const { dropNegatedParts, stripSoloRemoval, itemRemovalClause, bunBuildClause } = await import('@/lib/nlp/negated-part-drop');
+    const { foldModifierStutter } = await import('@/lib/nlp/modifier-stutter-fold');
+    const { dropDishParts, readMadeWithHeads } = await import('@/lib/nlp/dish-part-drop');
+    const { dropMeasuredRecipeHead } = await import('@/lib/nlp/measured-recipe-head-drop');
+    const { foldDrinkMilk } = await import('@/lib/nlp/drink-milk-fold');
+    const { dropSegmenterEchoes } = await import('@/lib/nlp/segmenter-echo-drop');
+    const { rewriteExtraPortions } = await import('@/lib/nlp/extra-portion');
+    const { fillRestaurantBrand } = await import('@/lib/nlp/restaurant-brand-fill');
+    const { splitSpanishCon } = await import('@/lib/nlp/spanish-con-split');
+    const { splitAmountOfBoundaries } = await import('@/lib/nlp/amount-of-split');
     const { parseIngredientLine } = await import('@/lib/parse/ingredient-line');
     const { mapIngredientWithFallback } = await import('@/lib/mapping/map-ingredient-with-fallback');
     const {
       resolveFoodDetails, isDegenerateNutrition, per100gFromBilledMacros,
       isPer100gInconsistentWithBilled,
     } = await import('@/lib/nlp/resolve-payload');
+    const { applyComponentSubtraction } = await import('@/lib/nlp/component-subtraction');
     const { isSyntheticGramsTier, portionProvenanceForTier } = await import('@/lib/mapping/serving-ai-tiers');
     const { logger } = await import('@/lib/logger');
 
@@ -275,7 +309,9 @@ export async function POST(req: NextRequest) {
     // STILL WRITTEN under nosave, on purpose: MappingEventLog (the measurement
     // itself), the FoodMapping usedCount/lastUsedAt bumps on a warm READ, and the
     // upstream mirrors (FatSecretFood, OffFood, AiGeneratedFood, LearnedSynonym) —
-    // caches of other people's data, not rows this request computed.
+    // caches of other people's data, not rows this request computed. AiNormalizeCache is
+    // NOT one of them: it is the model's reading of the line, refused under nosave
+    // (s461; 'aiNormalizeCache' in the policy below).
     // TESTER ALLOWLIST (2026-08-23, plan 11 §4, after H3 #369): a bearer account listed in
     // NOSAVE_TESTER_EMAILS may ask for the write policy too — device sittings must not warm
     // the production cache — and gets NOTHING else: not the rate-limit bypass, not noCache,
@@ -334,6 +370,9 @@ export async function POST(req: NextRequest) {
       // SegmentationCache, false = AI segmentation ran, null = this request
       // never reached AI segmentation (item-form input / single-item fast path).
       let segCacheHit: boolean | null = null;
+      // The removal clause the solo fast path stripped (`without the egg`), or null. s447a: read by
+      // `buildParsedItem()` to subtract a carried generic component from the billed head.
+      let soloRemovedClause: string | null = null;
       // Which split ran, for the stream's `segments` frame (`ParseStreamSegmenter`).
       let segmenter: ParseStreamSegmenter = 'items';
 
@@ -357,6 +396,15 @@ export async function POST(req: NextRequest) {
         // return it unchanged after ~1-5s. Skip straight to mapping.
         items = [singleItemFromText(text)!];
         segmenter = 'single';
+        // S240 (MGR 17:30Z relay 3): the fast path never segments, so dropNegatedParts never sees
+        // `a cobb salad without the egg`; the removal clause is stripped here instead.
+        const solo = stripSoloRemoval(items[0].rawText);
+        if (solo) {
+          items = [{ ...items[0], rawText: solo.head }];
+          soloRemovedClause = solo.clause;
+          // audit: the stripped head keys the cache and MappingEventLog, so this line is the only record of the clause.
+          logger.audit('nlp_parse.solo_removal', { head: solo.head, clause: solo.clause });
+        }
       } else {
         // AI-first segmentation (prompt/model/schema live in
         // src/lib/nlp/ai-segmenter.ts, versioned by SEG_PARSER_VERSION): the
@@ -413,6 +461,111 @@ export async function POST(req: NextRequest) {
             items = capSplit(forceSegmentText(text), 'heuristic');
           }
         }
+
+        // s476 S2-CON: a Spanish `X con Y` item is two foods unless the phrase is a kept dish name (Diego 2026-12-01).
+        // FIRST, so every later pass reads what a splitting segmenter would have returned. The cache keeps the unsplit answer.
+        // A split ADDS items, so the result is re-capped at MAX_SEGMENTED_ITEMS (review H1), as restoreLeadingPour() does.
+        const cs = splitSpanishCon(items);
+        items = capSplit(cs.items, 'spanish-con-split');
+        if (cs.splits.length > 0) logger.info('nlp_parse.spanish_con_split', { count: cs.splits.length });
+        // s481 SPLIT-AMOUNT: `<food> 250 g of <food>` with no separator - the segmenter can merge the two foods or give the
+        // measure to the first one. `<measure> of` starts the next food. Right after the con split; the cache keeps its answer.
+        const ao = splitAmountOfBoundaries(lineKey, items);
+        items = capSplit(ao.items, 'amount-of-split');
+        if (ao.splits.length > 0) logger.info('nlp_parse.amount_of_split', { count: ao.splits.length, kinds: ao.splits.map(s => s.kind) });
+
+        // A quantity written AFTER its food ("tuna salad, maybe a cup") folds onto that
+        // item. Runs on every split, keyed by lineKey, AFTER the cache write above: the
+        // cache keeps the unfolded LLM split, so no prompt edit or version bump is needed.
+        // A negated / removed / excluded part ("no bun", "i took off the bacon") is dropped BEFORE
+        // the fold: fold-first can rewrite a negated part into a billed one ("no bun, two of them"
+        // -> "2 no bun"). The cache write above keeps the undropped split.
+        // A homemade dish named with its parts ("a burrito bowl i made with rice, beans and chicken") bills the dish
+        // only; that pass runs after the negated drop and BEFORE the fold: "a homemade pizza with pepperoni and
+        // mushrooms, two slices" -> the fold can only attach "two slices" once the parts are gone.
+        // A spoken self-correction ("four pancakes, wait no, three pancakes") bills the corrected value only. It runs FIRST:
+        // a corrected quantity must exist before the fold reads it, and a restated item must be gone before the dish and
+        // drink passes count parts. The cache write above keeps the uncorrected split.
+        // S202 (cloud-35 F9): a pour onto/into a second food keeps its measure on the liquid.
+        const lp = restoreLeadingPour(lineKey, items);
+        items = lp.items;
+        if (lp.restored > 0) logger.info('nlp_parse.leading_pour_restore', { count: lp.restored });
+        const sc = resolveSelfCorrections(lineKey, items);
+        items = sc.items;
+        if (sc.corrections.length > 0) {
+          logger.info('nlp_parse.self_correction', {
+            count: sc.corrections.length,
+            kinds: sc.corrections.map(c => c.kind),
+          });
+        }
+        // s455 DS1: a stuttered modifier ("1 tablespoon of sugar sugar-free maple syrup") bills the sugar-free food, not a
+        // phantom sugar. The cache keeps the unfolded split.
+        const ms = foldModifierStutter(lineKey, items);
+        items = ms.items;
+        if (ms.folds.length > 0) logger.info('nlp_parse.modifier_stutter_fold', { count: ms.folds.length });
+        const np = dropNegatedParts(lineKey, items);
+        items = np.items;
+        if (np.drops.length > 0) {
+          logger.info('nlp_parse.negated_part_drop', {
+            count: np.drops.length,
+            kinds: np.drops.map(d => d.kind),
+          });
+        }
+        const dp = dropDishParts(lineKey, items);
+        items = dp.items;
+        if (dp.drops.length > 0) {
+          logger.info('nlp_parse.dish_part_drop', { count: dp.drops.length });
+        }
+        // s453 C3P: a dish named, then amounts for its ingredients, no homemade marker -> bill the ingredients, not the dish.
+        // The cache keeps the undropped split.
+        const mr = dropMeasuredRecipeHead(lineKey, items);
+        items = mr.items;
+        if (mr.drops.length > 0) {
+          logger.info('nlp_parse.measured_recipe_head_drop', { count: mr.drops.length });
+        }
+        // A milk named after a latte-type drink ("a matcha latte with almond milk") is the drink's variant, not a
+        // second billed item; after the dish drop, before the trailing-quantity fold. The cache keeps the unfolded split.
+        const dm = foldDrinkMilk(lineKey, items);
+        items = dm.items;
+        if (dm.folds.length > 0) {
+          logger.info('nlp_parse.drink_milk_fold', { count: dm.folds.length });
+        }
+        // A `with` part the host's own name already holds ("salad with chicken" + "chicken") is billed twice; dropped
+        // before the trailing-quantity fold so a following "2 cups" still joins the host. The cache keeps the undropped split.
+        // S240 (MGR 17:30Z relay 1): a split-off `double meat` reads as the host's protein, not a "Double Meat" record.
+        const ep = rewriteExtraPortions(lineKey, items);
+        items = ep.items;
+        if (ep.rewrites.length > 0) {
+          logger.info('nlp_parse.extra_portion', { count: ep.rewrites.length });
+        }
+        const se = dropSegmenterEchoes(lineKey, items);
+        items = se.items;
+        if (se.echoes.length > 0) {
+          logger.info('nlp_parse.segmenter_echo_drop', { count: se.echoes.length });
+        }
+        // S240 (MGR 18:44Z (2)): an item carrying its own personal `i made with` marker is the dish; retrieval reads its head. After the
+        // echo drop (which reads the host's full normalizedForm) and before the fold.
+        const mw = readMadeWithHeads(lineKey, items);
+        items = mw.items;
+        if (mw.heads.length > 0) {
+          logger.info('nlp_parse.made_with_head', { count: mw.heads.length });
+        }
+        const tq = foldTrailingQuantityClauses(lineKey, items);
+        items = tq.items;
+        if (tq.folds.length > 0) {
+          logger.info('nlp_parse.trailing_quantity_fold', {
+            count: tq.folds.length,
+            kinds: tq.folds.map(f => f.kind),
+          });
+        }
+        // A restaurant's brand on item 1 fills the later unbranded dishes. After the drop and the fold:
+        // the drop's guards skip a BRANDED item, so fill-first would bill "no pickles" under the chain.
+        // The cache write above keeps the unfilled split.
+        const bf = fillRestaurantBrand(items);
+        items = bf.items;
+        if (bf.fills > 0) {
+          logger.info('nlp_parse.restaurant_brand_fill', { count: bf.fills });
+        }
       }
       // Per-line telemetry rows (MappingEventLog), written in one createMany
       // after mapping. Fail-open: telemetry must never break a user request.
@@ -429,9 +582,10 @@ export async function POST(req: NextRequest) {
         rawLine: string; normalizedForm: string | null; cacheHit: string | null;
         cacheEscape: string | null; foodId: string | null; foodName: string | null;
         brandName: string | null; source: string | null; confidence: number | null;
-        servingTier: string | null; grams: number | null; totalKcal: number | null;
+        servingTier?: string | null; grams: number | null; totalKcal: number | null;
         latencyMs: number; noCache: boolean; segCacheHit: boolean | null;
         funnelStage: string | null; dropReason: string | null;
+        userHash: string | null;
       };
       const eventRows: EventRow[] = [];
       const telemetryEnabled = process.env.MAPPING_EVENT_LOG_ENABLED !== 'false';
@@ -465,8 +619,61 @@ export async function POST(req: NextRequest) {
         const normalizedForm = item.normalizedForm;
 
         const parsed = parseIngredientLine(rawText);
-        const qty = parsed?.qty ?? 1;
+        // s481 SERVING-WORDS: the count the line BILLS, `qty x multiplier`, the same product every serving
+        // builder bills from. `Half a donut` parses as qty 1 x multiplier 0.5 (`half a donut` as qty 0.5), and
+        // sending `qty` alone told the app 1 while `grams` was half of one, so its per-unit weight
+        // (grams / quantity) landed on `1 oz` instead of `1 DONUT (57 g)`.
+        const qty = (parsed?.qty ?? 1) * (parsed?.multiplier ?? 1);
         const unit = parsed?.unit ?? '';
+
+        // s481 CHAIN-READER R2: the chain lane. OFF unless CHAIN_LANE_ENABLED is exactly 'true' (Vercel never sets it), and
+        // with it off this block reads one env var and nothing else. A typed chain dish (`mcdonalds big mac`) is answered
+        // from the chain's own published row and never reaches the mapper, the resolver, subtraction or any cache; anything
+        // the reader does not fire on falls through to the pipeline below unchanged. Not when the solo fast path stripped a
+        // removal clause: the head alone would fire and drop the clause (`mcdonalds big mac without pickles`). On free text
+        // the chain must be spelled in what the user sent, so a segmenter rewrite cannot make it fire. Owner: src/lib/chains/reader.ts.
+        if (process.env.CHAIN_LANE_ENABLED === 'true' && soloRemovedClause == null) {
+          const laneStart = Date.now();
+          const { chainLaneDecision, chainSpelledIn, loadChainMenus } = await import('@/lib/chains/reader');
+          const menus = loadChainMenus();
+          const lane = chainLaneDecision(rawText, menus);
+          const typed = Array.isArray(inputItems) || (lane.decision.kind === 'hit' && chainSpelledIn(text, lane.decision.slug, menus));
+          if (lane.wire && typed) {
+            const chainItem = lane.wire;
+            if (telemetryEnabled) {
+              // No servingTier (no serving cascade ran) and no normalizedForm (the mapper never keyed the line), so the
+              // nightly sweep's key queries, which all read `normalizedForm IS NOT NULL`, never count a chain line.
+              eventRows.push({
+                rawLine: rawText,
+                normalizedForm: null,
+                cacheHit: 'chain',
+                cacheEscape: null,
+                foodId: chainItem.foodId,
+                foodName: chainItem.foodName,
+                brandName: chainItem.brandName,
+                source: chainItem.source,
+                confidence: chainItem.matchConfidence,
+                grams: chainItem.grams,
+                totalKcal: chainItem.nutrition.calories,
+                latencyMs: Date.now() - laneStart,
+                noCache,
+                segCacheHit,
+                funnelStage: 'chain_hit',
+                dropReason: null,
+                userHash: melUserHash,
+              });
+            }
+            const chainAmountAssumed = amountAssumedFor(rawText, parsed);
+            return {
+              ...chainItem,
+              mealType,
+              ...(chainAmountAssumed ? { amountAssumed: true as const } : {}),
+              funnelStage: 'chain_hit' as const,
+              dropReason: undefined,
+              ...(debugEcho ? { cacheHit: 'chain' } : {}),
+            };
+          }
+        }
 
         const telemetry: import('@/lib/mapping/map-ingredient-with-fallback').MappingTelemetry = {};
         const mapStart = Date.now();
@@ -514,6 +721,7 @@ export async function POST(req: NextRequest) {
             // (it threw, or returned a 'pending' lock status) has no stage.
             funnelStage: telemetry.funnelStage ?? null,
             dropReason: telemetry.dropReason ?? null,
+            userHash: melUserHash,
           });
         }
 
@@ -667,11 +875,40 @@ export async function POST(req: NextRequest) {
               ? (details.source as StandardSource)
               : 'ai_estimated';
 
+        // s447a: solo-path removal clause -> subtract ONE fixed portion of a CARRIED generic component.
+        // Absent unless the dish carries it; `foodName`, `foodId`, `grams` are untouched.
+        let sub: Extract<ReturnType<typeof applyComponentSubtraction>, { adjustments: unknown }> | null = null;
+        // s459 MF-a: a bun-replacing build (`lettuce wrap`, `bunless`, `protein style`) bills as `no bun`; the mapper input is unchanged.
+        const itemClause = soloRemovedClause ? null : (itemRemovalClause(rawText)?.clause ?? bunBuildClause(rawText)?.clause ?? null);
+        const removalClause = soloRemovedClause ?? itemClause;
+        if (removalClause) {
+          const r = applyComponentSubtraction({
+            nutrition, grams: mapped.grams, foodName: mapped.foodName, brandName: mapped.brandName ?? null,
+            standardSource, head: rawText, clause: removalClause, parsed,
+          });
+          sub = 'adjustments' in r ? r : null;
+          logger.audit(soloRemovedClause ? 'nlp_parse.solo_subtraction' : 'nlp_parse.clause_subtraction', {
+            head: rawText,
+            clause: removalClause,
+            subtracted: sub ? sub.adjustments.map(a => a.component) : [],
+            partSkips: sub?.partSkips ?? [],
+            skipped: 'skipped' in r ? r.skipped : null,
+          });
+        }
+
         const portionProvenance = portionProvenanceForTier(mapped.servingTier);
+        const cookingState = cookingStateFor({
+          rawText, foodName: mapped.foodName, source: standardSource,
+          kcal100: nutritionPer100g.kcal100, brandName: mapped.brandName ?? null,
+        });
+        // s481 SERVING-WORDS: whether the line stated any amount. Wire only: nothing here bills.
+        const amountAssumed = amountAssumedFor(rawText, parsed);
 
         return {
           rawText,
-          foodName: mapped.foodName,
+          // s465 A3b: a USDA winner is named the way /api/foods/search names it ("Onions, raw"). Wire only:
+          // cookingStateFor(), the MEL, the cache and subtraction keep `mapped.foodName`.
+          foodName: details.source === 'fdc' ? displayFdcName(details.name) : mapped.foodName,
           brandName: mapped.brandName ?? null,
           foodId: mapped.foodId,
           source: standardSource,
@@ -682,8 +919,9 @@ export async function POST(req: NextRequest) {
           quantity: qty,
           unit,
           grams: mapped.grams,
-          nutrition,
-          nutritionPer100g,
+          nutrition: sub ? sub.nutrition : nutrition,
+          nutritionPer100g: sub ? sub.nutritionPer100g : nutritionPer100g,
+          ...(sub ? { adjustments: sub.adjustments } : {}),
           servingOptions: details.servingOptions,
           // TRUE when `grams` above is a placeholder, not a weight — so `nutritionPer100g`
           // is that placeholder read back rather than a density, and every gram- or
@@ -725,6 +963,10 @@ export async function POST(req: NextRequest) {
           // Owner: sync-docs/reports/2026-08-17_can-the-badge-be-aimed.md §6 (mobile),
           // and the plan that named the field, 2026-08-17_ultracode-execution-plan-2.md Lane D.
           ...(portionProvenance ? { portionProvenance } : {}),
+          ...(cookingState ? { cookingState } : {}),
+          // OMITTED when the line stated an amount (the portionProvenance convention above), so an
+          // app build that predates it reads every row exactly as before. Owner: amount-assumed.ts.
+          ...(amountAssumed ? { amountAssumed: true as const } : {}),
           // Funnel taxonomy (sprint F1) — diagnostic class IDs, additive. Lets
           // offline warm batches (scripts/eval/warm-cache.ts) read each seed's
           // funnel outcome straight off the response instead of re-deriving it
@@ -777,7 +1019,7 @@ export async function POST(req: NextRequest) {
       return { parsedItems, receipt, free };
     }
 
-    const policy: WritePolicyOptions = { suppress: noSave ? ['aiServing', 'segmentationCache'] : [] };
+    const policy: WritePolicyOptions = { suppress: noSave ? ['aiServing', 'segmentationCache', 'aiNormalizeCache'] : [] };
 
     if (!wantStream) {
       // ONE-SHOT WIRE: the run ends inside this callback, so this is where it settles —

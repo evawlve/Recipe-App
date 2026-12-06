@@ -14,6 +14,7 @@ import { searchFatSecretLane } from './fatsecret-lane';
 import { countedPieceNoun } from './count-label';
 import { detectGrainCookingContext } from './filter-candidates';
 import { SEMANTIC_SEARCH_ENABLED, warmupEmbedder } from '../search/query-embedding';
+import { singularize as singularizeSearchToken } from '../search/dedupe-candidates';
 // Import the LEAF module, not sub-threshold-admission (which re-exports this).
 // sub-threshold-admission pulls simple-rerank -> modifier-constraints, and
 // modifier-constraints imports THIS file — a cycle that leaves
@@ -80,6 +81,46 @@ export interface GatherOptions {
      * skipFdc when the seed already covers the FDC keyword sources.
      */
     seedCandidates?: UnifiedCandidate[];
+    /**
+     * When set, the PRIMARY FDC search fetches this many rows (instead of
+     * maxPerSource * 2), orders them by their own priority score with processed
+     * forms (powder, juice, dried, ...) capped, and scores position in THAT
+     * order. Used by the search route for produce queries, where the raw food
+     * can sit far below the first 16 Typesense rows. Absent = unchanged.
+     */
+    fdcDepth?: number;
+}
+
+const FDC_PROCESSED_TOKENS = new Set([
+    'powder', 'juice', 'juices', 'concentrate', 'dehydrated', 'dried', 'paste',
+    'puree', 'flakes', 'nectar', 'jam', 'jelly', 'preserves', 'pickled', 'candied',
+]);
+const FDC_PROCESSED_PRIORITY_CAP = 60;
+
+function fdcTokens(text: string): string[] {
+    return text.toLowerCase().split(/[^a-z]+/).filter(Boolean);
+}
+
+/** Cooking words that mark a cooked form; capped in depth mode unless the query names them. */
+const FDC_COOKING_TOKENS = new Set([
+    'cooked', 'boiled', 'microwave', 'microwaved', 'baked', 'roasted', 'fried', 'steamed',
+    'drained', 'stewed', 'braised', 'grilled',
+]);
+/** A ", "-segment that is exactly one of these names a part of the food ("Potatoes, raw, skin"). */
+const FDC_PART_SEGMENTS = new Set(['skin', 'peel']);
+
+/**
+ * Priority used by the fdcDepth ordering: processed and cooked forms the query did not
+ * ask for are capped, and so is a row that is only a part of the food (a ", skin" or
+ * ", peel" segment). "Potatoes, flesh and skin, raw" is the whole food and is not capped.
+ */
+function depthPriority(query: string, description: string, priority: number): number {
+    const queryTokens = new Set(fdcTokens(query));
+    const descriptionTokens = fdcTokens(description);
+    const processed = descriptionTokens.some(t => FDC_PROCESSED_TOKENS.has(t) && !queryTokens.has(t));
+    const cooked = descriptionTokens.some(t => FDC_COOKING_TOKENS.has(t) && !queryTokens.has(t));
+    const part = description.toLowerCase().split(', ').some(seg => FDC_PART_SEGMENTS.has(seg.trim()));
+    return processed || cooked || part ? Math.min(priority, FDC_PROCESSED_PRIORITY_CAP) : priority;
 }
 
 // ============================================================
@@ -218,10 +259,42 @@ function mapFdcHitToCandidate(hit: any, query: string, position: number, targetB
     };
 }
 
-async function searchFdcLocal(query: string, limit: number, rawLine: string, targetBrand?: string): Promise<UnifiedCandidate[]> {
+// Household-portion count of an FDC row: Typesense stores servings as a JSON string,
+// Postgres returns an array. Used only to break depth-sort priority ties.
+function fdcPortionCount(servings: unknown): number {
+    if (Array.isArray(servings)) return servings.length;
+    if (typeof servings === 'string') {
+        try {
+            const parsed = JSON.parse(servings);
+            return Array.isArray(parsed) ? parsed.length : 0;
+        } catch {
+            return 0;
+        }
+    }
+    return 0;
+}
+
+async function searchFdcLocal(query: string, limit: number, rawLine: string, targetBrand?: string, fdcDepth?: number): Promise<UnifiedCandidate[]> {
     try {
         const { searchTypesense } = await import('../search/typesense-client');
-        const hits = await searchTypesense('fdc_foods', query, 'description,brandName', limit * 2);
+        const hits = await searchTypesense('fdc_foods', query, 'description,brandName', fdcDepth ?? limit * 2);
+        if (hits.length > 0 && fdcDepth) {
+            // Depth mode: order by (capped) priority first, then score position in THAT order.
+            const ordered = hits
+                .map((hit: any, fetchIndex: number) => ({
+                    hit,
+                    fetchIndex,
+                    portions: fdcPortionCount(hit.servings),
+                    priority: depthPriority(query, hit.description, computeFdcPriorityScore(query, hit.description, hit.brandName ?? null, targetBrand, singularizeSearchToken)),
+                }))
+                .sort((a, b) => (b.priority - a.priority) || (b.portions - a.portions) || (a.fetchIndex - b.fetchIndex));
+            const mappedHits = ordered
+                .map((o, index) => mapFdcHitToCandidate(o.hit, query, index, targetBrand))
+                .slice(0, limit)
+                .map(({ _priorityScore, _originalPosition, ...candidate }) => candidate);
+            logger.debug('gather.fdc.typesense_hit', { query, count: mappedHits.length, fdcDepth });
+            return mappedHits;
+        }
         if (hits.length > 0) {
             const allCandidates = hits.map((hit, position) => mapFdcHitToCandidate(hit, query, position, targetBrand));
 
@@ -249,11 +322,23 @@ async function searchFdcLocal(query: string, limit: number, rawLine: string, tar
                     mode: 'insensitive'
                 }
             },
-            take: limit * 2, // Fetch more for priority sorting
+            take: fdcDepth ?? limit * 2, // Fetch more for priority sorting
             include: { servings: true }
         });
 
-        const allCandidates = results.map((food, position) => {
+        const depthOrder = fdcDepth
+            ? results
+                .map((food, fetchIndex) => ({
+                    food,
+                    fetchIndex,
+                    portions: fdcPortionCount(food.servings),
+                    priority: depthPriority(query, food.description, computeFdcPriorityScore(query, food.description, food.brandName ?? null, targetBrand, singularizeSearchToken)),
+                }))
+                .sort((a, b) => (b.priority - a.priority) || (b.portions - a.portions) || (a.fetchIndex - b.fetchIndex))
+                .map(o => o.food)
+            : results;
+
+        const allCandidates = depthOrder.map((food, position) => {
             const dataType = food.dataType || '';
             const isHighQuality = ['Foundation', 'SR Legacy', 'Survey (FNDDS)'].some(t => dataType.includes(t));
             const baseScore = computePositionScore(query, food.description, position, { isHighQualityFdc: isHighQuality });
@@ -311,6 +396,7 @@ export async function gatherCandidates(
         isBrandedQuery = false,
         targetBrand,
         maxPerSource = 8,  // Get top 8 from each source to ensure we find generic names
+        fdcDepth,
     } = options;
 
     // Feature flag: run OFF when explicitly branded OR env flag is set
@@ -330,7 +416,7 @@ export async function gatherCandidates(
 
     // Local FDC search (for generic components)
     if (!skipFdc) {
-        searchPromises.push(searchFdcLocal(primaryQuery, maxPerSource, rawLine, targetBrand));
+        searchPromises.push(searchFdcLocal(primaryQuery, maxPerSource, rawLine, targetBrand, fdcDepth));
         for (const britSyn of britishSynonyms.slice(0, 2)) {
             searchPromises.push(searchFdcLocal(britSyn, 4, rawLine, targetBrand));
         }
@@ -888,16 +974,27 @@ function detectDietaryModifier(text: string): {
     };
 }
 
-function computeFdcPriorityScore(query: string, foodName: string, brandName?: string | null, targetBrand?: string): number {
+/**
+ * The priority scorer's own singularizer. It strips "-es" whole ("raspberries" ->
+ * "raspberri"), so the depth ordering passes the shared search singularizer instead;
+ * every other caller keeps this one.
+ */
+function fdcPrioritySingularize(word: string): string {
+    if (word.endsWith('oes')) return word.slice(0, -2);
+    if (word.endsWith('es')) return word.slice(0, -2);
+    if (word.endsWith('s')) return word.slice(0, -1);
+    return word;
+}
+
+function computeFdcPriorityScore(
+    query: string,
+    foodName: string,
+    brandName?: string | null,
+    targetBrand?: string,
+    singularize: (word: string) => string = fdcPrioritySingularize,
+): number {
     const queryLower = query.toLowerCase().trim();
     const nameLower = foodName.toLowerCase().trim();
-
-    const singularize = (word: string): string => {
-        if (word.endsWith('oes')) return word.slice(0, -2);
-        if (word.endsWith('es')) return word.slice(0, -2);
-        if (word.endsWith('s')) return word.slice(0, -1);
-        return word;
-    };
 
     const DISH_INDICATORS = ['bread', 'flour', 'pancake', 'cake', 'cookie', 'pie', 'salad', 'soup', 'stew',
         'sauce', 'chip', 'chips', 'snack', 'snacks', 'babyfood', 'baby food', 'toddler',
