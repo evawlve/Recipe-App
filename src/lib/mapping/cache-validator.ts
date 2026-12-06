@@ -96,6 +96,14 @@
  * BULK ENTRY (2026-11-14, s458 VR). runCacheValidation is exported for
  * scripts/eval/validator-bulk-review.ts — same suppression, same prompt, same
  * verdict guards; the request path still only kicks.
+ *
+ * FATSECRET IS IDS ONLY (s481 B1a-VERDICTS, Diego 2026-12-03). For an `fs_`
+ * record the verdict row stores FS_IDS_ONLY_TEXT where the model's `reason`
+ * was: the reason quotes the record's name and the billed numbers. The prompt,
+ * the verdict, the axis, the suppression lookup and the returned outcome are
+ * unchanged (nothing reads a stored `reason` to decide anything). billedGrams
+ * and billedKcal are NOT NULL and both key the suppression lookup, so they
+ * still hold the bill until a migration Diego approves.
  */
 
 import { prisma } from '@/lib/db';
@@ -104,6 +112,7 @@ import { callStructuredLlm } from '@/lib/ai/structured-client';
 import { CACHE_VALIDATOR_ENABLED, VALIDATOR_AI_MODEL } from './config';
 import { canonicalizeCacheKey } from './normalization-rules';
 import { registerBackgroundTask } from './deferred-hydration';
+import { FS_IDS_ONLY_TEXT, isFatSecretId } from './fatsecret-log-redaction';
 
 export interface CacheValidatorInput {
     /** The line as the user uttered it (trimmed). */
@@ -385,7 +394,7 @@ export async function runCacheValidation(
                 phrase: input.phrase,
                 verdict,
                 axis,
-                reason,
+                reason: isFatSecretId(input.recordId) ? FS_IDS_ONLY_TEXT : reason,
                 model: result.model ?? 'unknown',
                 billedGrams: input.billedGrams,
                 billedKcal: input.billedKcal,

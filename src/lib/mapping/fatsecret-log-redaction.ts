@@ -20,6 +20,14 @@
  * whole, as before.
  */
 
+/**
+ * What a stored free-text field says instead of its text when the text is about an
+ * `fs_` record (s481 B1a-VERDICTS): the model's verdict reason, an estimate's notes.
+ * Text that judges or describes a FatSecret food quotes its name and numbers, so it is
+ * replaced whole, never edited piecewise. The scripts' outputs use the same words.
+ */
+export const FS_IDS_ONLY_TEXT = '(fs_ ids only)';
+
 /** True for a FatSecret record id (`fs_<food_id>`), the only prefix this module redacts. */
 export function isFatSecretId(id: unknown): id is string {
     return typeof id === 'string' && id.startsWith('fs_');
