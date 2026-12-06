@@ -59,8 +59,10 @@ const INPUT = {
     phrase: '2 grilled chicken breasts',
     foodName: 'Chicken Breast, Grilled',
     brandName: null,
-    source: 'fatsecret',
-    recordId: 'fs_12345',
+    // A non-FatSecret record: the whole billed tuple keys every source but fs_.
+    // The fs_ key (no bill, null stored) is pinned in fatsecret-ids-only-verdicts.test.ts (s481 B1b).
+    source: 'openfoodfacts',
+    recordId: 'off_0012345',
     billedGrams: 240,
     billedKcal: 396,
     servingTier: 'count_unit_ai',
@@ -161,7 +163,7 @@ describe('kickCacheValidation', () => {
         expect(opts.purpose).toBe('cache_validate');
         expect(opts.maxTokens).toBe(2000);
         // parity inputs present…
-        for (const needle of ['2 grilled chicken breasts', 'Chicken Breast, Grilled', 'fatsecret', 'fs_12345', '240 g', '396 kcal', '165 kcal/100g', 'count_unit_ai']) {
+        for (const needle of ['2 grilled chicken breasts', 'Chicken Breast, Grilled', 'openfoodfacts', 'off_0012345', '240 g', '396 kcal', '165 kcal/100g', 'count_unit_ai']) {
             expect(opts.userPrompt).toContain(needle);
         }
         // …and nothing beyond parity (pin: widening inputs voids the measured rates)
@@ -176,7 +178,7 @@ describe('kickCacheValidation', () => {
         expect(mockFindFirst.mock.calls[0][0].where.normalizedForm).toBe(data.normalizedForm);
         expect(data.verdict).toBe('SUSPECT');
         expect(data.axis).toBe('serving');
-        expect(data.foodId).toBe('fs_12345');
+        expect(data.foodId).toBe('off_0012345');
         expect(data.model).toBe(MODEL);
         expect(data.billedGrams).toBe(240);
         expect(data.billedKcal).toBe(396);
@@ -305,7 +307,7 @@ describe('re-issue suppression on the billed tuple (2026-09-02)', () => {
         expect(mockFindFirst).toHaveBeenCalledTimes(1);
         expect(mockFindFirst.mock.calls[0][0].where).toEqual({
             normalizedForm: canonicalizeCacheKey(RAW_KEY),
-            foodId: 'fs_12345',
+            foodId: 'off_0012345',
             billedGrams: 240,
             billedKcal: 396,
             servingTier: 'count_unit_ai',

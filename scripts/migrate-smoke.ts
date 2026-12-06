@@ -83,8 +83,10 @@ async function main() {
           axis: 'serving',
           reason: 'smoke',
           model: 'smoke/model',
-          billedGrams: 100,
-          billedKcal: 100,
+          // An fs_ verdict stores no bill (FatSecret is ids only, s481 B1b): this
+          // create fails with a null-constraint error unless the nullable migration applied.
+          billedGrams: null,
+          billedKcal: null,
           servingTier: 'label_serving'
         }
       });

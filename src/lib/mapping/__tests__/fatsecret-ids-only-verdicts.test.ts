@@ -116,7 +116,7 @@ describe('runCacheValidation: MappingValidationVerdict for an fs_ record', () =>
         expect(data.reason).toBe(`${FS_NAME} at 216 kcal is a candy bar, not the bar the phrase means`);
     });
 
-    it('a row written with the marker still suppresses the same bill and re-issues a changed one', async () => {
+    it('a row written with the marker suppresses the same food again, even at a changed bill (s481 B1b: the bill is not stored)', async () => {
         judgeOnName();
         await cv.runCacheValidation(FS_INPUT, '1 zylo crunch bar');
         const written = { id: 'v1', reviewedBy: null, ...mockVerdictCreate.mock.calls[0][0].data };
@@ -131,8 +131,83 @@ describe('runCacheValidation: MappingValidationVerdict for an fs_ record', () =>
         expect(mockCall).not.toHaveBeenCalled();
 
         const moved = await cv.runCacheValidation({ ...FS_INPUT, billedKcal: 300 }, '1 zylo crunch bar');
-        expect(moved).toMatchObject({ outcome: 'written', verdict: 'SUSPECT' });
-        expect(mockCall).toHaveBeenCalledTimes(1);
+        expect(moved).toMatchObject({ outcome: 'suppressed', priorId: 'v1' });
+        expect(mockCall).not.toHaveBeenCalled();
+    });
+});
+
+describe('runCacheValidation: the bill of an fs_ record is not stored (s481 B1b-NULLABLE)', () => {
+    /** The judge: SUSPECT/serving iff the BILL is in its prompt, so hiding the bill from it flips the verdict. */
+    function judgeOnBill(): void {
+        mockCall.mockImplementation(async (opts: { userPrompt: string }) => ({
+            status: 'success',
+            model: MODEL,
+            content: opts.userPrompt.includes('216 kcal')
+                ? { verdict: 'SUSPECT', axis: 'serving', reason: 'the bill is a whole box' }
+                : { verdict: 'OK', axis: 'none', reason: 'fine' },
+        }));
+    }
+    /** An in-memory table: a row is returned only when every keyed column matches. */
+    function table(rows: Array<Record<string, unknown>>): void {
+        mockVerdictFindFirst.mockImplementation(async (args: { where: Record<string, unknown> }) => {
+            const hit = rows.find((r) => Object.entries(args.where).every(([k, v]) => r[k] === v));
+            return hit ? { id: hit.id, verdict: hit.verdict, axis: hit.axis, reason: hit.reason, reviewedBy: hit.reviewedBy ?? null } : null;
+        });
+    }
+    const { canonicalizeCacheKey } = require('../normalization-rules') as typeof import('../normalization-rules');
+    const KEY = { normalizedForm: canonicalizeCacheKey('1 zylo crunch bar'), foodId: 'fs_9100001', servingTier: 'label_serving', model: MODEL };
+
+    it('the judge still sees the bill and its verdict stands; the row stores null for both', async () => {
+        judgeOnBill();
+        const out = await cv.runCacheValidation(FS_INPUT, '1 zylo crunch bar');
+        expect(mockCall.mock.calls[0][0].userPrompt).toContain('Billed: 45 g, 216 kcal');
+        expect(out).toMatchObject({ outcome: 'written', verdict: 'SUSPECT', axis: 'serving' });
+        const data = mockVerdictCreate.mock.calls[0][0].data;
+        expect(data.billedGrams).toBeNull();
+        expect(data.billedKcal).toBeNull();
+        expect(data.verdict).toBe('SUSPECT');
+        expect(JSON.stringify(data)).not.toMatch(/\b(45|216)\b/);
+    });
+
+    it('an off_ record keeps its bill', async () => {
+        judgeOnBill();
+        await cv.runCacheValidation(OFF_INPUT, '1 zylo crunch bar');
+        const data = mockVerdictCreate.mock.calls[0][0].data;
+        expect(data.billedGrams).toBe(45);
+        expect(data.billedKcal).toBe(216);
+    });
+
+    it('the fs_ lookup keys on the food, tier and model, never the bill', async () => {
+        judgeOnBill();
+        await cv.runCacheValidation(FS_INPUT, '1 zylo crunch bar');
+        expect(mockVerdictFindFirst.mock.calls[0][0].where).toEqual(KEY);
+    });
+
+    it('the off_ lookup still keys on the whole bill', async () => {
+        judgeOnBill();
+        await cv.runCacheValidation(OFF_INPUT, '1 zylo crunch bar');
+        expect(mockVerdictFindFirst.mock.calls[0][0].where).toEqual({
+            ...KEY, foodId: 'off_0009100001', billedGrams: 45, billedKcal: 216,
+        });
+    });
+
+    it('an OLD fs_ row that kept its bill suppresses a new check: no re-judge burst after the migration', async () => {
+        judgeOnBill();
+        table([{ id: 'old', verdict: 'OK', axis: 'none', reason: 'old words', ...KEY, billedGrams: 45, billedKcal: 216 }]);
+        const same = await cv.runCacheValidation(FS_INPUT, '1 zylo crunch bar');
+        const moved = await cv.runCacheValidation({ ...FS_INPUT, billedGrams: 90, billedKcal: 432 }, '1 zylo crunch bar');
+        expect(same).toMatchObject({ outcome: 'suppressed', priorId: 'old' });
+        expect(moved).toMatchObject({ outcome: 'suppressed', priorId: 'old' });
+        expect(mockCall).not.toHaveBeenCalled();
+        expect(mockVerdictCreate).not.toHaveBeenCalled();
+    });
+
+    it('a :watch stamp on an fs_ prior still re-issues, and the new row stores no bill', async () => {
+        judgeOnBill();
+        table([{ id: 'w', verdict: 'SUSPECT', axis: 'serving', reason: MARK, ...KEY, billedGrams: null, billedKcal: null, reviewedBy: 'lane-a-2026-12-01:watch' }]);
+        const out = await cv.runCacheValidation(FS_INPUT, '1 zylo crunch bar');
+        expect(out).toMatchObject({ outcome: 'written', verdict: 'SUSPECT' });
+        expect(mockVerdictCreate.mock.calls[0][0].data.billedGrams).toBeNull();
     });
 });
 
