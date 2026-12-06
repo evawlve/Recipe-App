@@ -50,6 +50,13 @@ beforeAll(() => { process.env.OPENROUTER_API_KEY = 'test-only'; });
 afterAll(() => {
     if (savedKey === undefined) delete process.env.OPENROUTER_API_KEY; else process.env.OPENROUTER_API_KEY = savedKey;
 });
+// Fetch is never called (claim test-provider-keys-are-fake-and-fetch-mocked): the fake key above only opens the
+// estimator's key gate and callStructuredLlm is stubbed. Any fetch call reds the test; a non-fetch transport would not.
+const realFetch = global.fetch;
+const fetchMock = jest.fn();
+beforeEach(() => { fetchMock.mockReset(); global.fetch = fetchMock as unknown as typeof fetch; });
+afterEach(() => expect(fetchMock).not.toHaveBeenCalled());
+afterAll(() => { global.fetch = realFetch; });
 beforeEach(() => { llm.mockReset(); offRow.mockReset(); offRow.mockResolvedValue(null); });
 afterEach(() => {
     if (savedSwitch === undefined) delete process.env.SERVING_PACKET_FOOD_CAP; else process.env.SERVING_PACKET_FOOD_CAP = savedSwitch;
