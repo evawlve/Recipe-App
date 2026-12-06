@@ -102,6 +102,37 @@ describe('ihop-us default modifiers (CHAIN-6b)', () => {
   });
 });
 
+describe('ihop-us plates printed without the guest pick (R9, IHOP-PICK-PLATES)', () => {
+  const ZERO = { calories: 0, totalFat: 0, saturatedFat: 0, transFat: 0, cholesterol: 0, sodium: 0, totalCarb: 0, fiber: 0, sugars: 0, addedSugars: 0, protein: 0, servingWeight: 0 };
+  const modifiers = [...MODS, { ...mod(10, '*Egg Choice', ZERO), zeroNutrition: 1 }, mod(11, 'Scrambled Egg'), mod(12, 'Bacon')];
+  const pickGroups = [
+    { id: 100, displayName: 'Egg Choice', disallowUserChange: 0, modifiers: [{ id: 10 }, { id: 11 }] },
+    { id: 101, displayName: 'Meat Choice', disallowUserChange: 0, modifiers: [{ id: 12 }] },
+    { id: 102, displayName: 'Side Choice', disallowUserChange: 0, modifiers: [{ id: 2 }] },
+  ];
+  const templates = [{ id: 200, groups: [{ id: 100 }, { id: 101 }] }, { id: 201, groups: [{ id: 102 }] }];
+  const withPicks = (items: unknown[], groups: unknown[] = pickGroups) =>
+    JSON.stringify({ generatedAt: '2026-11-09T14:23:28+00:00', categories: cats, items, modifiers, groups, templates });
+  const plate = (id: number, name: string, defaults: number[], over: Record<string, unknown> = {}) =>
+    item(id, name, 1, calc(), { templateId: 200, defaultModifiers: defaults.map((m) => link(m, m === 10 ? 0 : 100)), ...over });
+
+  it('leaves out a plate whose egg or meat pick is empty or only the placeholder, and keeps the rest', () => {
+    const { items } = ihop.parse({ menu: withPicks([
+      plate(1, 'Two Egg Plate', [1, 10, 12]),
+      plate(2, 'Meatless Plate', [1, 11]),
+      plate(3, 'Full Plate', [1, 11, 12]),
+      plate(4, 'Avocado Toast', [1, 10, 12], { description: 'Item has the option of adding choice of 2 eggs and 2 pieces of bacon.' }),
+      plate(5, 'Side Plate', [1], { templateId: 201 }),
+      plate(6, 'Loose Plate', [1], { templateId: undefined }),
+    ]) });
+    expect(items.map((i) => i.key).sort()).toEqual(['ihop-avocado-toast', 'ihop-full-plate', 'ihop-loose-plate', 'ihop-side-plate']);
+  });
+  it('throws on an item naming a missing template and on a file with templates but no pick group', () => {
+    expect(() => ihop.parse({ menu: withPicks([plate(1, 'A', [1], { templateId: 999 })]) })).toThrow(/^ihop-us: A names template 999, not in templates$/);
+    expect(() => ihop.parse({ menu: withPicks([plate(1, 'A', [1])], pickGroups.slice(2)) })).toThrow(/no Egg, Meat or Pancake Choice group/);
+  });
+});
+
 describe('ihop-us committed menu closes exactly', () => {
   const snap = JSON.parse(readFileSync(join(__dirname, '..', '..', '..', 'chains', 'menus', 'ihop-us.json'), 'utf8')) as ChainSnapshot;
   const RULES = { kcal: 'kcal', fatG: 'fat', satFatG: 'fat', transFatG: 'fat', cholesterolMg: 'chol', sodiumMg: 'sodium',
@@ -119,8 +150,13 @@ describe('ihop-us committed menu closes exactly', () => {
     }
     expect(bad).toEqual([]);
   });
-  it('has 205 items, 205 components and no Family Feasts row', () => {
-    expect([snap.items.length, snap.components.length]).toEqual([205, 205]);
+  it('has 164 items, 198 components, no Family Feasts row and no plate printed without its egg, meat or pancake pick', () => {
+    expect([snap.items.length, snap.components.length]).toEqual([164, 198]);
     expect(snap.items.filter((i) => /family feast|10 slices/i.test(i.name))).toEqual([]);
+    const keys = new Set(snap.items.map((i) => i.key));
+    expect(['ihop-quick-2-egg-breakfast', 'ihop-world-famous-pancake-flight', 'ihop-split-decision-breakfast', 'ihop-55-french-toast',
+      'ihop-build-your-combo-blueberry-vanilla-stuffed-french-toast'].filter((k) => keys.has(k))).toEqual([]);
+    expect(snap.items.filter((i) => /^build your combo/i.test(i.name))).toEqual([]);
+    expect(snap.items.find((i) => i.key === 'ihop-avocado-toast')?.panel.kcal).toBe(580);
   });
 });
