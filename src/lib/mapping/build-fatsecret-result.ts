@@ -47,7 +47,7 @@ import {
     usableBareLabelServing, BARE_MIN_PIECE_SERVING_GRAMS, BARE_LABEL_MIN_GRAMS,
     drinkCupSizeRow,
 } from '../servings/bare-query-guard';
-import { volumeToGrams, VOLUME_UNIT_ML } from '../units/volume-density';
+import { recordVolumeToGrams, VOLUME_UNIT_ML } from '../units/volume-density';
 // Ambiguous/count-unit resolution, shared with the OFF and FDC cascades. Safe
 // to import here: `ambiguous-unit-backfill` pulls only `db` and `logger`, so
 // there is no cycle back through map-ingredient-with-fallback.
@@ -733,7 +733,11 @@ export async function buildFatSecretResult(
             // path's tuned constants verbatim. Re-tuning is a separate PR with
             // its own winner-gate run, because grams feed the save gates and the
             // cached row.
-            const resolved = volumeToGrams(qty, unit, foodName, parsed?.name);
+            // The record's BRAND joins the class test when it is the only drink
+            // word (`resolveRecordVolumeGrams()`): FatSecret keeps the brand out
+            // of the name, so a branded drink can arrive as a classless one-word
+            // name and bill every volume unit at the dry 0.5 g/ml (s481 PINT-FS-DENSITY).
+            const resolved = recordVolumeToGrams(qty, unit, brandName, foodName, parsed?.name);
             // `unit` already passed `VOLUME_UNIT_ML[unit]` above, so a null here
             // would mean the two unit tables disagree — fall back rather than
             // bill NaN, and say so.
