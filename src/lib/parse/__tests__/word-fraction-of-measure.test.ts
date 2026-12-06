@@ -162,7 +162,8 @@ describe('s463 WORD-FRACTION-COUNT-NOUN: a fraction of a FOOD parses as its digi
   // read runs again on the result (rewriteDozenCount() ran before this rule).
   test.each<[string, number, string | null, string]>([
     ['two thirds of a 1/2 cup of rice', 2 / 3, null, 'a 1/2 cup of rice'],
-    ['a third of a 12 oz steak', 1 / 3, null, 'a 12 oz steak'],
+    // s481 HALF-2-LITER: a sized item after the article is the amount (sized-package.ts runs first): a third of 12 oz.
+    ['a third of a 12 oz steak', 4, 'oz', 'steak'],
     ['a quarter of a half and half', 0.25, null, 'a half and half'],
     ['a quarter of a dozen eggs', 3, 'egg', 'eggs'],
     ['three quarters of a dozen donuts', 9, null, 'donuts'],
