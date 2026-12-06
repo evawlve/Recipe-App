@@ -5,6 +5,7 @@
  */
 import type { ChainAdapter } from '../lib/adapter';
 import applebees from './applebees-us';
+import cheesecakeFactory from './cheesecake-factory-us';
 import chickFilA from './chick-fil-a-us';
 import chilis from './chilis-us';
 import chipotle from './chipotle-us';
@@ -13,17 +14,20 @@ import delTaco from './del-taco-us';
 import dominos from './dominos-us';
 import firstWatch from './first-watch-us';
 import fiveGuys from './five-guys-us';
+import jackInTheBox from './jack-in-the-box-us';
 import kfc from './kfc-us';
 import littleCaesars from './little-caesars-us';
 import moes from './moes-us';
 import pandaExpress from './panda-express-us';
 import popeyes from './popeyes-us';
+import portillos from './portillos-us';
 import slimChickens from './slim-chickens-us';
 import tacoBell from './taco-bell-us';
 import tacoJohns from './taco-johns-us';
 
 export const ADAPTERS: Record<string, ChainAdapter> = {
   [applebees.chain]: applebees,
+  [cheesecakeFactory.chain]: cheesecakeFactory,
   [chickFilA.chain]: chickFilA,
   [chilis.chain]: chilis,
   [chipotle.chain]: chipotle,
@@ -32,11 +36,13 @@ export const ADAPTERS: Record<string, ChainAdapter> = {
   [dominos.chain]: dominos,
   [firstWatch.chain]: firstWatch,
   [fiveGuys.chain]: fiveGuys,
+  [jackInTheBox.chain]: jackInTheBox,
   [kfc.chain]: kfc,
   [littleCaesars.chain]: littleCaesars,
   [moes.chain]: moes,
   [pandaExpress.chain]: pandaExpress,
   [popeyes.chain]: popeyes,
+  [portillos.chain]: portillos,
   [slimChickens.chain]: slimChickens,
   [tacoBell.chain]: tacoBell,
   [tacoJohns.chain]: tacoJohns,
