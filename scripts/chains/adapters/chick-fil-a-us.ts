@@ -11,6 +11,9 @@
  *    portion; every other menu becomes items. Left out: the Trays menu (60 party trays) and any row over
  *    BULK_SERVING_G (Catering Coffee, 2,722 g). Catering rows that are one serving (a chilled sub, a bottled tea) stay;
  *    the 30 that repeat a regular row collapse into it.
+ *  - Left out too: every row whose name says Gallon (s481 CFA-GALLON; 20 keys incl. the two "Gallon Beverages" parents).
+ *    The page prints them as ONE 340 g serving and never says how many servings a gallon holds, so neither "a gallon
+ *    of lemonade" nor the bare name can bill one; such a line falls through to the normal estimate.
  *  - An item's key is its `link`'s last path segment (titles repeat: three Coffee titles are each a parent and a
  *    different-sized child). A row with no link keys on its slugged title. The same key twice is kept once when the
  *    two rows are identical, and is an error when they are not. Rows under DIFFERENT keys that are identical in name,
@@ -34,6 +37,7 @@ const SOURCE = 'nutrition';
 const COMPONENT_MENUS = new Set(['Dipping Sauces', 'Dressings', 'Buns', 'Proteins', 'Salad Toppings', 'Sandwich Toppings', 'Soup Toppings']);
 const SKIPPED_MENUS = new Set(['Trays']);
 const BULK_SERVING_G = 2000;
+const GALLON_NAME = /\bgallon\b/i;
 
 const LABELS: Record<string, keyof Panel> = {
   Calories: 'kcal', 'Fat (g)': 'fatG', 'Sat. Fat (g)': 'satFatG', 'Trans Fat (g)': 'transFatG',
@@ -90,6 +94,7 @@ const adapter: ChainAdapter = {
         const name = cleanName(row.title);
         const { panel, grams } = rowPanel(row);
         if (grams !== null && grams > BULK_SERVING_G) continue;
+        if (GALLON_NAME.test(name)) continue;
         if (COMPONENT_MENUS.has(menu.menu)) {
           const c: ChainComponent = { key, name, removalKeys: [name.toLowerCase()], portions: [{ label: '1 serving', grams, panel, sourceId: SOURCE }] };
           const prev = components.get(key);
