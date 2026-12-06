@@ -31,6 +31,7 @@ import {
     type BaselineEntry,
     allRequestsRefused,
 } from './assertions';
+import { fatSecretLabels, redactFatSecretDetail, redactFatSecretObserved } from './fatsecret-eval-output';
 
 const args = process.argv.slice(2);
 function argValue(flag: string): string | undefined {
@@ -191,14 +192,16 @@ function writeKnownIssueBaseline(rs: CaseResult[]): void {
     const fresh: Record<string, BaselineEntry> = {};
     for (const r of rs) {
         if (!r.knownIssue || !r.observed) continue;
+        // Written to a committed file: an fs_ pin keeps its id only (fatsecret-eval-output.ts).
+        const o = redactFatSecretObserved(r.observed);
         fresh[r.id] = {
-            foodId: r.observed.foodId ?? null,
-            foodName: r.observed.foodName ?? null,
-            grams: r.observed.grams ?? null,
-            kcal100: r.observed.kcal100 ?? null,
-            abstained: r.observed.abstained ?? false,
-            errored: r.observed.errored ?? false,
-            itemCount: r.observed.itemCount,
+            foodId: o.foodId ?? null,
+            foodName: o.foodName ?? null,
+            grams: o.grams ?? null,
+            kcal100: o.kcal100 ?? null,
+            abstained: o.abstained ?? false,
+            errored: o.errored ?? false,
+            itemCount: o.itemCount,
         };
     }
     const { cases, refreshed, preserved } = mergeBaseline(loadKnownIssueBaseline(), fresh);
@@ -235,7 +238,10 @@ async function runSearchCase(c: any): Promise<CaseResult> {
         const ms = Date.now() - t0;
         const body: any = await res.json();
         const hits: any[] = Array.isArray(body) ? body : (body.data ?? body.results ?? []);
-        const { pass, detail } = scoreSearchCase(c, hits);
+        const scored = scoreSearchCase(c, hits);
+        const pass = scored.pass;
+        // The detail is printed and written: an fs_ hit's name becomes its id.
+        const detail = redactFatSecretDetail(scored.detail, fatSecretLabels(hits));
         const confidence = hits[0]?.confidence;
         return {
             id: c.id, kind: 'search', category: c.category, query: c.query, pass, ms, detail, confidence,
@@ -312,7 +318,11 @@ async function runNlpCase(c: any): Promise<CaseResult> {
         return {
             id: c.id, kind: 'nlp', category: c.category, query,
             pass: failures.length === 0, ms,
-            detail: failures.length ? failures.join('; ') : `mapped: "${items[0]?.foodName}" grams=${items[0]?.grams} conf=${confidence?.toFixed(2)}${tierNote}`,
+            // Printed and written: an fs_ item's name becomes its id, its numbers are not written.
+            detail: redactFatSecretDetail(
+                failures.length ? failures.join('; ') : `mapped: "${items[0]?.foodName}" grams=${items[0]?.grams} conf=${confidence?.toFixed(2)}${tierNote}`,
+                fatSecretLabels(items),
+            ),
             confidence, knownIssue: c.knownIssue,
             httpStatus: res.status,
             observed: {
@@ -390,7 +400,11 @@ async function main() {
     // noCache is recorded because a cold run and a warm run are not comparable and
     // the file is the only thing a later reader has. The batch gate's baseline was
     // recorded warm; a cold report scored against it would read as mass regression.
-    const summary: any = { base: BASE, noCache: NO_CACHE, buildId, ranAt: new Date().toISOString(), kinds: {}, categories: {} };
+    // fatSecretIdsOnly: an fs_ observation in this file carries its id, not its name, grams or
+    // calories (fatsecret-eval-output.ts); diff-eval-runs.ts reads the flag.
+    const summary: any = {
+        base: BASE, noCache: NO_CACHE, buildId, ranAt: new Date().toISOString(), fatSecretIdsOnly: true, kinds: {}, categories: {},
+    };
 
     for (const kind of ['search', 'nlp']) {
         const rs = byKind(kind);
@@ -467,7 +481,9 @@ async function main() {
     const outDir = path.join(__dirname, 'results');
     fs.mkdirSync(outDir, { recursive: true });
     const outPath = path.join(outDir, `eval-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
-    fs.writeFileSync(outPath, JSON.stringify({ summary, results }, null, 2));
+    // Scoring and drift above read the live observations; the FILE gets fs_ ids only.
+    const written = results.map(r => ({ ...r, observed: redactFatSecretObserved(r.observed) }));
+    fs.writeFileSync(outPath, JSON.stringify({ summary, results: written }, null, 2));
     console.log(`\nResults written to ${path.relative(process.cwd(), outPath)}`);
     if (results.length === 0) {
         console.error('\n❗ ZERO cases ran. Check --only / --grep and the golden-set file. '

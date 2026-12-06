@@ -2,6 +2,14 @@ import { type NextRequest, NextResponse } from "next/server";
 import { authenticateRequest } from "@/lib/auth/request-auth";
 import { getSupabaseAuthClient } from "@/lib/supabase/admin";
 import { hashUserIdForTelemetry, MEL_USER_HASH_DELETED } from "@/lib/auth/telemetry-user-hash";
+import {
+  type AppleRevocation,
+  exchangeAppleCode,
+  readAccountAppleSubject,
+  readAppleAuthorizationCode,
+  readAppleRevokeConfig,
+  revokeAppleRefreshToken,
+} from "@/lib/auth/apple-revoke";
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -45,6 +53,19 @@ export const runtime = 'nodejs';
  *     `requestLogRowsDeleted: null`. The outer catch remains for failures BEFORE the auth
  *     deletion.
  *
+ * Sign in with Apple (s481 APPLE-REVOKE): an OPTIONAL JSON body `{ appleAuthorizationCode }`.
+ * The code is single-use and lives five minutes, so it is traded for a refresh token at Apple
+ * BEFORE the auth deletion (step 1b) and that token is revoked only AFTER the deletion
+ * succeeded (step 2b). The 200 body gains `appleRevocation` ('revoked' | 'no_code' |
+ * 'not_configured' | 'not_apple' | 'exchange_failed' | 'subject_mismatch' | 'revoke_failed')
+ * and nothing else changes: no status code, no other key, no step. No body (the app before
+ * this change, the web card) is 'no_code'; a code with the Apple env unset is 'not_configured'
+ * and nothing is sent. A code is revoked only if Apple's id_token `sub` equals the account's
+ * Apple identity (read before the deletion): an account with no Apple identity is 'not_apple'
+ * and Apple is never called; a code from another Apple ID is 'subject_mismatch' and is never
+ * revoked; an unreadable identity is 'exchange_failed' and Apple is never called. An Apple
+ * failure never stops or reverses a deletion (TN3194). The code and the tokens are never logged.
+ *
  * Every non-2xx body carries `error` as a string (what the web card and the app read) and a
  * machine `reason`.
  */
@@ -79,6 +100,29 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ error: "Auth deletion unavailable", reason: 'auth_unavailable' }, { status: 503 });
     }
 
+    // (1b) Sign in with Apple: trade the optional code NOW, before the deletion (it expires in
+    // five minutes and the identity goes with the user). Never throws; a failure is reported on
+    // the 200, never a reason to stop the deletion.
+    let appleRevocation: AppleRevocation = 'no_code';
+    let appleRefreshToken: string | null = null;
+    const appleCode = await readAppleAuthorizationCode(req);
+    const appleConfig = appleCode ? readAppleRevokeConfig() : null;
+    if (appleCode) {
+      if (!appleConfig) {
+        appleRevocation = 'not_configured';
+      } else {
+        const account = await readAccountAppleSubject(client.auth.admin, userId);
+        if (account.status === 'not_apple') appleRevocation = 'not_apple';
+        else if (account.status === 'unknown') appleRevocation = 'exchange_failed';
+        else {
+          const exchanged = await exchangeAppleCode(appleCode, appleConfig);
+          if (!exchanged) appleRevocation = 'exchange_failed';
+          else if (exchanged.sub !== account.sub) appleRevocation = 'subject_mismatch';
+          else appleRefreshToken = exchanged.refreshToken;
+        }
+      }
+    }
+
     // (2) Delete the Supabase auth user. Nothing else has been touched yet.
     try {
       const { error } = await client.auth.admin.deleteUser(userId);
@@ -97,6 +141,9 @@ export async function DELETE(req: NextRequest) {
         { status: 502 },
       );
     }
+
+    // (2b) Only now, with the account gone, end the Sign in with Apple link. Never throws.
+    if (appleRefreshToken && appleConfig) appleRevocation = (await revokeAppleRefreshToken(appleRefreshToken, appleConfig)) ? 'revoked' : 'revoke_failed';
 
     // (3) Everything from here on is AFTER the auth deletion and is reported on a 200: the
     // account is already gone, and a non-2xx would make the app say "try again" (into a 401).
@@ -246,7 +293,8 @@ export async function DELETE(req: NextRequest) {
       appDataDeleted,
       ...(appDataError !== undefined ? { appDataError } : {}),
       message: "Account and all associated data deleted successfully",
-      redirectTo: "/?message=" + encodeURIComponent("Your account has been deleted successfully.")
+      redirectTo: "/?message=" + encodeURIComponent("Your account has been deleted successfully."),
+      appleRevocation,
     });
 
   } catch (error) {
