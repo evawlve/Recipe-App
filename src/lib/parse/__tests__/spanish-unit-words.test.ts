@@ -105,8 +105,9 @@ describe('alias table', () => {
   test('exports the Spanish token set, and every member normalises to a real unit', () => {
     for (const t of SPANISH_UNIT_TOKENS) expect(normalizeUnitToken(t).kind).not.toBe('unknown');
   });
-  test('`vaso` and the numerals/pieza are NOT in it', () => {
-    for (const t of ['vaso', 'vasos', 'pieza', 'piezas', 'una', 'un', 'dos', 'media', 'medio', 'de', 'del']) {
+  // s481 VASO-DE: `vaso(s)` joined the set (spanish-vessel-unit.test.ts).
+  test('the numerals/pieza are NOT in it', () => {
+    for (const t of ['pieza', 'piezas', 'una', 'un', 'dos', 'media', 'medio', 'de', 'del']) {
       expect(SPANISH_UNIT_TOKENS.has(t)).toBe(false);
     }
   });
@@ -114,7 +115,7 @@ describe('alias table', () => {
 
 // s459 ES-ART: the six article-led rows (`una taza de arroz`, `una lata de atun`, `una cucharada de aceite de oliva`, `una taza de
 // avena`, `una cucharada de miel`, `una botella de agua de jamaica`) left this list: they are that row's intended movers and are
-// pinned in spanish-article-units.test.ts.
+// pinned in spanish-article-units.test.ts. s481 VASO-DE: `un vaso de leche` and `1 vaso de leche` left it too (spanish-vessel-unit.test.ts).
 describe('CONTROLS: byte-identical to base (numerals, pieza, English units + de, brands, unknown words)', () => {
   test.each<[string, any]>([
     ["2 tbsp of peanut butter", {"qty": 2, "m": 1, "unit": "tbsp", "raw": "tbsp", "name": "peanut butter", "hint": null, "q": []}],
@@ -128,9 +129,7 @@ describe('CONTROLS: byte-identical to base (numerals, pieza, English units + de,
     ["2 c de aceite", {"qty": 2, "m": 1, "unit": null, "raw": null, "name": "c de aceite", "hint": null, "q": []}],
     ["100 g de pollo", {"qty": 100, "m": 1, "unit": "g", "raw": "g", "name": "de pollo", "hint": null, "q": []}],
     ["taza chocolate", {"qty": 1, "m": 1, "unit": null, "raw": null, "name": "taza chocolate", "hint": null, "q": []}],
-    ["un vaso de leche", {"qty": 1, "m": 1, "unit": null, "raw": null, "name": "un vaso de leche", "hint": null, "q": []}],
     ["una coca cola de lata", {"qty": 1, "m": 1, "unit": null, "raw": null, "name": "una coca cola de lata", "hint": null, "q": []}],
-    ["1 vaso de leche", {"qty": 1, "m": 1, "unit": null, "raw": null, "name": "vaso de leche", "hint": null, "q": []}],
     ["1 glass of milk", {"qty": 1, "m": 1, "unit": "glass", "raw": "glass", "name": "milk", "hint": null, "q": []}],
   ])('%s', (line, want) => {
     expect(shape(line)).toEqual(want);

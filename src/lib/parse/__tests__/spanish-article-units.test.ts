@@ -9,7 +9,7 @@
  * floor against 453.6 g.
  *
  * NOT CHANGED: the article before a NOUN (`una manzana`: pd-p4 measured that stripping it moves the ES: key onto worse
- * answers), before a non-unit measure word (`vaso`, `pieza`, `plato`, `orden`), and `medida`, which is not a unit word
+ * answers), before a non-unit measure word (`pieza`, `plato`, `orden`), and `medida`, which is not a unit word
  * (s459 pd-medida: as `scoop` it billed a scoop of a ready-to-drink bottle, 11.6 kcal, on 5 of 5 twins; held). Also NOT
  * changed: the article before a unit that names its own measure (`una botella de 600 ml de coca cola`; s459 rf-esart,
  * cold pairs base vs digit twin: 600 g vs 500 g, 473 g vs 355 g, 372 g vs 900 g; articleNamesOwnMeasure()).
@@ -52,7 +52,7 @@ describe('the measured members read their unit', () => {
 
 describe('everything else is byte-identical to base (qty 1, the whole line is the name)', () => {
   test.each([
-    'una manzana', 'un platano', 'un vaso de leche', 'un vaso de agua', 'una pieza de pan', 'un plato de sopa',
+    'una manzana', 'un platano', 'una pieza de pan', 'un plato de sopa', // s481 VASO-DE: `un vaso de leche|agua` moved (spanish-vessel-unit.test.ts)
     'una orden de tacos', 'una medida de proteína ascent de vainilla', 'una medida de proteína', 'una coca cola de lata',
     'uno pizza', 'una', 'un',
     // s459 rf-esart controls: English words that contain or equal the article, an English unit after it, a hedge before it.

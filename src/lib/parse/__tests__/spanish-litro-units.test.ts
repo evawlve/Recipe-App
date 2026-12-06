@@ -80,7 +80,7 @@ describe('CONTROLS: a size inside the name, English litre lines, water and agua 
     ["a liter of chocolate milk", {"qty":1,"multiplier":1,"unit":"l","rawUnit":"liter","name":"chocolate milk","notes":null,"unitHint":null}],
     ["16 onzas de agua", {"qty":16,"multiplier":1,"unit":"oz","rawUnit":"onzas","name":"agua","notes":null,"unitHint":null}],
     ["agua de jamaica", {"qty":1,"multiplier":1,"unit":null,"rawUnit":null,"name":"agua de jamaica","notes":null,"unitHint":null}],
-    ["un vaso de agua", {"qty":1,"multiplier":1,"unit":null,"rawUnit":null,"name":"un vaso de agua","notes":null,"unitHint":null}],
+    // s481 VASO-DE: `un vaso de agua` left this list (spanish-vessel-unit.test.ts).
     ["huevos sobre pan tostado", {"qty":1,"multiplier":1,"unit":null,"rawUnit":null,"name":"huevos sobre pan tostado","notes":null,"unitHint":null}],
     ["pollo sobre arroz", {"qty":1,"multiplier":1,"unit":null,"rawUnit":null,"name":"pollo sobre arroz","notes":null,"unitHint":null}],
   ])('%s', (line, expected) => {

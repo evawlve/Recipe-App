@@ -55,8 +55,7 @@ const HEDGED_UNIT_RE = new RegExp(`^(${HEDGEABLE_UNIT_SOURCE})(?:[-\\s]?ish|\\.)
  * REACH: digit-led lines only (1 of 20 distinct organic Spanish-unit lines); numeral-led lines
  * (`una taza de arroz`) were unchanged by construction until ingredient-line.ts's rewriteSpanishNumeral() learned
  * `dos..diez`/`media` (#630) and then `un/una/uno` (s459 ES-ART) before a word in this set. NOT members of this set: the
- * numerals `un/una/dos/media` (quantities; the part of backend #422 that regressed and HELD it), `pieza(s)`, and `vaso`
- * (`glass` is not a unit).
+ * numerals `un/una/dos/media` (quantities; the part of backend #422 that regressed and HELD it) and `pieza(s)`.
  * `gramo(s)`, `gr`, `grs`, `kilogramo(s)` are already mass units; they are listed here only so `100 gramos de
  * pollo` also drops its `de`. `g` is deliberately NOT in the set (not Spanish): `100 g de pollo` is unchanged.
  * s459 ES-UNITSET-KILO: the kilo, the pound (`libra`) and the ounce (`onza`). `kilo(s)` were already mass units
@@ -79,6 +78,12 @@ const HEDGED_UNIT_RE = new RegExp(`^(${HEDGEABLE_UNIT_SOURCE})(?:[-\\s]?ish|\\.)
  * `on`: it is a unit only where a unit word can stand (after a count, or leading: `sobre de azúcar`), never mid-line (`huevos
  * sobre pan tostado`). KNOWN COST: `2 sobres de café` reads `café` = coffee (ES-BARE-STAPLE), so it bills brewed coffee 20 g /
  * 0 kcal where an instant sachet is ~2 g / 5 kcal, exactly as English `2 packets of coffee` does (PKT-COFFEE).
+ * s481 VASO-DE: the glass, `vaso(s)`, COUNT unit `glass` (as `glass`). `vaso` was no unit at all: `un vaso de leche` read the whole
+ * line as the name (`1 vaso de leche` kept `vaso de leche`), so the query carried the vessel. With it, each reads as its English twin
+ * `1 glass of leche`: unit `glass`, the `de` dropped, and the serving layer estimates the glass per drink exactly as it does for
+ * `1 glass of milk` (an unknown-unit estimate keyed on `glass`, isEstimableUnknownUnit; no gram number here). The set's consumers
+ * then apply as for `taza`: the article (`un vaso`), the numerals (`dos vasos`, `medio vaso` = 0.5), `y medio`, and the word fraction
+ * (`tres cuartos de vaso de leche`). Plain water bills zeroCalorieResult()'s default glass (237 g, no `glass` cell). NOT `vasito`.
  */
 export const SPANISH_UNIT_TOKENS: ReadonlySet<string> = new Set([
   'cucharada', 'cucharadas', 'cucharadita', 'cucharaditas', 'taza', 'tazas', 'mililitro', 'mililitros',
@@ -88,6 +93,7 @@ export const SPANISH_UNIT_TOKENS: ReadonlySet<string> = new Set([
   'kilo', 'kilos', 'libra', 'libras', 'onza', 'onzas',
   'litro', 'litros',
   'sobre', 'sobres',
+  'vaso', 'vasos',
 ]);
 
 export function normalizeUnitToken(tok: string): NormalizedUnit {
@@ -196,13 +202,15 @@ export function normalizeUnitToken(tok: string): NormalizedUnit {
     // spirit shot (~44 ml) each keep their own size. `double`/`triple` stay out (see rewriteDoublePortion() in ingredient-line.ts).
     'shot': 'shot', 'shots': 'shot',
     'jigger': 'jigger', 'jiggers': 'jigger',
-    // C6970 D29: Spanish count units. NOT `vaso` (no `glass` unit), NOT `pieza` (out of scope).
+    // C6970 D29: Spanish count units. NOT `pieza` (out of scope).
     'rebanada': 'slice', 'rebanadas': 'slice',
     'lata': 'can', 'latas': 'can',
     'botella': 'bottle', 'botellas': 'bottle',
     'puñado': 'handful', 'puñados': 'handful', 'punado': 'handful', 'punados': 'handful',
     // s462 ES-SOBRE: the packet (see SPANISH_UNIT_TOKENS). Exact tokens only.
     'sobre': 'packet', 'sobres': 'packet',
+    // s481 VASO-DE: the glass (see SPANISH_UNIT_TOKENS). Both forms read `glass`, the unit `1 glass of milk` already parses to.
+    'vaso': 'glass', 'vasos': 'glass',
   };
 
   if (countUnits[token]) {
