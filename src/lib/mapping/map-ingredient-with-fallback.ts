@@ -642,6 +642,12 @@ function zeroCalorieResult(parsed: ParsedIngredient | null | undefined, rawLine:
         'tbsp': 14.79, 'tablespoon': 14.79,
         'tsp': 4.93, 'teaspoon': 4.93,
         'g': 1, 'gram': 1, 'grams': 1,
+        // s481 CONTAINER-NOUN: a water container with no size (`a bottle of water`, `una botella de agua`, `1 btl water`,
+        // `a can of sparkling water`) fell to `|| 237`, one cup. A single-serve bottle is 500 ml (16.9 fl oz), a can
+        // 355 ml (12 fl oz). Water only: a drink with a record bills that record's own container (coke can 360 g,
+        // gatorade bottle 591 g), and a sized container (`a 2 liter bottle of water`) never reaches these cells.
+        'bottle': 500, 'bottles': 500,
+        'can': 355, 'cans': 355,
     };
     const unitLower = parsed?.unit?.toLowerCase() || 'cup';
     const gramsPerUnit = WATER_UNIT_GRAMS[unitLower] || 237;  // Default to 1 cup
