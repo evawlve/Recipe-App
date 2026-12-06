@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import pizzaHut, { CALC_FIELDS, PER_100G, PIZZA_CATEGORIES, PLACEHOLDER, SOURCE_ERRORS, WINGS, cleanName, limitedOf, nameAndVariant, pizzaRow } from '../adapters/pizza-hut-us';
+import pizzaHut, { CALC_FIELDS, PER_100G, PIECE_UNITS, PIZZA_CATEGORIES, PLACEHOLDER, SOURCE_ERRORS, WINGS, cleanName, limitedOf, nameAndVariant, pieceName, pizzaRow } from '../adapters/pizza-hut-us';
 import { CHAIN_FETCH_MAX_SOURCES } from '../lib/polite-fetch';
 import { slugify } from '../lib/text';
 import { checkSnapshot, newestFetchedAt, reportPasses, spotCheckKcal, type ChainSnapshot } from '../../../src/lib/chains/snapshot';
@@ -135,6 +135,17 @@ describe('pizza-hut-us parse', () => {
     expect(pizzaHut.spotChecks).toHaveLength(8);
     for (const sc of pizzaHut.spotChecks) expect([sc.removeComponentKeys, sc.addParts, /a SECOND, older source/.test(sc.where)]).toEqual([[], [], true]);
   });
+  it('PH12: a row served as ONE piece is named for it (a plural of it made singular, else the piece added); a name that names it, prints "(1)" or is no piece is kept', () => {
+    expect(PIECE_UNITS).toEqual(['slice', 'square', 'roll', 'stick', 'pie', 'piece']);
+    expect(pieceName('The Ultimate Chocolate Chip Cookie', 1, 'Slice')).toBe('The Ultimate Chocolate Chip Cookie Slice');
+    expect(pieceName('Triple Chocolate Brownie', 1, 'Square')).toBe('Triple Chocolate Brownie Square');
+    expect(pieceName('Cinnabon Mini Rolls', 1, 'Roll')).toBe('Cinnabon Mini Roll');
+    expect(pieceName('Garlic Bread with Cheese', 1, 'Slice')).toBe('Garlic Bread with Cheese Slice');
+    for (const [n, q, u] of [['Breadstick - Cheese', 1, 'Stick'], ['Cinnamon Stick', 1, 'Stick'], ['Fried Apple Pie', 1, 'Pie'],
+      ['Mozzarella Cheese Stick - Baked (1)', 1, 'Piece'], ['Express Bread Bites (8 Pieces)', 8, 'Bites'], ['Pepsi (20 fl oz)', 1, 'Bottle'], ['BLT Salad', 1, 'Salad']] as const) {
+      expect(pieceName(n, q, u)).toBe(n);
+    }
+  });
   it('the committed menu: 292 items (233 slices, 17 limited), 95 components, 1,720 parts, page date 2026-11-30, every gate green, every spot check rebuilt', () => {
     const snap = JSON.parse(fs.readFileSync(path.join(__dirname, '../../../chains/menus/pizza-hut-us.json'), 'utf8')) as ChainSnapshot;
     expect([snap.items.length, snap.components.length, snap.items.reduce((n, i) => n + i.parts.length, 0)]).toEqual([292, 95, 1720]);
@@ -145,6 +156,10 @@ describe('pizza-hut-us parse', () => {
     expect(snap.items.filter((i) => out.has(i.key) || /create-your-own/.test(i.key))).toEqual([]);
     expect(snap.items.filter((i) => /serving=1 slice/.test(i.variant ?? '') && !/ Slice$/.test(i.name))).toEqual([]);
     expect(snap.items.find((i) => i.key === 'pizza-hut-pepperoni-medium-thin-n-crispy-slice')?.panel.kcal).toBe(190);
+    // PH12: the five rows the file serves as one piece of a whole, named for the piece; keys stay the printed names'
+    expect(['the-ultimate-chocolate-chip-cookie', 'triple-chocolate-brownie', 'cinnabon-mini-rolls', 'garlic-bread', 'garlic-bread-with-cheese']
+      .map((k) => snap.items.find((i) => i.key === `pizza-hut-${k}`)?.name)).toEqual(['The Ultimate Chocolate Chip Cookie Slice',
+      'Triple Chocolate Brownie Square', 'Cinnabon Mini Roll', 'Garlic Bread Slice', 'Garlic Bread with Cheese Slice']);
     // the calculator (2026-11-30) against the 2025 INM label: within the gate's 10 kcal, not equal (one slice reads 190 vs 200)
     for (const sc of snap.spotChecks) expect([sc.id, Math.abs((spotCheckKcal(snap, sc) ?? -1e9) - (sc.observed.kcal ?? 1e9)) <= 10]).toEqual([sc.id, true]);
   });

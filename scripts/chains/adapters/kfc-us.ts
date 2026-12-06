@@ -38,6 +38,10 @@
  *  K9 Six full-label spot checks against the 2025 INM file: its calculated* item panel (builds) or its modifier panel
  *     (pieces), each through `fdaRound`, typed below; a "less than 1 g" there is null (not compared). The 2025 file names
  *     item 175198 "Chicken Littles", the build the calculator now calls KFC Snacker.
+ *  K10 PIECES (s481 PIECES): a build whose ONLY default is one ingredient at quantity 1 that the file names as one piece
+ *     ("Kentucky Fried Nuggets (1)", "Original Recipe Tender (each)") is ONE piece, so a plural name becomes singular
+ *     ("Kentucky Fried Nuggets" -> "Kentucky Fried Nugget"): the chain lane's reader never bills one nugget for a plural
+ *     line. The key stays the printed name's. The file's nugget and tender orders are BUNDLES (K5); no count is invented.
  * Nothing imports the menu file.
  */
 import type { ChainItem, Panel } from '../../../src/lib/chains/snapshot';
@@ -91,6 +95,13 @@ export function cleanName(raw: string): string {
   const name = decodeEntities(raw).replace(/[®™]/g, '').replace(/\s+/g, ' ').trim().replace(/^NEW!\s+/, '');
   if (/&#?[a-zA-Z0-9]+;/.test(name)) throw new Error(`kfc-us: "${name}" holds an entity lib/text.ts does not decode`);
   return name;
+}
+
+/** K10: the file's own mark of one piece on an ingredient's name. */
+export const ONE_PIECE = /\((?:1|each)\)$/i;
+/** K10: "Kentucky Fried Nuggets" -> "Kentucky Fried Nugget"; a name whose last word is not a plural is kept. */
+export function singularName(name: string): string {
+  return /[^s]s$/i.test(name) ? name.slice(0, -1) : name;
 }
 
 const FL_OZ = /^(.*\S)\s*\((\d+) fl oz\)$/i;
@@ -195,7 +206,8 @@ const adapter: ChainAdapter = {
         const parts = book.parts(clean, nixLinks);
         const values: Partial<Panel> = { addedSugarG: null };
         for (const [cf, , field, rule] of CALC_FIELDS) values[field] = fdaRound(rule, sum[cf]);
-        const { name, variant } = nameAndVariant(clean);
+        const piece = links.length === 1 && ONE_PIECE.test(cleanName(ing[String(links[0].ingredient_id)].name));
+        const { name, variant } = nameAndVariant(piece ? singularName(clean) : clean);
         add({ key, name, aliases: [], variant, servingG: null, panel: panelOf(values), sourceId: CALC, parts });
         continue;
       }

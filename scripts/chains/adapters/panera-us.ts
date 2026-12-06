@@ -47,6 +47,12 @@
  *  N12 sourceDate: every page prints the same "Effective: M/D/YYYY" line -> YYYY-MM-DD, else throw; no generatedAt.
  *  N13 Spot checks, FULL label, typed by hand from the prep seat's OWN read of the PDF (Apple PDFKit, never pdf-text.ts or
  *     this parser). They prove the PARSE, not the chain's numbers.
+ *  N14 PIECES (s481 PIECES): (a) a row whose serving text prints a SLICE ("2.2 oz (about 3/4 inch slice / 62g)") under
+ *     a name that names neither a slice nor a portion is ONE SLICE of that loaf: the name gets " Slice" ("Classic White
+ *     Loaf Slice"), so the chain lane's reader never bills a slice for "panera classic white loaf"; the guide prints no
+ *     slices per loaf, so none is invented. The key stays the printed name's. (b) A row whose serving is in Tbsp under an
+ *     "N oz" name segment is a spoonful of a retail tub that prints no servings per tub ("Plain Cream Cheese Spread - 8 oz",
+ *     2 Tbsp): left out, the Chick-fil-A gallon precedent (#824); the 1.5 oz container rows stay.
  * D3 (attribution): nothing here is a source mark; chain rows carry none. Nothing imports the menu file.
  */
 import type { ChainItem, Panel } from '../../../src/lib/chains/snapshot';
@@ -210,11 +216,17 @@ export function panelOfRow(r: GuideRow): Panel {
 /** N7: dash segments; a hyphen inside a word ("All-In", "Drive-Thru") never splits. */
 export const segments = (name: string): string[] => name.split(/\s+-\s*|\s*-\s+/).map((s) => s.trim()).filter((s) => s.length > 0);
 
-/** N8: why the row is left out, or null. */
-export function leftOut(r: GuideRow): 'catering' | 'group' | null {
+/** N8 / N14b: why the row is left out, or null. */
+export function leftOut(r: GuideRow): 'catering' | 'group' | 'tub' | null {
   if (r.section === CATERING) return 'catering';
   if (segments(r.name).some((s) => GROUP_SEGMENT.test(s))) return 'group';
+  if (/\btbsp\b/i.test(r.serving) && segments(r.name).some((s) => /^\d+(?:\.\d+)? oz$/i.test(s))) return 'tub';
   return null;
+}
+
+/** N14a: a loaf printed per slice is named for the slice; any other name is kept. */
+export function sliceName(name: string, serving: string): string {
+  return /\bslice\b/i.test(serving) && !/\b(?:slice|portion)\b/i.test(name) ? `${name} Slice` : name;
 }
 
 export function itemOf(r: GuideRow): ChainItem {
@@ -238,7 +250,7 @@ export function itemOf(r: GuideRow): ChainItem {
   const grams = /(\d+(?:\.\d+)?)\s?g\)$/.exec(r.serving);
   return {
     key: ['panera', slugify(name), ...suffix].join('-'),
-    name,
+    name: sliceName(name, r.serving),
     aliases: [],
     variant: variant.length > 0 ? variant.join(';') : null,
     servingG: grams ? Number(grams[1]) : null,
@@ -283,6 +295,7 @@ const adapter: ChainAdapter = {
       const why = leftOut(r);
       if (why === 'catering') { catering++; continue; }
       if (why === 'group') { group++; continue; }
+      if (why === 'tub') continue;
       const it = itemOf(r);
       const prev = items.get(it.key);
       if (prev && !same(prev, it)) throw new Error(`panera-us: item ${it.key} comes from two rows with different panels`);

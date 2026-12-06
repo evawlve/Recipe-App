@@ -381,7 +381,7 @@
     {
       "aliases": [],
       "key": "panera-artisan-ciabatta",
-      "name": "Artisan Ciabatta",
+      "name": "Artisan Ciabatta Slice",
       "panel": {
         "addedSugarG": null,
         "carbsG": 30,
@@ -975,7 +975,7 @@
     {
       "aliases": [],
       "key": "panera-black-pepper-focaccia",
-      "name": "Black Pepper Focaccia",
+      "name": "Black Pepper Focaccia Slice",
       "panel": {
         "addedSugarG": null,
         "carbsG": 30,
@@ -2405,7 +2405,7 @@
     {
       "aliases": [],
       "key": "panera-classic-white-loaf",
-      "name": "Classic White Loaf",
+      "name": "Classic White Loaf Slice",
       "panel": {
         "addedSugarG": null,
         "carbsG": 32,
@@ -2801,7 +2801,7 @@
     {
       "aliases": [],
       "key": "panera-country-rustic-sourdough",
-      "name": "Country Rustic Sourdough",
+      "name": "Country Rustic Sourdough Slice",
       "panel": {
         "addedSugarG": null,
         "carbsG": 30,
@@ -5199,7 +5199,7 @@
     {
       "aliases": [],
       "key": "panera-french-baguette",
-      "name": "French Baguette",
+      "name": "French Baguette Slice",
       "panel": {
         "addedSugarG": null,
         "carbsG": 32,
@@ -6320,28 +6320,6 @@
     },
     {
       "aliases": [],
-      "key": "panera-honey-pecan-cream-cheese-spread-8-oz",
-      "name": "Honey Pecan Cream Cheese Spread - 8 oz",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 6,
-        "cholesterolMg": 20,
-        "fatG": 5,
-        "fiberG": 0,
-        "kcal": 80,
-        "proteinG": 2,
-        "satFatG": 3,
-        "sodiumMg": 95,
-        "sugarG": 5,
-        "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "nutrition",
-      "variant": null
-    },
-    {
-      "aliases": [],
       "key": "panera-honey-walnut-cream-cheese-spread-1-5-oz",
       "name": "Honey Walnut Cream Cheese Spread - 1.5 oz",
       "panel": {
@@ -6355,28 +6333,6 @@
         "satFatG": 6,
         "sodiumMg": 160,
         "sugarG": 8,
-        "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "nutrition",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "panera-honey-walnut-cream-cheese-spread-8-oz",
-      "name": "Honey Walnut Cream Cheese Spread - 8 oz",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 6,
-        "cholesterolMg": 20,
-        "fatG": 7,
-        "fiberG": 0,
-        "kcal": 90,
-        "proteinG": 3,
-        "satFatG": 4.5,
-        "sodiumMg": 110,
-        "sugarG": 5,
         "transFatG": 0
       },
       "parts": [],
@@ -6673,7 +6629,7 @@
     {
       "aliases": [],
       "key": "panera-italian-style-roll",
-      "name": "Italian Style Roll",
+      "name": "Italian Style Roll Slice",
       "panel": {
         "addedSugarG": null,
         "carbsG": 28,
@@ -8357,28 +8313,6 @@
         "satFatG": 6,
         "sodiumMg": 150,
         "sugarG": 3,
-        "transFatG": 0
-      },
-      "parts": [],
-      "servingG": null,
-      "sourceId": "nutrition",
-      "variant": null
-    },
-    {
-      "aliases": [],
-      "key": "panera-plain-cream-cheese-spread-8-oz",
-      "name": "Plain Cream Cheese Spread - 8 oz",
-      "panel": {
-        "addedSugarG": null,
-        "carbsG": 2,
-        "cholesterolMg": 25,
-        "fatG": 7,
-        "fiberG": 0,
-        "kcal": 80,
-        "proteinG": 2,
-        "satFatG": 4.5,
-        "sodiumMg": 105,
-        "sugarG": 2,
         "transFatG": 0
       },
       "parts": [],
@@ -10545,7 +10479,7 @@
     {
       "aliases": [],
       "key": "panera-tomato-basil-miche",
-      "name": "Tomato Basil Miche",
+      "name": "Tomato Basil Miche Slice",
       "panel": {
         "addedSugarG": null,
         "carbsG": 30,

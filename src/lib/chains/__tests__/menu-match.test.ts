@@ -414,3 +414,38 @@ describe("a Chili's party platter is not on the menu (s481 CHILIS-BIG-BARE)", ()
     expect(fire('chilis cajun pasta with grilled chicken')).toBe('chain_chilis-us_chilis-cajun-pasta-with-grilled-chicken 1160');
   });
 });
+
+describe('one piece is billed only when the words count it (s481 PIECES)', () => {
+  const menus = loadChainMenus(MENUS);
+  const fire = (line: string) => {
+    const r = chainLaneDecision(line, menus);
+    return r.wire ? `${r.wire.foodId} ${r.wire.nutrition.calories}` : `${r.decision.kind}${r.skip ? ':' + r.skip : ''}`;
+  };
+  it('the singular bills one piece, and a typed count of 2 or more bills that many', () => {
+    expect(fire('pizza hut breadstick')).toBe('chain_pizza-hut-us_pizza-hut-breadstick 150');
+    expect(fire('pizza hut cinnabon mini roll')).toBe('chain_pizza-hut-us_pizza-hut-cinnabon-mini-rolls 80');
+    expect(fire('kfc original recipe tender')).toBe('chain_kfc-us_kfc-original-recipe-tenders 170');
+    expect(fire('pizza hut ultimate chocolate chip cookie slice')).toBe('chain_pizza-hut-us_pizza-hut-the-ultimate-chocolate-chip-cookie 190');
+    expect(fire('panera classic white loaf slice')).toBe('chain_panera-us_panera-classic-white-loaf 190');
+    expect(fire('3 pizza hut breadsticks')).toBe('chain_pizza-hut-us_pizza-hut-breadstick 450');
+    expect(fire('4 pizza hut cinnabon mini rolls')).toBe('chain_pizza-hut-us_pizza-hut-cinnabon-mini-rolls 320');
+    expect(fire('3 kfc original recipe tenders')).toBe('chain_kfc-us_kfc-original-recipe-tenders 510');
+    expect(fire('2 pizza hut ultimate chocolate chip cookie slices')).toBe('chain_pizza-hut-us_pizza-hut-the-ultimate-chocolate-chip-cookie 380');
+    expect(fire('1 serving of pizza hut breadsticks')).toBe('chain_pizza-hut-us_pizza-hut-breadstick 150');
+  });
+  it('a plural with no count falls through: no source prints how many come in an order', () => {
+    for (const line of ['pizza hut breadsticks', 'pizza hut cheese breadsticks', 'pizza hut cinnabon mini rolls', 'pizza hut cinnamon sticks',
+      'pizza hut fried apple pies', 'kfc original recipe tenders', 'kfc kentucky fried nuggets', 'kfc biscuits', 'popeyes biscuits', 'applebees breadsticks']) {
+      expect([line, fire(line)]).toEqual([line, 'hit:count-unsaid']);
+    }
+  });
+  it('a name for the whole never bills the printed piece; a plural modifier or a printed pack is not a count', () => {
+    for (const line of ['pizza hut ultimate chocolate chip cookie', 'pizza hut triple chocolate brownie', 'pizza hut garlic bread',
+      'panera classic white loaf', 'panera french baguette', 'panera plain cream cheese spread 8 oz']) {
+      expect([line, chainLaneDecision(line, menus).fires]).toEqual([line, false]);
+    }
+    expect(fire('chilis fajitas shrimp')).toBe('chain_chilis-us_chilis-fajita-shrimp 310');
+    expect(fire('chick fil a nuggets')).toBe('chain_chick-fil-a-us_chick-fil-a-nuggets 250');
+    expect(fire('panda express vegetable spring roll (2 rolls)')).toBe('chain_panda-express-us_panda-express-vegetable-spring-roll-2-rolls 240');
+  });
+});

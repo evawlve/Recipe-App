@@ -11028,7 +11028,7 @@
     {
       "aliases": [],
       "key": "pizza-hut-cinnabon-mini-rolls",
-      "name": "Cinnabon Mini Rolls",
+      "name": "Cinnabon Mini Roll",
       "panel": {
         "addedSugarG": null,
         "carbsG": 12,
@@ -17745,7 +17745,7 @@
     {
       "aliases": [],
       "key": "pizza-hut-garlic-bread",
-      "name": "Garlic Bread",
+      "name": "Garlic Bread Slice",
       "panel": {
         "addedSugarG": null,
         "carbsG": 15,
@@ -17767,7 +17767,7 @@
     {
       "aliases": [],
       "key": "pizza-hut-garlic-bread-with-cheese",
-      "name": "Garlic Bread with Cheese",
+      "name": "Garlic Bread with Cheese Slice",
       "panel": {
         "addedSugarG": null,
         "carbsG": 16,
@@ -39936,7 +39936,7 @@
     {
       "aliases": [],
       "key": "pizza-hut-the-ultimate-chocolate-chip-cookie",
-      "name": "The Ultimate Chocolate Chip Cookie",
+      "name": "The Ultimate Chocolate Chip Cookie Slice",
       "panel": {
         "addedSugarG": null,
         "carbsG": 26,
@@ -42835,7 +42835,7 @@
     {
       "aliases": [],
       "key": "pizza-hut-triple-chocolate-brownie",
-      "name": "Triple Chocolate Brownie",
+      "name": "Triple Chocolate Brownie Square",
       "panel": {
         "addedSugarG": null,
         "carbsG": 34,
