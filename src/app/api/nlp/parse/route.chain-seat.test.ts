@@ -218,6 +218,20 @@ describe('/api/nlp/parse chain lane', () => {
     expect(mapIngredientWithFallback.mock.calls[0][1].brand).toBe('mcdonalds');
   });
 
+  test('flag on: a leading size word is the row of that size (s481 CHAIN-SIZE)', async () => {
+    process.env.CHAIN_LANE_ENABLED = 'true';
+    const [item] = await parse({ text: 'large popeyes cajun fries' });
+    expect(mapIngredientWithFallback).not.toHaveBeenCalled();
+    expect([item.foodId, item.nutrition.calories, item.quantity, item.unit]).toEqual(['chain_popeyes-us_popeyes-cajun-fries-large', 740, 1, '']);
+  });
+
+  test('flag on: a size the menu does not have falls through to the mapper', async () => {
+    process.env.CHAIN_LANE_ENABLED = 'true';
+    const [item] = await parse({ text: 'large panda express chow mein' });
+    expect(mapIngredientWithFallback).toHaveBeenCalledTimes(1);
+    expect(item.foodId).toBe('off_100');
+  });
+
   test('flag on: the streamed item frame is the one-shot item', async () => {
     process.env.CHAIN_LANE_ENABLED = 'true';
     const [oneShot] = await parse({ text: 'mcdonalds big mac' });
