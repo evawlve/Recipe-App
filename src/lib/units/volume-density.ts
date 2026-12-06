@@ -759,3 +759,63 @@ export function volumeToGrams(
     if (perUnit == null) return null;
     return { grams: qty * perUnit, volumeClass: resolved.volumeClass };
 }
+
+/**
+ * A RECORD WHOSE BRAND IS THE ONLY DRINK WORD (s481 PINT-FS-DENSITY, 2026-12-06).
+ *
+ * FatSecret stores the brand apart from the food name, so a branded drink can
+ * reach `resolveVolumeGrams()` as a one-word name with no class token at all:
+ * it is a `solid` at the dry 0.5 g/ml and every volume unit bills half. Measured
+ * live on deploy 71 (build PQaHo_W_dEeb5NNpI7J_a, nosave + nocache): `a pint of
+ * guinness` lands on `fs_865787`, whose one-word name carries no class token, and bills
+ * 236.6 g, `2 pints` 473.2 g, `12 fl oz` 180 g, `330 ml` 165 g, `a cup` 120 g,
+ * `a quart` 473.2 g, `a gallon` 1,892.7 g; each is 0.5 g/ml. The query name
+ * cannot rescue it: `names` after the first are fallbacks for an EMPTY name.
+ *
+ * ONLY BRANDS THAT MAKE DRINKS, and only for a name that is otherwise `solid`
+ * (a light solid stays light: its token is in DRINK_NAME_EXCLUDE_RE or wins the
+ * light test first), so the one transition is `solid` -> `beverage` and NO
+ * NUMBER moves (the module header's rule). The brand must be one of
+ * DRINK_BRAND_RE's makers; a style word (`porter`, `ipa`, `cerveza`) or a
+ * drink word in a chain's name (`... Ale House`, `... Coffee`, `... Smoothie
+ * Cafe`) is NOT a brand test here: on FatSecretFood that wider arm moved 171
+ * records, and the 91 beyond this list include pot stickers, prime rib, bagels,
+ * sandwiches and cookies sold under those chains (graded 2026-12-06).
+ * DRINK_NAME_EXCLUDE_RE runs on brand + name, so the maker's bars, powders and
+ * mixes stay solid (16 such FatSecretFood records, all kept).
+ *
+ * Census over the 24,162 FatSecretFood rows (box, read-only, 2026-12-06): 99
+ * move, every one a drink by name; 0 of them carry a fs_volume_density event
+ * in MappingEventLog today, because a cup or pint of a branded drink mostly
+ * lands on a record nobody has persisted yet (fs_865787 is one).
+ */
+const DRINK_BRAND_RE = /\b(?:guinness|gatorades?|gatorlyte|powerade|body ?armou?r|celsius|monster (?:energy|beverage))\b/i;
+
+/** `resolveVolumeGrams()` for a RECORD, whose brand may be its only drink word. */
+export function resolveRecordVolumeGrams(
+    brandName: string | null | undefined,
+    ...names: Array<string | null | undefined>
+): VolumeGrams {
+    const base = resolveVolumeGrams(...names);
+    const brand = brandName?.trim() ?? '';
+    if (base.volumeClass !== 'solid' || !DRINK_BRAND_RE.test(brand)) return base;
+    const name = names.find(n => n && n.trim().length > 0)?.trim() ?? '';
+    const branded = `${brand} ${name}`;
+    if (DRINK_NAME_EXCLUDE_RE.test(branded)) return base;
+    const resolved = resolveVolumeGrams(branded);
+    return resolved.volumeClass === 'beverage' ? resolved : base;
+}
+
+/** `volumeToGrams()` for a RECORD: the brand joins the class test (see resolveRecordVolumeGrams). */
+export function recordVolumeToGrams(
+    qty: number,
+    unit: string | null | undefined,
+    brandName: string | null | undefined,
+    ...names: Array<string | null | undefined>
+): { grams: number; volumeClass: VolumeClass } | null {
+    if (!unit) return null;
+    const resolved = resolveRecordVolumeGrams(brandName, ...names);
+    const perUnit = resolved.perUnit[unit.toLowerCase()];
+    if (perUnit == null) return null;
+    return { grams: qty * perUnit, volumeClass: resolved.volumeClass };
+}
