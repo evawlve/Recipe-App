@@ -1,0 +1,59 @@
+# Uptime check for the app's public API (s481 UPTIME-CHECK).
+#
+# The app talks to https://api.kindahealthy.app (Cloudflare named tunnel `kh-api` -> the home box
+# -> `recipe-api` on :3000). This job runs on GitHub's machines, OUTSIDE the home network, and GETs
+# the unauthenticated health route. A failed run is the alert: GitHub emails the person who last
+# changed the cron line below ("Notifications for scheduled workflows are sent to the user who last
+# modified the cron syntax in the workflow file", GitHub docs).
+#
+# What a failure means: DNS gone (domain lapsed), Cloudflare cannot reach the tunnel (box off,
+# power or internet out, `cloudflared-api` stopped), or the tunnel is up but `recipe-api` does not
+# answer. What it does NOT see: Postgres or Typesense down (/api/ok touches neither).
+#
+# No secret, no key, no checkout, no third-party action: the GET carries no credential and the
+# token below has no permissions. /api/ok without a key returns only ok, ts, buildId and
+# `auth.via: null` (measured 2026-12-05). This repo is PUBLIC, so the run log is public: it prints
+# the status code, the time and, on failure, the first 300 bytes of the answer, nothing else.
+#
+# GitHub may delay a scheduled run under load and drops schedules after 60 days with no repository
+# activity in a public repo (it happened here to nightly-rollup on 2026-01-26). Re-derive:
+#   gh api repos/evawlve/Recipe-App/actions/workflows/uptime.yml --jq .state   -> active
+name: uptime
+
+on:
+  schedule:
+    # every 5 minutes (GitHub's minimum), offset off the top of the hour, when GitHub is busiest
+    - cron: '3-59/5 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      UPTIME_URL: https://api.kindahealthy.app/api/ok
+      UPTIME_TRIES: '3'
+      UPTIME_SLEEP: '30'
+    steps:
+      - name: GET /api/ok on the public origin (3 tries, 30 s apart)
+        shell: bash
+        run: |
+          set -u
+          last=''
+          for i in $(seq 1 "$UPTIME_TRIES"); do
+            rm -f body.json
+            out=$(curl -sS -o body.json -w '%{http_code} %{time_total}s' --max-time 20 "$UPTIME_URL") || true
+            code=${out%% *}
+            if [ "$code" = 200 ] && grep -q '"ok":true' body.json 2>/dev/null; then
+              echo "UP try $i: $out"
+              exit 0
+            fi
+            last="$out"
+            echo "try $i failed: $out"
+            [ -f body.json ] && head -c 300 body.json && echo
+            [ "$i" -lt "$UPTIME_TRIES" ] && sleep "$UPTIME_SLEEP"
+          done
+          echo "::error title=API DOWN::$UPTIME_URL failed $UPTIME_TRIES tries; last: $last"
+          exit 1
