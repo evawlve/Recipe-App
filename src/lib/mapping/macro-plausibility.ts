@@ -912,6 +912,63 @@ const NA_SOFT_OTHER = /\b(?:cream soda|cooking wine|jus)\b/i;
 const NA_QUERY_FOOD = /\b(?:juices?|mix(?:es|er|ers)?|vinegar|vinaigrette|dressing|sauce|tomato(?:es)?|onions?|fruit|shrimp|nuts|peanuts)\b/i;
 const NA_BRAND_GENERIC = new Set(['brewing', 'brewery', 'company', 'beer', 'beers', 'the', 'and', 'inc', 'llc', 'ltd', 'cellars', 'winery', 'distillery',
     'cocktail', 'cocktails', 'drinks', 'drink', 'beverage', 'beverages', 'spirits', 'spirit', 'craft', 'sparkling', 'light', 'lite', 'hard', 'seltzer', 'wines']);
+// Unsaid diet / light / sugar-free variant of a typed DRINK brand (s481 UNSAID-DIET; Diego 2026-12-05: a diet, light or zero variant the user
+// did not ask for must not win). `ocean spray cran-grape` resolved to a diet record of the brand (a FatSecret id, close_match) while the brand's
+// regular Cran-Grape sat in the pool. The GUINNESS-0 path above cannot reach it: its markers are the NA set, and isSoftDrinkOrFoodQuery()
+// exempts every `juice` line, where for this rule `juice` IS the drink. So this predicate has its own drink test and never reads
+// NA_QUERY_FOOD. It fires only when ALL hold:
+//  - the record NAME carries diet / dieta / light / lite / zero / cero / sugar free / sugarfree / sin azucar / 0 sugar;
+//  - the line says none of those, nor skinny / ligero / low cal / low sugar / reduced sugar / unsweetened / no sugar / 0 cal, nor names a
+//    zero-sugar product line (ultra: Monster Ultra; max: Pepsi Max) (so `bud light`,
+//    `miller lite`, `crystal light`, `light beer`, `coke zero`, `sugar free red bull`, `una coca cola de dieta` keep their record);
+//  - it is a DRINK: the record name or the line carries a drink word (DIET_DRINK_WORDS plus UNSAID_DIET_DRINK_NOUNS) and neither carries an
+//    exempt word (DIET_DRINK_EXEMPT_WORDS plus UNSAID_DIET_EXTRA_EXEMPT: coffee, creamer, syrup, jello, gum, mix, powder, tuna, soup ...);
+//  - the panel is a drink panel: <= 35 kcal/100 g and <= 5 kcal non-macro (an alcoholic light beer carries its alcohol share and stays);
+//  - the user typed the record's BRAND (namesTypedDrinkBrand()).
+// No food rule (Diego's item 34 default): light tuna, light popcorn, light dressing, light soup and Halo Top have no drink word or are exempt.
+// The pool guard lives in simpleRerank(): a flagged record is demoted only when an UNFLAGGED, non-floor record of a typed brand is in the pool,
+// so a diet-only brand (Zevia, Propel) keeps its order. Rank-time only; off with RANK_PLAUSIBILITY_PARTITION="0", as AL-a.
+const UNSAID_DIET_NAME_MARKER = / (?:diet|dieta|light|lite|zero|cero|sugar free|sugarfree|sin azucar|0 sugar) /;
+const UNSAID_DIET_LINE_MARKER = / (?:diet|dieta|light|lite|ligero|ligera|skinny|zero|cero|sugar free|sugarfree|no sugar|sin azucar|0 sugar|0 cal|0 calorie|low cal|low calorie|low sugar|reduced sugar|unsweetened|ultra|max) /;
+// The GUINNESS-0 no-drink-word path reads only this sugar subset: on a beer line `light` / `lite` names the beer (`a corona light`), never
+// an alcohol-free one, so "Corona Cero" stays floored there.
+const UNSAID_SUGAR_LINE_MARKER = / (?:dieta|sugar free|sugarfree|no sugar|sin azucar|0 sugar|0 cal|0 calorie|low cal|low calorie|low sugar|reduced sugar|unsweetened) /;
+const UNSAID_DIET_DRINK_NOUNS = [
+    'juice', 'drink', 'beverage', 'water', 'tea', 'punch', 'cocktail', 'limeade', 'seltzer', 'sparkling', 'nectar',
+    'refresco', 'jugo', 'bebida', 'limonada', 'gaseosa', 'agua',
+];
+const UNSAID_DIET_EXTRA_EXEMPT = ['tuna', 'soup', 'broth', 'chestnut', 'popcorn', 'fruit cocktail'];
+const UNSAID_DIET_BRAND_GENERIC = new Set(['diet', 'zero', 'sugar', 'free', 'juice', 'juices', 'soda', 'sodas', 'water', 'cola', 'tea', 'lemonade',
+    'cocktail', 'punch']);
+/** The user typed this record's brand (a brand token of 3+ letters that is not a generic drink or marker word). */
+export function namesTypedDrinkBrand(brandName: string | undefined | null, queryName: string, rawLine?: string): boolean {
+    const asked = new Set(`${dietDrinkPadded(queryName)} ${dietDrinkPadded((rawLine || '').toLowerCase().split(DRINK_SIBLING_BREAK)[0])}`.split(' ').filter(Boolean));
+    return dietDrinkPadded(brandName || '').split(' ').some((t) => t.length >= 3 && !NA_BRAND_GENERIC.has(t) && !UNSAID_DIET_BRAND_GENERIC.has(t)
+        && asked.has(t));
+}
+export function unsaidDietDrinkReason(
+    queryName: string,
+    candidateName: string,
+    brandName: string | undefined | null,
+    macrosPer100g?: MacroPlausibilityInput | null,
+    rawLine?: string,
+): string | null {
+    const name = dietDrinkPadded(candidateName);
+    if (!UNSAID_DIET_NAME_MARKER.test(name)) return null;
+    const q = dietDrinkPadded(queryName);
+    const h = rawLine != null ? dietDrinkPadded(rawLine.toLowerCase().split(DRINK_SIBLING_BREAK)[0]) : '';
+    if (UNSAID_DIET_LINE_MARKER.test(q) || (h && UNSAID_DIET_LINE_MARKER.test(h))) return null;
+    const texts = [name, q, ...(h ? [h] : [])];
+    if (texts.some((t) => hasWholeWordFolded(t, DIET_DRINK_EXEMPT_WORDS) || hasWholeWordFolded(t, UNSAID_DIET_EXTRA_EXEMPT))) return null;
+    if (!texts.some((t) => hasWholeWordFolded(t, DIET_DRINK_WORDS) || hasWholeWordFolded(t, UNSAID_DIET_DRINK_NOUNS))) return null;
+    const raw = macrosPer100g?.kcal ?? macrosPer100g?.calories ?? null;
+    const kcal = raw == null ? NaN : Number(raw);
+    if (!Number.isFinite(kcal) || kcal > NA_PANEL_MAX_KCAL) return null;
+    const residual = kcal - 4 * Number(macrosPer100g?.protein ?? 0) - 4 * Number(macrosPer100g?.carbs ?? 0) - 9 * Number(macrosPer100g?.fat ?? 0);
+    if (!(residual <= NA_ALCOHOL_RESIDUAL_MAX_KCAL)) return null;
+    if (!namesTypedDrinkBrand(brandName, queryName, rawLine)) return null;
+    return `rank:unsaid_diet_variant_of_named_drink_brand_kcal_${round1(kcal)}`;
+}
 // Brand-only drink lines (s481 GUINNESS-0; the AL-a write-off parked `a corona` -> Corona Cero): `a pint of guinness` and `a corona`
 // carry no drink word, so the HEAD test never ran, and "Guinness 0" (15.9 kcal/100 g) won `a pint of guinness` on an exact name match:
 // a pint billed 75 kcal on deploy 70 against about 165-220 for a Guinness Draught record. On a line with no HEAD the rule fires only when
@@ -955,6 +1012,9 @@ export function nonAlcoholicDrinkReason(
     if (!headed) {
         // A line with no drink word (s481 GUINNESS-0): a name marker AND an NA panel AND the user typed this record's brand.
         if (!(strong || weak) || !panelNA || !namedBrand) return null;
+        // s481 UNSAID-DIET: a line that says sugar free / dieta / sin azucar asked for the low variant too (`a sugar free red bull`
+        // keeps "Red Bull Zero"); NA_QUERY_MARKER above reads only zero / cero / diet / skinny / 0. Never `light`: `a corona light`.
+        if (UNSAID_SUGAR_LINE_MARKER.test(dietDrinkPadded(asked))) return null;
         return `rank:unsaid_zero_variant_of_named_brand_${strong ? 'name' : 'name_and_panel'}`;
     }
     if (!strong && !panelNA) return null;
