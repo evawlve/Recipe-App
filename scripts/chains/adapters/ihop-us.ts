@@ -27,7 +27,8 @@
  *     Breakfast" 220 kcal is the hash browns; "World Famous Pancake Flight" 0), so a line naming one falls through to
  *     the normal lookup, as the Family Feasts do. Kept when its own description says the pick is an add-on ("has the
  *     option of adding": Avocado Toast). A file with templates but no such group throws, and so does an item naming
- *     a template the file lacks, so a rename fails loudly.
+ *     a template the file lacks, so a rename fails loudly. "Chicken Choice" is a pick the same way (s481
+ *     IHOP-CHICKEN-PICK): Classic Chicken Sandwich and Chopped Chicken Salad are printed without their chicken.
  * Nothing imports the menu file.
  */
 import type { ChainItem, Panel } from '../../../src/lib/chains/snapshot';
@@ -41,8 +42,8 @@ const SOURCE = 'menu';
 /** Platters that serve a family (one carries a default of quantity 4, which defaultParts() refuses): left out, as Applebee's catering is. */
 const FAMILY_CATEGORY = 'Family Feasts';
 const WHERE = 'https://cm.ihop.com/en/nutrition/calculator';
-/** R9: the groups a guest picks the plate's eggs, meat or pancakes from (by the file's displayName). */
-const PICK_GROUP = /^(Egg|Meat|Pancake) Choice\b/;
+/** R9: the groups a guest picks the plate's eggs, meat, pancakes or chicken from (by the file's displayName). */
+const PICK_GROUP = /^(Egg|Meat|Pancake|Chicken) Choice\b/;
 /** R9: the plate's own description says the pick is an add-on, so the plate is whole without it. */
 const PICK_IS_ADD_ON = /\bhas the option of adding\b/i;
 
