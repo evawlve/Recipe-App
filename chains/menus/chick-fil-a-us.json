@@ -2545,7 +2545,7 @@
     {
       "aliases": [],
       "key": "cobb-salad-w-grilled-filet-warm",
-      "name": "Cobb Salad w/ Grilled Filet (Warm)",
+      "name": "Cobb Salad w/ Grilled Filet",
       "panel": {
         "addedSugarG": null,
         "carbsG": 16,
@@ -2677,22 +2677,22 @@
     {
       "aliases": [],
       "key": "coffee",
-      "name": "Hot Coffee",
+      "name": "Hot Coffees",
       "panel": {
         "addedSugarG": null,
-        "carbsG": 19,
+        "carbsG": 0,
         "cholesterolMg": 0,
         "fatG": 0,
         "fiberG": 0,
-        "kcal": 80,
+        "kcal": 0,
         "proteinG": 0,
         "satFatG": 0,
-        "sodiumMg": 30,
-        "sugarG": 11,
+        "sodiumMg": 10,
+        "sugarG": 0,
         "transFatG": 0
       },
       "parts": [],
-      "servingG": 369,
+      "servingG": 340,
       "sourceId": "nutrition",
       "variant": null
     },
@@ -2721,22 +2721,22 @@
     {
       "aliases": [],
       "key": "cream-cold-brew",
-      "name": "Cream Cold Brew",
+      "name": "Cream Cold Brews",
       "panel": {
         "addedSugarG": null,
-        "carbsG": 77,
+        "carbsG": 48,
         "cholesterolMg": 65,
         "fatG": 17,
         "fiberG": 0,
-        "kcal": 480,
+        "kcal": 370,
         "proteinG": 8,
-        "satFatG": 11,
-        "sodiumMg": 390,
-        "sugarG": 64,
+        "satFatG": 10,
+        "sodiumMg": 360,
+        "sugarG": 47,
         "transFatG": 0.5
       },
       "parts": [],
-      "servingG": 695,
+      "servingG": 652,
       "sourceId": "nutrition",
       "variant": null
     },
@@ -3051,22 +3051,22 @@
     {
       "aliases": [],
       "key": "frosted-coffee",
-      "name": "Frosted Coffee",
+      "name": "Frosted Coffees",
       "panel": {
         "addedSugarG": null,
-        "carbsG": 78,
+        "carbsG": 45,
         "cholesterolMg": 25,
-        "fatG": 9,
-        "fiberG": 1,
-        "kcal": 410,
+        "fatG": 7,
+        "fiberG": 0,
+        "kcal": 260,
         "proteinG": 7,
-        "satFatG": 6,
-        "sodiumMg": 170,
-        "sugarG": 66,
+        "satFatG": 4.5,
+        "sodiumMg": 140,
+        "sugarG": 44,
         "transFatG": 0
       },
       "parts": [],
-      "servingG": 369,
+      "servingG": 374,
       "sourceId": "nutrition",
       "variant": null
     },
@@ -4635,22 +4635,22 @@
     {
       "aliases": [],
       "key": "iced-coffee",
-      "name": "Iced Coffee",
+      "name": "Iced Coffees",
       "panel": {
         "addedSugarG": null,
-        "carbsG": 41,
-        "cholesterolMg": 20,
-        "fatG": 4.5,
+        "carbsG": 11,
+        "cholesterolMg": 15,
+        "fatG": 4,
         "fiberG": 0,
-        "kcal": 240,
-        "proteinG": 8,
-        "satFatG": 3.5,
-        "sodiumMg": 160,
-        "sugarG": 29,
-        "transFatG": 0.5
+        "kcal": 110,
+        "proteinG": 7,
+        "satFatG": 3,
+        "sodiumMg": 115,
+        "sugarG": 10,
+        "transFatG": 0
       },
       "parts": [],
-      "servingG": 695,
+      "servingG": 624,
       "sourceId": "nutrition",
       "variant": null
     },
@@ -5119,7 +5119,7 @@
     {
       "aliases": [],
       "key": "market-salad-w-grilled-filet-warm",
-      "name": "Market Salad w/ Grilled Filet (Warm)",
+      "name": "Market Salad w/ Grilled Filet",
       "panel": {
         "addedSugarG": null,
         "carbsG": 42,
@@ -6571,7 +6571,7 @@
     {
       "aliases": [],
       "key": "spicy-southwest-salad-w-grilled-filet-warm",
-      "name": "Spicy Southwest Salad w/ Grilled Filet (Warm)",
+      "name": "Spicy Southwest Salad w/ Grilled Filet",
       "panel": {
         "addedSugarG": null,
         "carbsG": 26,
@@ -6881,8 +6881,8 @@
   "schemaVersion": 1,
   "sources": [
     {
-      "contentHash": "2eea99ac19569c687c0dc478cf5f165219a6de752195cc624b8356d014a7671d",
-      "fetchedAt": "2026-11-17",
+      "contentHash": "7a2d72ffbca22b55ca231c187f99dce89f6eaf0e8e41f2a4da19ac7aef002e5a",
+      "fetchedAt": "2026-12-06",
       "generatedAt": null,
       "id": "nutrition",
       "kind": "html-json",
