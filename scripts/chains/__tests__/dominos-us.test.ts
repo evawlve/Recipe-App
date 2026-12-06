@@ -1,8 +1,9 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import dominos, { HEADER, LEFT_OUT, PIZZA_PAGES, PIZZA_SECTIONS, SERVING, SIDES_SECTIONS, SPECIALTY_HEADING, readGuide } from '../adapters/dominos-us';
+import dominos, { HEADER, LEFT_OUT, PIZZA_PAGES, PIZZA_SECTIONS, SERVING, SIDES_SECTIONS, SPECIALTY_HEADING, readGuide, sideName } from '../adapters/dominos-us';
 import { CHAIN_FETCH_MAX_SOURCES } from '../lib/polite-fetch';
 import { spotCheckKcal, type ChainSnapshot } from '../../../src/lib/chains/snapshot';
+import { chainLaneDecision, loadChainMenus } from '../../../src/lib/chains/reader';
 
 // A small synthetic guide in the shape of pdf-text.ts's TSV of Domino's 21-page Nutrition Guide (never a copy of the whole one).
 // Number columns: Weight, kcal, fat, sat fat, trans fat, chol, sodium, carbs, fiber, sugar, added sugar, protein; each number
@@ -144,13 +145,30 @@ describe('dominos-us parse', () => {
       ['small', 'medium', 'large', 'xl'].map((s) => `dominos-the-people-s-pizza-deluxe-${s}`));
     expect(() => parse(ALL.filter((l) => !ZZA_XL.includes(l)))).toThrow(/pizza "ExtravaganZZa" has the sizes S, M, L, not S, M, L, XL/);
   });
-  it('sides: one item per row, name as printed, variant serving=<printed serving in lowercase>, servingG the weight; the bottom rows below the footer still read', () => {
-    expect(item.get('dominos-plain-wings-no-sauce')).toMatchObject({ name: 'Plain Wings (No sauce)', variant: 'serving=4 pieces', servingG: 91, panel: { kcal: 250 } });
+  it('sides: one item per row, name as printed (then D11), variant serving=<printed serving in lowercase>, servingG the weight; the bottom rows below the footer still read', () => {
+    expect(item.get('dominos-plain-wings-no-sauce')).toMatchObject({ name: 'Plain Wings (No sauce) (4 pieces)', variant: 'serving=4 pieces', servingG: 91, panel: { kcal: 250 } });
     expect(item.get('dominos-italian')).toMatchObject({ variant: 'serving=1/2 sandwich', servingG: 163, panel: { kcal: 420, transFatG: 0.5 } });
     expect(item.get('dominos-ranch')).toMatchObject({ name: 'Ranch', variant: 'serving=1 cup' });
     expect(item.get('dominos-ken-s-ranch-dressing')).toMatchObject({ variant: 'serving=1.5 oz packet', panel: { kcal: 190 } });
     expect(items).toHaveLength(8 + 9);
     expect(items.every((i) => i.availability === undefined && i.atwaterExempt === undefined)).toBe(true);
+  });
+  it('D11: a sides row printed as PART of an order says so in its name, in the guide\'s words; the key stays the printed name\'s', () => {
+    expect([['Stuffed Cheesy Bread', '1 piece'], ['Boneless Chicken', '3 pieces'], ['Honey BBQ Wings', '4 pieces'], ['Sweet BBQ Bacon Loaded Chicken', '8 pieces'],
+      ['Italian', '1/2 Sandwich'], ['Cheddar Bacon Loaded Tots', '1/4 of Loaded Tots'], ['Marbled Cookie Brownie', '1 brownie'], ['Chocolate Lava Crunch Cake', '1 cake'],
+      ['Ranch', '1 cup'], ['Chicken Alfredo', '1 Dish'], ['Chicken Caesar Salad', '1 container'], ['Classic Garden Salad', '1.5 cup'], ["Ken's Ranch Dressing", '1.5 oz packet']]
+      .map(([n, s]) => sideName(n, s))).toEqual(['Stuffed Cheesy Bread Piece', 'Boneless Chicken (3 pieces)', 'Honey BBQ Wings (4 pieces)', 'Sweet BBQ Bacon Loaded Chicken (8 pieces)',
+      'Italian (1/2 sandwich)', 'Cheddar Bacon Loaded Tots (1/4 of loaded tots)', 'Marbled Cookie Brownie', 'Chocolate Lava Crunch Cake',
+      'Ranch', 'Chicken Alfredo', 'Chicken Caesar Salad', 'Classic Garden Salad', "Ken's Ranch Dressing"]);
+    const more = parse([...ALL, ...side(17, 658.6, 'Stuffed Cheesy Bread', '1 piece', '46 160 7 3 0 15 290 18 1 1 1 7'),
+      ...side(17, 597.5, 'Boneless Chicken', '3 pieces', '75 170 8 1.5 0 30 590 10 0 0 0 13')]).items;
+    expect(Object.fromEntries(more.filter((i) => !i.variant?.startsWith('crust=')).map((i) => [i.key, i.name]))).toEqual({
+      'dominos-garlic-bread-bites': 'Garlic Bread Bites (4 pieces)', 'dominos-stuffed-cheesy-bread': 'Stuffed Cheesy Bread Piece',
+      'dominos-boneless-chicken': 'Boneless Chicken (3 pieces)', 'dominos-plain-wings-no-sauce': 'Plain Wings (No sauce) (4 pieces)',
+      'dominos-marbled-cookie-brownie': 'Marbled Cookie Brownie', 'dominos-ranch': 'Ranch', 'dominos-cheddar-bacon-loaded-tots': 'Cheddar Bacon Loaded Tots (1/4 of loaded tots)',
+      'dominos-italian': 'Italian (1/2 sandwich)', 'dominos-chicken-alfredo': 'Chicken Alfredo', 'dominos-classic-garden-salad': 'Classic Garden Salad',
+      'dominos-ken-s-ranch-dressing': "Ken's Ranch Dressing",
+    });
   });
   it('page 18 is a copy of the sides table: a row page 17 does not print throws', () => {
     expect(() => parse(swap(COPY_BITES, nums(18, 678.4, SIDES_X.slice(1), '62 210 9 4 0 0 200 27 1 1 1 6')))).toThrow(/page 18 has a row at y 678.4 that page 17 does not print/);
@@ -191,5 +209,23 @@ describe('dominos-us parse', () => {
     expect(snap.items.filter((i) => i.variant?.startsWith('crust=hand tossed;'))).toHaveLength(44);
     expect(snap.components.find((c) => c.key === 'dominos-pepperoni')?.portions.find((p) => p.label === '12" medium pan, 1/8 of pizza')).toMatchObject({ grams: 7, panel: { kcal: 30 } });
     for (const sc of snap.spotChecks) expect([sc.id, spotCheckKcal(snap, sc)]).toEqual([sc.id, sc.observed.kcal]);
+  });
+  it('the committed menu, D11: 27 sides rows name the part of an order they are (4 pieces, 14 piece counts, 6 half sandwiches, 3 quarters of tots); a whole name never bills the part', () => {
+    const snap = JSON.parse(fs.readFileSync(path.join(__dirname, '../../../chains/menus/dominos-us.json'), 'utf8')) as ChainSnapshot;
+    const count = (re: RegExp) => snap.items.filter((i) => re.test(i.name)).length;
+    expect([count(/ Piece$/), count(/ \([2-9] pieces\)$/), count(/ \(1\/2 sandwich\)$/), count(/ \(1\/4 of loaded tots\)$/)]).toEqual([4, 14, 6, 3]);
+    expect(snap.items.filter((i) => i.key === 'dominos-marbled-cookie-brownie' || i.key === 'dominos-chocolate-lava-crunch-cake').map((i) => i.name))
+      .toEqual(['Chocolate Lava Crunch Cake', 'Marbled Cookie Brownie']);
+    const menus = loadChainMenus(path.join(__dirname, '../../../chains/menus'));
+    const fire = (line: string) => {
+      const r = chainLaneDecision(line, menus);
+      return r.wire ? `${r.wire.foodId} ${r.wire.nutrition.calories}` : `${r.decision.kind}${r.skip ? ':' + r.skip : ''}`;
+    };
+    expect(['dominos stuffed cheesy bread', 'dominos stuffed cheesy bread piece', '4 dominos stuffed cheesy bread pieces', 'dominos stuffed cheesy bread pieces',
+      'dominos italian', 'dominos italian sandwich', 'dominos boneless chicken', '8 dominos boneless chicken', 'dominos boneless chicken 3 pieces',
+      'dominos honey bbq wings', 'dominos cheddar bacon loaded tots', 'dominos marbled cookie brownie'].map(fire)).toEqual([
+      'hit', 'chain_dominos-us_dominos-stuffed-cheesy-bread 160', 'chain_dominos-us_dominos-stuffed-cheesy-bread 640', 'hit:count-unsaid',
+      'hit', 'hit', 'hit', 'hit:piece-count', 'chain_dominos-us_dominos-boneless-chicken 170',
+      'hit', 'hit', 'chain_dominos-us_dominos-marbled-cookie-brownie 200']);
   });
 });
