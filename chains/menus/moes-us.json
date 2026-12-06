@@ -1,0 +1,2034 @@
+{
+  "chain": "moes-us",
+  "chainName": "Moe's Southwest Grill",
+  "components": [
+    {
+      "key": "moes-12-flour-tortilla",
+      "name": "12” Flour Tortilla",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 51,
+            "cholesterolMg": 0,
+            "fatG": 8,
+            "fiberG": 1,
+            "kcal": 310,
+            "proteinG": 8,
+            "satFatG": 3,
+            "sodiumMg": 320,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-6-crispy-corn-tortilla-stack-shell",
+      "name": "6” Crispy Corn Tortilla/Stack Shell",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": 0,
+            "fatG": 3,
+            "fiberG": 0,
+            "kcal": 40,
+            "proteinG": 1,
+            "satFatG": 1,
+            "sodiumMg": 25,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-6-flour-tortilla",
+      "name": "6” Flour Tortilla",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 11,
+            "cholesterolMg": 0,
+            "fatG": 2,
+            "fiberG": 0,
+            "kcal": 70,
+            "proteinG": 2,
+            "satFatG": 0,
+            "sodiumMg": 120,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-8-flour-tortilla",
+      "name": "8” Flour Tortilla",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 17,
+            "cholesterolMg": 0,
+            "fatG": 3,
+            "fiberG": 0,
+            "kcal": 100,
+            "proteinG": 2,
+            "satFatG": 1,
+            "sodiumMg": 180,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-adobo-chicken",
+      "name": "Adobo Chicken",
+      "portions": [
+        {
+          "grams": null,
+          "label": "small",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 40,
+            "fatG": 2,
+            "fiberG": 1,
+            "kcal": 50,
+            "proteinG": 7,
+            "satFatG": 1,
+            "sodiumMg": 255,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "medium",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 80,
+            "fatG": 5,
+            "fiberG": 1,
+            "kcal": 100,
+            "proteinG": 14,
+            "satFatG": 2,
+            "sodiumMg": 510,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "double",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": 160,
+            "fatG": 10,
+            "fiberG": 2,
+            "kcal": 200,
+            "proteinG": 28,
+            "satFatG": 4,
+            "sodiumMg": 1020,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-bacon",
+      "name": "Bacon",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": 50,
+            "fatG": 13,
+            "fiberG": 0,
+            "kcal": 180,
+            "proteinG": 17,
+            "satFatG": 5,
+            "sodiumMg": 710,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-black-beans",
+      "name": "Black Beans",
+      "portions": [
+        {
+          "grams": null,
+          "label": "jr. ingredient portion/taco fresh free modifier",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 6,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 2,
+            "kcal": 30,
+            "proteinG": 2,
+            "satFatG": 0,
+            "sodiumMg": 120,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "ingredient portion for burrito, bowl, nacho, quesadilla, stack",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 12,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 3,
+            "kcal": 60,
+            "proteinG": 3,
+            "satFatG": 0,
+            "sodiumMg": 240,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "cup",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 24,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 6,
+            "kcal": 120,
+            "proteinG": 6,
+            "satFatG": 0,
+            "sodiumMg": 480,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "bowl",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 40,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 10,
+            "kcal": 220,
+            "proteinG": 10,
+            "satFatG": 0,
+            "sodiumMg": 800,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-black-olives",
+      "name": "Black Olives",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 0,
+            "cholesterolMg": 0,
+            "fatG": 4,
+            "fiberG": 0,
+            "kcal": 40,
+            "proteinG": 0,
+            "satFatG": 1,
+            "sodiumMg": 230,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-chili-lime-sauce",
+      "name": "Chili Lime Sauce",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 4,
+            "cholesterolMg": 5,
+            "fatG": 9,
+            "fiberG": 0,
+            "kcal": 100,
+            "proteinG": 0,
+            "satFatG": 2,
+            "sodiumMg": 330,
+            "sugarG": 3,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-chipotle-ranch",
+      "name": "Chipotle Ranch",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": 5,
+            "fatG": 15,
+            "fiberG": 0,
+            "kcal": 140,
+            "proteinG": 1,
+            "satFatG": 3,
+            "sodiumMg": 140,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-chocolate-chunk-cookie",
+      "name": "Chocolate Chunk Cookie",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 23,
+            "cholesterolMg": 10,
+            "fatG": 8,
+            "fiberG": 1,
+            "kcal": 170,
+            "proteinG": 2,
+            "satFatG": 4,
+            "sodiumMg": 140,
+            "sugarG": 15,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-cilantro-lime-rice",
+      "name": "Cilantro Lime Rice",
+      "portions": [
+        {
+          "grams": null,
+          "label": "ingredient for jr. burrito",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 18,
+            "cholesterolMg": 0,
+            "fatG": 2,
+            "fiberG": 0,
+            "kcal": 93,
+            "proteinG": 2,
+            "satFatG": 0,
+            "sodiumMg": 154,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "ingredient for burrito",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 27,
+            "cholesterolMg": 0,
+            "fatG": 3,
+            "fiberG": 0,
+            "kcal": 140,
+            "proteinG": 3,
+            "satFatG": 0,
+            "sodiumMg": 231,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "cup and burrito bowl",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 54,
+            "cholesterolMg": 0,
+            "fatG": 6,
+            "fiberG": 0,
+            "kcal": 280,
+            "proteinG": 6,
+            "satFatG": 0,
+            "sodiumMg": 462,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "bowl",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 90,
+            "cholesterolMg": 0,
+            "fatG": 10,
+            "fiberG": 0,
+            "kcal": 470,
+            "proteinG": 10,
+            "satFatG": 0,
+            "sodiumMg": 770,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-coca-cola",
+      "name": "Coca-Cola",
+      "portions": [
+        {
+          "grams": null,
+          "label": "kids",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 39,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 1,
+            "kcal": 140,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 40,
+            "sugarG": 39,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 52,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 1,
+            "kcal": 190,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 55,
+            "sugarG": 52,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "large",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 97,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 1,
+            "kcal": 360,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 100,
+            "sugarG": 97,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-coca-cola-zero",
+      "name": "Coca Cola Zero",
+      "portions": [
+        {
+          "grams": null,
+          "label": "kids",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 1,
+            "kcal": 5,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 65,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 1,
+            "kcal": 10,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 85,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "large",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 1,
+            "kcal": 15,
+            "proteinG": 1,
+            "satFatG": 0,
+            "sodiumMg": 160,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-diet-coke",
+      "name": "Diet Coke",
+      "portions": [
+        {
+          "grams": null,
+          "label": "kids",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 1,
+            "kcal": 5,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 115,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 1,
+            "kcal": 10,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 160,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "large",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 1,
+            "kcal": 15,
+            "proteinG": 1,
+            "satFatG": 0,
+            "sodiumMg": 290,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-grilled-onions-and-peppers",
+      "name": "Grilled Onions and Peppers",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 5,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 1,
+            "kcal": 25,
+            "proteinG": 1,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 3,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-ground-beef",
+      "name": "Ground Beef",
+      "portions": [
+        {
+          "grams": null,
+          "label": "small",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": 15,
+            "fatG": 5,
+            "fiberG": 1,
+            "kcal": 75,
+            "proteinG": 5,
+            "satFatG": 2,
+            "sodiumMg": 250,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "medium",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 5,
+            "cholesterolMg": 30,
+            "fatG": 9,
+            "fiberG": 2,
+            "kcal": 150,
+            "proteinG": 10,
+            "satFatG": 4,
+            "sodiumMg": 500,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "double",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 10,
+            "cholesterolMg": 60,
+            "fatG": 18,
+            "fiberG": 4,
+            "kcal": 300,
+            "proteinG": 20,
+            "satFatG": 8,
+            "sodiumMg": 1000,
+            "sugarG": 4,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-guac",
+      "name": "Guac",
+      "portions": [
+        {
+          "grams": null,
+          "label": "side",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 7,
+            "cholesterolMg": 0,
+            "fatG": 10,
+            "fiberG": 5,
+            "kcal": 110,
+            "proteinG": 2,
+            "satFatG": 2,
+            "sodiumMg": 460,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "cup",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 15,
+            "cholesterolMg": 0,
+            "fatG": 22,
+            "fiberG": 10,
+            "kcal": 250,
+            "proteinG": 3,
+            "satFatG": 3,
+            "sodiumMg": 1040,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "bowl",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 26,
+            "cholesterolMg": 0,
+            "fatG": 36,
+            "fiberG": 17,
+            "kcal": 410,
+            "proteinG": 6,
+            "satFatG": 5,
+            "sodiumMg": 1730,
+            "sugarG": 3,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "add-on",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 4,
+            "cholesterolMg": 0,
+            "fatG": 6,
+            "fiberG": 3,
+            "kcal": 60,
+            "proteinG": 1,
+            "satFatG": 1,
+            "sodiumMg": 270,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "add-on, small",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": 0,
+            "fatG": 4,
+            "fiberG": 2,
+            "kcal": 40,
+            "proteinG": 1,
+            "satFatG": 1,
+            "sodiumMg": 170,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 5,
+            "cholesterolMg": 0,
+            "fatG": 7,
+            "fiberG": 3,
+            "kcal": 80,
+            "proteinG": 1,
+            "satFatG": 1,
+            "sodiumMg": 320,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-hand-cut-steak",
+      "name": "Hand Cut Steak",
+      "portions": [
+        {
+          "grams": null,
+          "label": "small",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": 23,
+            "fatG": 4,
+            "fiberG": 0,
+            "kcal": 65,
+            "proteinG": 6,
+            "satFatG": 2,
+            "sodiumMg": 250,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "medium",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 4,
+            "cholesterolMg": 45,
+            "fatG": 8,
+            "fiberG": 0,
+            "kcal": 130,
+            "proteinG": 11,
+            "satFatG": 4,
+            "sodiumMg": 500,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "double",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 8,
+            "cholesterolMg": 90,
+            "fatG": 16,
+            "fiberG": 0,
+            "kcal": 260,
+            "proteinG": 22,
+            "satFatG": 8,
+            "sodiumMg": 1000,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-hard-rock",
+      "name": "Hard Rock",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 1,
+            "kcal": 10,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 100,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-house-made-salsa",
+      "name": "House-Made Salsa",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 10,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 160,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-jalapenos-fresh",
+      "name": "Jalapenos, Fresh",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 1,
+            "kcal": 10,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-jalapenos-pickled",
+      "name": "Jalapenos, Pickled",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 1,
+            "kcal": 5,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 260,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-moe-s-sauce",
+      "name": "Moe’s Sauce",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": 15,
+            "fatG": 11,
+            "fiberG": 0,
+            "kcal": 110,
+            "proteinG": 1,
+            "satFatG": 2,
+            "sodiumMg": 410,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-new-pico",
+      "name": "New Pico",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 1,
+            "kcal": 10,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 190,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-oaxaca-cheese",
+      "name": "Oaxaca Cheese",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": 30,
+            "fatG": 9,
+            "fiberG": 0,
+            "kcal": 130,
+            "proteinG": 10,
+            "satFatG": 5,
+            "sodiumMg": 280,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-onions-diced",
+      "name": "Onions, Diced",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 10,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-pinto-beans",
+      "name": "Pinto Beans",
+      "portions": [
+        {
+          "grams": null,
+          "label": "jr. ingredient portion/taco fresh free modifier",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 6,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 2,
+            "kcal": 30,
+            "proteinG": 2,
+            "satFatG": 0,
+            "sodiumMg": 100,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "ingredient for burrito, bowl, nacho, quesadilla, stack",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 12,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 3,
+            "kcal": 60,
+            "proteinG": 3,
+            "satFatG": 0,
+            "sodiumMg": 200,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "cup",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 24,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 6,
+            "kcal": 120,
+            "proteinG": 6,
+            "satFatG": 0,
+            "sodiumMg": 400,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "bowl",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 40,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 10,
+            "kcal": 200,
+            "proteinG": 10,
+            "satFatG": 0,
+            "sodiumMg": 670,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-poblano-crema",
+      "name": "Poblano Crema",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": 10,
+            "fatG": 3,
+            "fiberG": 1,
+            "kcal": 40,
+            "proteinG": 1,
+            "satFatG": 2,
+            "sodiumMg": 200,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-potatoes",
+      "name": "Potatoes",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 29,
+            "cholesterolMg": 0,
+            "fatG": 8,
+            "fiberG": 3,
+            "kcal": 200,
+            "proteinG": 3,
+            "satFatG": 2,
+            "sodiumMg": 220,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-queso",
+      "name": "Queso",
+      "portions": [
+        {
+          "grams": null,
+          "label": "side",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 5,
+            "cholesterolMg": 45,
+            "fatG": 16,
+            "fiberG": 0,
+            "kcal": 200,
+            "proteinG": 8,
+            "satFatG": 10,
+            "sodiumMg": 770,
+            "sugarG": 1,
+            "transFatG": 1
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "cup",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 11,
+            "cholesterolMg": 95,
+            "fatG": 32,
+            "fiberG": 0,
+            "kcal": 410,
+            "proteinG": 17,
+            "satFatG": 21,
+            "sodiumMg": 1590,
+            "sugarG": 2,
+            "transFatG": 2
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "bowl",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 20,
+            "cholesterolMg": 175,
+            "fatG": 59,
+            "fiberG": 0,
+            "kcal": 750,
+            "proteinG": 31,
+            "satFatG": 40,
+            "sodiumMg": 2940,
+            "sugarG": 3,
+            "transFatG": 3
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "add-on",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": 30,
+            "fatG": 10,
+            "fiberG": 0,
+            "kcal": 130,
+            "proteinG": 5,
+            "satFatG": 7,
+            "sodiumMg": 490,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "add-on, small",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 10,
+            "fatG": 4,
+            "fiberG": 0,
+            "kcal": 50,
+            "proteinG": 2,
+            "satFatG": 3,
+            "sodiumMg": 210,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-roasted-corn-salsa",
+      "name": "Roasted Corn Salsa",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 9,
+            "cholesterolMg": 0,
+            "fatG": 3.5,
+            "fiberG": 2,
+            "kcal": 80,
+            "proteinG": 1,
+            "satFatG": 0,
+            "sodiumMg": 250,
+            "sugarG": 3,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-romaine-lettuce",
+      "name": "Romaine Lettuce",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 1,
+            "kcal": 5,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-seasoned-rice",
+      "name": "Seasoned Rice",
+      "portions": [
+        {
+          "grams": null,
+          "label": "ingredient for jr. burrito",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 18,
+            "cholesterolMg": 0,
+            "fatG": 2,
+            "fiberG": 0,
+            "kcal": 94,
+            "proteinG": 2,
+            "satFatG": 0,
+            "sodiumMg": 226,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "ingredient for burrito",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 27,
+            "cholesterolMg": 0,
+            "fatG": 3,
+            "fiberG": 0,
+            "kcal": 150,
+            "proteinG": 3,
+            "satFatG": 0,
+            "sodiumMg": 339,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "cup and burrito bowl",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 54,
+            "cholesterolMg": 0,
+            "fatG": 6,
+            "fiberG": 0,
+            "kcal": 300,
+            "proteinG": 6,
+            "satFatG": 0,
+            "sodiumMg": 678,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "bowl",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 90,
+            "cholesterolMg": 0,
+            "fatG": 10,
+            "fiberG": 0,
+            "kcal": 500,
+            "proteinG": 10,
+            "satFatG": 0,
+            "sodiumMg": 1130,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-sour-cream",
+      "name": "Sour Cream",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 20,
+            "fatG": 5,
+            "fiberG": 0,
+            "kcal": 60,
+            "proteinG": 1,
+            "satFatG": 3.5,
+            "sodiumMg": 15,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-spicy-red-salsa",
+      "name": "Spicy Red Salsa",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 10,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 250,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-sprite",
+      "name": "Sprite",
+      "portions": [
+        {
+          "grams": null,
+          "label": "kids",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 36,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 1,
+            "kcal": 140,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 70,
+            "sugarG": 36,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "regular",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 49,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 1,
+            "kcal": 180,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 90,
+            "sugarG": 49,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "large",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 91,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 1,
+            "kcal": 340,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 170,
+            "sugarG": 91,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-sw-vin",
+      "name": "SW Vin",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": 0,
+            "fatG": 13,
+            "fiberG": 0,
+            "kcal": 130,
+            "proteinG": 0,
+            "satFatG": 2,
+            "sodiumMg": 350,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-tofu",
+      "name": "Tofu",
+      "portions": [
+        {
+          "grams": null,
+          "label": "small",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 0,
+            "fatG": 4,
+            "fiberG": 1,
+            "kcal": 55,
+            "proteinG": 5,
+            "satFatG": 1,
+            "sodiumMg": 130,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "medium",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": 0,
+            "fatG": 7,
+            "fiberG": 1,
+            "kcal": 110,
+            "proteinG": 9,
+            "satFatG": 1,
+            "sodiumMg": 260,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "large",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 4,
+            "cholesterolMg": 0,
+            "fatG": 14,
+            "fiberG": 2,
+            "kcal": 220,
+            "proteinG": 18,
+            "satFatG": 2,
+            "sodiumMg": 520,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-tomatillo-salsa",
+      "name": "Tomatillo Salsa",
+      "portions": [
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 1,
+            "kcal": 10,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 150,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-tortilla-chips",
+      "name": "Tortilla Chips",
+      "portions": [
+        {
+          "grams": null,
+          "label": "side",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 45,
+            "cholesterolMg": 0,
+            "fatG": 18,
+            "fiberG": 3,
+            "kcal": 350,
+            "proteinG": 5,
+            "satFatG": 3,
+            "sodiumMg": 188,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "cup",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 90,
+            "cholesterolMg": 0,
+            "fatG": 36,
+            "fiberG": 5,
+            "kcal": 700,
+            "proteinG": 10,
+            "satFatG": 5,
+            "sodiumMg": 376,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "bowl",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 135,
+            "cholesterolMg": 0,
+            "fatG": 54,
+            "fiberG": 8,
+            "kcal": 1050,
+            "proteinG": 15,
+            "satFatG": 8,
+            "sodiumMg": 564,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "serving",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 18,
+            "cholesterolMg": 0,
+            "fatG": 7,
+            "fiberG": 1,
+            "kcal": 140,
+            "proteinG": 2,
+            "satFatG": 1,
+            "sodiumMg": 75,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    },
+    {
+      "key": "moes-white-meat-chicken",
+      "name": "White Meat Chicken",
+      "portions": [
+        {
+          "grams": null,
+          "label": "small",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 2,
+            "cholesterolMg": 40,
+            "fatG": 2,
+            "fiberG": 0,
+            "kcal": 55,
+            "proteinG": 9,
+            "satFatG": 0,
+            "sodiumMg": 160,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "medium",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 3,
+            "cholesterolMg": 80,
+            "fatG": 3,
+            "fiberG": 1,
+            "kcal": 110,
+            "proteinG": 18,
+            "satFatG": 1,
+            "sodiumMg": 320,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        },
+        {
+          "grams": null,
+          "label": "double",
+          "panel": {
+            "addedSugarG": null,
+            "carbsG": 6,
+            "cholesterolMg": 160,
+            "fatG": 6,
+            "fiberG": 2,
+            "kcal": 220,
+            "proteinG": 36,
+            "satFatG": 1,
+            "sodiumMg": 640,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "sourceId": "nutrition"
+        }
+      ],
+      "removalKeys": []
+    }
+  ],
+  "country": "US",
+  "items": [],
+  "route": "pdf",
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "contentHash": "deb07bfb220a278c5d3bd2fcd2c5737c4d3570b245f33d2310206e7f6ef0f1a9",
+      "fetchedAt": "2026-12-06",
+      "generatedAt": null,
+      "id": "nutrition",
+      "kind": "pdf",
+      "landingUrl": "https://www.moes.com/menu",
+      "sourceDate": null,
+      "url": "https://assets.ctfassets.net/zqt8tllj2cy0/229Bgcvw5c0RwcUkhyghXG/d3722a14b4b1dd925316a8936200f5bd/MOES_1906368_Nutrition_Chart_2026_R4.pdf"
+    }
+  ],
+  "spotChecks": [
+    {
+      "addParts": [
+        {
+          "componentKey": "moes-adobo-chicken",
+          "portionLabel": "medium",
+          "quantity": 1
+        }
+      ],
+      "id": "adobo-chicken-medium",
+      "itemKey": null,
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 1,
+        "cholesterolMg": 80,
+        "fatG": 5,
+        "fiberG": 1,
+        "kcal": 100,
+        "proteinG": 14,
+        "satFatG": 2,
+        "sodiumMg": 510,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-05",
+      "removeComponentKeys": [],
+      "where": "https://assets.ctfassets.net/zqt8tllj2cy0/229Bgcvw5c0RwcUkhyghXG/d3722a14b4b1dd925316a8936200f5bd/MOES_1906368_Nutrition_Chart_2026_R4.pdf, typed by hand from the prep seat's own read of the PDF (Python standard library, not pdf-text.ts) on 2026-12-05, page 1, the row \"Adobo Chicken, Medium\": a PARSE check, not a second source"
+    },
+    {
+      "addParts": [
+        {
+          "componentKey": "moes-black-beans",
+          "portionLabel": "jr. ingredient portion/taco fresh free modifier",
+          "quantity": 1
+        }
+      ],
+      "id": "black-beans-jr-wrapped",
+      "itemKey": null,
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 6,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 2,
+        "kcal": 30,
+        "proteinG": 2,
+        "satFatG": 0,
+        "sodiumMg": 120,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-05",
+      "removeComponentKeys": [],
+      "where": "https://assets.ctfassets.net/zqt8tllj2cy0/229Bgcvw5c0RwcUkhyghXG/d3722a14b4b1dd925316a8936200f5bd/MOES_1906368_Nutrition_Chart_2026_R4.pdf, typed by hand from the prep seat's own read of the PDF (Python standard library, not pdf-text.ts) on 2026-12-05, page 1, the row \"Black Beans Jr. Ingredient portion/taco fresh\" printed over two lines with \"free modifier\": a PARSE check, not a second source"
+    },
+    {
+      "addParts": [
+        {
+          "componentKey": "moes-cilantro-lime-rice",
+          "portionLabel": "ingredient for burrito",
+          "quantity": 1
+        }
+      ],
+      "id": "cilantro-lime-rice-burrito",
+      "itemKey": null,
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 27,
+        "cholesterolMg": 0,
+        "fatG": 3,
+        "fiberG": 0,
+        "kcal": 140,
+        "proteinG": 3,
+        "satFatG": 0,
+        "sodiumMg": 231,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-05",
+      "removeComponentKeys": [],
+      "where": "https://assets.ctfassets.net/zqt8tllj2cy0/229Bgcvw5c0RwcUkhyghXG/d3722a14b4b1dd925316a8936200f5bd/MOES_1906368_Nutrition_Chart_2026_R4.pdf, typed by hand from the prep seat's own read of the PDF (Python standard library, not pdf-text.ts) on 2026-12-05, page 1, the row \"Cilantro Lime Rice, Ingredient for Burrito\": a PARSE check, not a second source"
+    },
+    {
+      "addParts": [
+        {
+          "componentKey": "moes-coca-cola",
+          "portionLabel": "large",
+          "quantity": 1
+        }
+      ],
+      "id": "coca-cola-large",
+      "itemKey": null,
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 97,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 1,
+        "kcal": 360,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 100,
+        "sugarG": 97,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-05",
+      "removeComponentKeys": [],
+      "where": "https://assets.ctfassets.net/zqt8tllj2cy0/229Bgcvw5c0RwcUkhyghXG/d3722a14b4b1dd925316a8936200f5bd/MOES_1906368_Nutrition_Chart_2026_R4.pdf, typed by hand from the prep seat's own read of the PDF (Python standard library, not pdf-text.ts) on 2026-12-05, page 2, the last row \"Coca-Cola, Large\": a PARSE check, not a second source"
+    },
+    {
+      "addParts": [
+        {
+          "componentKey": "moes-moe-s-sauce",
+          "portionLabel": "serving",
+          "quantity": 1
+        }
+      ],
+      "id": "moes-sauce",
+      "itemKey": null,
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 3,
+        "cholesterolMg": 15,
+        "fatG": 11,
+        "fiberG": 0,
+        "kcal": 110,
+        "proteinG": 1,
+        "satFatG": 2,
+        "sodiumMg": 410,
+        "sugarG": 2,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-05",
+      "removeComponentKeys": [],
+      "where": "https://assets.ctfassets.net/zqt8tllj2cy0/229Bgcvw5c0RwcUkhyghXG/d3722a14b4b1dd925316a8936200f5bd/MOES_1906368_Nutrition_Chart_2026_R4.pdf, typed by hand from the prep seat's own read of the PDF (Python standard library, not pdf-text.ts) on 2026-12-05, page 2, the FRESH INGREDIENTS row \"Moe’s Sauce\": a PARSE check, not a second source"
+    },
+    {
+      "addParts": [
+        {
+          "componentKey": "moes-queso",
+          "portionLabel": "cup",
+          "quantity": 1
+        }
+      ],
+      "id": "queso-cup",
+      "itemKey": null,
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 11,
+        "cholesterolMg": 95,
+        "fatG": 32,
+        "fiberG": 0,
+        "kcal": 410,
+        "proteinG": 17,
+        "satFatG": 21,
+        "sodiumMg": 1590,
+        "sugarG": 2,
+        "transFatG": 2
+      },
+      "observedAt": "2026-12-05",
+      "removeComponentKeys": [],
+      "where": "https://assets.ctfassets.net/zqt8tllj2cy0/229Bgcvw5c0RwcUkhyghXG/d3722a14b4b1dd925316a8936200f5bd/MOES_1906368_Nutrition_Chart_2026_R4.pdf, typed by hand from the prep seat's own read of the PDF (Python standard library, not pdf-text.ts) on 2026-12-05, page 1, the row \"Queso, Cup\": a PARSE check, not a second source"
+    },
+    {
+      "addParts": [
+        {
+          "componentKey": "moes-12-flour-tortilla",
+          "portionLabel": "serving",
+          "quantity": 1
+        },
+        {
+          "componentKey": "moes-seasoned-rice",
+          "portionLabel": "ingredient for burrito",
+          "quantity": 1
+        },
+        {
+          "componentKey": "moes-black-beans",
+          "portionLabel": "ingredient portion for burrito, bowl, nacho, quesadilla, stack",
+          "quantity": 1
+        },
+        {
+          "componentKey": "moes-adobo-chicken",
+          "portionLabel": "medium",
+          "quantity": 1
+        }
+      ],
+      "id": "tortilla-rice-beans-chicken-sum",
+      "itemKey": null,
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 91,
+        "cholesterolMg": 80,
+        "fatG": 16,
+        "fiberG": 5,
+        "kcal": 620,
+        "proteinG": 28,
+        "satFatG": 5,
+        "sodiumMg": 1409,
+        "sugarG": 1,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-05",
+      "removeComponentKeys": [],
+      "where": "https://assets.ctfassets.net/zqt8tllj2cy0/229Bgcvw5c0RwcUkhyghXG/d3722a14b4b1dd925316a8936200f5bd/MOES_1906368_Nutrition_Chart_2026_R4.pdf, typed by hand from the prep seat's own read of the PDF (Python standard library, not pdf-text.ts) on 2026-12-05, the rows \"12” Flour Tortilla\", \"Seasoned Rice, Ingredient for Burrito\", \"Black Beans, Ingredient portion for Burrito, Bowl, Nacho, Quesadilla, Stack\" and \"Adobo Chicken, Medium\" summed by hand (a sum Moe's does not print): a PARSE check, not a second source"
+    }
+  ]
+}
