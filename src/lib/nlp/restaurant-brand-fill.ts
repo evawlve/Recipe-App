@@ -54,6 +54,7 @@
 import { parseIngredientLine } from '../parse/ingredient-line';
 import { normalizeUnitToken } from '../parse/unit';
 import { resolveVolumeGrams } from '../units/volume-density';
+import { resolveSizedPackage } from '../parse/sized-package';
 
 export const RESTAURANT_CHAINS: readonly string[] = [
   'pizza hut', 'dominos', "domino's", 'mcdonald', "mcdonald's", 'burger king', 'wendy', "wendy's",
@@ -99,6 +100,10 @@ export function isRestaurantChain(brand: string): boolean {
  */
 export function measuredAs(rawText: string | undefined): 'food' | 'drink' | null {
   if (!rawText?.trim()) return null;
+  // s481 HALF-2-LITER: an article-led sized item (`a 20 oz lemonade`, `a 6 oz sirloin`, `a 12 oz orange juice`) is how a
+  // chain order names a size. The parser now reads its size as the amount (sized-package.ts); this guard keeps the reading
+  // the fill had before that pre-pass (no measure), so the item neither blocks the line's fill nor loses it.
+  if (resolveSizedPackage(rawText) !== rawText) return null;
   const parsed = parseIngredientLine(rawText);
   if (!parsed?.unit) return null;
   const kind = normalizeUnitToken(parsed.unit).kind;
