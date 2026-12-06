@@ -893,7 +893,7 @@ export function assessRankTimePlausibility(
 // The HEAD set is ALCOHOL_PATTERN plus wine varietals and the cocktails it lacks. Local on purpose: ALCOHOL_PATTERN also drives the
 // Atwater exemption, and widening it would move that check too. s399 members this adds: `a glass of pinot grigio` -> "Pinot Grigio 0%",
 // `a glass of sauvignon blanc` -> Fre, `a mint julep` -> a kombucha.
-const NA_EXTRA_HEAD = /\b(?:pinot(?:\s+(?:grigio|gris|noir|blanc))?|sauvignon(?:\s+blanc)?|chardonnay|merlot|cabernet|riesling|malbec|zinfandel|moscato|syrah|shiraz|tempranillo|chianti|ros[eé] wine|julep|paloma|cosmopolitan|gimlet|moscow mule|mule)\b|\brosé(?![\w])/i;
+const NA_EXTRA_HEAD = /\b(?:pinot(?:\s+(?:grigio|gris|noir|blanc))?|sauvignon(?:\s+blanc)?|chardonnay|merlot|cabernet|riesling|malbec|zinfandel|moscato|syrah|shiraz|tempranillo|chianti|ros[eé] wine|julep|paloma|cosmopolitan|gimlet|moscow mule|mule|pils(?:e?ners?)?)\b|\brosé(?![\w])/i;
 const NA_PANEL_MAX_KCAL = 35;
 const NA_ALCOHOL_RESIDUAL_MAX_KCAL = 5;
 const NA_STRONG_MARKER = /\b(?:non[\s-]?alc(?:oholic)?|nonalcoholic|alcohol[\s-]?free|sans alcool|sin alcohol|alkoholfrei|alcoholvrij|dealcoholi[sz]ed|zero[\s-]?proof|0 alcohol)\b|(?:^|[^\w.,])(?:0[.,]0|0\s?%)(?![\d])/i;
@@ -912,6 +912,16 @@ const NA_SOFT_OTHER = /\b(?:cream soda|cooking wine|jus)\b/i;
 const NA_QUERY_FOOD = /\b(?:juices?|mix(?:es|er|ers)?|vinegar|vinaigrette|dressing|sauce|tomato(?:es)?|onions?|fruit|shrimp|nuts|peanuts)\b/i;
 const NA_BRAND_GENERIC = new Set(['brewing', 'brewery', 'company', 'beer', 'beers', 'the', 'and', 'inc', 'llc', 'ltd', 'cellars', 'winery', 'distillery',
     'cocktail', 'cocktails', 'drinks', 'drink', 'beverage', 'beverages', 'spirits', 'spirit', 'craft', 'sparkling', 'light', 'lite', 'hard', 'seltzer', 'wines']);
+// Brand-only drink lines (s481 GUINNESS-0; the AL-a write-off parked `a corona` -> Corona Cero): `a pint of guinness` and `a corona`
+// carry no drink word, so the HEAD test never ran, and "Guinness 0" (15.9 kcal/100 g) won `a pint of guinness` on an exact name match:
+// a pint billed 75 kcal on deploy 70 against about 165-220 for a Guinness Draught record. On a line with no HEAD the rule fires only when
+// ALL four hold: the record's NAME carries a marker (strong, or the weak 0 / zero / cero), its panel is an NA panel (<= 35 kcal, <= 5 kcal
+// non-macro), the user typed the record's BRAND, and the line carries no NA / zero / diet word of its own. There is no panel-only path
+// here, so an unmarked record is never demoted on such a line (Athletic, and the macro-derived OFF "Draught Stout" at 35 kcal with no
+// alcohol share, keep their place). The rule is Diego's (2026-12-05: a zero / NA variant the user did not ask for must not win), so it
+// also sorts a soft-drink zero twin below its brand's plain product (`gatorade cool blue` -> "Gatorade Zero Cool Blue"); `coke` ->
+// "Coke Zero" [Coca-Cola] is untouched (no brand token typed). `pils` / `pilsner` / `pilsener` join the HEAD: a beer style
+// ALCOHOL_PATTERN lacks (`a can of pilsner` -> "Pilsner (Nonalcoholic)"). Off with RANK_PLAUSIBILITY_PARTITION="0", as AL-a.
 function isSoftDrinkOrFoodQuery(q: string): boolean {
     return NA_SOFT_BEER_ALE.every((r) => r.test(q)) || NA_SOFT_CIDER.every((r) => r.test(q)) || NA_SOFT_OTHER.test(q) || NA_QUERY_FOOD.test(q);
 }
@@ -923,7 +933,8 @@ export function nonAlcoholicDrinkReason(
     rawLine?: string,
 ): string | null {
     const q = (queryName || '').toLowerCase();
-    if (!(ALCOHOL_PATTERN.test(q) || NA_EXTRA_HEAD.test(q)) || isSoftDrinkOrFoodQuery(q)) return null;
+    const headed = ALCOHOL_PATTERN.test(q) || NA_EXTRA_HEAD.test(q);
+    if (isSoftDrinkOrFoodQuery(q)) return null;
     const asked = `${q} ${(rawLine || '').toLowerCase().split(DRINK_SIBLING_BREAK)[0]}`;
     if (NA_STRONG_MARKER.test(asked) || NA_QUERY_MARKER.test(asked)) return null;
     const name = (candidateName || '').toLowerCase();
@@ -936,14 +947,18 @@ export function nonAlcoholicDrinkReason(
         residual = kcal - 4 * Number(macrosPer100g?.protein ?? 0) - 4 * Number(macrosPer100g?.carbs ?? 0) - 9 * Number(macrosPer100g?.fat ?? 0);
     }
     const panelNA = Number.isFinite(kcal) && kcal <= NA_PANEL_MAX_KCAL && residual <= NA_ALCOHOL_RESIDUAL_MAX_KCAL;
-    if (!strong && !panelNA) return null;
-    if (!strong && !weak) {
-        const askedTokens = new Set(asked.split(/[^a-z0-9]+/).filter(Boolean));
-        const brandTokens = (brandName || '').toLowerCase().split(/[^a-z0-9]+/).filter((t) => t.length >= 3 && !NA_BRAND_GENERIC.has(t)
-            // A drink word in a brand ("Romeo's Gin", "Moody Ale") is the drink the user typed, not the brand they named.
-            && !ALCOHOL_PATTERN.test(t) && !NA_EXTRA_HEAD.test(t));
-        if (brandTokens.some((t) => askedTokens.has(t))) return null;
+    const askedTokens = new Set(asked.split(/[^a-z0-9]+/).filter(Boolean));
+    const brandTokens = (brandName || '').toLowerCase().split(/[^a-z0-9]+/).filter((t) => t.length >= 3 && !NA_BRAND_GENERIC.has(t)
+        // A drink word in a brand ("Romeo's Gin", "Moody Ale") is the drink the user typed, not the brand they named.
+        && !ALCOHOL_PATTERN.test(t) && !NA_EXTRA_HEAD.test(t));
+    const namedBrand = brandTokens.some((t) => askedTokens.has(t));
+    if (!headed) {
+        // A line with no drink word (s481 GUINNESS-0): a name marker AND an NA panel AND the user typed this record's brand.
+        if (!(strong || weak) || !panelNA || !namedBrand) return null;
+        return `rank:unsaid_zero_variant_of_named_brand_${strong ? 'name' : 'name_and_panel'}`;
     }
+    if (!strong && !panelNA) return null;
+    if (!strong && !weak && namedBrand) return null;
     const why = strong ? 'name' : weak ? 'name_and_panel' : `panel_${round1(kcal)}_residual_${round1(residual)}`;
     return `rank:non_alcoholic_for_alcohol_query_${why}`;
 }
