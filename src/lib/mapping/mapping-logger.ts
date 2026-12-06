@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { getAiCallMetrics, getAiCallSummary, resetAiCallMetrics } from '../ai/structured-client';
 import type { RerankOutcome, RerankScoredCandidate } from './simple-rerank';
+import { isFatSecretId } from './fatsecret-log-redaction';
 
 export interface MappingAnalysisLog {
     timestamp?: string;  // Optional - can be generated automatically if not provided
@@ -203,9 +204,49 @@ export function initMappingAnalysisSession() {
 }
 
 /**
+ * FatSecret is ids only (s481 B1 LOG-IDS; header of fatsecret-log-redaction.ts): an
+ * `fs_` candidate keeps its rank, id, score, source and semantic similarity, and its
+ * name becomes its id; its brand, serving and nutrition are not written. When the
+ * SELECTED record is `fs_`, its name becomes its id, the selected nutrition and
+ * serving are dropped, the AI validation keeps only its verdict fields, and a
+ * failure reason keeps only its class (`sanity_check_failed: grams=…` quotes the
+ * bill). Our own fields (rerankOutcome, rerankPool, rerankStage: ids and scores
+ * only) pass through. Any other entry is returned as the same object.
+ */
+export function redactFatSecretAnalysisLog(log: MappingAnalysisLog): MappingAnalysisLog {
+    const anyFsCandidate = log.topCandidates.some((c) => isFatSecretId(c.foodId));
+    const fsSelected = isFatSecretId(log.selectedCandidate.foodId);
+    if (!anyFsCandidate && !fsSelected) return log;
+    const topCandidates = log.topCandidates.map((c) => (isFatSecretId(c.foodId)
+        ? {
+            rank: c.rank,
+            foodId: c.foodId,
+            foodName: c.foodId,
+            brandName: null,
+            score: c.score,
+            source: c.source,
+            ...(c.semanticSimilarity !== undefined ? { semanticSimilarity: c.semanticSimilarity } : {}),
+        }
+        : c));
+    if (!fsSelected) return { ...log, topCandidates };
+    return {
+        ...log,
+        topCandidates,
+        selectedCandidate: { ...log.selectedCandidate, foodName: log.selectedCandidate.foodId, brandName: null },
+        selectedNutrition: undefined,
+        servingSelection: undefined,
+        aiValidation: log.aiValidation
+            ? { ...log.aiValidation, reason: '', detectedIssues: [] }
+            : undefined,
+        failureReason: log.failureReason?.split(/[\s:(]/)[0],
+    };
+}
+
+/**
  * Log a mapping analysis entry
  */
-export function logMappingAnalysis(log: MappingAnalysisLog) {
+export function logMappingAnalysis(input: MappingAnalysisLog) {
+    const log = redactFatSecretAnalysisLog(input);
     if (!currentSession) {
         initMappingAnalysisSession();
     }
@@ -326,8 +367,12 @@ function writeSimpleSummaryEntry(log: MappingAnalysisLog) {
     const rawLower = raw.toLowerCase();
     const mappedLower = mapped.toLowerCase();
 
+    // The name flags read the record's name; a FatSecret record's name is not written
+    // (redactFatSecretAnalysisLog), so they would read its id and misfire.
+    const nameFlags = !isFatSecretId(log.selectedCandidate.foodId);
+
     // Long mapped name might indicate complex product
-    if (mapped.split(' ').length > 5) {
+    if (nameFlags && mapped.split(' ').length > 5) {
         flags.push('COMPLEX_PRODUCT');
     }
 
@@ -335,10 +380,10 @@ function writeSimpleSummaryEntry(log: MappingAnalysisLog) {
     const fatModifiers = ['lowfat', 'low fat', 'nonfat', 'skim', 'reduced fat', 'fat free'];
     const queryHasFatMod = fatModifiers.some(m => rawLower.includes(m));
     const foodHasFatMod = fatModifiers.some(m => mappedLower.includes(m));
-    if (queryHasFatMod && !foodHasFatMod) {
+    if (nameFlags && queryHasFatMod && !foodHasFatMod) {
         flags.push('MISSING_FAT_MOD');
     }
-    if (!queryHasFatMod && foodHasFatMod) {
+    if (nameFlags && !queryHasFatMod && foodHasFatMod) {
         flags.push('UNWANTED_FAT_MOD');
     }
 
