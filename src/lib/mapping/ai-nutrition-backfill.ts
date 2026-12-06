@@ -21,6 +21,7 @@ import { callStructuredLlm } from '../ai/structured-client';
 import { AI_NUTRITION_BACKFILL_ENABLED } from './config';
 import type { UnifiedCandidate } from './gather-candidates';
 import { extractModifierConstraints } from './modifier-constraints';
+import { FS_IDS_ONLY_TEXT, isFatSecretId } from './fatsecret-log-redaction';
 
 // ============================================================
 // Types
@@ -53,6 +54,8 @@ export interface AiNutritionError {
 export type AiNutritionOutcome = AiNutritionResult | AiNutritionError;
 
 export interface BaseFoodContext {
+    /** The reference candidate's prefixed id (`fs_…`, `off_…`, `fdc_…`), when known. */
+    id?: string;
     name: string;
     source: 'fatsecret' | 'fdc' | 'cache' | 'openfoodfacts' | 'ai_generated';
     kcalPer100g?: number;
@@ -396,6 +399,7 @@ async function saveAiNutrition(
     baseFoodContext?: BaseFoodContext,
 ): Promise<{ foodId: string; reused?: AiFoodRow }> {
     const key = aiNutritionKey(normalizedName);
+    const fsBase = baseFoodContext?.source === 'fatsecret' || isFatSecretId(baseFoodContext?.id);
     // CREATE only, never upsert: an upsert UPDATE branch overwrote nutrition AND
     // aiModel of whatever row held the key (including an attributed one).
     let record: { id: string };
@@ -416,8 +420,14 @@ async function saveAiNutrition(
             cholesterolMgPer100g: data.cholesterolMgPer100g as number,
             aiConfidence: data.confidence as number,
             aiModel: model,
-            aiNotes: (data.notes as string) || null,
-            baseFoodName: baseFoodContext?.name ?? null,
+            // FatSecret is ids only (s481 B1a-VERDICTS): a FatSecret reference food is
+            // stored as its id, and the model's notes (which can quote its name) as
+            // FS_IDS_ONLY_TEXT. The prompt and the estimate are unchanged; nothing reads
+            // either column to decide anything.
+            aiNotes: fsBase ? FS_IDS_ONLY_TEXT : (data.notes as string) || null,
+            baseFoodName: fsBase
+                ? (isFatSecretId(baseFoodContext?.id) ? baseFoodContext.id : null)
+                : baseFoodContext?.name ?? null,
             baseFoodSource: baseFoodContext?.source ?? null,
         },
         });
@@ -492,6 +502,7 @@ export function extractBaseFoodContext(
     if (!top.nutrition) return undefined;
 
     return {
+        id: top.id,
         name: top.name,
         source: top.source,
         kcalPer100g: top.nutrition.kcal,
