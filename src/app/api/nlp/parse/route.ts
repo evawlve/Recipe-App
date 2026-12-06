@@ -14,6 +14,7 @@ import { encodeSseFrame, PARSE_STREAM_HEADERS, type ParseStreamSegmenter, type P
 import { authenticateRequest } from '@/lib/auth/request-auth';
 // Keyed hash of the bearer's user id for MappingEventLog.userHash (s457 UID-1). Pure (node:crypto only).
 import { hashUserIdForTelemetry, MEL_USER_HASH_DEV } from '@/lib/auth/telemetry-user-hash';
+import { redactFatSecretEventRow } from '@/lib/mapping/fatsecret-log-redaction';
 // Pure (its only import is a type), so static is free. Owns the limit defaults, the
 // per-request env read, the "did this request do paid work?" predicate, and the
 // process-local in-flight cap and reservation-error breaker.
@@ -701,7 +702,9 @@ export async function POST(req: NextRequest) {
         // knows this exact expression as the route's pass-through.
         const servingTier: string | null = isMapped ? ((mapped as any).servingTier ?? null) : null;
         if (telemetryEnabled) {
-          eventRows.push({
+          // FatSecret is ids only (s481 B1 LOG-IDS): an `fs_` row keeps its id and source
+          // and loses name, brand, grams and kcal. The response below is unchanged.
+          eventRows.push(redactFatSecretEventRow({
             rawLine: rawText,
             normalizedForm: telemetry.normalizedForm ?? null,
             cacheHit: telemetry.cacheHit ?? null,
@@ -722,7 +725,7 @@ export async function POST(req: NextRequest) {
             funnelStage: telemetry.funnelStage ?? null,
             dropReason: telemetry.dropReason ?? null,
             userHash: melUserHash,
-          });
+          }));
         }
 
         if (!mapped || 'status' in mapped) {
