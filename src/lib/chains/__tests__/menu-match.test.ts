@@ -3,7 +3,7 @@ import * as os from 'os';
 import * as path from 'path';
 import {
   buildChainMenus, loadChainMenus, clearChainMenusCache, readChainLine, chainLaneDecision, chainWireItem,
-  laneSkipReason, chainFoodId, parseChainFoodId, unitGrams, chainSpelledIn, normalise, pieFraction, servesOf,
+  laneSkipReason, chainFoodId, parseChainFoodId, unitGrams, chainSpelledIn, normalise, pieFraction, servesOf, chainDisplayName,
 } from '../reader';
 import type { ChainItem, ChainSnapshot, Panel } from '../snapshot';
 
@@ -513,5 +513,52 @@ describe('a chain name that is also a dish word (s481 CHIPOTLE-IN-NAME)', () => 
     expect(readChainLine('alpha burger', two)).toMatchObject({ kind: 'hit', slug: 'alpha-us' });
     // Both chains named, and only Beta prints Alpha: the line is Beta's, and it fires only on a Beta dish typed whole.
     expect(readChainLine('beta burger from alpha', two)).toMatchObject({ kind: 'no-item', slug: 'beta-us' });
+  });
+});
+
+describe('a card name never shows an amount twice (s481 CHAIN-COUNT-DISPLAY)', () => {
+  const menus = loadChainMenus(MENUS);
+  const name = (line: string) => chainLaneDecision(line, menus).wire?.foodName ?? null;
+  it('a value the name already prints is not shown again', () => {
+    expect(name('dominos boneless chicken 3 pieces')).toBe('Boneless Chicken (3 pieces)');
+    expect(name('dominos italian 1/2 sandwich')).toBe('Italian (1/2 sandwich)');
+    expect(name('dominos cheddar bacon loaded tots 1/4 of loaded tots')).toBe('Cheddar Bacon Loaded Tots (1/4 of loaded tots)');
+    expect(name('arbys large barqs root beer')).toBe('Barq’s Root Beer, Large');
+    expect(name('subway chipotle philly wrap')).toBe('Chipotle Philly Wrap');
+    expect(name('portillos burger patty nudie')).toBe('Burger Patty Nudie');
+    expect(name('cheesecake factory kids apple juice')).toBe('Kids’ Apple Juice');
+    expect(name('panera kids ham and american cheese on classic white loaf')).toBe('Kids Ham & American Cheese on Classic White Loaf (whole)');
+  });
+  it('a value the name does not print still shows, and a whole pie still drops its fraction', () => {
+    expect(name('a whole dominos meatzza')).toBe('MeatZZa (hand tossed, medium)');
+    expect(name('dominos chicken alfredo')).toBe('Chicken Alfredo (1 dish)');
+    expect(name('dominos stuffed cheesy bread piece')).toBe('Stuffed Cheesy Bread Piece (1 piece)');
+    expect(name('papa johns large original cheese pizza')).toBe('Cheese Pizza (original, large)');
+    expect(name('raising canes kids barqs root beer')).toBe('Barq’s Root Beer (kids)');
+    expect(name('panera kids mac and cheese')).toBe('Mac & Cheese (kids, cup)');
+  });
+  it('the name is compared word by word, as the reader reads it', () => {
+    expect(chainDisplayName(item('a', 'Mini Fries', { variant: 'size=mini' }))).toBe('Mini Fries');
+    expect(chainDisplayName(item('b', 'Minimal Fries', { variant: 'size=mini' }))).toBe('Minimal Fries (mini)');
+    expect(chainDisplayName(item('c', 'Tots (4 pieces)', { variant: 'serving=4 pieces;size=large' }))).toBe('Tots (4 pieces) (large)');
+    expect(chainDisplayName(item('d', 'Kids’ Shake', { variant: 'menu=kids;size=small' }))).toBe('Kids’ Shake (small)');
+    expect(chainDisplayName(item('e', 'Cheese', { variant: 'crust=thin;serving=1/8 pizza' }), true)).toBe('Cheese (thin)');
+  });
+  it('no card name on any committed menu shows a value its name prints', () => {
+    const twice: string[] = [];
+    let names = 0;
+    for (const [, s] of menus.bySlug) {
+      for (const it of s.items) {
+        for (const whole of [false, true]) {
+          const shown = chainDisplayName(it, whole);
+          names++;
+          if (shown === it.name) continue;
+          const said = ` ${normalise(it.name)} `;
+          if (shown.slice(it.name.length + 2, -1).split(', ').some(v => said.includes(` ${normalise(v)} `))) twice.push(shown);
+        }
+      }
+    }
+    expect(names).toBeGreaterThan(10000);
+    expect(twice).toEqual([]);
   });
 });
