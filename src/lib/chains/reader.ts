@@ -440,8 +440,13 @@ const r2 = (v: number) => Number(v.toFixed(2));
 export function chainDisplayName(item: ChainItem, wholePie = false): string {
   // A whole pie drops the printed fraction (`MeatZZa (hand tossed, medium)`, never `1/5 pizza` on a 5/5 pie).
   // `serves=` never shows: the guide's name carries no count, and a shareable fires only as the whole order (s481 SHARE-PLATTER).
+  // A value the name already prints is not shown again, compared as the reader reads words (`normalise()`, whole words):
+  // `Boneless Chicken (3 pieces)`, `Barq’s Root Beer, Large`, `Chipotle Philly Wrap`, never `… (3 pieces) (3 pieces)`,
+  // `…, Large (large)` or `… Wrap (wrap)` (s481 CHAIN-COUNT-DISPLAY). Display only: keys, variants and matching never read it.
+  const said = ` ${normalise(item.name)} `;
   const vals = (item.variant ?? '').split(';').filter(Boolean).filter(kv => !(wholePie && kv.startsWith('serving=')) && !kv.startsWith('serves='))
-    .map(kv => kv.split('=')[1] ?? '').filter(Boolean);
+    .map(kv => kv.split('=')[1] ?? '').filter(Boolean)
+    .filter(v => !normalise(v) || !said.includes(` ${normalise(v)} `));
   return vals.length ? `${item.name} (${vals.join(', ')})` : item.name;
 }
 
