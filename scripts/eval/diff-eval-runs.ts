@@ -21,6 +21,7 @@
  */
 
 import * as fs from 'fs';
+import { fsNotComparedNotice, fsValueComparable } from './fatsecret-eval-output';
 
 const args = process.argv.slice(2);
 function argValue(flag: string): string | undefined {
@@ -72,7 +73,7 @@ interface CaseResult {
     observed?: Observed;
 }
 interface RunFile {
-    summary: { base: string; noCache: boolean; ranAt: string; buildId?: string };
+    summary: { base: string; noCache: boolean; ranAt: string; buildId?: string; fatSecretIdsOnly?: boolean };
     results: CaseResult[];
 }
 
@@ -147,10 +148,18 @@ interface Moved { id: string; kind: string; category: string; query: string; kno
 
 const moved: Moved[] = [];
 const sharedIds = [...a.keys()].filter(k => b.has(k));
+// A file written with fatSecretIdsOnly has no grams/kcal100 for an fs_ case; null against a
+// number is "not written", not a move. Those cases are counted, never silently read as unchanged.
+const idsOnlyFiles = !!(A.summary.fatSecretIdsOnly || B.summary.fatSecretIdsOnly);
+let fsNotCompared = 0;
 for (const id of sharedIds) {
     const ra = a.get(id)!;
     const rb = b.get(id)!;
+    const skip = (f: Field) => idsOnlyFiles && (f === 'grams' || f === 'kcal100')
+        && !fsValueComparable(ra.observed, rb.observed, f);
+    if (skip('grams') || skip('kcal100')) fsNotCompared++;
     const deltas = FIELDS
+        .filter(f => !skip(f))
         .filter(f => JSON.stringify(get(ra, f)) !== JSON.stringify(get(rb, f)))
         .map(f => ({ f, a: get(ra, f), b: get(rb, f) }));
     if (deltas.length) {
@@ -160,6 +169,7 @@ for (const id of sharedIds) {
 
 const pct = (n: number, d: number) => (d ? `${((100 * n) / d).toFixed(1)}%` : 'n/a');
 console.log(`\n=== ${moved.length} of ${sharedIds.length} cases moved (${pct(moved.length, sharedIds.length)}) ===\n`);
+if (fsNotCompared) console.log(`  ⚠️  ${fsNotComparedNotice(fsNotCompared, 'grams and kcal100')}\n`);
 
 for (const f of FIELDS) {
     const n = moved.filter(m => m.deltas.some(d => d.f === f)).length;
