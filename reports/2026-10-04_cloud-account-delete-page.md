@@ -6,6 +6,8 @@ Google Play requires an app with account creation to offer an in-app deletion pa
 
 Cloud session: GitHub checkout only, no box, no database, no secrets, no live API calls. Nothing was deployed.
 
+> **Update 2026-12-06 — rebuilt on today's master (merge `756bf21`, Diego).** Finding F1 below is **fixed on master by backend #471**: `DELETE /api/account/delete` now authenticates with `authenticateRequest()` (bearer or the web cookie), deletes the Supabase auth user **first**, answers **502** `auth_delete_failed` / **503** `auth_unavailable` when that step fails, and reports the parked web app's cleanup beside `authDeleted: true` on a 200. The card needed no code change: it already shows the route's `error` string verbatim, and the done copy stays "accepted" because the cleanup after the auth deletion can still fail on a 200. The merge updated the card's comments and the test's response bodies (a 502 case was added), and the privacy sentence now sits beside master's in-app path ("open Profile, tap Settings, then tap “Delete account”") with `LAST_UPDATED` at 5 December 2026. F2 (which origin serves the page) still stands: the cookie path resolves the user through `getCurrentUser()`, so the route still needs a reachable `DATABASE_URL`. §1 below is left as written on 2026-10-04.
+
 ---
 
 ## 1. Findings (row 1) — read before building
