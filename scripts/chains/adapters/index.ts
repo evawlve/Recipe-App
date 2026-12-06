@@ -6,6 +6,7 @@
 import type { ChainAdapter } from '../lib/adapter';
 import applebees from './applebees-us';
 import arbys from './arbys-us';
+import cava from './cava-us';
 import cheesecakeFactory from './cheesecake-factory-us';
 import chickFilA from './chick-fil-a-us';
 import chilis from './chilis-us';
@@ -23,9 +24,12 @@ import littleCaesars from './little-caesars-us';
 import moes from './moes-us';
 import pandaExpress from './panda-express-us';
 import panera from './panera-us';
+import papaJohns from './papa-johns-us';
 import pizzaHut from './pizza-hut-us';
 import popeyes from './popeyes-us';
 import portillos from './portillos-us';
+import qdoba from './qdoba-us';
+import raisingCanes from './raising-canes-us';
 import slimChickens from './slim-chickens-us';
 import subway from './subway-us';
 import tacoBell from './taco-bell-us';
@@ -34,6 +38,7 @@ import tacoJohns from './taco-johns-us';
 export const ADAPTERS: Record<string, ChainAdapter> = {
   [applebees.chain]: applebees,
   [arbys.chain]: arbys,
+  [cava.chain]: cava,
   [cheesecakeFactory.chain]: cheesecakeFactory,
   [chickFilA.chain]: chickFilA,
   [chilis.chain]: chilis,
@@ -51,9 +56,12 @@ export const ADAPTERS: Record<string, ChainAdapter> = {
   [moes.chain]: moes,
   [pandaExpress.chain]: pandaExpress,
   [panera.chain]: panera,
+  [papaJohns.chain]: papaJohns,
   [pizzaHut.chain]: pizzaHut,
   [popeyes.chain]: popeyes,
   [portillos.chain]: portillos,
+  [qdoba.chain]: qdoba,
+  [raisingCanes.chain]: raisingCanes,
   [slimChickens.chain]: slimChickens,
   [subway.chain]: subway,
   [tacoBell.chain]: tacoBell,
