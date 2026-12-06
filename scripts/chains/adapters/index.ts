@@ -13,6 +13,7 @@ import firstWatch from './first-watch-us';
 import fiveGuys from './five-guys-us';
 import kfc from './kfc-us';
 import littleCaesars from './little-caesars-us';
+import moes from './moes-us';
 import pandaExpress from './panda-express-us';
 import popeyes from './popeyes-us';
 import slimChickens from './slim-chickens-us';
@@ -29,6 +30,7 @@ export const ADAPTERS: Record<string, ChainAdapter> = {
   [fiveGuys.chain]: fiveGuys,
   [kfc.chain]: kfc,
   [littleCaesars.chain]: littleCaesars,
+  [moes.chain]: moes,
   [pandaExpress.chain]: pandaExpress,
   [popeyes.chain]: popeyes,
   [slimChickens.chain]: slimChickens,
