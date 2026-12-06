@@ -1,0 +1,7397 @@
+{
+  "chain": "kfc-us",
+  "chainName": "KFC",
+  "components": [
+    {
+      "key": "kfc-apple-turnover",
+      "name": "Apple Turnover",
+      "portions": [],
+      "removalKeys": [
+        "apple turnover"
+      ]
+    },
+    {
+      "key": "kfc-bbq-baked-beans",
+      "name": "BBQ Baked Beans",
+      "portions": [],
+      "removalKeys": [
+        "bbq baked beans"
+      ]
+    },
+    {
+      "key": "kfc-bbq-baked-beans-family",
+      "name": "BBQ Baked Beans (Family)",
+      "portions": [],
+      "removalKeys": [
+        "bbq baked beans (family)"
+      ]
+    },
+    {
+      "key": "kfc-biscuit",
+      "name": "Biscuit",
+      "portions": [],
+      "removalKeys": [
+        "biscuit"
+      ]
+    },
+    {
+      "key": "kfc-bun",
+      "name": "Bun",
+      "portions": [],
+      "removalKeys": [
+        "bun"
+      ]
+    },
+    {
+      "key": "kfc-chicken-pot-pie",
+      "name": "Chicken Pot Pie",
+      "portions": [],
+      "removalKeys": [
+        "chicken pot pie"
+      ]
+    },
+    {
+      "key": "kfc-cinnapoppers",
+      "name": "Cinnapoppers",
+      "portions": [],
+      "removalKeys": [
+        "cinnapoppers"
+      ]
+    },
+    {
+      "key": "kfc-classic-chicken-sandwich",
+      "name": "Classic Chicken Sandwich",
+      "portions": [],
+      "removalKeys": [
+        "classic chicken sandwich"
+      ]
+    },
+    {
+      "key": "kfc-classic-lemonade-20-fl-oz",
+      "name": "Classic Lemonade (20 fl oz)",
+      "portions": [],
+      "removalKeys": [
+        "classic lemonade (20 fl oz)"
+      ]
+    },
+    {
+      "key": "kfc-classic-lemonade-30-fl-oz",
+      "name": "Classic Lemonade (30 fl oz)",
+      "portions": [],
+      "removalKeys": [
+        "classic lemonade (30 fl oz)"
+      ]
+    },
+    {
+      "key": "kfc-coleslaw",
+      "name": "Coleslaw",
+      "portions": [],
+      "removalKeys": [
+        "coleslaw"
+      ]
+    },
+    {
+      "key": "kfc-coleslaw-family",
+      "name": "Coleslaw (Family)",
+      "portions": [],
+      "removalKeys": [
+        "coleslaw (family)"
+      ]
+    },
+    {
+      "key": "kfc-colonel-s-mayo",
+      "name": "Colonel's Mayo",
+      "portions": [],
+      "removalKeys": [
+        "colonel's mayo"
+      ]
+    },
+    {
+      "key": "kfc-corn-on-the-cob",
+      "name": "Corn on the Cob",
+      "portions": [],
+      "removalKeys": [
+        "corn on the cob"
+      ]
+    },
+    {
+      "key": "kfc-corn-on-the-cob-family",
+      "name": "Corn on the Cob (Family)",
+      "portions": [],
+      "removalKeys": [
+        "corn on the cob (family)"
+      ]
+    },
+    {
+      "key": "kfc-country-fried-steak",
+      "name": "Country Fried Steak",
+      "portions": [],
+      "removalKeys": [
+        "country fried steak"
+      ]
+    },
+    {
+      "key": "kfc-dr-pepper-20-fl-oz",
+      "name": "Dr Pepper (20 fl oz)",
+      "portions": [],
+      "removalKeys": [
+        "dr pepper (20 fl oz)"
+      ]
+    },
+    {
+      "key": "kfc-dr-pepper-30-fl-oz",
+      "name": "Dr Pepper (30 fl oz)",
+      "portions": [],
+      "removalKeys": [
+        "dr pepper (30 fl oz)"
+      ]
+    },
+    {
+      "key": "kfc-gourmet-chocolate-chunk-cookie",
+      "name": "Gourmet Chocolate Chunk Cookie",
+      "portions": [],
+      "removalKeys": [
+        "gourmet chocolate chunk cookie"
+      ]
+    },
+    {
+      "key": "kfc-gravy",
+      "name": "Gravy",
+      "portions": [],
+      "removalKeys": [
+        "gravy"
+      ]
+    },
+    {
+      "key": "kfc-green-beans",
+      "name": "Green Beans",
+      "portions": [],
+      "removalKeys": [
+        "green beans"
+      ]
+    },
+    {
+      "key": "kfc-green-beans-family",
+      "name": "Green Beans (Family)",
+      "portions": [],
+      "removalKeys": [
+        "green beans (family)"
+      ]
+    },
+    {
+      "key": "kfc-hot-ranch",
+      "name": "Hot Ranch",
+      "portions": [],
+      "removalKeys": [
+        "hot ranch"
+      ]
+    },
+    {
+      "key": "kfc-kentucky-fried-nuggets",
+      "name": "Kentucky Fried Nuggets",
+      "portions": [],
+      "removalKeys": [
+        "kentucky fried nuggets"
+      ]
+    },
+    {
+      "key": "kfc-kentucky-fried-nuggets-1",
+      "name": "Kentucky Fried Nuggets (1)",
+      "portions": [],
+      "removalKeys": [
+        "kentucky fried nuggets (1)"
+      ]
+    },
+    {
+      "key": "kfc-kentucky-fried-nuggets-5",
+      "name": "Kentucky Fried Nuggets (5)",
+      "portions": [],
+      "removalKeys": [
+        "kentucky fried nuggets (5)"
+      ]
+    },
+    {
+      "key": "kfc-kfc-cornbread-muffin",
+      "name": "KFC Cornbread Muffin",
+      "portions": [],
+      "removalKeys": [
+        "kfc cornbread muffin"
+      ]
+    },
+    {
+      "key": "kfc-lettuce",
+      "name": "Lettuce",
+      "portions": [],
+      "removalKeys": [
+        "lettuce"
+      ]
+    },
+    {
+      "key": "kfc-lettuce-romaine-shredded",
+      "name": "Lettuce Romaine Shredded",
+      "portions": [],
+      "removalKeys": [
+        "lettuce romaine shredded"
+      ]
+    },
+    {
+      "key": "kfc-macaroni-and-cheese",
+      "name": "Macaroni & Cheese",
+      "portions": [],
+      "removalKeys": [
+        "macaroni & cheese"
+      ]
+    },
+    {
+      "key": "kfc-macaroni-and-cheese-family",
+      "name": "Macaroni & Cheese (Family)",
+      "portions": [],
+      "removalKeys": [
+        "macaroni & cheese (family)"
+      ]
+    },
+    {
+      "key": "kfc-mashed-potato-with-gravy",
+      "name": "Mashed Potato With Gravy",
+      "portions": [],
+      "removalKeys": [
+        "mashed potato with gravy"
+      ]
+    },
+    {
+      "key": "kfc-mashed-potatoes",
+      "name": "Mashed Potatoes",
+      "portions": [],
+      "removalKeys": [
+        "mashed potatoes"
+      ]
+    },
+    {
+      "key": "kfc-mashed-potatoes-family",
+      "name": "Mashed Potatoes (Family)",
+      "portions": [],
+      "removalKeys": [
+        "mashed potatoes (family)"
+      ]
+    },
+    {
+      "key": "kfc-mashed-potatoes-with-gravy-family",
+      "name": "Mashed Potatoes With Gravy (Family)",
+      "portions": [],
+      "removalKeys": [
+        "mashed potatoes with gravy (family)"
+      ]
+    },
+    {
+      "key": "kfc-mashed-potatoes-with-gravy-medium",
+      "name": "Mashed Potatoes With Gravy (Medium)",
+      "portions": [],
+      "removalKeys": [
+        "mashed potatoes with gravy (medium)"
+      ]
+    },
+    {
+      "key": "kfc-original-recipe-tender-2",
+      "name": "Original Recipe Tender (2)",
+      "portions": [],
+      "removalKeys": [
+        "original recipe tender (2)"
+      ]
+    },
+    {
+      "key": "kfc-original-recipe-tender-each",
+      "name": "Original Recipe Tender (each)",
+      "portions": [],
+      "removalKeys": [
+        "original recipe tender (each)"
+      ]
+    },
+    {
+      "key": "kfc-parmesan-shaved-cheese",
+      "name": "Parmesan Shaved Cheese",
+      "portions": [],
+      "removalKeys": [
+        "parmesan shaved cheese"
+      ]
+    },
+    {
+      "key": "kfc-pepsi-20-fl-oz",
+      "name": "Pepsi (20 fl oz)",
+      "portions": [],
+      "removalKeys": [
+        "pepsi (20 fl oz)"
+      ]
+    },
+    {
+      "key": "kfc-pepsi-30-fl-oz",
+      "name": "Pepsi (30 fl oz)",
+      "portions": [],
+      "removalKeys": [
+        "pepsi (30 fl oz)"
+      ]
+    },
+    {
+      "key": "kfc-pickle",
+      "name": "Pickle",
+      "portions": [],
+      "removalKeys": [
+        "pickle"
+      ]
+    },
+    {
+      "key": "kfc-popcorn-chicken",
+      "name": "Popcorn Chicken",
+      "portions": [],
+      "removalKeys": [
+        "popcorn chicken"
+      ]
+    },
+    {
+      "key": "kfc-potato-wedges",
+      "name": "Potato Wedges",
+      "portions": [],
+      "removalKeys": [
+        "potato wedges"
+      ]
+    },
+    {
+      "key": "kfc-potato-wedges-individual",
+      "name": "Potato Wedges (Individual)",
+      "portions": [],
+      "removalKeys": [
+        "potato wedges (individual)"
+      ]
+    },
+    {
+      "key": "kfc-potato-wedges-large",
+      "name": "Potato Wedges (Large)",
+      "portions": [],
+      "removalKeys": [
+        "potato wedges (large)"
+      ]
+    },
+    {
+      "key": "kfc-savory-cinnamon-seasoning",
+      "name": "Savory Cinnamon Seasoning",
+      "portions": [],
+      "removalKeys": [
+        "savory cinnamon seasoning"
+      ]
+    },
+    {
+      "key": "kfc-secret-recipe-fries",
+      "name": "Secret Recipe Fries",
+      "portions": [],
+      "removalKeys": [
+        "secret recipe fries"
+      ]
+    },
+    {
+      "key": "kfc-secret-recipe-fries-family",
+      "name": "Secret Recipe Fries (Family)",
+      "portions": [],
+      "removalKeys": [
+        "secret recipe fries (family)"
+      ]
+    },
+    {
+      "key": "kfc-shredded-cheese-blend",
+      "name": "Shredded Cheese Blend",
+      "portions": [],
+      "removalKeys": [
+        "shredded cheese blend"
+      ]
+    },
+    {
+      "key": "kfc-spicy-chicken-sandwich",
+      "name": "Spicy Chicken Sandwich",
+      "portions": [],
+      "removalKeys": [
+        "spicy chicken sandwich"
+      ]
+    },
+    {
+      "key": "kfc-sweet-kernel-corn",
+      "name": "Sweet Kernel Corn",
+      "portions": [],
+      "removalKeys": [
+        "sweet kernel corn"
+      ]
+    },
+    {
+      "key": "kfc-tomatoes",
+      "name": "Tomatoes",
+      "portions": [],
+      "removalKeys": [
+        "tomatoes"
+      ]
+    },
+    {
+      "key": "kfc-tortilla",
+      "name": "Tortilla",
+      "portions": [],
+      "removalKeys": [
+        "tortilla"
+      ]
+    },
+    {
+      "key": "kfc-vanilla-creme",
+      "name": "Vanilla Crème",
+      "portions": [],
+      "removalKeys": [
+        "vanilla crème"
+      ]
+    },
+    {
+      "key": "kfc-white-cheddar-cheese-curds",
+      "name": "White Cheddar Cheese Curds",
+      "portions": [],
+      "removalKeys": [
+        "white cheddar cheese curds"
+      ]
+    },
+    {
+      "key": "kfc-white-peppered-gravy",
+      "name": "White Peppered Gravy",
+      "portions": [],
+      "removalKeys": [
+        "white peppered gravy"
+      ]
+    }
+  ],
+  "country": "US",
+  "items": [
+    {
+      "aliases": [],
+      "key": "kfc-7up-12-fl-oz",
+      "name": "7UP",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 35,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 140,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 50,
+        "sugarG": 35,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=12oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-7up-16-fl-oz",
+      "name": "7UP",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 46,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 190,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 70,
+        "sugarG": 46,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=16oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-7up-20-fl-oz",
+      "name": "7UP",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 58,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 240,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 85,
+        "sugarG": 58,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-7up-30-fl-oz",
+      "name": "7UP",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 87,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 350,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 125,
+        "sugarG": 87,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=30oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-apple-turnover",
+      "name": "Apple Turnover",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 32,
+        "cholesterolMg": 0,
+        "fatG": 10,
+        "fiberG": null,
+        "kcal": 230,
+        "proteinG": 2,
+        "satFatG": 2.5,
+        "sodiumMg": 140,
+        "sugarG": 12,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-apple-turnover",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 32.16,
+            "cholesterolMg": 0,
+            "fatG": 10.14,
+            "fiberG": 0.92,
+            "kcal": 228.82,
+            "proteinG": 2.24,
+            "satFatG": 2.51,
+            "sodiumMg": 137.7,
+            "sugarG": 11.87,
+            "transFatG": 0.09
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 81,
+          "isDefault": true,
+          "kcalPublished": 230,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-bbq-baked-beans",
+      "name": "BBQ Baked Beans",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 34,
+        "cholesterolMg": 0,
+        "fatG": 1,
+        "fiberG": 7,
+        "kcal": 190,
+        "proteinG": 11,
+        "satFatG": 0,
+        "sodiumMg": 650,
+        "sugarG": 15,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-bbq-baked-beans",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 34,
+            "cholesterolMg": 0,
+            "fatG": 1,
+            "fiberG": 7,
+            "kcal": 190,
+            "proteinG": 11,
+            "satFatG": 0,
+            "sodiumMg": 650,
+            "sugarG": 15,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 120,
+          "isDefault": true,
+          "kcalPublished": 190,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-bbq-baked-beans-family",
+      "name": "BBQ Baked Beans (Family)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 148,
+        "cholesterolMg": 0,
+        "fatG": 5,
+        "fiberG": 31,
+        "kcal": 830,
+        "proteinG": 47,
+        "satFatG": 1,
+        "sodiumMg": 2810,
+        "sugarG": 63,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-bbq-baked-beans-family",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 148,
+            "cholesterolMg": 0,
+            "fatG": 5,
+            "fiberG": 31,
+            "kcal": 830,
+            "proteinG": 47,
+            "satFatG": 1,
+            "sodiumMg": 2810,
+            "sugarG": 63,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 520,
+          "isDefault": true,
+          "kcalPublished": 830,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-bbq-dipping-sauce-cup",
+      "name": "BBQ - Dipping Sauce Cup",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 11,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 45,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 150,
+        "sugarG": 11,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 25,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-biscuit",
+      "name": "Biscuit",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 22,
+        "cholesterolMg": 0,
+        "fatG": 8,
+        "fiberG": 1,
+        "kcal": 180,
+        "proteinG": 4,
+        "satFatG": 4.5,
+        "sodiumMg": 520,
+        "sugarG": 1,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-biscuit",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 22.2602,
+            "cholesterolMg": 0.005,
+            "fatG": 7.977,
+            "fiberG": 1.4224,
+            "kcal": 175.2749,
+            "proteinG": 3.6126,
+            "satFatG": 4.5305,
+            "sodiumMg": 517.4224,
+            "sugarG": 1.4625,
+            "transFatG": 0.018
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 50.3963,
+          "isDefault": true,
+          "kcalPublished": 180,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-buffalo-ranch-dipping-sauce-cup",
+      "name": "Buffalo Ranch - Dipping Sauce Cup",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 2,
+        "cholesterolMg": 10,
+        "fatG": 13,
+        "fiberG": 0,
+        "kcal": 120,
+        "proteinG": 1,
+        "satFatG": 2,
+        "sodiumMg": 290,
+        "sugarG": 1,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 25,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-caesar-side-salad",
+      "name": "Caesar Side Salad",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 2,
+        "cholesterolMg": 5,
+        "fatG": 2,
+        "fiberG": 1,
+        "kcal": 40,
+        "proteinG": 3,
+        "satFatG": 1,
+        "sodiumMg": 90,
+        "sugarG": 1,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-lettuce",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 1.8205,
+            "cholesterolMg": 0,
+            "fatG": 0.1594,
+            "fiberG": 1.25,
+            "kcal": 10.5705,
+            "proteinG": 0.9983,
+            "satFatG": 0.0419,
+            "sodiumMg": 7.2987,
+            "sugarG": 1.2248,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 83.8926,
+          "isDefault": true,
+          "kcalPublished": 10,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        },
+        {
+          "componentKey": "kfc-parmesan-shaved-cheese",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 0.4535,
+            "cholesterolMg": 6.393,
+            "fatG": 1.893,
+            "fiberG": 0,
+            "kcal": 27.9271,
+            "proteinG": 2.2697,
+            "satFatG": 1.1535,
+            "sodiumMg": 83.3864,
+            "sugarG": 0.1573,
+            "transFatG": 0.0731
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 7.3146,
+          "isDefault": true,
+          "kcalPublished": 30,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-cafe-valley-chocolate-chip-cake-1-slice",
+      "name": "Café Valley Chocolate Chip Cake (1 Slice)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 39,
+        "cholesterolMg": 50,
+        "fatG": 15,
+        "fiberG": 1,
+        "kcal": 300,
+        "proteinG": 4,
+        "satFatG": 3,
+        "sodiumMg": 260,
+        "sugarG": 27,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 76,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-cafe-valley-lemon-cake-1-slice",
+      "name": "Café Valley Lemon Cake (1 Slice)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 30,
+        "cholesterolMg": 30,
+        "fatG": 10,
+        "fiberG": 0,
+        "kcal": 220,
+        "proteinG": 2,
+        "satFatG": 2,
+        "sodiumMg": 170,
+        "sugarG": 20,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 56,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-cafe-valley-mini-chocolate-chip-cake",
+      "name": "Café Valley Mini Chocolate Chip Cake",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 49,
+        "cholesterolMg": 40,
+        "fatG": 12,
+        "fiberG": 1,
+        "kcal": 300,
+        "proteinG": 3,
+        "satFatG": 2.5,
+        "sodiumMg": 190,
+        "sugarG": 35,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 85,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-cafe-valley-mini-lemon-cake",
+      "name": "Café Valley Mini Lemon Cake",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 43,
+        "cholesterolMg": 50,
+        "fatG": 13,
+        "fiberG": 0,
+        "kcal": 300,
+        "proteinG": 3,
+        "satFatG": 2.5,
+        "sodiumMg": 230,
+        "sugarG": 31,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 85,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-cheese-curd-snack-box",
+      "name": "Cheese Curd Snack Box",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 15,
+        "cholesterolMg": 95,
+        "fatG": 20,
+        "fiberG": 0,
+        "kcal": 340,
+        "proteinG": 25,
+        "satFatG": 7,
+        "sodiumMg": 1010,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-kentucky-fried-nuggets-5",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 7,
+            "cholesterolMg": 65,
+            "fatG": 8,
+            "fiberG": 0,
+            "kcal": 170,
+            "proteinG": 17,
+            "satFatG": 1,
+            "sodiumMg": 690,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 87,
+          "isDefault": true,
+          "kcalPublished": 170,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        },
+        {
+          "componentKey": "kfc-white-cheddar-cheese-curds",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 8.439,
+            "cholesterolMg": 31.668,
+            "fatG": 11.7015,
+            "fiberG": 0,
+            "kcal": 172.608,
+            "proteinG": 8.3868,
+            "satFatG": 5.7203,
+            "sodiumMg": 319.29,
+            "sugarG": 0.4655,
+            "transFatG": 0.2262
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 43.5,
+          "isDefault": true,
+          "kcalPublished": 170,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-cheese-curds",
+      "name": "Cheese Curds",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 17,
+        "cholesterolMg": 65,
+        "fatG": 23,
+        "fiberG": 0,
+        "kcal": 350,
+        "proteinG": 17,
+        "satFatG": 11,
+        "sodiumMg": 640,
+        "sugarG": null,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-white-cheddar-cheese-curds",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 16.878,
+            "cholesterolMg": 63.336,
+            "fatG": 23.403,
+            "fiberG": 0,
+            "kcal": 345.216,
+            "proteinG": 16.7736,
+            "satFatG": 11.4405,
+            "sodiumMg": 638.58,
+            "sugarG": 0.9309,
+            "transFatG": 0.4524
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 87,
+          "isDefault": true,
+          "kcalPublished": 350,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-chicken-pot-pie",
+      "name": "Chicken Pot Pie",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 60,
+        "cholesterolMg": 80,
+        "fatG": 41,
+        "fiberG": 7,
+        "kcal": 720,
+        "proteinG": 26,
+        "satFatG": 25,
+        "sodiumMg": 1750,
+        "sugarG": 5,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-chicken-pot-pie",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 60,
+            "cholesterolMg": 80,
+            "fatG": 41,
+            "fiberG": 7,
+            "kcal": 720,
+            "proteinG": 26,
+            "satFatG": 25,
+            "sodiumMg": 1750,
+            "sugarG": 5,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 380,
+          "isDefault": true,
+          "kcalPublished": 720,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-chocolate-chunk-cookie",
+      "name": "Chocolate Chunk Cookie",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 26,
+        "cholesterolMg": 15,
+        "fatG": 9,
+        "fiberG": 1,
+        "kcal": 190,
+        "proteinG": 2,
+        "satFatG": 4.5,
+        "sodiumMg": 105,
+        "sugarG": 15,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-gourmet-chocolate-chunk-cookie",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 26,
+            "cholesterolMg": 15,
+            "fatG": 9,
+            "fiberG": 1,
+            "kcal": 190,
+            "proteinG": 2,
+            "satFatG": 4.5,
+            "sodiumMg": 105,
+            "sugarG": 15,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 43,
+          "isDefault": true,
+          "kcalPublished": 190,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-chocolate-milk-1",
+      "name": "Chocolate Milk 1%",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 26,
+        "cholesterolMg": 10,
+        "fatG": 2.5,
+        "fiberG": 0,
+        "kcal": 150,
+        "proteinG": 7,
+        "satFatG": 1.5,
+        "sodiumMg": 170,
+        "sugarG": 23,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-cinna-popper",
+      "name": "Cinna Popper",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 16,
+        "cholesterolMg": null,
+        "fatG": 5,
+        "fiberG": null,
+        "kcal": 120,
+        "proteinG": 3,
+        "satFatG": 1.5,
+        "sodiumMg": 100,
+        "sugarG": 5,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-cinnapoppers",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 15.904,
+            "cholesterolMg": 2.496,
+            "fatG": 5.2896,
+            "fiberG": 0.768,
+            "kcal": 121.824,
+            "proteinG": 2.6496,
+            "satFatG": 1.4272,
+            "sodiumMg": 97.6,
+            "sugarG": 5.4496,
+            "transFatG": 0.016
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 32,
+          "isDefault": true,
+          "kcalPublished": 120,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-cinnamon-savory-satchel",
+      "name": "Cinnamon Savory Satchel",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 7,
+        "cholesterolMg": 0,
+        "fatG": 0.5,
+        "fiberG": null,
+        "kcal": 35,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 400,
+        "sugarG": 6,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-savory-cinnamon-seasoning",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 7.44,
+            "cholesterolMg": 0,
+            "fatG": 0.512,
+            "fiberG": 0.748,
+            "kcal": 33.674,
+            "proteinG": 0.415,
+            "satFatG": 0.178,
+            "sodiumMg": 399.809,
+            "sugarG": 6.035,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 10,
+          "isDefault": true,
+          "kcalPublished": 35,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-classic-chicken-sandwich",
+      "name": "Classic Chicken Sandwich",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 49,
+        "cholesterolMg": 90,
+        "fatG": 35,
+        "fiberG": 1,
+        "kcal": 650,
+        "proteinG": 34,
+        "satFatG": 4.5,
+        "sodiumMg": 1260,
+        "sugarG": 6,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-classic-chicken-sandwich",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 49,
+            "cholesterolMg": 90,
+            "fatG": 35,
+            "fiberG": 1,
+            "kcal": 650,
+            "proteinG": 34,
+            "satFatG": 4.5,
+            "sodiumMg": 1260,
+            "sugarG": 6,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 235,
+          "isDefault": true,
+          "kcalPublished": 650,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-classic-lemonade-1-2-gallon",
+      "name": "Classic Lemonade (1/2 Gallon)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 234,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 880,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 780,
+        "sugarG": 228,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-classic-lemonade-20-fl-oz",
+      "name": "Classic Lemonade",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 39,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 140,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 130,
+        "sugarG": 38,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-code-red-mountain-dew-12-fl-oz",
+      "name": "Code Red Mountain Dew",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 46,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 170,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 50,
+        "sugarG": 46,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=12oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-code-red-mountain-dew-16-fl-oz",
+      "name": "Code Red Mountain Dew",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 62,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 230,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 65,
+        "sugarG": 62,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=16oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-code-red-mountain-dew-20-fl-oz",
+      "name": "Code Red Mountain Dew",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 77,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 290,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 85,
+        "sugarG": 77,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-code-red-mountain-dew-30-fl-oz",
+      "name": "Code Red Mountain Dew",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 116,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 430,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 125,
+        "sugarG": 115,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=30oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-coleslaw",
+      "name": "Coleslaw",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 14,
+        "cholesterolMg": null,
+        "fatG": 12,
+        "fiberG": 4,
+        "kcal": 170,
+        "proteinG": 1,
+        "satFatG": 2,
+        "sodiumMg": 180,
+        "sugarG": 10,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-coleslaw",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 14,
+            "cholesterolMg": 5,
+            "fatG": 12,
+            "fiberG": 4,
+            "kcal": 170,
+            "proteinG": 1,
+            "satFatG": 2,
+            "sodiumMg": 180,
+            "sugarG": 10,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 113,
+          "isDefault": true,
+          "kcalPublished": 170,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-coleslaw-family",
+      "name": "Coleslaw (Family)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 54,
+        "cholesterolMg": 15,
+        "fatG": 46,
+        "fiberG": 14,
+        "kcal": 640,
+        "proteinG": 4,
+        "satFatG": 7,
+        "sodiumMg": 670,
+        "sugarG": 37,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-coleslaw-family",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 54,
+            "cholesterolMg": 15,
+            "fatG": 46,
+            "fiberG": 14,
+            "kcal": 640,
+            "proteinG": 4,
+            "satFatG": 7,
+            "sodiumMg": 670,
+            "sugarG": 37,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 422,
+          "isDefault": true,
+          "kcalPublished": 640,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-colonel-s-buttery-spread",
+      "name": "Colonel's Buttery Spread",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 4,
+        "fiberG": 0,
+        "kcal": 35,
+        "proteinG": 0,
+        "satFatG": 1.5,
+        "sodiumMg": 35,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 6,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-comeback-sauce-dipping-sauce-cup",
+      "name": "Comeback Sauce - Dipping Sauce Cup",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 2,
+        "cholesterolMg": 10,
+        "fatG": 12,
+        "fiberG": 0,
+        "kcal": 120,
+        "proteinG": 0,
+        "satFatG": 2,
+        "sodiumMg": 340,
+        "sugarG": 2,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 25,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-corn-on-the-cob",
+      "name": "Corn on the Cob",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 17,
+        "cholesterolMg": 0,
+        "fatG": 0.5,
+        "fiberG": 2,
+        "kcal": 70,
+        "proteinG": 2,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 3,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-corn-on-the-cob",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 17,
+            "cholesterolMg": 0,
+            "fatG": 0.5,
+            "fiberG": 2,
+            "kcal": 70,
+            "proteinG": 2,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 3,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 71,
+          "isDefault": true,
+          "kcalPublished": 70,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-corn-on-the-cob-family",
+      "name": "Corn on the Cob (Family)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 67,
+        "cholesterolMg": 0,
+        "fatG": 2,
+        "fiberG": 8,
+        "kcal": 280,
+        "proteinG": 9,
+        "satFatG": 0,
+        "sodiumMg": 15,
+        "sugarG": 11,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-corn-on-the-cob-family",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 67,
+            "cholesterolMg": 0,
+            "fatG": 2,
+            "fiberG": 8,
+            "kcal": 280,
+            "proteinG": 9,
+            "satFatG": 0,
+            "sodiumMg": 15,
+            "sugarG": 11,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 284,
+          "isDefault": true,
+          "kcalPublished": 280,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-country-fried-steak-meal",
+      "name": "Country Fried Steak Meal",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 83,
+        "cholesterolMg": 40,
+        "fatG": 51,
+        "fiberG": 8,
+        "kcal": 870,
+        "proteinG": 21,
+        "satFatG": 15,
+        "sodiumMg": 2120,
+        "sugarG": 11,
+        "transFatG": 1
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-coleslaw",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 14,
+            "cholesterolMg": 5,
+            "fatG": 12,
+            "fiberG": 4,
+            "kcal": 170,
+            "proteinG": 1,
+            "satFatG": 2,
+            "sodiumMg": 180,
+            "sugarG": 10,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 113,
+          "isDefault": true,
+          "kcalPublished": 170,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        },
+        {
+          "componentKey": "kfc-biscuit",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 22.2602,
+            "cholesterolMg": 0.005,
+            "fatG": 7.977,
+            "fiberG": 1.4224,
+            "kcal": 175.2749,
+            "proteinG": 3.6126,
+            "satFatG": 4.5305,
+            "sodiumMg": 517.4224,
+            "sugarG": 1.4625,
+            "transFatG": 0.018
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 50.3963,
+          "isDefault": true,
+          "kcalPublished": 180,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        },
+        {
+          "componentKey": "kfc-country-fried-steak",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 22.3449,
+            "cholesterolMg": 32.7231,
+            "fatG": 24.4311,
+            "fiberG": 1.6626,
+            "kcal": 361.5426,
+            "proteinG": 13.0681,
+            "satFatG": 6.7352,
+            "sodiumMg": 745.536,
+            "sugarG": 0,
+            "transFatG": 0.9531
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 105.9,
+          "isDefault": true,
+          "kcalPublished": 360,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        },
+        {
+          "componentKey": "kfc-white-peppered-gravy",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 3.9605,
+            "cholesterolMg": 0,
+            "fatG": 1.6554,
+            "fiberG": 0,
+            "kcal": 32.1735,
+            "proteinG": 0.3605,
+            "satFatG": 0.3916,
+            "sodiumMg": 161.09,
+            "sugarG": 0,
+            "transFatG": 0.0178
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 44.5,
+          "isDefault": true,
+          "kcalPublished": 30,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        },
+        {
+          "componentKey": "kfc-mashed-potato-with-gravy",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 20,
+            "cholesterolMg": 0,
+            "fatG": 4.5,
+            "fiberG": 1,
+            "kcal": 130,
+            "proteinG": 3,
+            "satFatG": 1,
+            "sodiumMg": 520,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 156,
+          "isDefault": true,
+          "kcalPublished": 130,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-diet-dr-pepper-12-fl-oz",
+      "name": "Diet Dr Pepper",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 70,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=12oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-diet-dr-pepper-16-fl-oz",
+      "name": "Diet Dr Pepper",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 95,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=16oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-diet-dr-pepper-20-fl-oz",
+      "name": "Diet Dr Pepper",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 120,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-diet-dr-pepper-30-fl-oz",
+      "name": "Diet Dr Pepper",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 180,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=30oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-diet-mountain-dew-12-fl-oz",
+      "name": "Diet Mountain Dew",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 1,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 55,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=12oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-diet-mountain-dew-16-fl-oz",
+      "name": "Diet Mountain Dew",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 1,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 5,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 75,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=16oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-diet-mountain-dew-20-fl-oz",
+      "name": "Diet Mountain Dew",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 1,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 10,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 90,
+        "sugarG": 1,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-diet-mountain-dew-30-fl-oz",
+      "name": "Diet Mountain Dew",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 1,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 10,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 140,
+        "sugarG": 1,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=30oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-diet-pepsi-wild-cherry-pepsi-12-fl-oz",
+      "name": "Diet Pepsi Wild Cherry Pepsi",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 35,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=12oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-diet-pepsi-wild-cherry-pepsi-16-fl-oz",
+      "name": "Diet Pepsi Wild Cherry Pepsi",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 50,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=16oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-diet-pepsi-wild-cherry-pepsi-20-fl-oz",
+      "name": "Diet Pepsi Wild Cherry Pepsi",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 60,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-diet-pepsi-wild-cherry-pepsi-30-fl-oz",
+      "name": "Diet Pepsi Wild Cherry Pepsi",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 95,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=30oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-dirty-dr-pepper-20-fl-oz",
+      "name": "Dirty Dr Pepper",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 74,
+        "cholesterolMg": 0,
+        "fatG": 4.5,
+        "fiberG": 0,
+        "kcal": 310,
+        "proteinG": 0,
+        "satFatG": 3,
+        "sodiumMg": 75,
+        "sugarG": 73,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-dr-pepper-20-fl-oz",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 65,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 240,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 75,
+            "sugarG": 64,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": null,
+          "isDefault": true,
+          "kcalPublished": 240,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        },
+        {
+          "componentKey": "kfc-vanilla-creme",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 8.7041,
+            "cholesterolMg": 0,
+            "fatG": 4.352,
+            "fiberG": 0,
+            "kcal": 72.5338,
+            "proteinG": 0,
+            "satFatG": 2.9014,
+            "sodiumMg": 0,
+            "sugarG": 8.7041,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 15,
+          "isDefault": true,
+          "kcalPublished": 70,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-dirty-dr-pepper-30-fl-oz",
+      "name": "Dirty Dr Pepper",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 107,
+        "cholesterolMg": 0,
+        "fatG": 4.5,
+        "fiberG": 0,
+        "kcal": 430,
+        "proteinG": 0,
+        "satFatG": 3,
+        "sodiumMg": 110,
+        "sugarG": 105,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-dr-pepper-30-fl-oz",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 98,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 360,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 110,
+            "sugarG": 96,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": null,
+          "isDefault": true,
+          "kcalPublished": 360,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        },
+        {
+          "componentKey": "kfc-vanilla-creme",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 8.7041,
+            "cholesterolMg": 0,
+            "fatG": 4.352,
+            "fiberG": 0,
+            "kcal": 72.5338,
+            "proteinG": 0,
+            "satFatG": 2.9014,
+            "sodiumMg": 0,
+            "sugarG": 8.7041,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 15,
+          "isDefault": true,
+          "kcalPublished": 70,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=30oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-dirty-lemonade-20-fl-oz",
+      "name": "Dirty Lemonade",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 48,
+        "cholesterolMg": 0,
+        "fatG": 4.5,
+        "fiberG": 0,
+        "kcal": 210,
+        "proteinG": 0,
+        "satFatG": 3,
+        "sodiumMg": 130,
+        "sugarG": 47,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-classic-lemonade-20-fl-oz",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 39,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 140,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 130,
+            "sugarG": 38,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 567,
+          "isDefault": true,
+          "kcalPublished": 140,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        },
+        {
+          "componentKey": "kfc-vanilla-creme",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 8.7041,
+            "cholesterolMg": 0,
+            "fatG": 4.352,
+            "fiberG": 0,
+            "kcal": 72.5338,
+            "proteinG": 0,
+            "satFatG": 2.9014,
+            "sodiumMg": 0,
+            "sugarG": 8.7041,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 15,
+          "isDefault": true,
+          "kcalPublished": 70,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-dirty-lemonade-30-fl-oz",
+      "name": "Dirty Lemonade",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 67,
+        "cholesterolMg": 0,
+        "fatG": 4.5,
+        "fiberG": 0,
+        "kcal": 280,
+        "proteinG": 0,
+        "satFatG": 3,
+        "sodiumMg": 200,
+        "sugarG": 66,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-vanilla-creme",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 8.7041,
+            "cholesterolMg": 0,
+            "fatG": 4.352,
+            "fiberG": 0,
+            "kcal": 72.5338,
+            "proteinG": 0,
+            "satFatG": 2.9014,
+            "sodiumMg": 0,
+            "sugarG": 8.7041,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 15,
+          "isDefault": true,
+          "kcalPublished": 70,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        },
+        {
+          "componentKey": "kfc-classic-lemonade-30-fl-oz",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 58.5,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 210,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 195,
+            "sugarG": 57,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 850.5,
+          "isDefault": true,
+          "kcalPublished": 210,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=30oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-dirty-pepsi-20-fl-oz",
+      "name": "Dirty Pepsi",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 78,
+        "cholesterolMg": 0,
+        "fatG": 4.5,
+        "fiberG": 0,
+        "kcal": 320,
+        "proteinG": 0,
+        "satFatG": 3,
+        "sodiumMg": 55,
+        "sugarG": 78,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-pepsi-20-fl-oz",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 69,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 250,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 55,
+            "sugarG": 69,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": null,
+          "isDefault": true,
+          "kcalPublished": 250,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        },
+        {
+          "componentKey": "kfc-vanilla-creme",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 8.7041,
+            "cholesterolMg": 0,
+            "fatG": 4.352,
+            "fiberG": 0,
+            "kcal": 72.5338,
+            "proteinG": 0,
+            "satFatG": 2.9014,
+            "sodiumMg": 0,
+            "sugarG": 8.7041,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 15,
+          "isDefault": true,
+          "kcalPublished": 70,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-dirty-pepsi-30-fl-oz",
+      "name": "Dirty Pepsi",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 113,
+        "cholesterolMg": 0,
+        "fatG": 4.5,
+        "fiberG": 0,
+        "kcal": 450,
+        "proteinG": 0,
+        "satFatG": 3,
+        "sodiumMg": 80,
+        "sugarG": 112,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-pepsi-30-fl-oz",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 104,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 0,
+            "kcal": 380,
+            "proteinG": 0,
+            "satFatG": 0,
+            "sodiumMg": 80,
+            "sugarG": 103,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": null,
+          "isDefault": true,
+          "kcalPublished": 380,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        },
+        {
+          "componentKey": "kfc-vanilla-creme",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 8.7041,
+            "cholesterolMg": 0,
+            "fatG": 4.352,
+            "fiberG": 0,
+            "kcal": 72.5338,
+            "proteinG": 0,
+            "satFatG": 2.9014,
+            "sodiumMg": 0,
+            "sugarG": 8.7041,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 15,
+          "isDefault": true,
+          "kcalPublished": 70,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=30oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-dirty-tart-cherry-lemonade-20-fl-oz",
+      "name": "Dirty Tart Cherry Lemonade",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 90,
+        "cholesterolMg": 0,
+        "fatG": 4.5,
+        "fiberG": 0,
+        "kcal": 390,
+        "proteinG": 0,
+        "satFatG": 3,
+        "sodiumMg": 260,
+        "sugarG": 89,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-dirty-tart-cherry-lemonade-32-fl-oz",
+      "name": "Dirty Tart Cherry Lemonade",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 137,
+        "cholesterolMg": 0,
+        "fatG": 4.5,
+        "fiberG": 0,
+        "kcal": 580,
+        "proteinG": 0,
+        "satFatG": 3,
+        "sodiumMg": 420,
+        "sugarG": 135,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=32oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-dr-pepper-12-fl-oz",
+      "name": "Dr Pepper",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 39,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 140,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 45,
+        "sugarG": 38,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=12oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-dr-pepper-16-fl-oz",
+      "name": "Dr Pepper",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 52,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 190,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 60,
+        "sugarG": 51,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=16oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-dr-pepper-20-fl-oz",
+      "name": "Dr Pepper",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 65,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 240,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 75,
+        "sugarG": 64,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-dr-pepper-30-fl-oz",
+      "name": "Dr Pepper",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 98,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 360,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 110,
+        "sugarG": 96,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=30oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-dune-drink-1-2-gallon",
+      "name": "Dune Drink (1/2 Gallon)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 163,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 610,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 420,
+        "sugarG": 160,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-dune-drink-large",
+      "name": "Dune Drink, Large",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 41,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 150,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 100,
+        "sugarG": 40,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-dune-drink-small",
+      "name": "Dune Drink, Small",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 27,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 100,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 65,
+        "sugarG": 27,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-extra-crispy-chicken-breast",
+      "name": "Extra Crispy Chicken Breast",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 18,
+        "cholesterolMg": 105,
+        "fatG": 35,
+        "fiberG": 0,
+        "kcal": 530,
+        "proteinG": 35,
+        "satFatG": 6,
+        "sodiumMg": 1150,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 178,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-extra-crispy-chicken-drumstick",
+      "name": "Extra Crispy Chicken Drumstick",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 5,
+        "cholesterolMg": 50,
+        "fatG": 12,
+        "fiberG": 0,
+        "kcal": 170,
+        "proteinG": 10,
+        "satFatG": 2,
+        "sodiumMg": 390,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 55,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-extra-crispy-chicken-thigh",
+      "name": "Extra Crispy Chicken Thigh",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 9,
+        "cholesterolMg": 100,
+        "fatG": 23,
+        "fiberG": 0,
+        "kcal": 330,
+        "proteinG": 22,
+        "satFatG": 4.5,
+        "sodiumMg": 700,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 112,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-extra-crispy-chicken-whole-wing",
+      "name": "Extra Crispy Chicken Whole Wing",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 5,
+        "cholesterolMg": 45,
+        "fatG": 13,
+        "fiberG": 0,
+        "kcal": 170,
+        "proteinG": 10,
+        "satFatG": 2,
+        "sodiumMg": 340,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 48,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-grape-jelly-packet",
+      "name": "Grape Jelly Packet",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 9,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 35,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 10,
+        "sugarG": 7,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 14,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-green-beans",
+      "name": "Green Beans",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 5,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 3,
+        "kcal": 25,
+        "proteinG": 1,
+        "satFatG": 0,
+        "sodiumMg": 300,
+        "sugarG": 1,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-green-beans",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 5,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 3,
+            "kcal": 25,
+            "proteinG": 1,
+            "satFatG": 0,
+            "sodiumMg": 300,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 100,
+          "isDefault": true,
+          "kcalPublished": 25,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-green-beans-family",
+      "name": "Green Beans (Family)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 15,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 9,
+        "kcal": 80,
+        "proteinG": 4,
+        "satFatG": 0,
+        "sodiumMg": 930,
+        "sugarG": 3,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-green-beans-family",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 15,
+            "cholesterolMg": 0,
+            "fatG": 0,
+            "fiberG": 9,
+            "kcal": 80,
+            "proteinG": 4,
+            "satFatG": 0,
+            "sodiumMg": 930,
+            "sugarG": 3,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 306,
+          "isDefault": true,
+          "kcalPublished": 80,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-honey-bbq-hot-and-spicy-wings-1",
+      "name": "Honey BBQ Hot & Spicy Wings (1)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 9,
+        "cholesterolMg": 20,
+        "fatG": 6,
+        "fiberG": 0,
+        "kcal": 110,
+        "proteinG": 5,
+        "satFatG": 1,
+        "sodiumMg": 310,
+        "sugarG": 4,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 40.6233,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-honey-mustard-dipping-sauce-cup",
+      "name": "Honey Mustard - Dipping Sauce Cup",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 6,
+        "cholesterolMg": null,
+        "fatG": 9,
+        "fiberG": 0,
+        "kcal": 110,
+        "proteinG": 0,
+        "satFatG": 1.5,
+        "sodiumMg": 120,
+        "sugarG": 6,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 25,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-honey-sauce-packet",
+      "name": "Honey Sauce Packet",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 8,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 30,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 5,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 9,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-hot-and-spicy-wings-1",
+      "name": "Hot & Spicy Wings (1)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 3,
+        "cholesterolMg": 20,
+        "fatG": 6,
+        "fiberG": 0,
+        "kcal": 90,
+        "proteinG": 5,
+        "satFatG": 1,
+        "sodiumMg": 180,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 29,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-hot-ranch-loaded-wedges",
+      "name": "Hot Ranch Loaded Wedges",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 88,
+        "cholesterolMg": 0,
+        "fatG": 54,
+        "fiberG": 9,
+        "kcal": 870,
+        "proteinG": 10,
+        "satFatG": 7,
+        "sodiumMg": 2920,
+        "sugarG": 3,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-pickle",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 1.2804,
+            "cholesterolMg": 0.0528,
+            "fatG": 0.0858,
+            "fiberG": 0.462,
+            "kcal": 7.26,
+            "proteinG": 0.33,
+            "satFatG": 0.0462,
+            "sodiumMg": 652.74,
+            "sugarG": 0.726,
+            "transFatG": 0.0132
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 66,
+          "isDefault": true,
+          "kcalPublished": 5,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        },
+        {
+          "componentKey": "kfc-potato-wedges",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 82.6785,
+            "cholesterolMg": 0,
+            "fatG": 30.9066,
+            "fiberG": 8.1635,
+            "kcal": 645.7789,
+            "proteinG": 9.2068,
+            "satFatG": 3.6253,
+            "sodiumMg": 1690.0838,
+            "sugarG": 0,
+            "transFatG": 0.1043
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 260.8154,
+          "isDefault": true,
+          "kcalPublished": 650,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        },
+        {
+          "componentKey": "kfc-hot-ranch",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 4.2424,
+            "cholesterolMg": 0,
+            "fatG": 22.7954,
+            "fiberG": 0.1924,
+            "kcal": 220.8356,
+            "proteinG": 0.8041,
+            "satFatG": 3.7491,
+            "sodiumMg": 580.8263,
+            "sugarG": 2.7674,
+            "transFatG": 0.3305
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 49.33,
+          "isDefault": true,
+          "kcalPublished": 220,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-hot-sauce-packet",
+      "name": "Hot Sauce Packet",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 270,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 7,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-house-side-salad",
+      "name": "House Side Salad",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 3,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 2,
+        "kcal": 15,
+        "proteinG": 1,
+        "satFatG": 0,
+        "sodiumMg": 10,
+        "sugarG": 2,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-lettuce",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 1.8205,
+            "cholesterolMg": 0,
+            "fatG": 0.1594,
+            "fiberG": 1.25,
+            "kcal": 10.5705,
+            "proteinG": 0.9983,
+            "satFatG": 0.0419,
+            "sodiumMg": 7.2987,
+            "sugarG": 1.2248,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 83.8926,
+          "isDefault": true,
+          "kcalPublished": 10,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        },
+        {
+          "componentKey": "kfc-tomatoes",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 0.8133,
+            "cholesterolMg": 0,
+            "fatG": 0.0418,
+            "fiberG": 0.2509,
+            "kcal": 3.7635,
+            "proteinG": 0.184,
+            "satFatG": 0.0063,
+            "sodiumMg": 1.0454,
+            "sugarG": 0.5499,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 20.9084,
+          "isDefault": true,
+          "kcalPublished": 0,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-kentucky-fried-chicken-nuggets-kids-meal",
+      "name": "Kentucky Fried Chicken Nuggets Kids Meal",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 7,
+        "cholesterolMg": 65,
+        "fatG": 8,
+        "fiberG": 0,
+        "kcal": 170,
+        "proteinG": 17,
+        "satFatG": 1,
+        "sodiumMg": 690,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-kentucky-fried-nuggets-5",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 7,
+            "cholesterolMg": 65,
+            "fatG": 8,
+            "fiberG": 0,
+            "kcal": 170,
+            "proteinG": 17,
+            "satFatG": 1,
+            "sodiumMg": 690,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 87,
+          "isDefault": true,
+          "kcalPublished": 170,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-kentucky-fried-nuggets",
+      "name": "Kentucky Fried Nuggets",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 1,
+        "cholesterolMg": 15,
+        "fatG": 1.5,
+        "fiberG": 0,
+        "kcal": 35,
+        "proteinG": 3,
+        "satFatG": 0,
+        "sodiumMg": 140,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-kentucky-fried-nuggets-1",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 1,
+            "cholesterolMg": 15,
+            "fatG": 1.5,
+            "fiberG": 0,
+            "kcal": 35,
+            "proteinG": 3,
+            "satFatG": 0,
+            "sodiumMg": 140,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 17,
+          "isDefault": true,
+          "kcalPublished": 35,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-kentucky-grilled-chicken-breast",
+      "name": "Kentucky Grilled Chicken Breast",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 130,
+        "fatG": 7,
+        "fiberG": 0,
+        "kcal": 210,
+        "proteinG": 38,
+        "satFatG": 2,
+        "sodiumMg": 710,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 131,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-kentucky-grilled-chicken-drumstick",
+      "name": "Kentucky Grilled Chicken Drumstick",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 55,
+        "fatG": 4,
+        "fiberG": 0,
+        "kcal": 80,
+        "proteinG": 11,
+        "satFatG": 1,
+        "sodiumMg": 220,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 41,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-kentucky-grilled-chicken-thigh",
+      "name": "Kentucky Grilled Chicken Thigh",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 90,
+        "fatG": 9,
+        "fiberG": 0,
+        "kcal": 150,
+        "proteinG": 17,
+        "satFatG": 3,
+        "sodiumMg": 420,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 71,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-kentucky-grilled-chicken-whole-wing",
+      "name": "Kentucky Grilled Chicken Whole Wing",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 45,
+        "fatG": 3,
+        "fiberG": 0,
+        "kcal": 70,
+        "proteinG": 9,
+        "satFatG": 1,
+        "sodiumMg": 180,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 30,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-ketchup",
+      "name": "Ketchup",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 8,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 30,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 250,
+        "sugarG": 6,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 27,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-kfc-cornbread-muffin",
+      "name": "KFC Cornbread Muffin",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 28,
+        "cholesterolMg": 35,
+        "fatG": 9,
+        "fiberG": null,
+        "kcal": 210,
+        "proteinG": 3,
+        "satFatG": 1.5,
+        "sodiumMg": 240,
+        "sugarG": 11,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-kfc-cornbread-muffin",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 27.924,
+            "cholesterolMg": 34.84,
+            "fatG": 9.3652,
+            "fiberG": 0.936,
+            "kcal": 208.052,
+            "proteinG": 3.0212,
+            "satFatG": 1.7368,
+            "sodiumMg": 240.76,
+            "sugarG": 11.3464,
+            "transFatG": 0.0884
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 52,
+          "isDefault": true,
+          "kcalPublished": 210,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-kfc-famous-bowl",
+      "name": "KFC Famous Bowl",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 67,
+        "cholesterolMg": 85,
+        "fatG": 22,
+        "fiberG": 4,
+        "kcal": 590,
+        "proteinG": 31,
+        "satFatG": 5,
+        "sodiumMg": 2160,
+        "sugarG": 3,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-mashed-potatoes",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 34.0605,
+            "cholesterolMg": 0,
+            "fatG": 7.0125,
+            "fiberG": 2.0036,
+            "kcal": 220.3915,
+            "proteinG": 4.0071,
+            "satFatG": 1.0018,
+            "sodiumMg": 661.1746,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 236.42,
+          "isDefault": true,
+          "kcalPublished": 220,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        },
+        {
+          "componentKey": "kfc-gravy",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 7.75,
+            "cholesterolMg": 0,
+            "fatG": 2.8834,
+            "fiberG": 0,
+            "kcal": 63.4813,
+            "proteinG": 1.6412,
+            "satFatG": 1.0257,
+            "sodiumMg": 573.2691,
+            "sugarG": 0.4901,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 113.97,
+          "isDefault": true,
+          "kcalPublished": 60,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        },
+        {
+          "componentKey": "kfc-sweet-kernel-corn",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 16.0492,
+            "cholesterolMg": 0,
+            "fatG": 0.5015,
+            "fiberG": 2.0062,
+            "kcal": 70.2154,
+            "proteinG": 2.0062,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 2.0062,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 78.24,
+          "isDefault": true,
+          "kcalPublished": 70,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        },
+        {
+          "componentKey": "kfc-shredded-cheese-blend",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 0.9546,
+            "cholesterolMg": 8.88,
+            "fatG": 2.6427,
+            "fiberG": 0.1505,
+            "kcal": 37.5803,
+            "proteinG": 2.4941,
+            "satFatG": 1.8885,
+            "sodiumMg": 94.1815,
+            "sugarG": 0.191,
+            "transFatG": 0.0695
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 11.33,
+          "isDefault": true,
+          "kcalPublished": 40,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        },
+        {
+          "componentKey": "kfc-kentucky-fried-nuggets",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 8.3184,
+            "cholesterolMg": 77.985,
+            "fatG": 9.3582,
+            "fiberG": 0,
+            "kcal": 197.562,
+            "proteinG": 20.796,
+            "satFatG": 1.5597,
+            "sodiumMg": 831.84,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 103.98,
+          "isDefault": true,
+          "kcalPublished": 200,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-kfc-sauce-dipping-sauce-cup",
+      "name": "KFC Sauce - Dipping Sauce Cup",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 5,
+        "cholesterolMg": 10,
+        "fatG": 8,
+        "fiberG": 0,
+        "kcal": 90,
+        "proteinG": 0,
+        "satFatG": 1.5,
+        "sodiumMg": 170,
+        "sugarG": 5,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 25,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-kfc-snacker",
+      "name": "KFC Snacker",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 39,
+        "cholesterolMg": 40,
+        "fatG": 16,
+        "fiberG": null,
+        "kcal": 350,
+        "proteinG": 15,
+        "satFatG": 2,
+        "sodiumMg": 730,
+        "sugarG": 3,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-bun",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 18.1791,
+            "cholesterolMg": 0,
+            "fatG": 1.6124,
+            "fiberG": 0.7158,
+            "kcal": 103.5466,
+            "proteinG": 4.0752,
+            "satFatG": 0.3685,
+            "sodiumMg": 165.136,
+            "sugarG": 3.0688,
+            "transFatG": 0.0071
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 35.4369,
+          "isDefault": true,
+          "kcalPublished": 100,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        },
+        {
+          "componentKey": "kfc-colonel-s-mayo",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 0.4358,
+            "cholesterolMg": 8.0363,
+            "fatG": 8.3584,
+            "fiberG": 0,
+            "kcal": 77.4502,
+            "proteinG": 0.1191,
+            "satFatG": 1.2969,
+            "sodiumMg": 58.1461,
+            "sugarG": 0.1743,
+            "transFatG": 0.0298
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 10.63,
+          "isDefault": true,
+          "kcalPublished": 80,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        },
+        {
+          "componentKey": "kfc-pickle",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 0.2155,
+            "cholesterolMg": 0.0089,
+            "fatG": 0.0144,
+            "fiberG": 0.0778,
+            "kcal": 1.2221,
+            "proteinG": 0.0556,
+            "satFatG": 0.0078,
+            "sodiumMg": 109.8779,
+            "sugarG": 0.1222,
+            "transFatG": 0.0022
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 11.11,
+          "isDefault": true,
+          "kcalPublished": 0,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        },
+        {
+          "componentKey": "kfc-original-recipe-tender-each",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 20,
+            "cholesterolMg": 30,
+            "fatG": 6,
+            "fiberG": 0,
+            "kcal": 170,
+            "proteinG": 11,
+            "satFatG": 0.5,
+            "sodiumMg": 400,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 51,
+          "isDefault": true,
+          "kcalPublished": 170,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-lemon-juice-packet",
+      "name": "Lemon Juice Packet",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 1,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 5,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 20,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 4,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-lipton-brisk-lemon-tea-12-fl-oz",
+      "name": "Lipton Brisk Lemon Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 22,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 80,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 40,
+        "sugarG": 22,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=12oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-lipton-brisk-lemon-tea-16-fl-oz",
+      "name": "Lipton Brisk Lemon Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 29,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 110,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 55,
+        "sugarG": 29,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=16oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-lipton-brisk-lemon-tea-20-fl-oz",
+      "name": "Lipton Brisk Lemon Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 36,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 140,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 70,
+        "sugarG": 36,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-lipton-brisk-lemon-tea-30-fl-oz",
+      "name": "Lipton Brisk Lemon Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 55,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 210,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 105,
+        "sugarG": 54,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=30oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-lipton-brisk-no-calorie-peach-iced-green-tea-12-fl-oz",
+      "name": "Lipton Brisk No Calorie Peach Iced Green Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 105,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=12oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-lipton-brisk-no-calorie-peach-iced-green-tea-16-fl-oz",
+      "name": "Lipton Brisk No Calorie Peach Iced Green Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 140,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=16oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-lipton-brisk-no-calorie-peach-iced-green-tea-20-fl-oz",
+      "name": "Lipton Brisk No Calorie Peach Iced Green Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 5,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 180,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-lipton-brisk-no-calorie-peach-iced-green-tea-30-fl-oz",
+      "name": "Lipton Brisk No Calorie Peach Iced Green Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 10,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 260,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=30oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-lipton-brisk-raspberry-tea-12-fl-oz",
+      "name": "Lipton Brisk Raspberry Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 20,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 80,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 45,
+        "sugarG": 20,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=12oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-lipton-brisk-raspberry-tea-16-fl-oz",
+      "name": "Lipton Brisk Raspberry Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 26,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 100,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 55,
+        "sugarG": 26,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=16oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-lipton-brisk-raspberry-tea-20-fl-oz",
+      "name": "Lipton Brisk Raspberry Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 33,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 130,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 70,
+        "sugarG": 33,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-lipton-brisk-raspberry-tea-30-fl-oz",
+      "name": "Lipton Brisk Raspberry Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 49,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 190,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 110,
+        "sugarG": 49,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=30oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-lipton-brisk-sweet-iced-tea-12-fl-oz",
+      "name": "Lipton Brisk Sweet Iced Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 22,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 80,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 45,
+        "sugarG": 21,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=12oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-lipton-brisk-sweet-iced-tea-16-fl-oz",
+      "name": "Lipton Brisk Sweet Iced Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 29,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 110,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 65,
+        "sugarG": 29,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=16oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-lipton-brisk-sweet-iced-tea-20-fl-oz",
+      "name": "Lipton Brisk Sweet Iced Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 36,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 130,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 80,
+        "sugarG": 36,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-lipton-brisk-sweet-iced-tea-30-fl-oz",
+      "name": "Lipton Brisk Sweet Iced Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 54,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 200,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 120,
+        "sugarG": 54,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=30oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-lipton-brisk-unsweetened-no-lemon-iced-tea-12-fl-oz",
+      "name": "Lipton Brisk Unsweetened No Lemon Iced Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 45,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=12oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-lipton-brisk-unsweetened-no-lemon-iced-tea-16-fl-oz",
+      "name": "Lipton Brisk Unsweetened No Lemon Iced Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 60,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=16oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-lipton-brisk-unsweetened-no-lemon-iced-tea-20-fl-oz",
+      "name": "Lipton Brisk Unsweetened No Lemon Iced Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 75,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-lipton-brisk-unsweetened-no-lemon-iced-tea-30-fl-oz",
+      "name": "Lipton Brisk Unsweetened No Lemon Iced Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 115,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=30oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-macaroni-and-cheese",
+      "name": "Macaroni & Cheese",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 17,
+        "cholesterolMg": null,
+        "fatG": 6,
+        "fiberG": 1,
+        "kcal": 140,
+        "proteinG": 5,
+        "satFatG": 1.5,
+        "sodiumMg": 590,
+        "sugarG": 2,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-macaroni-and-cheese",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 17,
+            "cholesterolMg": 5,
+            "fatG": 6,
+            "fiberG": 1,
+            "kcal": 140,
+            "proteinG": 5,
+            "satFatG": 1.5,
+            "sodiumMg": 590,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 120,
+          "isDefault": true,
+          "kcalPublished": 140,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-macaroni-and-cheese-family",
+      "name": "Macaroni & Cheese (Family)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 66,
+        "cholesterolMg": 10,
+        "fatG": 23,
+        "fiberG": 5,
+        "kcal": 540,
+        "proteinG": 18,
+        "satFatG": 6,
+        "sodiumMg": 2220,
+        "sugarG": 8,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-macaroni-and-cheese-family",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 66,
+            "cholesterolMg": 10,
+            "fatG": 23,
+            "fiberG": 5,
+            "kcal": 540,
+            "proteinG": 18,
+            "satFatG": 6,
+            "sodiumMg": 2220,
+            "sugarG": 8,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 455,
+          "isDefault": true,
+          "kcalPublished": 540,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-manzanita-sol-12-fl-oz",
+      "name": "Manzanita Sol",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 42,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 160,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 35,
+        "sugarG": 42,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=12oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-manzanita-sol-16-fl-oz",
+      "name": "Manzanita Sol",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 57,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 210,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 45,
+        "sugarG": 57,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=16oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-manzanita-sol-20-fl-oz",
+      "name": "Manzanita Sol",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 71,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 260,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 55,
+        "sugarG": 71,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-manzanita-sol-30-fl-oz",
+      "name": "Manzanita Sol",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 106,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 400,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 80,
+        "sugarG": 106,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=30oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-mashed-potatoes",
+      "name": "Mashed Potatoes",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 17,
+        "cholesterolMg": 0,
+        "fatG": 3.5,
+        "fiberG": 1,
+        "kcal": 110,
+        "proteinG": 2,
+        "satFatG": 0.5,
+        "sodiumMg": 330,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-mashed-potatoes",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 17,
+            "cholesterolMg": 0,
+            "fatG": 3.5,
+            "fiberG": 1,
+            "kcal": 110,
+            "proteinG": 2,
+            "satFatG": 0.5,
+            "sodiumMg": 330,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 118,
+          "isDefault": true,
+          "kcalPublished": 110,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-mashed-potatoes-family",
+      "name": "Mashed Potatoes (Family)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 72,
+        "cholesterolMg": 0,
+        "fatG": 15,
+        "fiberG": 6,
+        "kcal": 460,
+        "proteinG": 9,
+        "satFatG": 3,
+        "sodiumMg": 1410,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-mashed-potatoes-family",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 72,
+            "cholesterolMg": 0,
+            "fatG": 15,
+            "fiberG": 6,
+            "kcal": 460,
+            "proteinG": 9,
+            "satFatG": 3,
+            "sodiumMg": 1410,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 501,
+          "isDefault": true,
+          "kcalPublished": 460,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-mashed-potatoes-with-gravy",
+      "name": "Mashed Potatoes With Gravy",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 20,
+        "cholesterolMg": 0,
+        "fatG": 4.5,
+        "fiberG": 1,
+        "kcal": 130,
+        "proteinG": 3,
+        "satFatG": 1,
+        "sodiumMg": 520,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-mashed-potato-with-gravy",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 20,
+            "cholesterolMg": 0,
+            "fatG": 4.5,
+            "fiberG": 1,
+            "kcal": 130,
+            "proteinG": 3,
+            "satFatG": 1,
+            "sodiumMg": 520,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 156,
+          "isDefault": true,
+          "kcalPublished": 130,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-mashed-potatoes-with-gravy-family",
+      "name": "Mashed Potatoes With Gravy (Family)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 88,
+        "cholesterolMg": 0,
+        "fatG": 21,
+        "fiberG": 6,
+        "kcal": 590,
+        "proteinG": 12,
+        "satFatG": 5,
+        "sodiumMg": 2590,
+        "sugarG": 1,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-mashed-potatoes-with-gravy-family",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 88,
+            "cholesterolMg": 0,
+            "fatG": 21,
+            "fiberG": 6,
+            "kcal": 590,
+            "proteinG": 12,
+            "satFatG": 5,
+            "sodiumMg": 2590,
+            "sugarG": 1,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 736,
+          "isDefault": true,
+          "kcalPublished": 590,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-mashed-potatoes-with-gravy-medium",
+      "name": "Mashed Potatoes With Gravy (Medium)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 27,
+        "cholesterolMg": 0,
+        "fatG": 6,
+        "fiberG": 2,
+        "kcal": 180,
+        "proteinG": 4,
+        "satFatG": 1.5,
+        "sodiumMg": 680,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-mashed-potatoes-with-gravy-medium",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 27.1928,
+            "cholesterolMg": 0,
+            "fatG": 5.937,
+            "fiberG": 2.1262,
+            "kcal": 177.2354,
+            "proteinG": 3.7693,
+            "satFatG": 1.3438,
+            "sodiumMg": 677.6097,
+            "sugarG": 0.1707,
+            "transFatG": 0.017
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 209.7863,
+          "isDefault": true,
+          "kcalPublished": 180,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-mike-s-hot-honey-hot-and-spicy-wings-1",
+      "name": "Mike's Hot Honey Hot & Spicy Wings (1)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 9,
+        "cholesterolMg": 20,
+        "fatG": 6,
+        "fiberG": 0,
+        "kcal": 110,
+        "proteinG": 5,
+        "satFatG": 1,
+        "sodiumMg": 180,
+        "sugarG": 5,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 35.407,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-milk-1",
+      "name": "Milk 1%",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 10,
+        "cholesterolMg": 10,
+        "fatG": 2,
+        "fiberG": 0,
+        "kcal": 90,
+        "proteinG": 7,
+        "satFatG": 1.5,
+        "sodiumMg": 105,
+        "sugarG": 10,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-miranda-strawberry-12-fl-oz",
+      "name": "Miranda Strawberry",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 44,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 160,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 70,
+        "sugarG": 44,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=12oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-miranda-strawberry-16-fl-oz",
+      "name": "Miranda Strawberry",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 58,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 220,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 95,
+        "sugarG": 58,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=16oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-miranda-strawberry-20-fl-oz",
+      "name": "Miranda Strawberry",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 73,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 270,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 120,
+        "sugarG": 73,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-miranda-strawberry-30-fl-oz",
+      "name": "Miranda Strawberry",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 109,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 410,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 180,
+        "sugarG": 109,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=30oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-mnt-dew-sweet-lightning-20-fl-oz",
+      "name": "MNT DEW Sweet Lightning",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 32,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 120,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 190,
+        "sugarG": 25,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-mountain-dew-12-fl-oz",
+      "name": "Mountain Dew",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 44,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 160,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 50,
+        "sugarG": 44,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=12oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-mountain-dew-16-fl-oz",
+      "name": "Mountain Dew",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 59,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 220,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 70,
+        "sugarG": 58,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=16oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-mountain-dew-20-fl-oz",
+      "name": "Mountain Dew",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 73,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 270,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 85,
+        "sugarG": 73,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-mountain-dew-30-fl-oz",
+      "name": "Mountain Dew",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 110,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 410,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 125,
+        "sugarG": 109,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=30oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-mug-root-beer-12-fl-oz",
+      "name": "Mug Root Beer",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 39,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 140,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 45,
+        "sugarG": 39,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=12oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-mug-root-beer-16-fl-oz",
+      "name": "Mug Root Beer",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 52,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 190,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 60,
+        "sugarG": 52,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=16oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-mug-root-beer-20-fl-oz",
+      "name": "Mug Root Beer",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 65,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 240,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 75,
+        "sugarG": 65,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-mug-root-beer-30-fl-oz",
+      "name": "Mug Root Beer",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 98,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 360,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 110,
+        "sugarG": 98,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=30oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-original-recipe-chicken-breast",
+      "name": "Original Recipe Chicken Breast",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 11,
+        "cholesterolMg": 120,
+        "fatG": 21,
+        "fiberG": 2,
+        "kcal": 390,
+        "proteinG": 39,
+        "satFatG": 4,
+        "sodiumMg": 1190,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 172,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-original-recipe-chicken-drumstick",
+      "name": "Original Recipe Chicken Drumstick",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 4,
+        "cholesterolMg": 55,
+        "fatG": 8,
+        "fiberG": 1,
+        "kcal": 130,
+        "proteinG": 12,
+        "satFatG": 1.5,
+        "sodiumMg": 430,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 53,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-original-recipe-chicken-thigh",
+      "name": "Original Recipe Chicken Thigh",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 8,
+        "cholesterolMg": 100,
+        "fatG": 19,
+        "fiberG": 1,
+        "kcal": 280,
+        "proteinG": 19,
+        "satFatG": 4.5,
+        "sodiumMg": 910,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 104,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-original-recipe-chicken-whole-wing",
+      "name": "Original Recipe Chicken Whole Wing",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 3,
+        "cholesterolMg": 55,
+        "fatG": 8,
+        "fiberG": 0,
+        "kcal": 130,
+        "proteinG": 10,
+        "satFatG": 2,
+        "sodiumMg": 380,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 43,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-original-recipe-tenders",
+      "name": "Original Recipe Tenders",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 20,
+        "cholesterolMg": 30,
+        "fatG": 6,
+        "fiberG": 0,
+        "kcal": 170,
+        "proteinG": 11,
+        "satFatG": 0.5,
+        "sodiumMg": 400,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-original-recipe-tender-each",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 20,
+            "cholesterolMg": 30,
+            "fatG": 6,
+            "fiberG": 0,
+            "kcal": 170,
+            "proteinG": 11,
+            "satFatG": 0.5,
+            "sodiumMg": 400,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 51,
+          "isDefault": true,
+          "kcalPublished": 170,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-original-recipe-tenders-kids-meal",
+      "name": "Original Recipe Tenders Kids Meal",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 39,
+        "cholesterolMg": 60,
+        "fatG": 12,
+        "fiberG": 0,
+        "kcal": 350,
+        "proteinG": 21,
+        "satFatG": 1.5,
+        "sodiumMg": 810,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-original-recipe-tender-2",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 39,
+            "cholesterolMg": 60,
+            "fatG": 12,
+            "fiberG": 0,
+            "kcal": 350,
+            "proteinG": 21,
+            "satFatG": 1.5,
+            "sodiumMg": 810,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 102,
+          "isDefault": true,
+          "kcalPublished": 350,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-pepsi-12-fl-oz",
+      "name": "Pepsi",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 41,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 150,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 30,
+        "sugarG": 41,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=12oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-pepsi-16-fl-oz",
+      "name": "Pepsi",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 55,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 200,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 45,
+        "sugarG": 55,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=16oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-pepsi-20-fl-oz",
+      "name": "Pepsi",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 69,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 250,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 55,
+        "sugarG": 69,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-pepsi-30-fl-oz",
+      "name": "Pepsi",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 104,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 380,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 80,
+        "sugarG": 103,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=30oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-pepsi-zero-sugar-12-fl-oz",
+      "name": "Pepsi Zero Sugar",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 35,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=12oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-pepsi-zero-sugar-16-fl-oz",
+      "name": "Pepsi Zero Sugar",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 50,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=16oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-pepsi-zero-sugar-20-fl-oz",
+      "name": "Pepsi Zero Sugar",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 60,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-pepsi-zero-sugar-30-fl-oz",
+      "name": "Pepsi Zero Sugar",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 1,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 95,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=30oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-popcorn-chicken",
+      "name": "Popcorn Chicken",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 40,
+        "cholesterolMg": 30,
+        "fatG": 41,
+        "fiberG": 2,
+        "kcal": 620,
+        "proteinG": 23,
+        "satFatG": 5,
+        "sodiumMg": 1970,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-popcorn-chicken",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 39.61,
+            "cholesterolMg": 30.09,
+            "fatG": 41.31,
+            "fiberG": 1.513,
+            "kcal": 624.07,
+            "proteinG": 23.46,
+            "satFatG": 4.913,
+            "sodiumMg": 1972,
+            "sugarG": 0.2125,
+            "transFatG": 0.085
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 170,
+          "isDefault": true,
+          "kcalPublished": 620,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-popcorn-chicken-bucket",
+      "name": "Popcorn Chicken Bucket",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 106,
+        "cholesterolMg": 80,
+        "fatG": 110,
+        "fiberG": 4,
+        "kcal": 1670,
+        "proteinG": 63,
+        "satFatG": 13,
+        "sodiumMg": 5260,
+        "sugarG": null,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-popcorn-chicken",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 105.6864,
+            "cholesterolMg": 80.2854,
+            "fatG": 110.2223,
+            "fiberG": 4.037,
+            "kcal": 1665.1285,
+            "proteinG": 62.5954,
+            "satFatG": 13.1087,
+            "sodiumMg": 5261.6428,
+            "sugarG": 0.567,
+            "transFatG": 0.2268
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 453.5899,
+          "isDefault": true,
+          "kcalPublished": 1670,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-popcorn-chicken-combo",
+      "name": "Popcorn Chicken Combo",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 81,
+        "cholesterolMg": 30,
+        "fatG": 56,
+        "fiberG": 5,
+        "kcal": 940,
+        "proteinG": 28,
+        "satFatG": 7,
+        "sodiumMg": 3070,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-secret-recipe-fries",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 41,
+            "cholesterolMg": 0,
+            "fatG": 15,
+            "fiberG": 3,
+            "kcal": 320,
+            "proteinG": 5,
+            "satFatG": 2,
+            "sodiumMg": 1100,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 111,
+          "isDefault": true,
+          "kcalPublished": 320,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        },
+        {
+          "componentKey": "kfc-popcorn-chicken",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 39.61,
+            "cholesterolMg": 30.09,
+            "fatG": 41.31,
+            "fiberG": 1.513,
+            "kcal": 624.07,
+            "proteinG": 23.46,
+            "satFatG": 4.913,
+            "sodiumMg": 1972,
+            "sugarG": 0.2125,
+            "transFatG": 0.085
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 170,
+          "isDefault": true,
+          "kcalPublished": 620,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-potato-wedges",
+      "name": "Potato Wedges",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 40,
+        "cholesterolMg": 0,
+        "fatG": 15,
+        "fiberG": 4,
+        "kcal": 320,
+        "proteinG": 5,
+        "satFatG": 2,
+        "sodiumMg": 830,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-potato-wedges",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 40.4405,
+            "cholesterolMg": 0,
+            "fatG": 15.1174,
+            "fiberG": 3.993,
+            "kcal": 315.87,
+            "proteinG": 4.5033,
+            "satFatG": 1.7733,
+            "sodiumMg": 826.6711,
+            "sugarG": 0,
+            "transFatG": 0.051
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 127.5727,
+          "isDefault": true,
+          "kcalPublished": 320,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-potato-wedges-large",
+      "name": "Potato Wedges (Large)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 97,
+        "cholesterolMg": 0,
+        "fatG": 36,
+        "fiberG": 10,
+        "kcal": 760,
+        "proteinG": 11,
+        "satFatG": 4.5,
+        "sodiumMg": 1980,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-potato-wedges-large",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 97.0573,
+            "cholesterolMg": 0,
+            "fatG": 36.2817,
+            "fiberG": 9.5833,
+            "kcal": 758.0881,
+            "proteinG": 10.808,
+            "satFatG": 4.2558,
+            "sodiumMg": 1984.0107,
+            "sugarG": 0,
+            "transFatG": 0.1225
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 306.1745,
+          "isDefault": true,
+          "kcalPublished": 760,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-ranch-dipping-sauce-cup",
+      "name": "Ranch - Dipping Sauce Cup",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 2,
+        "cholesterolMg": 10,
+        "fatG": 14,
+        "fiberG": 0,
+        "kcal": 130,
+        "proteinG": 0,
+        "satFatG": 2.5,
+        "sodiumMg": 240,
+        "sugarG": 1,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 25,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-secret-recipe-fries",
+      "name": "Secret Recipe Fries",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 41,
+        "cholesterolMg": 0,
+        "fatG": 15,
+        "fiberG": 3,
+        "kcal": 320,
+        "proteinG": 5,
+        "satFatG": 2,
+        "sodiumMg": 1100,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-secret-recipe-fries",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 41,
+            "cholesterolMg": 0,
+            "fatG": 15,
+            "fiberG": 3,
+            "kcal": 320,
+            "proteinG": 5,
+            "satFatG": 2,
+            "sodiumMg": 1100,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 111,
+          "isDefault": true,
+          "kcalPublished": 320,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-secret-recipe-fries-family",
+      "name": "Secret Recipe Fries (Family)",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 108,
+        "cholesterolMg": 0,
+        "fatG": 40,
+        "fiberG": 9,
+        "kcal": 840,
+        "proteinG": 13,
+        "satFatG": 5,
+        "sodiumMg": 2890,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-secret-recipe-fries-family",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 108,
+            "cholesterolMg": 0,
+            "fatG": 40,
+            "fiberG": 9,
+            "kcal": 840,
+            "proteinG": 13,
+            "satFatG": 5,
+            "sodiumMg": 2890,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 294,
+          "isDefault": true,
+          "kcalPublished": 840,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-sobe-lifewater-yumberry-pomegranate-12-fl-oz",
+      "name": "Sobe Lifewater Yumberry Pomegranate",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 45,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=12oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-sobe-lifewater-yumberry-pomegranate-16-fl-oz",
+      "name": "Sobe Lifewater Yumberry Pomegranate",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 65,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=16oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-sobe-lifewater-yumberry-pomegranate-20-fl-oz",
+      "name": "Sobe Lifewater Yumberry Pomegranate",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 80,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-sobe-lifewater-yumberry-pomegranate-30-fl-oz",
+      "name": "Sobe Lifewater Yumberry Pomegranate",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 1,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 5,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 120,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=30oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-southern-iced-tea-12-fl-oz",
+      "name": "Southern Iced Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 51,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": null,
+        "kcal": 210,
+        "proteinG": 1,
+        "satFatG": 0,
+        "sodiumMg": 25,
+        "sugarG": 52,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=12oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-southern-iced-tea-16-fl-oz",
+      "name": "Southern Iced Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 68,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 1,
+        "kcal": 280,
+        "proteinG": 2,
+        "satFatG": 0,
+        "sodiumMg": 35,
+        "sugarG": 69,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=16oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-southern-iced-tea-20-fl-oz",
+      "name": "Southern Iced Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 86,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 1,
+        "kcal": 350,
+        "proteinG": 2,
+        "satFatG": 0,
+        "sodiumMg": 45,
+        "sugarG": 86,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-southern-iced-tea-30-fl-oz",
+      "name": "Southern Iced Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 128,
+        "cholesterolMg": null,
+        "fatG": 0,
+        "fiberG": 2,
+        "kcal": 530,
+        "proteinG": 4,
+        "satFatG": 0,
+        "sodiumMg": 65,
+        "sugarG": 129,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=30oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-spicy-chicken-sandwich",
+      "name": "Spicy Chicken Sandwich",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 49,
+        "cholesterolMg": 85,
+        "fatG": 33,
+        "fiberG": 1,
+        "kcal": 620,
+        "proteinG": 34,
+        "satFatG": 4,
+        "sodiumMg": 2140,
+        "sugarG": 6,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-spicy-chicken-sandwich",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 49,
+            "cholesterolMg": 85,
+            "fatG": 33,
+            "fiberG": 1,
+            "kcal": 620,
+            "proteinG": 34,
+            "satFatG": 4,
+            "sodiumMg": 2140,
+            "sugarG": 6,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 233,
+          "isDefault": true,
+          "kcalPublished": 620,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-spicy-crispy-chicken-breast",
+      "name": "Spicy Crispy Chicken Breast",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 11,
+        "cholesterolMg": 100,
+        "fatG": 20,
+        "fiberG": 1,
+        "kcal": 350,
+        "proteinG": 30,
+        "satFatG": 3.5,
+        "sodiumMg": 1100,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 146,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-spicy-crispy-chicken-drumstick",
+      "name": "Spicy Crispy Chicken Drumstick",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 5,
+        "cholesterolMg": 40,
+        "fatG": 8,
+        "fiberG": 1,
+        "kcal": 130,
+        "proteinG": 9,
+        "satFatG": 1.5,
+        "sodiumMg": 420,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 46,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-spicy-crispy-chicken-thigh",
+      "name": "Spicy Crispy Chicken Thigh",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 10,
+        "cholesterolMg": 65,
+        "fatG": 20,
+        "fiberG": 1,
+        "kcal": 270,
+        "proteinG": 13,
+        "satFatG": 3.5,
+        "sodiumMg": 720,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 79,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-spicy-crispy-chicken-whole-wing",
+      "name": "Spicy Crispy Chicken Whole Wing",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 5,
+        "cholesterolMg": 35,
+        "fatG": 8,
+        "fiberG": 0,
+        "kcal": 120,
+        "proteinG": 7,
+        "satFatG": 1.5,
+        "sodiumMg": 350,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 35,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-starry-12-fl-oz",
+      "name": "Starry",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 39,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 150,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 35,
+        "sugarG": 39,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=12oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-starry-16-fl-oz",
+      "name": "Starry",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 52,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 200,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 45,
+        "sugarG": 52,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=16oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-starry-20-fl-oz",
+      "name": "Starry",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 65,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 240,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 55,
+        "sugarG": 65,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-starry-30-fl-oz",
+      "name": "Starry",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 97,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 370,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 85,
+        "sugarG": 97,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=30oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-sticky-chicky-sweet-n-sour-dipping-sauce-cup",
+      "name": "Sticky Chicky Sweet n' Sour Dipping Sauce Cup",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 11,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 45,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 180,
+        "sugarG": 10,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 25,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-strawberry-jam-packet",
+      "name": "Strawberry Jam Packet",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 9,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 35,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 6,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 14,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-supergirl-honey-mustard-dipping-sauce-cup",
+      "name": "Supergirl Honey Mustard - Dipping Sauce Cup",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 4,
+        "cholesterolMg": 10,
+        "fatG": 12,
+        "fiberG": 0,
+        "kcal": 120,
+        "proteinG": 0,
+        "satFatG": 2,
+        "sodiumMg": 120,
+        "sugarG": 4,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 25,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-supergirl-ranch-dipping-sauce-cup",
+      "name": "Supergirl Ranch - Dipping Sauce Cup",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 2,
+        "cholesterolMg": 5,
+        "fatG": 11,
+        "fiberG": 0,
+        "kcal": 110,
+        "proteinG": null,
+        "satFatG": 2,
+        "sodiumMg": 200,
+        "sugarG": 1,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 25,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-supergirl-sweet-chili-dipping-sauce-cup",
+      "name": "Supergirl Sweet Chili - Dipping Sauce Cup",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 11,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 40,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 220,
+        "sugarG": 10,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": 25,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-sweet-kernel-corn",
+      "name": "Sweet Kernel Corn",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 16,
+        "cholesterolMg": 0,
+        "fatG": 0.5,
+        "fiberG": 2,
+        "kcal": 70,
+        "proteinG": 2,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 2,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-sweet-kernel-corn",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 16,
+            "cholesterolMg": 0,
+            "fatG": 0.5,
+            "fiberG": 2,
+            "kcal": 70,
+            "proteinG": 2,
+            "satFatG": 0,
+            "sodiumMg": 0,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 78,
+          "isDefault": true,
+          "kcalPublished": 70,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-sweet-tea-12-fl-oz",
+      "name": "Sweet Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 44,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 170,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 44,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=12oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-sweet-tea-16-fl-oz",
+      "name": "Sweet Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 59,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 230,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 59,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=16oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-sweet-tea-20-fl-oz",
+      "name": "Sweet Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 73,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 280,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 73,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-sweet-tea-30-fl-oz",
+      "name": "Sweet Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 110,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 430,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 110,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=30oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-sweet-tea-64-fl-oz",
+      "name": "Sweet Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 235,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 910,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 235,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=64oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-tart-cherry-lemonade-1-2-gallon",
+      "name": "Tart Cherry Lemonade, 1/2 Gallon",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 276,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 1090,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 840,
+        "sugarG": 273,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-tart-cherry-lemonade-20-fl-oz",
+      "name": "Tart Cherry Lemonade",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 81,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 320,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 260,
+        "sugarG": 80,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-tart-cherry-lemonade-32-fl-oz",
+      "name": "Tart Cherry Lemonade",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 128,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 500,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 420,
+        "sugarG": 126,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=32oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-tart-cherry-lemonade-gallon",
+      "name": "Tart Cherry Lemonade, Gallon",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 552,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 2170,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 1670,
+        "sugarG": 546,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-tender-go-bucket-with-fries",
+      "name": "Tender Go Bucket with Fries",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 67,
+        "cholesterolMg": 30,
+        "fatG": 23,
+        "fiberG": 3,
+        "kcal": 540,
+        "proteinG": 17,
+        "satFatG": 3,
+        "sodiumMg": 1660,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-secret-recipe-fries",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 47.1214,
+            "cholesterolMg": 0,
+            "fatG": 17.2396,
+            "fiberG": 3.4479,
+            "kcal": 367.7772,
+            "proteinG": 5.7465,
+            "satFatG": 2.2986,
+            "sodiumMg": 1264.234,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 127.5727,
+          "isDefault": true,
+          "kcalPublished": 370,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        },
+        {
+          "componentKey": "kfc-original-recipe-tender-each",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 20,
+            "cholesterolMg": 30,
+            "fatG": 6,
+            "fiberG": 0,
+            "kcal": 170,
+            "proteinG": 11,
+            "satFatG": 0.5,
+            "sodiumMg": 400,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 51,
+          "isDefault": true,
+          "kcalPublished": 170,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-tender-go-bucket-with-wedges",
+      "name": "Tender Go Bucket with Wedges",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 69,
+        "cholesterolMg": 30,
+        "fatG": 24,
+        "fiberG": 5,
+        "kcal": 560,
+        "proteinG": 17,
+        "satFatG": 2.5,
+        "sodiumMg": 1410,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-original-recipe-tender-each",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 20,
+            "cholesterolMg": 30,
+            "fatG": 6,
+            "fiberG": 0,
+            "kcal": 170,
+            "proteinG": 11,
+            "satFatG": 0.5,
+            "sodiumMg": 400,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 51,
+          "isDefault": true,
+          "kcalPublished": 170,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        },
+        {
+          "componentKey": "kfc-potato-wedges-individual",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 49.4273,
+            "cholesterolMg": 0,
+            "fatG": 18.4768,
+            "fiberG": 4.8803,
+            "kcal": 386.0636,
+            "proteinG": 5.504,
+            "satFatG": 2.1674,
+            "sodiumMg": 1010.3765,
+            "sugarG": 0,
+            "transFatG": 0.0623
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 155.9223,
+          "isDefault": true,
+          "kcalPublished": 390,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-tropicana-fruit-punch-12-fl-oz",
+      "name": "Tropicana Fruit Punch",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 45,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 170,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 35,
+        "sugarG": 45,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=12oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-tropicana-fruit-punch-16-fl-oz",
+      "name": "Tropicana Fruit Punch",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 60,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 230,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 45,
+        "sugarG": 60,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=16oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-tropicana-fruit-punch-20-fl-oz",
+      "name": "Tropicana Fruit Punch",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 75,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 280,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 60,
+        "sugarG": 75,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-tropicana-fruit-punch-30-fl-oz",
+      "name": "Tropicana Fruit Punch",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 113,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 420,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 90,
+        "sugarG": 112,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=30oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-tropicana-lemonade-20-fl-oz",
+      "name": "Tropicana Lemonade",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 67,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 260,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 260,
+        "sugarG": 67,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-tropicana-lemonade-30-fl-oz",
+      "name": "Tropicana Lemonade",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 100,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 390,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 380,
+        "sugarG": 100,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=30oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-tropicana-light-lemonade-12-fl-oz",
+      "name": "Tropicana Light Lemonade",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 5,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 140,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=12oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-tropicana-light-lemonade-16-fl-oz",
+      "name": "Tropicana Light Lemonade",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 10,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 180,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=16oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-tropicana-light-lemonade-20-fl-oz",
+      "name": "Tropicana Light Lemonade",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 10,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 240,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-tropicana-light-lemonade-30-fl-oz",
+      "name": "Tropicana Light Lemonade",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 1,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 15,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 350,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=30oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-tropicana-pink-lemonade-12-fl-oz",
+      "name": "Tropicana Pink Lemonade",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 40,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 150,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 160,
+        "sugarG": 40,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=12oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-tropicana-pink-lemonade-16-fl-oz",
+      "name": "Tropicana Pink Lemonade",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 53,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 210,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 200,
+        "sugarG": 53,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=16oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-tropicana-pink-lemonade-20-fl-oz",
+      "name": "Tropicana Pink Lemonade",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 67,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 260,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 260,
+        "sugarG": 67,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-tropicana-pink-lemonade-30-fl-oz",
+      "name": "Tropicana Pink Lemonade",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 100,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 390,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 380,
+        "sugarG": 100,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=30oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-tropicana-twister-orange-12-fl-oz",
+      "name": "Tropicana Twister Orange",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 46,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 170,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 35,
+        "sugarG": 46,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=12oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-tropicana-twister-orange-16-fl-oz",
+      "name": "Tropicana Twister Orange",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 61,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 230,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 50,
+        "sugarG": 61,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=16oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-tropicana-twister-orange-20-fl-oz",
+      "name": "Tropicana Twister Orange",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 76,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 290,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 60,
+        "sugarG": 76,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-tropicana-twister-orange-30-fl-oz",
+      "name": "Tropicana Twister Orange",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 115,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 430,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 90,
+        "sugarG": 114,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=30oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-twister",
+      "name": "Twister",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 74,
+        "cholesterolMg": 80,
+        "fatG": 31,
+        "fiberG": null,
+        "kcal": 680,
+        "proteinG": 29,
+        "satFatG": 7,
+        "sodiumMg": 1360,
+        "sugarG": 3,
+        "transFatG": 0
+      },
+      "parts": [
+        {
+          "componentKey": "kfc-colonel-s-mayo",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 0.5912,
+            "cholesterolMg": 10.9015,
+            "fatG": 11.3384,
+            "fiberG": 0,
+            "kcal": 105.0641,
+            "proteinG": 0.1615,
+            "satFatG": 1.7592,
+            "sodiumMg": 78.8774,
+            "sugarG": 0.2365,
+            "transFatG": 0.0404
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 14.42,
+          "isDefault": true,
+          "kcalPublished": 110,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        },
+        {
+          "componentKey": "kfc-tomatoes",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 0.7119,
+            "cholesterolMg": 0,
+            "fatG": 0.0366,
+            "fiberG": 0.2196,
+            "kcal": 3.294,
+            "proteinG": 0.161,
+            "satFatG": 0.0055,
+            "sodiumMg": 0.915,
+            "sugarG": 0.4813,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 18.3,
+          "isDefault": true,
+          "kcalPublished": 0,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        },
+        {
+          "componentKey": "kfc-shredded-cheese-blend",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 0.952,
+            "cholesterolMg": 8.8565,
+            "fatG": 2.6357,
+            "fiberG": 0.1501,
+            "kcal": 37.4807,
+            "proteinG": 2.4875,
+            "satFatG": 1.8835,
+            "sodiumMg": 93.9322,
+            "sugarG": 0.1905,
+            "transFatG": 0.0693
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 11.3,
+          "isDefault": true,
+          "kcalPublished": 35,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        },
+        {
+          "componentKey": "kfc-tortilla",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 31,
+            "cholesterolMg": 0,
+            "fatG": 5,
+            "fiberG": 0,
+            "kcal": 190,
+            "proteinG": 4,
+            "satFatG": 2.5,
+            "sodiumMg": 380,
+            "sugarG": 2,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 64,
+          "isDefault": true,
+          "kcalPublished": 190,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        },
+        {
+          "componentKey": "kfc-lettuce-romaine-shredded",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 0.6452,
+            "cholesterolMg": 0,
+            "fatG": 0.0588,
+            "fiberG": 0.4118,
+            "kcal": 3.3337,
+            "proteinG": 0.2412,
+            "satFatG": 0.0078,
+            "sodiumMg": 1.5688,
+            "sugarG": 0.2334,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 19.61,
+          "isDefault": true,
+          "kcalPublished": 0,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        },
+        {
+          "componentKey": "kfc-original-recipe-tender-each",
+          "contribution": {
+            "addedSugarG": null,
+            "carbsG": 40,
+            "cholesterolMg": 60,
+            "fatG": 12,
+            "fiberG": 0,
+            "kcal": 340,
+            "proteinG": 22,
+            "satFatG": 1,
+            "sodiumMg": 800,
+            "sugarG": 0,
+            "transFatG": 0
+          },
+          "contributionBasis": "modifier panel x servingWeightGrams / modifier servingWeight (else x servingSize), 4 dp",
+          "grams": 102,
+          "isDefault": true,
+          "kcalPublished": 340,
+          "portionLabel": null,
+          "quantity": null,
+          "without": null
+        }
+      ],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": null
+    },
+    {
+      "aliases": [],
+      "key": "kfc-unsweet-tea-12-fl-oz",
+      "name": "Unsweet Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=12oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-unsweet-tea-16-fl-oz",
+      "name": "Unsweet Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=16oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-unsweet-tea-20-fl-oz",
+      "name": "Unsweet Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-unsweet-tea-30-fl-oz",
+      "name": "Unsweet Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=30oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-unsweet-tea-64-fl-oz",
+      "name": "Unsweet Tea",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 0,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 0,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 0,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=64oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-wild-cherry-pepsi-12-fl-oz",
+      "name": "Wild Cherry Pepsi",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 42,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 160,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 30,
+        "sugarG": 42,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=12oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-wild-cherry-pepsi-16-fl-oz",
+      "name": "Wild Cherry Pepsi",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 56,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 210,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 40,
+        "sugarG": 56,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=16oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-wild-cherry-pepsi-20-fl-oz",
+      "name": "Wild Cherry Pepsi",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 70,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 260,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 50,
+        "sugarG": 70,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=20oz"
+    },
+    {
+      "aliases": [],
+      "key": "kfc-wild-cherry-pepsi-30-fl-oz",
+      "name": "Wild Cherry Pepsi",
+      "panel": {
+        "addedSugarG": null,
+        "carbsG": 105,
+        "cholesterolMg": 0,
+        "fatG": 0,
+        "fiberG": 0,
+        "kcal": 390,
+        "proteinG": 0,
+        "satFatG": 0,
+        "sodiumMg": 80,
+        "sugarG": 105,
+        "transFatG": 0
+      },
+      "parts": [],
+      "servingG": null,
+      "sourceId": "calculator",
+      "variant": "size=30oz"
+    }
+  ],
+  "route": "nutritionix",
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "contentHash": "42c7b5b7c6861b30a5b920158156164e45d2b85d8337e3e3b7356395b154d92f",
+      "fetchedAt": "2026-12-06",
+      "generatedAt": null,
+      "id": "calculator",
+      "kind": "nutritionix",
+      "landingUrl": "https://www.nutritionix.com/kfc/nutrition-calculator",
+      "sourceDate": null,
+      "url": "https://d2eawub7utcl6.cloudfront.net/calculator/6826-0-1796049662.json.gz"
+    },
+    {
+      "contentHash": "27541b647b5f2a7f8a21f73934ae9285def98636c6a33d12c2d5093ddacb50ca",
+      "fetchedAt": "2026-12-06",
+      "generatedAt": null,
+      "id": "page",
+      "kind": "nutritionix",
+      "landingUrl": "https://www.nutritionix.com/kfc/nutrition-calculator",
+      "sourceDate": "2026-11-30",
+      "url": "https://www.nutritionix.com/kfc/nutrition-calculator"
+    }
+  ],
+  "spotChecks": [
+    {
+      "addParts": [],
+      "id": "extra-crispy-chicken-thigh-inm-2025",
+      "itemKey": "kfc-extra-crispy-chicken-thigh",
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 9,
+        "cholesterolMg": 100,
+        "fatG": 23,
+        "fiberG": 0,
+        "kcal": 330,
+        "proteinG": 22,
+        "satFatG": 4.5,
+        "sodiumMg": 700,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-05",
+      "removeComponentKeys": [],
+      "where": "https://nix-vue-inm.s3.amazonaws.com/restaurant/kfc/data/menu-latest.json.gz (generatedAt 2025-07-15): a SECOND, older source"
+    },
+    {
+      "addParts": [],
+      "id": "kfc-famous-bowl-inm-2025",
+      "itemKey": "kfc-kfc-famous-bowl",
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 67,
+        "cholesterolMg": 85,
+        "fatG": 22,
+        "fiberG": 4,
+        "kcal": 590,
+        "proteinG": 31,
+        "satFatG": 5,
+        "sodiumMg": 2160,
+        "sugarG": 3,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-05",
+      "removeComponentKeys": [],
+      "where": "https://nix-vue-inm.s3.amazonaws.com/restaurant/kfc/data/menu-latest.json.gz (generatedAt 2025-07-15): a SECOND, older source"
+    },
+    {
+      "addParts": [],
+      "id": "kfc-snacker-inm-2025",
+      "itemKey": "kfc-kfc-snacker",
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 39,
+        "cholesterolMg": 40,
+        "fatG": 16,
+        "fiberG": null,
+        "kcal": 350,
+        "proteinG": 15,
+        "satFatG": 2,
+        "sodiumMg": 730,
+        "sugarG": 3,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-05",
+      "removeComponentKeys": [],
+      "where": "https://nix-vue-inm.s3.amazonaws.com/restaurant/kfc/data/menu-latest.json.gz (generatedAt 2025-07-15): a SECOND, older source (it names this build \"Chicken Littles\", item 175198)"
+    },
+    {
+      "addParts": [],
+      "id": "mashed-potatoes-with-gravy-medium-inm-2025",
+      "itemKey": "kfc-mashed-potatoes-with-gravy-medium",
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 27,
+        "cholesterolMg": 0,
+        "fatG": 6,
+        "fiberG": 2,
+        "kcal": 180,
+        "proteinG": 4,
+        "satFatG": 1.5,
+        "sodiumMg": 680,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-05",
+      "removeComponentKeys": [],
+      "where": "https://nix-vue-inm.s3.amazonaws.com/restaurant/kfc/data/menu-latest.json.gz (generatedAt 2025-07-15): a SECOND, older source"
+    },
+    {
+      "addParts": [],
+      "id": "original-recipe-chicken-breast-inm-2025",
+      "itemKey": "kfc-original-recipe-chicken-breast",
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 11,
+        "cholesterolMg": 120,
+        "fatG": 21,
+        "fiberG": 2,
+        "kcal": 390,
+        "proteinG": 39,
+        "satFatG": 4,
+        "sodiumMg": 1190,
+        "sugarG": 0,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-05",
+      "removeComponentKeys": [],
+      "where": "https://nix-vue-inm.s3.amazonaws.com/restaurant/kfc/data/menu-latest.json.gz (generatedAt 2025-07-15): a SECOND, older source"
+    },
+    {
+      "addParts": [],
+      "id": "twister-inm-2025",
+      "itemKey": "kfc-twister",
+      "observed": {
+        "addedSugarG": null,
+        "carbsG": 74,
+        "cholesterolMg": 80,
+        "fatG": 31,
+        "fiberG": null,
+        "kcal": 680,
+        "proteinG": 29,
+        "satFatG": 7,
+        "sodiumMg": 1360,
+        "sugarG": 3,
+        "transFatG": 0
+      },
+      "observedAt": "2026-12-05",
+      "removeComponentKeys": [],
+      "where": "https://nix-vue-inm.s3.amazonaws.com/restaurant/kfc/data/menu-latest.json.gz (generatedAt 2025-07-15): a SECOND, older source"
+    }
+  ]
+}
