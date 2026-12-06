@@ -221,11 +221,12 @@ describe('dominos-us parse', () => {
       const r = chainLaneDecision(line, menus);
       return r.wire ? `${r.wire.foodId} ${r.wire.nutrition.calories}` : `${r.decision.kind}${r.skip ? ':' + r.skip : ''}`;
     };
+    // s481 SANDWICH-WHOLE: `dominos italian sandwich` names the whole sandwich, 2 x the printed half (840); `dominos italian` still falls through.
     expect(['dominos stuffed cheesy bread', 'dominos stuffed cheesy bread piece', '4 dominos stuffed cheesy bread pieces', 'dominos stuffed cheesy bread pieces',
       'dominos italian', 'dominos italian sandwich', 'dominos boneless chicken', '8 dominos boneless chicken', 'dominos boneless chicken 3 pieces',
       'dominos honey bbq wings', 'dominos cheddar bacon loaded tots', 'dominos marbled cookie brownie'].map(fire)).toEqual([
       'hit', 'chain_dominos-us_dominos-stuffed-cheesy-bread 160', 'chain_dominos-us_dominos-stuffed-cheesy-bread 640', 'hit:count-unsaid',
-      'hit', 'hit', 'hit', 'hit:piece-count', 'chain_dominos-us_dominos-boneless-chicken 170',
+      'hit', 'chain_dominos-us_dominos-italian 840', 'hit', 'hit:piece-count', 'chain_dominos-us_dominos-boneless-chicken 170',
       'hit', 'hit', 'chain_dominos-us_dominos-marbled-cookie-brownie 200']);
   });
 });
