@@ -57,6 +57,15 @@
  * `pizza`/`pie` (never the chain's own `pizza hut`) and with `slice`, adopting only a firing hit on a slice row, and the
  * unit `slice` then bills that many rows. A bare pizza still falls through: Pizza Hut prints no slices per pie.
  *
+ * SANDWICHES (s481 SANDWICH-WHOLE). Domino's prints each sandwich per HALF (`serving=1/2 sandwich`, named `Italian (1/2
+ * sandwich)`) and sells it whole, so the printed fraction is the ratio, as for a pie. A line that names the sandwich (`a
+ * dominos italian sandwich`, `2 ... sandwiches`, `a whole dominos italian`) is read again with the printed `1/2 sandwich`,
+ * adopting only a firing hit on such a row (`sandwichFraction()`), and bills N x the row as ONE sandwich: the option is
+ * `1 sandwich`, so `half a ...` is 0.5 of it (the printed half) and `2 ...` two. `1 serving`, `1/2 sandwich` and a weight
+ * bill the printed row as before; a plural with no count falls through (`count-unsaid`); a name without `sandwich` does too.
+ * Every other half on the 31 menus is either sold beside its whole row (Panera, First Watch, ribs) or prints no whole
+ * (Cheesecake Factory's `One-Half ... Sandwich` of Renee's Special): neither is read this way.
+ *
  * FALL-THROUGH (`laneSkipReason()`): a removal clause (`no mayo`), a row whose protein, carbs or fat the chain does
  * not publish, a weight with no published grams, any volume, and a piece count of a pack (`four nuggets`). The
  * macros rule exists because the mobile card reads a null macro as 0 (`per100gFor()` in mobile
@@ -157,6 +166,8 @@ export const DEFAULT_SIZES = ['regular', 'medium'];
 export const ASKED_SIZES: ReadonlySet<string> = new Set(['small', 'medium', 'large', 'regular']);
 /** Words that name a whole pie (after `singular()`), s481 SLICE-VS-PIE. */
 const PIE_WORDS: ReadonlySet<string> = new Set(['pizza', 'pie']);
+/** Words that name a sandwich (after `singular()`, which reads `sandwiches` as `sandwiche`), s481 SANDWICH-WHOLE. */
+const SANDWICH_WORDS: ReadonlySet<string> = new Set(['sandwich', 'sandwiche']);
 /** Words that name the whole of a shareable (after `singular()`), s481 SHARE-PLATTER. */
 const PLATTER_WORDS: ReadonlySet<string> = new Set(['order', 'platter', 'whole', 'entire']);
 /** Size words the parser lifts into `qualifiers` (src/lib/parse/qualifiers.ts); read back into the line, so `tall` or `xl` blocks the match. */
@@ -260,6 +271,12 @@ const baseName = (i: ChainItem) => normalise(i.name).split(' ').filter(t => !SIZ
 /** N when the row is a printed 1/N of a pie (`serving=1/5 pizza` -> 5), else null. Only the chain's printed fraction, never a slice count. */
 export function pieFraction(item: ChainItem): number | null {
   const n = Number(/(?:^|;)serving=1\/(\d+) pizza(?:;|$)/.exec(item.variant ?? '')?.[1]);
+  return Number.isInteger(n) && n >= 2 ? n : null;
+}
+
+/** N when the row is a printed 1/N of a sandwich (`serving=1/2 sandwich` -> 2, Domino's), else null (s481 SANDWICH-WHOLE). */
+export function sandwichFraction(item: ChainItem): number | null {
+  const n = Number(/(?:^|;)serving=1\/(\d+) sandwich(?:;|$)/.exec(item.variant ?? '')?.[1]);
   return Number.isInteger(n) && n >= 2 ? n : null;
 }
 
@@ -496,11 +513,14 @@ export function chainDisplayName(item: ChainItem, wholePie = false): string {
   // A value the name already prints is not shown again, compared as the reader reads words (`normalise()`, whole words):
   // `Boneless Chicken (3 pieces)`, `Barq’s Root Beer, Large`, `Chipotle Philly Wrap`, never `… (3 pieces) (3 pieces)`,
   // `…, Large (large)` or `… Wrap (wrap)` (s481 CHAIN-COUNT-DISPLAY). Display only: keys, variants and matching never read it.
-  const said = ` ${normalise(item.name)} `;
+  // A whole sandwich drops the printed part from the NAME too (`Italian`, never `Italian (1/2 sandwich)`), s481 SANDWICH-WHOLE.
+  const part = wholePie ? /(?:^|;)serving=([^;]+)/.exec(item.variant ?? '')?.[1] : undefined;
+  const name = part ? item.name.replace(` (${part})`, '') : item.name;
+  const said = ` ${normalise(name)} `;
   const vals = (item.variant ?? '').split(';').filter(Boolean).filter(kv => !(wholePie && kv.startsWith('serving=')) && !kv.startsWith('serves='))
     .map(kv => kv.split('=')[1] ?? '').filter(Boolean)
     .filter(v => !normalise(v) || !said.includes(` ${normalise(v)} `));
-  return vals.length ? `${item.name} (${vals.join(', ')})` : item.name;
+  return vals.length ? `${name} (${vals.join(', ')})` : name;
 }
 
 /**
@@ -534,7 +554,7 @@ export function chainWireItem(args: { rawText: string; slug: string; item: Chain
   const scaled = (v: number | null, scale: number, round: (n: number) => number) => (v == null ? null : round(v * scale));
   // The chain publishes MILLIGRAMS; the wire carries GRAMS (api-contract "sodium is grams-or-null on every branch").
   const sodiumG = p.sodiumMg == null ? null : p.sodiumMg / 1000;
-  const servingOptions: ChainWireItem['servingOptions'] = [{ label: pie > 1 ? '1 pizza' : servesOf(item) ? '1 order' : '1 serving', grams: r1(ug.grams), type: 'count', isDefault: true }];
+  const servingOptions: ChainWireItem['servingOptions'] = [{ label: pie > 1 ? (sandwichFraction(item) ? '1 sandwich' : '1 pizza') : servesOf(item) ? '1 order' : '1 serving', grams: r1(ug.grams), type: 'count', isDefault: true }];
   if (!ug.estimated) {
     servingOptions.push({ label: '100 g', grams: 100, type: 'weight', isDefault: false });
     servingOptions.push({ label: '1 oz', grams: convertMass(1, 'oz', 'g'), type: 'weight', isDefault: false });
@@ -644,15 +664,28 @@ export function chainLaneDecision(rawText: string, menus: ChainMenus): ChainLane
     if (again.kind === 'hit' && FIRING_STRATEGIES.has(again.strategy) && isSliceRow(again.item)) decision = again;
   }
   const sliceOfRow = sliceUnit && decision.kind === 'hit' && isSliceRow(decision.item);
+  // s481 SANDWICH-WHOLE: `a dominos italian sandwich`, `2 ... sandwiches`, `a whole dominos italian`. The row is named for the
+  // printed half (`Italian (1/2 sandwich)`): read the line again with that part, adopting only a firing hit on a half row.
+  const sandwichWord = tokens(read).some(t => SANDWICH_WORDS.has(t));
+  let sandwichRead = false;
+  // Words that already type the printed half or a serving (`2 dominos italian 1/2 sandwiches`, `2 halves of a ...`,
+  // `... sandwich 1 serving`) are never read as the whole: they fall through as before (refute-sandwich).
+  const partTyped = /(?:^|\s)(?:1\/2|½|half|halves|servings?)(?:\s|$)/.test(read.toLowerCase()) || /^hal(?:f|ves)$/.test(normalise(unit));
+  if ((sandwichWord || wholeUnit) && !(decision.kind === 'hit' && FIRING_STRATEGIES.has(decision.strategy)) && !partTyped) {
+    const again = readChainLine([...dropWords(read, SANDWICH_WORDS, menus), '1/2 sandwich'].join(' '), menus);
+    if (again.kind === 'hit' && FIRING_STRATEGIES.has(again.strategy) && sandwichFraction(again.item) != null) { decision = again; sandwichRead = true; }
+  }
   if (decision.kind !== 'hit') return { decision, qty, unit, name, removal, skip: null, fires: false, wire: null };
   // A count unit other than `serving` or a size (`slice`, `piece`) names a portion the row may not be: fall through (refute-reader-r2).
   const pie = pieFraction(decision.item);
+  // The words named the whole sandwich (an explicit `serving` is the printed half, as for a pie).
+  const sandwich = sandwichRead && !servingUnit ? sandwichFraction(decision.item) : null;
   const shareable = servesOf(decision.item) != null;
   // s481 PIECES: `pizza hut breadsticks` names some sticks, never one; only a typed count of 2 or more bills them.
   const countUnsaid = !pie && !shareable && !servingUnit && nu?.kind !== 'mass' && !(Number.isInteger(qty) && qty >= 2)
-    && pluralOfOnePiece(decision.item, read, decision.slug, menus);
+    && (pluralOfOnePiece(decision.item, read, decision.slug, menus) || (sandwich != null && qty === 1 && tokens(read).includes('sandwiche')));
   // `a slice` / `2 slices` of a row printed as one slice is that many rows (s481 PIZZAHUT-SLICE-FIRE).
-  const skip = nu?.kind === 'count' && nu.unit !== 'serving' && !sizeUnit && !(wholeUnit && (pie || shareable)) && !sliceOfRow ? 'unit-not-a-serving'
+  const skip = nu?.kind === 'count' && nu.unit !== 'serving' && !sizeUnit && !(wholeUnit && (pie || shareable || sandwich)) && !sliceOfRow ? 'unit-not-a-serving'
     : pie && !pieTyped && !servingUnit && nu?.kind !== 'mass' ? 'pie-unsaid'
     : shareable && !platterNamed ? 'platter-unsaid'
     : sizeNotOnRow(decision.item, tokens(read)) ? 'size-not-on-menu'
@@ -661,7 +694,7 @@ export function chainLaneDecision(rawText: string, menus: ChainMenus): ChainLane
     : laneSkipReason(decision.item, shareable ? 1 : qty, nu && !sizeUnit && !wholeUnit ? nu.kind : null, removal !== '');
   const orderUnit = shareable && /^orders?$/.test(normalise(unit));
   const wire = !skip && FIRING_STRATEGIES.has(decision.strategy)
-    ? chainWireItem({ rawText, slug: decision.slug, item: decision.item, qty, unit: sizeUnit || wholeUnit || orderUnit || sliceOfRow ? '' : unit, menus, pie: pieTyped ? pie ?? 1 : 1 })
+    ? chainWireItem({ rawText, slug: decision.slug, item: decision.item, qty, unit: sizeUnit || wholeUnit || orderUnit || sliceOfRow ? '' : unit, menus, pie: (pieTyped ? pie : null) ?? sandwich ?? 1 })
     : null;
   return { decision, qty, unit, name, removal, skip, fires: wire != null, wire };
 }
