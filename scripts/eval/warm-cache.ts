@@ -26,7 +26,8 @@
  *     scripts/eval/warm-cache.ts --base http://192.168.1.133:3000 [--concurrency 4] [--limit N] [--dry]
  *
  * Writes results/warm-<timestamp>.json: per-seed mapping result (food, source,
- * grams, confidence, per-100g macros) + summary. Feed the result file to the
+ * grams, confidence, per-100g macros) + summary. An fs_ record is written as its
+ * id only: no name, brand, grams or panel (redactWarmResult, FatSecret ids only). Feed the result file to the
  * triage workflow / parity sweep for validation.
  *
  * Also importable (flywheel-sweep.ts): assembleSeeds() + runWarm() are pure of
@@ -35,6 +36,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
+import { isFatSecretId } from './fatsecret-eval-output';
 
 // Mirrors stress-latency.ts (not importable: it self-executes).
 const PRODUCE = ['apple', 'banana', 'orange', 'strawberries', 'blueberries', 'grapes', 'watermelon',
@@ -144,17 +146,40 @@ export interface WarmResult {
     ok: boolean;
     ms: number;
     foodId?: string;
-    foodName?: string;
-    brandName?: string;
+    /** null only in a WRITTEN fs_ result (FatSecret ids only, redactWarmResult). */
+    foodName?: string | null;
+    brandName?: string | null;
     source?: string;
-    grams?: number;
+    grams?: number | null;
     matchConfidence?: number;
-    per100g?: { kcal?: number; protein?: number; carbs?: number; fat?: number };
+    per100g?: { kcal?: number; protein?: number; carbs?: number; fat?: number } | null;
     /** Funnel bucket this seed ended in (sprint F1) — 'saved' is a conversion. */
     funnelStage?: string;
     /** Namespaced class ID for why the seed failed to convert. */
     dropReason?: string;
     error?: string;
+}
+
+/**
+ * A warm result as it may be WRITTEN (results/warm-<ts>.json). Diego, 2026-12-03:
+ * FatSecret data is stored as IDS ONLY (mobile
+ * sync-docs/reports/2026-12-03_s480-fatsecret-as-ids-only-plan-and-rulings.md, row B1).
+ * An `fs_` record keeps its id, its source and our own fields (confidence, funnel
+ * stage, drop reason); its name, brand, grams and per-100g panel are written as
+ * null. grams counts as FatSecret content for the same reason as in the golden
+ * eval (fatsecret-eval-output.ts). Any other result is returned unchanged.
+ *
+ * Only what is written changes: runWarm() returns the whole in-memory results, so
+ * this run's summary, funnel and diff (flywheel-sweep.ts) decide exactly as before.
+ */
+export function redactWarmResult(r: WarmResult): WarmResult {
+    if (!isFatSecretId(r.foodId)) return r;
+    return { ...r, foodName: null, brandName: null, grams: null, per100g: null };
+}
+
+/** How a written line names a warm result's food: an `fs_` record by its id, any other by its quoted name. */
+export function warmFoodLabel(r: Pick<WarmResult, 'foodId' | 'foodName'>): string {
+    return isFatSecretId(r.foodId) ? r.foodId : `"${r.foodName}"`;
 }
 
 export interface WarmOptions {
@@ -276,14 +301,15 @@ export async function runWarm(seeds: string[], opts: WarmOptions): Promise<WarmR
     const summary = { ok: ok.length, errors: errors.length, lowConf: lowConf.length, bySource };
     fs.writeFileSync(outPath, JSON.stringify({
         base: opts.base, at: new Date().toISOString(), seedCount: seeds.length,
-        summary, results,
+        fatSecretIdsOnly: true,
+        summary, results: results.map(redactWarmResult),
     }, null, 1));
 
     say(`\nSources: ${JSON.stringify(bySource)}`);
     say(`Low-confidence (<0.85, NOT cached): ${lowConf.length}`);
     if (!opts.quiet) {
         lowConf.slice(0, 20).forEach(r =>
-            console.log(`   ${r.seed} → "${r.foodName}" conf=${r.matchConfidence?.toFixed(2)}`));
+            console.log(`   ${r.seed} → ${warmFoodLabel(r)} conf=${r.matchConfidence?.toFixed(2)}`));
         if (errors.length) {
             console.log(`Errors: ${errors.length}`);
             errors.slice(0, 10).forEach(r => console.log(`   ${r.seed}: ${r.error}`));
