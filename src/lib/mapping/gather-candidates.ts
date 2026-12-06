@@ -10,7 +10,7 @@ import { parseIngredientLine, type ParsedIngredient } from '../parse/ingredient-
 import { normalizeIngredientName } from './normalization-rules';
 import { logger } from '../logger';
 import { searchOffSimple, searchOffSemantic } from '../openfoodfacts/search';
-import { searchFatSecretLane } from './fatsecret-lane';
+import { searchFatSecretLane, type FatSecretLaneStatus } from './fatsecret-lane';
 import { countedPieceNoun } from './count-label';
 import { detectGrainCookingContext } from './filter-candidates';
 import { SEMANTIC_SEARCH_ENABLED, warmupEmbedder } from '../search/query-embedding';
@@ -89,6 +89,12 @@ export interface GatherOptions {
      * can sit far below the first 16 Typesense rows. Absent = unchanged.
      */
     fdcDepth?: number;
+    /**
+     * Per-request holder the FatSecret lane marks when it fails open (timeout,
+     * rate limit, auth). The mapper reads it before saving; see
+     * FatSecretLaneStatus in fatsecret-lane.ts. Absent = unchanged.
+     */
+    fatsecretLane?: FatSecretLaneStatus;
 }
 
 const FDC_PROCESSED_TOKENS = new Set([
@@ -450,7 +456,7 @@ export async function gatherCandidates(
     // tied to offEnabled/isBrandedQuery: spec keeps the lane unconditional
     // post-flag and lets rerank decide.
     if (!skipOff) {
-        searchPromises.push(searchFatSecretLane(primaryQuery, maxPerSource));
+        searchPromises.push(searchFatSecretLane(primaryQuery, maxPerSource, undefined, options.fatsecretLane));
     }
 
     // Cooked-record retrieval (cooked-vs-dry fix, Jul 2026): a volume-unit
