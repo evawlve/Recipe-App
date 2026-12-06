@@ -20,6 +20,14 @@
  *  R8 Each kept item's `defaultModifiers` become its parts and each modifier used as a default becomes ONE component,
  *     key "ihop-" + slugify(cleanName) (its own namespace: 42 share a slug with an item), through lib/nutritionix.ts
  *     `defaultParts()`, unchanged.
+ *  R9 A plate printed WITHOUT the guest's pick is left out (s481 IHOP-PICK-PLATES): its template carries a group the
+ *     guest picks from (user-changeable, displayName "Egg Choice", "Meat Choice..." or "Pancake Choice...") and no
+ *     default of the item fills it, the file's empty placeholder (a modifier marked `zeroNutrition: 1`, "*Egg Choice",
+ *     "*Pancake Choice") not counting. Such a panel bills the plate minus its eggs, meat or pancakes ("Quick 2-Egg
+ *     Breakfast" 220 kcal is the hash browns; "World Famous Pancake Flight" 0), so a line naming one falls through to
+ *     the normal lookup, as the Family Feasts do. Kept when its own description says the pick is an add-on ("has the
+ *     option of adding": Avocado Toast). A file with templates but no such group throws, and so does an item naming
+ *     a template the file lacks, so a rename fails loudly.
  * Nothing imports the menu file.
  */
 import type { ChainItem, Panel } from '../../../src/lib/chains/snapshot';
@@ -33,17 +41,33 @@ const SOURCE = 'menu';
 /** Platters that serve a family (one carries a default of quantity 4, which defaultParts() refuses): left out, as Applebee's catering is. */
 const FAMILY_CATEGORY = 'Family Feasts';
 const WHERE = 'https://cm.ihop.com/en/nutrition/calculator';
+/** R9: the groups a guest picks the plate's eggs, meat or pancakes from (by the file's displayName). */
+const PICK_GROUP = /^(Egg|Meat|Pancake) Choice\b/;
+/** R9: the plate's own description says the pick is an add-on, so the plate is whole without it. */
+const PICK_IS_ADD_ON = /\bhas the option of adding\b/i;
 
 type NixItem = {
   id: number | string;
   name: string;
   isActive: number;
   categoryId: number | string;
+  templateId?: number | string | null;
+  description?: string | null;
   defaultModifiers?: NixLink[];
   nutrition?: Record<string, number | null>;
 };
 type NixCategory = { id: number | string; name: string; previewOnly?: unknown };
-type NixFile = { generatedAt?: string; categories?: NixCategory[]; items?: NixItem[]; modifiers?: NixModifier[] };
+type NixRef = { id: number | string };
+type NixGroup = { id: number | string; displayName?: string; disallowUserChange?: unknown; modifiers?: NixRef[] };
+type NixTemplate = { id: number | string; groups?: NixRef[] };
+type NixFile = {
+  generatedAt?: string;
+  categories?: NixCategory[];
+  items?: NixItem[];
+  modifiers?: Array<NixModifier & { zeroNutrition?: unknown }>;
+  groups?: NixGroup[];
+  templates?: NixTemplate[];
+};
 
 function cleanName(raw: string): string {
   return decodeEntities(raw).replace(/[®™]/g, '').replace(/\s+/g, ' ').trim();
@@ -59,6 +83,28 @@ function readFile(body: string): NixFile {
   if (!data || !Array.isArray(data.items)) throw new Error('ihop-us: no items array');
   if (!Array.isArray(data.categories)) throw new Error('ihop-us: no categories array');
   return data;
+}
+
+/** R9: true when the item is printed without the guest's egg, meat or pancake pick. */
+function pickLeftEmpty(data: NixFile): (i: NixItem) => boolean {
+  const placeholder = new Set((data.modifiers ?? []).filter((m) => m.zeroNutrition === 1).map((m) => String(m.id)));
+  const picks = new Map<string, string[]>();
+  for (const g of data.groups ?? []) {
+    if (g.disallowUserChange === 0 && PICK_GROUP.test(g.displayName ?? '')) picks.set(String(g.id), (g.modifiers ?? []).map((m) => String(m.id)));
+  }
+  const templates = new Map((data.templates ?? []).map((t) => [String(t.id), t]));
+  if (templates.size > 0 && picks.size === 0) throw new Error('ihop-us: no Egg, Meat or Pancake Choice group in the file');
+  return (i) => {
+    if (i.templateId === undefined || i.templateId === null) return false;
+    const t = templates.get(String(i.templateId));
+    if (!t) throw new Error(`ihop-us: ${i.name} names template ${i.templateId}, not in templates`);
+    if (PICK_IS_ADD_ON.test(i.description ?? '')) return false;
+    const filled = new Set((i.defaultModifiers ?? []).map((l) => String(l.id)).filter((id) => !placeholder.has(id)));
+    return (t.groups ?? []).some((g) => {
+      const members = picks.get(String(g.id));
+      return members !== undefined && !members.some((id) => filled.has(id));
+    });
+  };
 }
 
 const adapter: ChainAdapter = {
@@ -82,11 +128,13 @@ const adapter: ChainAdapter = {
     const family = (data.categories ?? []).filter((c) => c.name === FAMILY_CATEGORY).map((c) => String(c.id));
     if (family.length !== 1) throw new Error(`ihop-us: ${family.length} categories named "${FAMILY_CATEGORY}", expected 1`);
     const book = defaultParts('ihop-us', 'ihop-', data.modifiers, cleanName);
+    const withoutPick = pickLeftEmpty(data);
     const items = new Map<string, ChainItem>();
     for (const i of data.items ?? []) {
       const isPreview = preview.get(String(i.categoryId)) === true;
       if (!(i.isActive === 1 && (i.defaultModifiers ?? []).length > 0 && !isPreview)) continue;
       if (String(i.categoryId) === family[0]) continue;
+      if (withoutPick(i)) continue;
       const name = cleanName(i.name);
       const values: Partial<Panel> = { addedSugarG: null };
       for (const [f, , field, rule] of NIX_FIELDS) {
@@ -107,7 +155,7 @@ const adapter: ChainAdapter = {
     ['big-steak-omelette', { kcal: 1010, proteinG: 64, carbsG: 37, fatG: 68, satFatG: 24, transFatG: 1, cholesterolMg: 885, sodiumMg: 1750, fiberG: 5, sugarG: 6 }],
     ['chicken-and-waffles', { kcal: 1010, proteinG: 43, carbsG: 97, fatG: 50, satFatG: 22, transFatG: 1, cholesterolMg: 210, sodiumMg: 1950, fiberG: 5, sugarG: 16 }],
     ['hash-browns', { kcal: 220, proteinG: 2, carbsG: 20, fatG: 14, satFatG: 3, transFatG: 0, cholesterolMg: 0, sodiumMg: 240, fiberG: 2, sugarG: 0 }],
-    ['split-decision-breakfast', { kcal: 1160, proteinG: 33, carbsG: 96, fatG: 72, satFatG: 29, transFatG: 1, cholesterolMg: 280, sodiumMg: 2290, fiberG: 5, sugarG: 22 }],
+    ['avocado-toast', { kcal: 580, proteinG: 10, carbsG: 48, fatG: 42, satFatG: 7, transFatG: 0, cholesterolMg: 0, sodiumMg: 970, fiberG: 17, sugarG: 6 }],
     ['iced-latte-regular', { kcal: 110, proteinG: 8, carbsG: 13, fatG: 2.5, satFatG: 1.5, transFatG: 0, cholesterolMg: 10, sodiumMg: 115, fiberG: 0, sugarG: 12 }],
   ] as Array<[string, Partial<Panel>]>).map(([k, values]) => ({
     id: `${k}-menu`, itemKey: `ihop-${k}`, removeComponentKeys: [], addParts: [],
