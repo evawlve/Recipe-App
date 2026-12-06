@@ -516,6 +516,63 @@ const WET_DAIRY_EXCLUDE_RE = new RegExp('\\b(?:' + [
 ].join('|') + ')\\b', 'i');
 
 /**
+ * DRINKS NAMED WITHOUT A DRINK WORD — the ninth slice (s481 DENSITY-DRINKS,
+ * 2026-12-05). BEVERAGE_RE reaches a drink named AS one (`Green Tea`, `Pale
+ * Ale`, `Sports Drink`), but a record named only for its beer style, tea, brand
+ * or `OJ` carried no token, so it was a `solid` at the dry 0.5 g/ml: `a pint of
+ * porter` billed 236.6 g on FatSecret `Porter` (a pint is 473 ml), `1 c. oj`
+ * 120 g on OFF `oj`, `a cup of earl grey` 120 g on OFF `Earl Grey`.
+ *
+ * ONE NUMBER, THE LIQUID CELL. Juice reads ~1.04 g/ml, beer ~1.01, sports
+ * drinks ~1.02, tea 1.00; every one joins `beverage`, which bills the liquid
+ * cell (1 g/ml, 240 g a cup) cell for cell. The 1-4% above 1.0 is a NUMBER
+ * change, and the module header's rule stands: that is a separate PR.
+ *
+ * WHY THE LAST SLOT. Like the slices above it tests only a name that is
+ * otherwise `solid`, so only `solid` -> `beverage` can move and NO NUMBER moves.
+ *
+ * WHY THESE TOKENS AND NOT OTHERS (the census, CENSUS_DRINKS below). Word-bounded
+ * and checked against OffFood / FdcFood / FatSecretFood / MappingEventLog names:
+ *   - `weizen` alone is German for WHEAT (flour, bread, tortillas): only the beer
+ *     compounds `hefeweizen` / `weizenbier` / `weissbier` / `witbier` are in.
+ *   - `monster` names cookies, crisps and trail mix: only `monster energy`.
+ *   - `punch`, `electrolyte(s)`, `hibiscus`, `decaf` are OUT: flavour words on
+ *     chews, pops and preserves, or powders and instant coffee by name.
+ *   - `red bull` is OUT: `mapping/__tests__/volume-density-convergence.test.ts`
+ *     pins it `solid` as the witness of the open ml/floz convergence item; it
+ *     leaves with that item, not here.
+ *   - `matcha` is OUT: the record a `cup of matcha` lands on is a powder
+ *     (315 kcal/100 g); 1 g/ml would bill it 2x WORSE.
+ *
+ * THE EXCLUDE LIST returns to BASE the powders, mixes and dishes that carry a
+ * token (`Gatorade Protein Bar`, `Guinness Chocolate Truffles`, `Porter Cake`,
+ * `Earl Grey Shortbread`, `Celsius On-the-Go Powder`, `Porterhouse`). Every
+ * exclusion only returns a name to its base class, so widening it cannot move a
+ * bill; narrowing it can. The powder / mix arm is checked FIRST in the
+ * alternation because it is the trap this slice exists beside (`tea powder`,
+ * `drink mix` stay powders here; note BEVERAGE_RE's own `teas?` / `drinks?`
+ * tokens carry no such exclusion today, and changing that moves live bills
+ * DOWN, so it is not bundled).
+ *
+ * KNOWN LIMITATION: the class reads the NAME, not the panel. The cure is label
+ * volume, not this slice.
+ */
+const DRINK_NAME_RE = /\b(?:oj|earl gr[ae]y|guinness|porters?|hefe[- ]?weizen|weizenbier|wei(?:ss|ß)bier|witbier|ipas?|cervezas?|gatorades?|gatorlyte|powerade|body ?armou?r|celsius|monster energy)\b/i;
+const DRINK_NAME_EXCLUDE_RE = new RegExp('\\b(?:' + [
+    // Powders and mixes first: the same name on the dry form.
+    'powder(?:ed)?|mix(?:es)?|packets?|sticks?|on[- ]the[- ]go|instant|matcha|whey|wpi|isolate',
+    // Snacks, sweets and bakes that carry the token as a flavour.
+    'bars?|barres?|chews?|gumm(?:y|ies)|cand(?:y|ies)|chocolat(?:e|es)?|truffles?|fudge|ice ?cream|glaces?|frost(?:ie|y)|pops?|popsicles?|preserves?|jam|marmalade|mini pints',
+    'cakes?|cheesecakes?|cupcakes?|cookies?|shortbread|biscuits?|brownies?|muffins?|scones?|donuts?|doughnuts?|macarons?|swiss rolls?|cr[eè]me br[uû]l[eé]e|desserts?',
+    'bread|loaf|chips|crisps|crackers?|pretzels?|popcorn|nuts?|chickpeas|beans|granola|bites',
+    // Dishes, meats and cheeses named with the drink as an ingredient.
+    'cheese|cheddar|brats?|bratwursts?|sausages?|burgers?|steaks?|beef|pork|(?<!church[\'’]s )chicken|stew|pie|chili(?![\'’]s)|macaroni|tortillas?|seasoning|seasoned|marinade|rubs?|glaze[d]?|mustard|batter(?:ed)?|fish|porter road',
+    // Dishes the census does not hold yet but a live FatSecret or AI-minted record can: a Spanish dish cooked in beer
+    // (`pollo a la cerveza`), braises, rings, wings, jerky, soft sweets, and an oven temperature (`bake at 180 celsius`).
+    'a la cervezas?|braised|marinated|ribs?|shanks?|lamb|onion rings?|wings?|jerky|gingerbread|madeleines?|mochi|gelato|panna cotta|puddings?|tiramisu|toast|bagels?|pickles?|mussels?|senf|brezel|porter house|\\d+ ?°? ?celsius',
+].join('|') + ')\\b', 'i');
+
+/**
  * Light dry solids (s457 S1). A record name with no liquid/paste/beverage/category
  * token otherwise bills 240 x 0.5 = 120 g a cup, which is 3-12x too heavy for a
  * cup of dry cereal or popcorn. Per-class density (g/ml, so g per 240 ml cup):
@@ -600,8 +657,6 @@ export function resolveVolumeGrams(...names: Array<string | null | undefined>): 
     // Spanish-named record slices, LAST and head-anchored — see ES_PASTE_RE.
     const isEsPaste = !lightClass && !isLiquid && !isPaste && !isBeverage && ES_PASTE_RE.test(name) && !ES_EXCLUDE_RE.test(name);
     const isEsPour = !lightClass && !isLiquid && !isPaste && !isBeverage && !isEsPaste && ES_POUR_RE.test(name) && !ES_EXCLUDE_RE.test(name);
-    /** Pours at ~1 g/ml, by any vocabulary. */
-    const isPourable = isLiquid || isBeverage || isEsPour;
     // Dressings, dips and condiment spreads, LAST — see CONDIMENT_RE.
     const isCondiment = !lightClass && !isLiquid && !isPaste && !isBeverage && !isEsPaste && !isEsPour
         && CONDIMENT_RE.test(name) && !CONDIMENT_EXCLUDE_RE.test(name);
@@ -609,6 +664,11 @@ export function resolveVolumeGrams(...names: Array<string | null | undefined>): 
     const isWetDairy = !lightClass && !isLiquid && !isPaste && !isBeverage && !isEsPaste && !isEsPour && !isCondiment
         && WET_DAIRY_RE.test(name) && !WET_DAIRY_EXCLUDE_RE.test(name);
     const isPasteLike = isPaste || isEsPaste || isCondiment || isWetDairy;
+    // Drinks named without a drink word (beer styles, tea names, sports-drink brands, `OJ`), LAST — see DRINK_NAME_RE.
+    const isNamedDrink = !lightClass && !isLiquid && !isPaste && !isBeverage && !isEsPaste && !isEsPour && !isCondiment && !isWetDairy
+        && DRINK_NAME_RE.test(name) && !DRINK_NAME_EXCLUDE_RE.test(name);
+    /** Pours at ~1 g/ml, by any vocabulary. */
+    const isPourable = isLiquid || isBeverage || isEsPour || isNamedDrink;
 
     // Dry-solid density: prefer the food's category density (sugar 0.85, flour
     // 0.53, oats 0.36 …) over a flat 0.5, which under-weighted DENSE solids by
@@ -657,7 +717,7 @@ export function resolveVolumeGrams(...names: Array<string | null | undefined>): 
             'dash': 0.6, 'dashes': 0.6,
             'pinch': 0.3, 'pinches': 0.3,
         },
-        volumeClass: isLiquid ? 'liquid' : (isBeverage || isEsPour) ? 'beverage' : isPasteLike ? 'paste' : 'solid',
+        volumeClass: isLiquid ? 'liquid' : (isBeverage || isEsPour || isNamedDrink) ? 'beverage' : isPasteLike ? 'paste' : 'solid',
         solidDensity,
         lightClass,
     };
