@@ -675,20 +675,44 @@ export async function persistFatSecretHits(hits: FatSecretFoodSummary[]): Promis
 // ============================================================
 
 /**
+ * Per-request record of whether the lane FAILED (s481 FS-LANE-FAILED-NOSAVE).
+ *
+ * Set only by the fail-open catch in searchFatSecretLane(). An empty hit list,
+ * the flag off, a blank query and missing credentials are answers, not
+ * failures, and leave it clear. The mapper reads it before saving: a pick made
+ * from a pool the lane could not join is SERVED but never written to
+ * FoodMapping, so one slow FatSecret moment does not become every later line's
+ * answer. Measured 2026-12-06 (deploy 75): bare `guinness` won fs_865787 on
+ * every recorded draw whose pool held FatSecret ids (16) and an unbranded OFF
+ * alcohol-free record on both draws whose pool held none (2); one of the two
+ * logged `fatsecret_lane.search_failed_open` (AbortError). An EMPTY hit list
+ * with no error (the other draw) is not detectable here: FatSecret's own
+ * zero-hit answer has the same shape.
+ */
+export interface FatSecretLaneStatus {
+    failedOpen: boolean;
+}
+
+/** The save_rejected class a failed-lane pick is filed under (MEL dropReason `save_rejected:<this>`). */
+export const FATSECRET_LANE_FAILED_OPEN = 'fatsecret_lane_failed_open';
+
+/**
  * Search fatsecret and shape hits as UnifiedCandidates for the gather pool.
  *
  * - No-op ([]): flag off, blank query, or missing credentials.
  * - FAIL-OPEN: any client error (incl. FatSecretRateLimitError) → one warn
- *   log, empty lane.
+ *   log, empty lane, and `status.failedOpen = true` when a status is passed.
  * - Persists hits fire-and-forget (drainable via
  *   drainPendingBackgroundTasks()).
  *
  * @param injectedClient - unit-test seam; production callers omit it.
+ * @param status - optional per-request holder; see FatSecretLaneStatus.
  */
 export async function searchFatSecretLane(
     query: string,
     limit?: number,
-    injectedClient?: FatSecretLaneClient
+    injectedClient?: FatSecretLaneClient,
+    status?: FatSecretLaneStatus
 ): Promise<UnifiedCandidate[]> {
     if (!FATSECRET_RETRIEVAL_ENABLED) return [];
 
@@ -742,7 +766,9 @@ export async function searchFatSecretLane(
         return hits.map((hit, index) => toUnifiedCandidate(hit, index, trimmed));
     } catch (err) {
         // FAIL-OPEN: rate limits, timeouts (AbortError), auth failures — the
-        // lane never breaks a mapping request.
+        // lane never breaks a mapping request. It does mark the request, so the
+        // pick it leaves behind is served and not saved (FatSecretLaneStatus).
+        if (status) status.failedOpen = true;
         logger.warn('fatsecret_lane.search_failed_open', {
             query: trimmed,
             error: (err as Error).message,

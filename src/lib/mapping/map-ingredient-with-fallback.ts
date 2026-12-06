@@ -39,6 +39,7 @@ import { servingAiCallForTier, isFloorTier } from './serving-ai-tiers';
 import { countedPieceNoun, servingLabelCountsPiece } from './count-label';
 import { isScoopOnLiquidRecord, isScoopLiquidEscape, SCOOP_LIQUID_ESCAPE } from './scoop-liquid-escape';
 import { SCOOP_POWDER_REPICK } from './scoop-powder-repick';
+import { FATSECRET_LANE_FAILED_OPEN, type FatSecretLaneStatus } from './fatsecret-lane';
 import { getValidatedMappingByNormalizedName, saveValidatedMapping, getAiNormalizeCache, isTrustedHumanRow, isHumanTrustSkippableEscape, targetKeyOfFoodId, type CacheLookupRejection, type ReadEscapeRecord } from './validated-mapping-helpers';
 import { logMappingAnalysis } from './mapping-logger';
 import { shouldRunCacheValidator, kickCacheValidation } from './cache-validator';
@@ -1201,6 +1202,10 @@ async function mapIngredientWithFallbackCore(
         // healthy incumbent's protection. It is labelled for telemetry so the
         // population can be measured before anyone widens this.
         const readEscapes: ReadEscapeRecord[] = [];
+        // s481 FS-LANE-FAILED-NOSAVE: every gather this request runs with the
+        // FatSecret lane marks this holder when the lane fails open; the save
+        // step serves such a pick and does not write it (finalizeAndSaveResult()).
+        const fatsecretLane: FatSecretLaneStatus = { failedOpen: false };
         const noteReadEscape = (targetKey: string | null | undefined, reason: string) => {
             if (targetKey) readEscapes.push({ targetKey, reason });
         };
@@ -1982,6 +1987,7 @@ async function mapIngredientWithFallbackCore(
                 targetBrand: brandDetection.matchedBrand ?? undefined,
                 aiSynonyms: allSynonyms,
                 seedCandidates: canReuseQuickGather ? quickGatherCandidates! : undefined,
+                fatsecretLane,
             };
 
             allCandidates = await gatherCandidates(rawLine, parsed, normalizedName, gatherOptions);
@@ -2871,7 +2877,7 @@ async function mapIngredientWithFallbackCore(
             const cacheResearch = await attemptCacheFailureResearch({
                 winner, trimmed, normalizedName, parsed, rawLine, confidence, aiHydrationBudget,
                 aiNutritionEstimate, aiCanonicalBase, isBrandedQuery, brandDetection,
-                allSynonyms, skipCache, skipFdc, debug,
+                allSynonyms, skipCache, skipFdc, debug, fatsecretLane,
             });
             if (cacheResearch) {
                 result = cacheResearch.result;
@@ -2917,6 +2923,7 @@ async function mapIngredientWithFallbackCore(
             rerankOutcome,
             rerankPool,
             rerankStage,
+            fatsecretLane,
         });
     } finally {
         // Release the in-flight lock and resolve waiting threads
@@ -3963,6 +3970,7 @@ async function attemptCacheFailureResearch(params: {
     skipCache: boolean;
     skipFdc: boolean;
     debug: boolean;
+    fatsecretLane: FatSecretLaneStatus;
 }): Promise<{
     result: FatsecretMappedIngredient;
     selectionReason: string;
@@ -3999,6 +4007,7 @@ async function attemptCacheFailureResearch(params: {
         isBrandedQuery,
         targetBrand: brandDetection.matchedBrand ?? undefined,
         aiSynonyms: allSynonyms,
+        fatsecretLane: params.fatsecretLane,
     };
 
     const searchCandidates = await gatherCandidates(rawLine, parsed, normalizedName, searchGatherOptions);
@@ -4289,12 +4298,15 @@ async function finalizeAndSaveResult(params: {
     rerankOutcome: RerankOutcome | null;
     rerankPool: RerankScoredCandidate[] | null;
     rerankStage: 'primary' | 'cache_failure_research';
+    /** Marked by the FatSecret lane when it failed open on this request. */
+    fatsecretLane: FatSecretLaneStatus;
 }): Promise<FatsecretMappedIngredient | null> {
     const {
         result, confidence, selectionReason, normalizedName, brandDetection,
         aiNutritionEstimate, aiCanonicalBase, aiCookingModifier, readEscapes,
         filtered, skippedLlmNormalize, usedGenericFallback, trimmed, parsed,
         rawLine, telemetry, skipSave, rerankOutcome, rerankPool, rerankStage,
+        fatsecretLane,
     } = params;
 
     // Per-100g macros of the pick. Hoisted above the save decision because
@@ -4400,6 +4412,19 @@ async function finalizeAndSaveResult(params: {
             // the unitless key, which a later bare line (`chocolate shake`) would then read.
             markFunnel(telemetry, 'save_rejected', SCOOP_POWDER_REPICK);
             logger.info('mapping.scoop_powder_repick_no_writeback', {
+                rawLine: trimmed,
+                cacheKey,
+                foodId: result.foodId,
+            });
+        } else if (fatsecretLane.failedOpen) {
+            // s481 FS-LANE-FAILED-NOSAVE: the FatSecret lane failed open on this
+            // request, so the pool was decided without it and its slots went to
+            // the other sources (buildRerankPool()). Served, never memoized: the
+            // next line with this key is decided again with the lane answering.
+            // A gate, hence save_rejected, so the degraded draw is attributable
+            // in MEL (also under nosave=1, like the scoop branches above).
+            markFunnel(telemetry, 'save_rejected', FATSECRET_LANE_FAILED_OPEN);
+            logger.info('mapping.fatsecret_lane_failed_no_writeback', {
                 rawLine: trimmed,
                 cacheKey,
                 foodId: result.foodId,
