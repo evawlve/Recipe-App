@@ -154,6 +154,21 @@ describe('ihop-us plates printed without the guest pick (R9, IHOP-PICK-PLATES)',
     expect(parse(pickGroups, [...modifiers, { ...pancakeMark, zeroNutrition: 0 }])).toThrow(/^ihop-us: placeholder "\*Pancake Choice" lost zeroNutrition 1 \(R10\)$/);
     expect(parse(pickGroups, [...modifiers, { ...pancakeMark, zeroNutrition: true }])).toThrow(/^ihop-us: placeholder "\*Pancake Choice" lost zeroNutrition 1 \(R10\)$/);
   });
+  it('throws naming a plate kept with a placeholder default (its pick group deleted or dropped from its template, or none), an add-on exempt (R10, IHOP-PICK-GUARD-3)', () => {
+    const egg2 = { id: 105, displayName: 'Egg Choice', disallowUserChange: 0, modifiers: [{ id: 10 }, { id: 11 }] };
+    const tpl = (groups: number[]) => [...templates, { id: 203, groups: groups.map((id) => ({ id })) }];
+    const one = (gs: unknown[], ts: unknown[], over: Record<string, unknown> = {}, defaults = [1, 10, 12]) => () => ihop.parse({ menu: JSON.stringify({
+      generatedAt: '2026-11-09T14:23:28+00:00', categories: cats, items: [plate(1, 'Egg Plate', defaults, { templateId: 203, ...over })], modifiers, groups: gs, templates: ts }) });
+    const gone = /^ihop-us: kept plate "Egg Plate" defaults to the placeholder "\*Egg Choice" and its template 203 has no group holding it \(R10\)$/;
+    expect(one([...pickGroups, egg2], tpl([105, 101]))().items).toEqual([]);
+    expect(one(pickGroups, tpl([105, 101]))).toThrow(gone);
+    expect(one([...pickGroups, egg2], tpl([101]))).toThrow(gone);
+    expect(one(pickGroups, tpl([101]))).toThrow(gone);
+    expect(one(pickGroups, templates, { templateId: undefined })).toThrow(/^ihop-us: kept plate "Egg Plate" defaults to the placeholder "\*Egg Choice" and its template none has no group holding it \(R10\)$/);
+    expect(one(pickGroups, templates, { templateId: 200 }, [1, 10, 11, 12])).toThrow(/and its template 200 has group 100 holding it \(R10\)$/);
+    const addOn = { description: 'Item has the option of adding choice of 2 eggs and 2 pieces of bacon.' };
+    expect(one(pickGroups, tpl([101]), addOn)().items.map((i) => i.key)).toEqual(['ihop-egg-plate']);
+  });
   it('leaves out a plate whose Chicken Choice pick is empty, and keeps the one whose chicken is a default (IHOP-CHICKEN-PICK)', () => {
     const { items } = ihop.parse({ menu: withPicks([
       plate(1, 'Chickenless Sandwich', [1, 2], { templateId: 202 }),
