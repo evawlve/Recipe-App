@@ -543,7 +543,8 @@ describe('a chain name that is also a dish word (s481 CHIPOTLE-IN-NAME)', () => 
     expect(fire('wendys chipotle burger')).toBe('other-chain');
     expect(fire('arbys chipotle chicken sandwich')).toBe('other-chain');
     expect(read('chipotle burrito bowl from ihop')).toBe('other-chain chipotle-us');
-    expect(read('chipotle chicken from panera bread')).toBe('no-item panera-us');
+    // `bread` after `panera` is the chain's name (s481 PANERA-BREAD-SPELLING): a subset hit, never fired.
+    expect(read('chipotle chicken from panera bread')).toBe('hit panera-us');
   });
   it('chipotle the chain and chili the food read as before', () => {
     expect(fire('chipotle chips')).toBe('chain_chipotle-us_chipotle-chips 540');

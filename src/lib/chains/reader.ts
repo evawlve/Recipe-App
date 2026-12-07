@@ -167,6 +167,12 @@ export const CHAIN_SPELLINGS: Record<string, string[]> = {
   'culvers-us': ['culvers', 'culver'],
   'arbys-us': ['arbys', 'arby', 'arbies'],
 };
+/**
+ * The rest of a chain's trading name, typed after a spelling (`panera bread`), by slug (s481 PANERA-BREAD-SPELLING). Never a
+ * spelling: `bread` starts two Panera dish names (s481 CHAIN-ALIASES). `readChainLine()` reads it out of the line only right
+ * after the spelling and only when no row of the chain prints it before the next typed word (`Bread Bowl`, `Bread Portion`).
+ */
+const CHAIN_NAME_TAILS: ReadonlyMap<string, string> = new Map([['panera-us', 'bread']]);
 
 const NUMBER_WORDS: Record<string, string> = {
   one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9', ten: '10',
@@ -467,6 +473,19 @@ export function chainSpelledIn(text: unknown, slug: string, menus: ChainMenus): 
   return menus.spellings.some(s => s.slug === slug && findSpan(t, s.tokens) >= 0);
 }
 
+/**
+ * True when `t[i]` is the rest of chain `slug`'s trading name (`CHAIN_NAME_TAILS`) and no row of the chain prints it before
+ * `t[i + 1]`: `panera bread broccoli cheddar soup bowl` names Panera's bowl, while `panera bread bowl ...` and `panera bread
+ * portion croissant` keep `bread` as the dish's own word (s481 PANERA-BREAD-SPELLING).
+ */
+function nameTailAt(t: string[], i: number, slug: string, menus: ChainMenus): boolean {
+  const w = CHAIN_NAME_TAILS.get(slug);
+  if (!w || i >= t.length || singular(t[i]) !== w) return false;
+  if (i + 1 >= t.length) return true;
+  const pair = [w, singular(t[i + 1])];
+  return !(menus.rowsBySlug.get(slug) ?? []).some(r => findSpan(normalise(r.item.name).split(' ').map(singular), pair) >= 0);
+}
+
 /** `name` is `parseIngredientLine(rawText).name` when the line parsed, else rawText. Never a brand field. */
 export function readChainLine(name: string, menus: ChainMenus): ChainDecision {
   const t = normalise(name).split(' ').filter(Boolean);
@@ -478,7 +497,8 @@ export function readChainLine(name: string, menus: ChainMenus): ChainDecision {
     const at = findSpan(t, s.tokens);
     if (at < 0) continue;
     tried.add(s.slug);
-    let rest = [...t.slice(0, at), ...t.slice(at + s.tokens.length)];
+    const end = at + s.tokens.length;
+    let rest = [...t.slice(0, at), ...t.slice(end + (nameTailAt(t, end, s.slug, menus) ? 1 : 0))];
     // s481 CHAIN-ALIASES: a chain named twice (`raising canes canes sauce`) is named once. `buildChainMenus()` read the
     // shorter spelling out of the row's name (`Cane's Sauce` -> `sauce`), so every other own spelling leaves the line too.
     for (const o of menus.spellings) {
@@ -738,11 +758,12 @@ export function chainLaneDecision(rawText: string, menus: ChainMenus): ChainLane
   }
   // s481 PANERA-SOUP-WORDS: `a cup of panera broccoli cheddar`, `2 bowls of ...`, `... soup bowl`, `... in a bread bowl`. Read
   // the line again with the unit as a word, without `soup`/`in`, then with `soup`, adopting only a firing hit on a vessel row.
+  // A bread bowl only when the words say `bread bowl` together: `panera bread ... bowl` and `... bowl with bread` name none (refute-panerasoup),
+  // on every read (s481 PANERA-BREAD-SPELLING: `panera mac and cheese bowl with bread` is a SET match of `Mac & Cheese - Bread Bowl`).
+  const breadBowlTyped = findSpan(normalise(read).split(' ').map(singular), ['bread', 'bowl']) >= 0;
   const vesselUnit = (nu?.kind === 'volume' || nu?.kind === 'count') && VESSEL_SIZES.has(nu.unit) ? nu.unit : null;
   if ((vesselUnit || tokens(read).some(t => VESSEL_SIZES.has(t))) && !(decision.kind === 'hit' && FIRING_STRATEGIES.has(decision.strategy))) {
     const words = [...(vesselUnit ? [vesselUnit] : []), ...dropWords(read, VESSEL_FILLER, menus)];
-    // A bread bowl only when the words say `bread bowl` together: `panera bread ... bowl` and `... bowl with bread` name none (refute-panerasoup).
-    const breadBowlTyped = findSpan(normalise(read).split(' ').map(singular), ['bread', 'bowl']) >= 0;
     for (const w of [words, [...words, 'soup']]) {
       const again = readChainLine(w.join(' '), menus);
       const v = again.kind === 'hit' ? vesselOf(again.item) : null;
@@ -768,6 +789,7 @@ export function chainLaneDecision(rawText: string, menus: ChainMenus): ChainLane
     : pie && !pieTyped && !servingUnit && nu?.kind !== 'mass' ? 'pie-unsaid'
     : shareable && !platterNamed ? 'platter-unsaid'
     : sizeNotOnRow(decision.item, tokens(read)) ? 'size-not-on-menu'
+    : vessel === 'bread bowl' && !breadBowlTyped && FIRING_STRATEGIES.has(decision.strategy) ? 'bread-bowl-unsaid'
     : countUnsaid ? 'count-unsaid'
     // `2 orders of ...` counts orders, never pieces: the piece-count rule reads qty 1 for a named shareable.
     : laneSkipReason(decision.item, shareable || vessel != null ? 1 : qty, nu && !sizeUnit && !wholeUnit && !vesselRow ? nu.kind : null, removal !== '');
