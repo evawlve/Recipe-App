@@ -87,7 +87,9 @@
  * (Cheesecake Factory's `One-Half ... Sandwich` of Renee's Special): neither is read this way.
  *
  * FALL-THROUGH (`laneSkipReason()`): a removal clause (`no mayo`), a row whose protein, carbs or fat the chain does
- * not publish, a weight with no published grams, any volume, and a piece count of a pack (`four nuggets`). The
+ * not publish, a weight with no published grams, any volume, and a piece count of a pack (`four nuggets`). A removal
+ * the hit row PRINTS is no fall-through (s481 REMOVAL-CLAUSE, `removalPrinted()`): `panera farmhouse crunch salad no
+ * almonds` bills `Farmhouse Crunch Salad - No Almonds` wherever the chain word sits. The
  * macros rule exists because the mobile card reads a null macro as 0 (`per100gFor()` in mobile
  * `src/lib/parsed-to-staged.ts`): a kcal-only row (154 Taco Bell rows) would show 0 g protein on screen.
  *
@@ -486,6 +488,32 @@ function nameTailAt(t: string[], i: number, slug: string, menus: ChainMenus): bo
   return !(menus.rowsBySlug.get(slug) ?? []).some(r => findSpan(normalise(r.item.name).split(' ').map(singular), pair) >= 0);
 }
 
+/** The negators a menu prints a removal row with (`Farmhouse Crunch Salad - No Almonds`, `Crispers without Sauce`), s481 REMOVAL-CLAUSE. */
+const PRINTED_NEGATORS: ReadonlySet<string> = new Set(['no', 'without']);
+
+/**
+ * True when the hit row PRINTS the removal clause the line carries (s481 REMOVAL-CLAUSE): the clause, with the chain's own
+ * spelling and trading-name tail read out (`no almonds panera bread`), is a printed negator and the words right after one
+ * in the row's name (`Farmhouse Crunch Salad - No Almonds`). That row IS the dish without the part, so it bills as printed
+ * wherever the chain word sits. Any other removal still falls through: a part the row does not print, or prints elsewhere
+ * (`... hash browns no bacon` is not `Hash Brown Scramble Bowl w/ Bacon - no hash browns`), and a negator no menu prints
+ * (`minus`, `w/o`, `hold the`, `sin`).
+ */
+function removalPrinted(item: ChainItem, clause: string, slug: string, menus: ChainMenus): boolean {
+  let t = normalise(clause).split(' ').filter(Boolean);
+  for (const s of menus.spellings) {
+    if (s.slug !== slug) continue;
+    for (let k = findSpan(t, s.tokens); k >= 0; k = findSpan(t, s.tokens)) {
+      const end = k + s.tokens.length;
+      t = [...t.slice(0, k), ...t.slice(end + (nameTailAt(t, end, slug, menus) ? 1 : 0))];
+    }
+  }
+  if (!PRINTED_NEGATORS.has(t[0] ?? '')) return false;
+  const part = tokens(t.slice(1).join(' ')).filter(x => !SIZE_WORDS.has(x));
+  const row = tokens(item.name).filter(x => !SIZE_WORDS.has(x));
+  return part.length > 0 && [...PRINTED_NEGATORS].some(n => findSpan(row, [n, ...part]) >= 0);
+}
+
 /** `name` is `parseIngredientLine(rawText).name` when the line parsed, else rawText. Never a brand field. */
 export function readChainLine(name: string, menus: ChainMenus): ChainDecision {
   const t = normalise(name).split(' ').filter(Boolean);
@@ -553,7 +581,7 @@ const hasMacros = (p: Panel) => p.kcal != null && p.proteinG != null && p.carbsG
 
 /**
  * Why a hit must still fall through to today's pipeline, or null. `unitKind` is `normalizeUnitToken(unit).kind`.
- *  - removal: the line carries a removal clause (`no mayo`); the chain's own `without` panel is a later row.
+ *  - removal: the line carries a removal clause (`no mayo`) the hit row does not print (`removalPrinted()`, s481 REMOVAL-CLAUSE).
  *  - macros-unpublished: the chain publishes no protein, carbs or fat for the row (the card would show 0 g).
  *  - measured-no-grams / measured-volume: a weight with no published grams to convert it, or any volume.
  *  - piece-count: `four nuggets` counts pieces of an item the chain sells as a pack (its name is plural).
@@ -792,7 +820,8 @@ export function chainLaneDecision(rawText: string, menus: ChainMenus): ChainLane
     : vessel === 'bread bowl' && !breadBowlTyped && FIRING_STRATEGIES.has(decision.strategy) ? 'bread-bowl-unsaid'
     : countUnsaid ? 'count-unsaid'
     // `2 orders of ...` counts orders, never pieces: the piece-count rule reads qty 1 for a named shareable.
-    : laneSkipReason(decision.item, shareable || vessel != null ? 1 : qty, nu && !sizeUnit && !wholeUnit && !vesselRow ? nu.kind : null, removal !== '');
+    : laneSkipReason(decision.item, shareable || vessel != null ? 1 : qty, nu && !sizeUnit && !wholeUnit && !vesselRow ? nu.kind : null,
+      removal !== '' && !removalPrinted(decision.item, removal, decision.slug, menus));
   const orderUnit = shareable && /^orders?$/.test(normalise(unit));
   const wire = !skip && FIRING_STRATEGIES.has(decision.strategy)
     ? chainWireItem({ rawText, slug: decision.slug, item: decision.item, qty, unit: sizeUnit || wholeUnit || orderUnit || sliceOfRow || vesselRow ? '' : unit, menus, pie: (pieTyped ? pie : null) ?? sandwich ?? 1 })
