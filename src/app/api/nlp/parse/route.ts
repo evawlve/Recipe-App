@@ -274,6 +274,7 @@ export async function POST(req: NextRequest) {
     const { fillRestaurantBrand } = await import('@/lib/nlp/restaurant-brand-fill');
     const { splitSpanishCon } = await import('@/lib/nlp/spanish-con-split');
     const { splitAmountOfBoundaries } = await import('@/lib/nlp/amount-of-split');
+    const { stripAbsentAddin } = await import('@/lib/nlp/absent-addin');
     const { parseIngredientLine } = await import('@/lib/parse/ingredient-line');
     const { mapIngredientWithFallback } = await import('@/lib/mapping/map-ingredient-with-fallback');
     const {
@@ -676,6 +677,14 @@ export async function POST(req: NextRequest) {
           }
         }
 
+        // s483 WITHOUT-ADDIN: `a latte without sugar` -> the mapper retrieves `a latte` (an add-in absent from a brewed drink
+        // or oats names nothing the record holds). Only the mapper's line and the segmenter's form change: the card,
+        // MappingEventLog.rawLine and every billing pass below keep the typed line. Owner: src/lib/nlp/absent-addin.ts.
+        const absent = stripAbsentAddin(rawText);
+        const mapLine = absent ? absent.head : rawText;
+        const mapForm = normalizedForm ? (stripAbsentAddin(normalizedForm)?.head ?? normalizedForm) : normalizedForm;
+        if (absent) logger.info('nlp_parse.absent_addin', { head: absent.head, clause: absent.clause });
+
         const telemetry: import('@/lib/mapping/map-ingredient-with-fallback').MappingTelemetry = {};
         const mapStart = Date.now();
         // PER-LINE SCOPE, nested inside the request scope. It inherits whatever the
@@ -685,9 +694,9 @@ export async function POST(req: NextRequest) {
         // the request's, shared by reference, which is why one read after Promise.all is
         // enough. `skipSave` is unchanged and still does its own narrower job: FoodMapping.
         const mapped = await runWithWritePolicy({ suppress: [], line: rawText }, () =>
-          mapIngredientWithFallback(rawText, {
+          mapIngredientWithFallback(mapLine, {
             brand: brand || undefined,
-            normalizedForm: normalizedForm || undefined,
+            normalizedForm: mapForm || undefined,
             skipCache: noCache,
             skipSave: noSave,
             telemetry,
