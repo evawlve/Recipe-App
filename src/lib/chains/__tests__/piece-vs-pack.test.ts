@@ -1,12 +1,11 @@
-import * as path from 'path';
 import { chainLaneDecision, loadChainMenus } from '../reader';
+import { REAL_MENUS as MENUS, describeRealMenus } from './real-menus';
 
 // s483 PIECE-VS-PACK: a chain prints a piece and a pack of it (`Wing` and `Classic Bone-In Wings (6 pcs)`, `Chick-fil-A
 // Nuggets` and `8 ct Chick-fil-A Nuggets`). A typed count the menu prints as a pack bills that pack once; a count of one
 // piece the chain also sells in packs, and one piece of a pack, fall through: the menu does not print the answer.
-const MENUS = path.join(__dirname, '..', '..', '..', '..', 'chains', 'menus');
 
-describe('a count of pieces against a printed pack (s483 PIECE-VS-PACK)', () => {
+describeRealMenus('a count of pieces against a printed pack (s483 PIECE-VS-PACK)', () => {
   const menus = loadChainMenus(MENUS);
   const fire = (line: string) => {
     const r = chainLaneDecision(line, menus);

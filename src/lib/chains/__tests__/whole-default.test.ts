@@ -1,13 +1,12 @@
-import * as path from 'path';
 import { chainLaneDecision, loadChainMenus } from '../reader';
+import { REAL_MENUS as MENUS, describeRealMenus } from './real-menus';
 
 // s481 PANERA-BARE-NAMES: Panera prints each sandwich, salad, Market Bowl and dressing as a `size=whole` row (`1 Sandwich`
 // in the guide's Serving Size column) and a `size=half` row (`1/2 Sandwich`). A bare name is one of the dish, the whole;
 // `half a ...` is 0.5 of it; `panera half ...` is the printed half. A cup or a bowl of soup is never guessed, nor is a
 // dressing (its whole row is two dressing cups, the dressing of a whole salad).
-const MENUS = path.join(__dirname, '..', '..', '..', '..', 'chains', 'menus');
 
-describe('a bare Panera name is the whole (s481 PANERA-BARE-NAMES)', () => {
+describeRealMenus('a bare Panera name is the whole (s481 PANERA-BARE-NAMES)', () => {
   const menus = loadChainMenus(MENUS);
   const fire = (line: string) => {
     const r = chainLaneDecision(line, menus);
