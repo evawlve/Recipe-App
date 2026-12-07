@@ -50,6 +50,7 @@ export const LOOSE_POUR_FLOZ: Record<string, number> = { swig: 1.5, gulp: 1, sip
 const WORD_COUNTS: Record<string, number> = {
   a: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
 };
+Object.setPrototypeOf(WORD_COUNTS, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
 const POUR_RX = new RegExp(
   '^(\\s*)' +

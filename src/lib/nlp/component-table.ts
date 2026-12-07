@@ -174,6 +174,7 @@ export const COMPONENT_TABLE: Record<string, ComponentRow> = {
     per100g: p(18, 0.88, 3.89, 0.2, 1.2, 2.63, 0.005),
   },
 };
+Object.setPrototypeOf(COMPONENT_TABLE, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
 export const ALIASES: Record<string, string> = {
   eggs: 'egg',
@@ -188,6 +189,7 @@ export const ALIASES: Record<string, string> = {
   cheddar: 'cheese',
   swiss: 'cheese',
 };
+Object.setPrototypeOf(ALIASES, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
 /**
  * s459 RM-d: Spanish part words, read on the CLAUSE side only (`sin mayonesa`, `no queso`). Never used to match a winner's
@@ -218,6 +220,7 @@ export const CLAUSE_ALIASES_ES: Record<string, string> = {
   pan: 'bun',
   mantequilla: 'butter',
 };
+Object.setPrototypeOf(CLAUSE_ALIASES_ES, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
 function keyOf(token: string): string | null {
   if (COMPONENT_TABLE[token]) return token;

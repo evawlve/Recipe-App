@@ -994,6 +994,7 @@ const IRREGULAR_PLURALS: Record<string, string> = {
   // ...and the mirror case: a doubled s whose stem is -sse, not -ss.
   mousses: 'mousse',
 };
+Object.setPrototypeOf(IRREGULAR_PLURALS, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
 /**
  * Singularize a single English word.

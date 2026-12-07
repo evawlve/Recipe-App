@@ -8,6 +8,7 @@ const UNICODE_FRACTIONS: Record<string, number> = {
   '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3,
   '⅛': 0.125, '⅜': 0.375, '⅝': 0.625, '⅞': 0.875
 };
+Object.setPrototypeOf(UNICODE_FRACTIONS, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
 /**
  * Extract a number with optional attached unicode fraction (e.g., "2½" -> 2.5)
@@ -207,6 +208,7 @@ export function parseQuantityTokens(tokens: string[]): { qty: number; consumed: 
   const wordFractions: Record<string, number> = {
     'half': 0.5, 'quarter': 0.25, 'third': 1 / 3
   };
+  Object.setPrototypeOf(wordFractions, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
   if (wordFractions[tokens[0]]) {
     return { qty: wordFractions[tokens[0]], consumed: 1 };
@@ -223,6 +225,7 @@ export function parseQuantityTokens(tokens: string[]): { qty: number; consumed: 
       one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8,
       nine: 9, ten: 10, eleven: 11, twelve: 12,
     };
+    Object.setPrototypeOf(AND_FRACTION_WHOLES, null); // s483 PROTO-KEY: a user word never reads an inherited key
     const lower = tokens.map((t) => t.toLowerCase());
     const whole = /^\d+$/.test(tokens[0])
       ? Number(tokens[0])
@@ -266,6 +269,7 @@ export function parseQuantityTokens(tokens: string[]): { qty: number; consumed: 
     twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90,
     hundred: 100,
   };
+  Object.setPrototypeOf(WORD_NUMBERS, null); // s483 PROTO-KEY: a user word never reads an inherited key
   const article = tokens[0].toLowerCase();
   const hasArticle =
     (article === 'a' || article === 'an') &&
@@ -340,7 +344,9 @@ export function parseQuantityTokens(tokens: string[]): { qty: number; consumed: 
 }
 
 const UNITS_1_9: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 };
+Object.setPrototypeOf(UNITS_1_9, null); // s483 PROTO-KEY: a user word never reads an inherited key
 const TENS_20_90: Record<string, number> = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+Object.setPrototypeOf(TENS_20_90, null); // s483 PROTO-KEY: a user word never reads an inherited key
 /** 21-99 at tokens[k]: "twenty five" (2 tokens) or "twenty-five" (1 token). */
 function readTensUnits(tokens: string[], k: number): { qty: number; consumed: number } | null {
   const t = tokens[k]?.toLowerCase();
@@ -352,6 +358,7 @@ function readTensUnits(tokens: string[], k: number): { qty: number; consumed: nu
   return null;
 }
 const ONE_TO_NINETEEN: Record<string, number> = { ...UNITS_1_9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19 };
+Object.setPrototypeOf(ONE_TO_NINETEEN, null); // s483 PROTO-KEY: a user word never reads an inherited key
 /** 1-99 at tokens[k]. */
 function readOneToNinetyNine(tokens: string[], k: number): { qty: number; consumed: number } | null {
   const tu = readTensUnits(tokens, k);

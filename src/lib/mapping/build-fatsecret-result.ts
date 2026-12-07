@@ -127,6 +127,7 @@ const WEIGHT_TO_GRAMS: Record<string, number> = {
     'lb': 453.6, 'lbs': 453.6, 'pound': 453.6, 'pounds': 453.6,
     'kg': 1000, 'kilogram': 1000,
 };
+Object.setPrototypeOf(WEIGHT_TO_GRAMS, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
 // The volume-unit table this builder gates its volume branch on is the OWNER's
 // `VOLUME_UNIT_ML` (imported above). Until 2026-08-17 (lane B1b) this module
@@ -151,6 +152,7 @@ const VOLUME_UNIT_STEMS: Record<string, string[]> = {
     'quart': ['quart'], 'quarts': ['quart'],
     'gallon': ['gallon'], 'gallons': ['gallon'],
 };
+Object.setPrototypeOf(VOLUME_UNIT_STEMS, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
 // ============================================================
 // Normalized serving view (DB row or candidate fallback)

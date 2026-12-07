@@ -105,6 +105,7 @@ const TOKEN_SYNONYMS: Record<string, string[]> = {
     'peas': ['pea'],
     'pea': ['peas'],
 };
+Object.setPrototypeOf(TOKEN_SYNONYMS, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
 // ============================================================
 // Dynamic Singular/Plural Helpers
@@ -1257,6 +1258,7 @@ const CORE_TOKEN_SYNONYMS: Record<string, string[]> = {
     'flakes': ['crushed'],
     'crushed': ['flakes'],
 };
+Object.setPrototypeOf(CORE_TOKEN_SYNONYMS, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
 /**
  * Check if cached food name is missing core tokens from the query.
@@ -3550,6 +3552,7 @@ function narrowBranchCoverageTokens(tokens: string[]): string[] {
 // The narrow-branch coverage test is a SUBSET filter over the admitted pool (covered is a subset of filtered by construction),
 // singular/plural tolerant and spelling-folded, so `omelette` covers `Omelet` records.
 export const COVERAGE_SPELLING_FOLD: Record<string, string> = { omelette: 'omelet', creme: 'cream', doughnut: 'donut', yoghurt: 'yogurt', chilli: 'chili', catsup: 'ketchup', bbq: 'barbecue', 'n': 'and' };
+Object.setPrototypeOf(COVERAGE_SPELLING_FOLD, null); // s483 PROTO-KEY: a user word never reads an inherited key
 function coverageForm(t: string): string {
     const f = COVERAGE_SPELLING_FOLD[t] ?? t;
     if (f.length > 4 && f.endsWith('ies')) return `${f.slice(0, -3)}y`;

@@ -56,11 +56,13 @@ const HEAD1: Record<string, DishClass> = {
   omelet: 'omelet', omelettes: 'omelet', omelets: 'omelet', smoothie: 'blend', smoothies: 'blend',
   pancake: 'blend', pancakes: 'blend',
 };
+Object.setPrototypeOf(HEAD1, null); // s483 PROTO-KEY: a user word never reads an inherited key
 const HEAD2: Record<string, DishClass> = {
   'fried rice': 'friedrice', 'french toast': 'blend', 'burrito bowl': 'bowl', 'grain bowl': 'bowl',
   'poke bowl': 'bowl', 'rice bowl': 'bowl', 'buddha bowl': 'bowl', 'power bowl': 'bowl', 'acai bowl': 'bowl',
   'protein pancake': 'blend',
 };
+Object.setPrototypeOf(HEAD2, null); // s483 PROTO-KEY: a user word never reads an inherited key
 const MADE_ONLY = new Set<DishClass>(['blend']);
 
 const FILL = [

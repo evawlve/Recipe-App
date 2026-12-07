@@ -125,6 +125,7 @@ export function normalizeUnitToken(tok: string): NormalizedUnit {
     // British spellings (C70 S239): exact tokens only.
     'gramme': 'g', 'grammes': 'g', 'kilogramme': 'kg', 'kilogrammes': 'kg'
   };
+  Object.setPrototypeOf(massUnits, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
   if (massUnits[token]) {
     return { kind: 'mass', unit: massUnits[token] };
@@ -150,6 +151,7 @@ export function normalizeUnitToken(tok: string): NormalizedUnit {
     // s461 ES-UNITSET-LITRO: the Spanish litre (see SPANISH_UNIT_TOKENS). Exact tokens only.
     'litro': 'l', 'litros': 'l',
   };
+  Object.setPrototypeOf(volumeUnits, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
   if (volumeUnits[token]) {
     return { kind: 'volume', unit: volumeUnits[token] };
@@ -226,6 +228,7 @@ export function normalizeUnitToken(tok: string): NormalizedUnit {
     // s481 VASO-DE: the glass (see SPANISH_UNIT_TOKENS). Both forms read `glass`, the unit `1 glass of milk` already parses to.
     'vaso': 'glass', 'vasos': 'glass',
   };
+  Object.setPrototypeOf(countUnits, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
   if (countUnits[token]) {
     return { kind: 'count', unit: countUnits[token] };
@@ -240,6 +243,7 @@ export function normalizeUnitToken(tok: string): NormalizedUnit {
     // Cooking spray duration — "0.4 second spray" is ~0.25ml of oil
     'second': 'second', 'seconds': 'second',
   };
+  Object.setPrototypeOf(smallVolumeUnits, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
   if (smallVolumeUnits[token]) {
     return { kind: 'volume', unit: smallVolumeUnits[token] };
@@ -254,6 +258,7 @@ export function normalizeUnitToken(tok: string): NormalizedUnit {
     '¼': 0.25,
     '⅓': 1 / 3
   };
+  Object.setPrototypeOf(multipliers, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
   if (multipliers[token]) {
     return { kind: 'multiplier', factor: multipliers[token] };
@@ -279,6 +284,7 @@ const VOLUME_IN_ML: Record<string, number> = {
   'quart': 946.353,
   'gallon': 3785.41
 };
+Object.setPrototypeOf(VOLUME_IN_ML, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
 const MASS_IN_G: Record<string, number> = {
   'g': 1,
@@ -286,6 +292,7 @@ const MASS_IN_G: Record<string, number> = {
   'lb': 453.6,
   'kg': 1000
 };
+Object.setPrototypeOf(MASS_IN_G, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
 export function convertUnit(qty: number, fromUnit: string, toUnit: string): number | null {
   const normFrom = normalizeUnitToken(fromUnit);

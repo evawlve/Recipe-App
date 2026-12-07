@@ -939,6 +939,7 @@ async function dispatchServing(
             'lb': 453.6, 'lbs': 453.6, 'pound': 453.6, 'pounds': 453.6,
             'kg': 1000, 'kilogram': 1000,
         };
+        Object.setPrototypeOf(weightToGrams, null); // s483 PROTO-KEY: a user word never reads an inherited key
         const conversionFactor = weightToGrams[parsed!.unit!.toLowerCase()] || 1;
         targetGrams = qty * conversionFactor;
         // For weight units, we DON'T multiply by qty again in computeMacros
@@ -1045,6 +1046,7 @@ async function dispatchServing(
             // Scoops: protein powder scoops are 30-35g max
             scoop: 50, scoops: 50,
         };
+        Object.setPrototypeOf(UNIT_MAX_GRAMS_PER_UNIT, null); // s483 PROTO-KEY: a user word never reads an inherited key
         
         // Find the most restrictive applicable cap by checking both unit and name
         const tokensToScan = [
@@ -1513,6 +1515,7 @@ async function buildFdcResult(
         'lb': 453.6, 'lbs': 453.6, 'pound': 453.6, 'pounds': 453.6,
         'kg': 1000, 'kilogram': 1000,
     };
+    Object.setPrototypeOf(weightToGrams, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
     // Handle volume units. The density rule — liquid / paste / dry-granule
     // category — is owned by `resolveVolumeGrams()` in
@@ -1557,6 +1560,7 @@ async function buildFdcResult(
         ...pickVolumeUnits(volumeDensity.perUnit, FDC_VOLUME_UNIT_SPELLINGS),
         ...FDC_MICRO_VOLUME_GRAMS,
     };
+    Object.setPrototypeOf(volumeToGrams, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
     let grams: number = 100 * qty;
     let servingDescription: string = `${grams.toFixed(1)}g`;
@@ -2061,6 +2065,7 @@ async function buildFdcResult(
             packet: 10, packets: 10,
             scoop: 50, scoops: 50,
         };
+        Object.setPrototypeOf(UNIT_MAX_GRAMS_PER_UNIT, null); // s483 PROTO-KEY: a user word never reads an inherited key
         const tokensToScan = [
             ...(parsed?.unit ? [parsed.unit.toLowerCase()] : []),
             ...(parsed?.name ? parsed.name.toLowerCase().split(/\s+/) : [])
@@ -2217,6 +2222,7 @@ const VOLUME_UNIT_STEMS: Record<string, string[]> = {
     quart: ['quart'], quarts: ['quart'],
     gallon: ['gallon'], gallons: ['gallon'],
 };
+Object.setPrototypeOf(VOLUME_UNIT_STEMS, null); // s483 PROTO-KEY: a user word never reads an inherited key
 const VOLUME_UNIT_ML: Record<string, number> = {
     cup: 240, cups: 240,
     tbsp: 15, tablespoon: 15, tablespoons: 15,
@@ -2227,6 +2233,7 @@ const VOLUME_UNIT_ML: Record<string, number> = {
     quart: 946.353, quarts: 946.353,
     gallon: 3785.41, gallons: 3785.41,
 };
+Object.setPrototypeOf(VOLUME_UNIT_ML, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
 /** True when the requested unit is one the volume-serving matcher understands. */
 function isMatchableVolumeUnit(unit: string): boolean {
@@ -2278,6 +2285,7 @@ const VOLUME_SERVING_MAX_DENSITY = 1.6;
  * is unaffected.
  */
 const OFF_FLAT_VOLUME_CELLS: Record<string, number> = { 'ml': 1, 'floz': 30, 'fl oz': 30 };
+Object.setPrototypeOf(OFF_FLAT_VOLUME_CELLS, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
 /**
  * The record's OWN volume serving matching the requested unit, per-unit
@@ -2373,6 +2381,7 @@ const SIZE_SERVING_STEMS: Record<string, string[]> = {
     strip: ['strip'], strips: ['strip'],
     segment: ['segment'], segments: ['segment'],
 };
+Object.setPrototypeOf(SIZE_SERVING_STEMS, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
 /**
  * A USDA YIELD row, not a portion.
@@ -3093,6 +3102,7 @@ export async function buildOffResult(
         'lb': 453.6, 'lbs': 453.6, 'pound': 453.6, 'pounds': 453.6,
         'kg': 1000, 'kilogram': 1000,
     };
+    Object.setPrototypeOf(weightToGrams, null); // s483 PROTO-KEY: a user word never reads an inherited key
     // The density rule — liquid / paste / dry-granule category — is owned by
     // `resolveVolumeGrams()` in `src/lib/units/volume-density.ts`. This branch
     // carried a hand-copy of it until 2026-08-17 (lane B1a). It was the ONE
@@ -3121,6 +3131,7 @@ export async function buildOffResult(
         // floz 0 — measured 2026-08-17). The fix is on the classification side.
         ...OFF_FLAT_VOLUME_CELLS,
     };
+    Object.setPrototypeOf(volumeToGrams, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
     let grams: number | null = null;
     let servingDescription: string | null = null;
@@ -4541,6 +4552,7 @@ function selectServing(
         'fl oz': 30,  // Common parsed output
         'fl. oz': 30,
     };
+    Object.setPrototypeOf(volumeToMl, null); // s483 PROTO-KEY: a user word never reads an inherited key
     const MIN_VOLUME_DENSITY_G_PER_ML = 0.02;
 
     // Get all unit aliases
@@ -4818,6 +4830,7 @@ function selectServing(
                 'tbsp': 11.25,  // 180/16
                 'tsp': 3.75,  // 180/48
             };
+            Object.setPrototypeOf(cupToGramsEstimate, null); // s483 PROTO-KEY: a user word never reads an inherited key
             const requestedVolUnit = getCanonicalVolumeUnit(effectiveUnit);
             if (requestedVolUnit && cupToGramsEstimate[requestedVolUnit]) {
                 // Use density-based estimate as conversion factor
@@ -4839,6 +4852,7 @@ function selectServing(
                 'serving': 100,  // Standard serving
                 'servings': 100,
             };
+            Object.setPrototypeOf(countToGramsEstimate, null); // s483 PROTO-KEY: a user word never reads an inherited key
             const unitLower = effectiveUnit?.toLowerCase() || '';
             if (countToGramsEstimate[unitLower]) {
                 const gramsPerUnit = countToGramsEstimate[unitLower];
