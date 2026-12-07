@@ -111,8 +111,8 @@ export type ChainMenus = {
 
 /** Extra spellings people type, by chain slug; the normalised chainName is always a spelling too. */
 export const CHAIN_SPELLINGS: Record<string, string[]> = {
-  'mcdonalds-us': ['mcdonalds', 'mcdonald', 'mcds', 'mcd', 'mcdonals', 'mc donalds', 'mc donald'],
-  'chick-fil-a-us': ['chick fil a', 'chickfila', 'chick fila', 'chik fil a', 'chic fil a', 'chick fil as'],
+  'mcdonalds-us': ['mcdonalds', 'mcdonald', 'mcds', 'mcd', 'mcdonals', 'mc donalds', 'mc donald', 'mickey ds'],
+  'chick-fil-a-us': ['chick fil a', 'chickfila', 'chick fila', 'chik fil a', 'chic fil a', 'chick fil as', 'chick fil', 'chickfilla', 'chick fill a'],
   'taco-bell-us': ['taco bell', 'tacobell', 'taco bells'],
   'taco-johns-us': ['taco johns', 'taco john', 'tacojohns'],
   'chipotle-us': ['chipotle'],
@@ -130,9 +130,31 @@ export const CHAIN_SPELLINGS: Record<string, string[]> = {
   // holds it, so that row would re-key and `kfc nuggets meal` would fire the kids meal).
   'kfc-us': ['kfc', 'kfcs'],
   'moes-us': ['moes', 'moe s'],
-  'little-caesars-us': ['little caesars', 'littlecaesars'],
+  'little-caesars-us': ['little caesars', 'littlecaesars', 'little ceasars', 'little caesers', 'little ceasers'],
   'five-guys-us': ['five guys', 'fiveguys'],
   'del-taco-us': ['del taco', 'deltaco', 'del tacos'],
+  // s481 CHAIN-ALIASES: 14 of the 15 menus with no entry (CAVA keeps its name), as people say them (`canes`, `papa john`,
+  // `pollo loco`), plus no-space, possessive and misspelled forms; none is in another chain's dish name or another brand
+  // (seat-aliases, 2026-12-06). Two rows re-key (`Cane's Sauce`, `Pollo Loco Sauce` -> `sauce`), so `readChainLine()` reads
+  // a second own spelling out of the line.
+  // Left out, each a food word or another brand: `jack` (Pepper Jack in 4 other menus, Monterey/Colby Jack, Jack Link's),
+  // `cane` (cane sugar; 2 Panera rows), `papa` (Spanish potato, Papa Murphy's), `domino` (Domino Sugar), `pollo` (chicken;
+  // Chipotle's Pollo Asado), `panera bread` (`bread` starts 2 Panera dish names: `panera bread portion croissant` stops firing),
+  // `cavas` (the wine). Not typed in 365 days and no precedent: `cfa`, `jitb`, `tcf`, `maccas`.
+  'raising-canes-us': ['raising canes', 'canes', 'raising cane', 'raisingcanes'],
+  'papa-johns-us': ['papa johns', 'papa john', 'papajohns'],
+  'dominos-us': ['dominos', 'dominoes'],
+  'pizza-hut-us': ['pizza hut', 'pizzahut', 'pizza huts'],
+  'jack-in-the-box-us': ['jack in the box', 'jack n the box', 'jack in box', 'jackinthebox'],
+  'el-pollo-loco-us': ['el pollo loco', 'pollo loco', 'elpolloloco'],
+  'cheesecake-factory-us': ['cheesecake factory', 'cheesecakefactory', 'cheesecake factorys'],
+  'ihop-us': ['ihop', 'ihops', 'i hop'],
+  'qdoba-us': ['qdoba', 'qdobas', 'q doba'],
+  'subway-us': ['subway', 'subways'],
+  'panera-us': ['panera', 'paneras'],
+  'portillos-us': ['portillos', 'portillo'],
+  'culvers-us': ['culvers', 'culver'],
+  'arbys-us': ['arbys', 'arby', 'arbies'],
 };
 
 const NUMBER_WORDS: Record<string, string> = {
@@ -435,7 +457,13 @@ export function readChainLine(name: string, menus: ChainMenus): ChainDecision {
     const at = findSpan(t, s.tokens);
     if (at < 0) continue;
     tried.add(s.slug);
-    const rest = [...t.slice(0, at), ...t.slice(at + s.tokens.length)];
+    let rest = [...t.slice(0, at), ...t.slice(at + s.tokens.length)];
+    // s481 CHAIN-ALIASES: a chain named twice (`raising canes canes sauce`) is named once. `buildChainMenus()` read the
+    // shorter spelling out of the row's name (`Cane's Sauce` -> `sauce`), so every other own spelling leaves the line too.
+    for (const o of menus.spellings) {
+      if (o.slug !== s.slug) continue;
+      for (let k = findSpan(rest, o.tokens); k >= 0; k = findSpan(rest, o.tokens)) rest = [...rest.slice(0, k), ...rest.slice(k + o.tokens.length)];
+    }
     const other = otherChainIn(rest, s.slug, menus);
     if (!other) return matchItem(s.slug, tokens(rest.join(' ')), menus);
     if (!first) first = { kind: 'other-chain', slug: s.slug, other };
