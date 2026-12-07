@@ -5,9 +5,9 @@ import {
   buildChainMenus, loadChainMenus, clearChainMenusCache, readChainLine, chainLaneDecision, chainWireItem,
   laneSkipReason, chainFoodId, parseChainFoodId, unitGrams, chainSpelledIn, normalise, pieFraction, servesOf, chainDisplayName,
 } from '../reader';
+import { REAL_MENUS as MENUS, describeRealMenus, itRealMenus } from './real-menus';
 import type { ChainItem, ChainSnapshot, Panel } from '../snapshot';
 
-const MENUS = path.join(__dirname, '..', '..', '..', '..', 'chains', 'menus');
 
 const panel = (over: Partial<Panel> = {}): Panel => ({
   kcal: 400, proteinG: 20, carbsG: 40, fatG: 15, satFatG: 5, transFatG: 0,
@@ -164,7 +164,7 @@ describe('ids', () => {
     expect(parseChainFoodId('fs_123')).toBeNull();
     expect(parseChainFoodId('chain_testburger-us_Big Stack')).toBeNull();
   });
-  it('round-trips every key in the real chains/menus', () => {
+  itRealMenus('round-trips every key in the real chains/menus', () => {
     clearChainMenusCache();
     const menus = loadChainMenus(MENUS);
     expect(menus.error).toBeNull();
@@ -196,12 +196,12 @@ describe('loadChainMenus fails closed', () => {
     expect(m.bySlug.size).toBe(0);
     expect(m.error).not.toBeNull();
   });
-  it('loads once per directory', () => {
+  itRealMenus('loads once per directory', () => {
     expect(loadChainMenus(MENUS)).toBe(loadChainMenus(MENUS));
   });
 });
 
-describe('the real menus at this commit', () => {
+describeRealMenus('the real menus at this commit', () => {
   const menus = loadChainMenus(MENUS);
   const fire = (line: string) => {
     const r = chainLaneDecision(line, menus);
@@ -272,7 +272,7 @@ describe('the real menus at this commit', () => {
   });
 });
 
-describe('slice or whole pie (s481 SLICE-VS-PIE)', () => {
+describeRealMenus('slice or whole pie (s481 SLICE-VS-PIE)', () => {
   const menus = loadChainMenus(MENUS);
   const fire = (line: string) => {
     const r = chainLaneDecision(line, menus);
@@ -319,7 +319,7 @@ describe('slice or whole pie (s481 SLICE-VS-PIE)', () => {
   });
 });
 
-describe('shareables (s481 SHARE-PLATTER)', () => {
+describeRealMenus('shareables (s481 SHARE-PLATTER)', () => {
   const menus = loadChainMenus(MENUS);
   const fire = (line: string) => {
     const r = chainLaneDecision(line, menus);
@@ -354,7 +354,7 @@ describe('shareables (s481 SHARE-PLATTER)', () => {
   });
 });
 
-describe('chain spellings people type (s481 CHAIN-SPELLINGS)', () => {
+describeRealMenus('chain spellings people type (s481 CHAIN-SPELLINGS)', () => {
   const menus = loadChainMenus(MENUS);
   const read = (line: string) => {
     const r = chainLaneDecision(line, menus);
@@ -401,7 +401,7 @@ describe('chain spellings people type (s481 CHAIN-SPELLINGS)', () => {
   });
 });
 
-describe('chains as people say them (s481 CHAIN-ALIASES)', () => {
+describeRealMenus('chains as people say them (s481 CHAIN-ALIASES)', () => {
   const menus = loadChainMenus(MENUS);
   const read = (line: string) => {
     const r = chainLaneDecision(line, menus);
@@ -451,7 +451,7 @@ describe('chains as people say them (s481 CHAIN-ALIASES)', () => {
   });
 });
 
-describe("a Chili's party platter is not on the menu (s481 CHILIS-BIG-BARE)", () => {
+describeRealMenus("a Chili's party platter is not on the menu (s481 CHILIS-BIG-BARE)", () => {
   const menus = loadChainMenus(MENUS);
   const fire = (line: string) => {
     const r = chainLaneDecision(line, menus);
@@ -467,7 +467,7 @@ describe("a Chili's party platter is not on the menu (s481 CHILIS-BIG-BARE)", ()
   });
 });
 
-describe('one piece is billed only when the words count it (s481 PIECES)', () => {
+describeRealMenus('one piece is billed only when the words count it (s481 PIECES)', () => {
   const menus = loadChainMenus(MENUS);
   const fire = (line: string) => {
     const r = chainLaneDecision(line, menus);
@@ -502,7 +502,7 @@ describe('one piece is billed only when the words count it (s481 PIECES)', () =>
   });
 });
 
-describe('a chain name that is also a dish word (s481 CHIPOTLE-IN-NAME)', () => {
+describeRealMenus('a chain name that is also a dish word (s481 CHIPOTLE-IN-NAME)', () => {
   const menus = loadChainMenus(MENUS);
   const fire = (line: string) => {
     const r = chainLaneDecision(line, menus);
@@ -567,7 +567,7 @@ describe('a chain name that is also a dish word (s481 CHIPOTLE-IN-NAME)', () => 
   });
 });
 
-describe('a card name never shows an amount twice (s481 CHAIN-COUNT-DISPLAY)', () => {
+describeRealMenus('a card name never shows an amount twice (s481 CHAIN-COUNT-DISPLAY)', () => {
   const menus = loadChainMenus(MENUS);
   const name = (line: string) => chainLaneDecision(line, menus).wire?.foodName ?? null;
   it('a value the name already prints is not shown again', () => {

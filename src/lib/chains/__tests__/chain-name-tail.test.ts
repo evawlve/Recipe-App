@@ -1,13 +1,12 @@
-import * as path from 'path';
 import { chainLaneDecision, chainSpelledIn, loadChainMenus } from '../reader';
+import { REAL_MENUS as MENUS, describeRealMenus } from './real-menus';
 
 // s481 PANERA-BREAD-SPELLING: the chain trades as Panera Bread, so `panera bread broccoli cheddar soup bowl` names Panera's
 // bowl, not its bread bowl. The `bread` right after the spelling leaves the line unless a Panera row prints it before the next
 // typed word (`Bread Bowl`, `Bread Portion`); `panera bread` stays no spelling (s481 CHAIN-ALIASES). A bread bowl is billed
 // only when the words say `bread bowl` together, on every read.
-const MENUS = path.join(__dirname, '..', '..', '..', '..', 'chains', 'menus');
 
-describe('the bread of Panera Bread is no dish word (s481 PANERA-BREAD-SPELLING)', () => {
+describeRealMenus('the bread of Panera Bread is no dish word (s481 PANERA-BREAD-SPELLING)', () => {
   const menus = loadChainMenus(MENUS);
   const fire = (line: string) => {
     const r = chainLaneDecision(line, menus);

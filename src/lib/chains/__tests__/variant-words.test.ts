@@ -1,10 +1,9 @@
-import * as path from 'path';
 import { buildChainMenus, chainFoodId, chainLaneDecision, isSliceRow, loadChainMenus, readChainLine } from '../reader';
+import { REAL_MENUS as MENUS, describeRealMenus } from './real-menus';
 import type { ChainItem, ChainSnapshot, Panel } from '../snapshot';
 
 // s481 PIZZAHUT-SLICE-FIRE: a typed variant value (`hand tossed`) names the row's variant, not a dish word, and a
 // slice line (`a slice of ... pizza`, `2 ... slices`, `... pizza slice`) fires the row printed as one slice.
-const MENUS = path.join(__dirname, '..', '..', '..', '..', 'chains', 'menus');
 
 const panel = (kcal: number): Panel => ({
   kcal, proteinG: 10, carbsG: 30, fatG: 10, satFatG: 4, transFatG: 0,
@@ -64,7 +63,7 @@ describe('a typed variant value names the row, not the dish (s481 PIZZAHUT-SLICE
   });
 });
 
-describe('Pizza Hut slices fire on the right row (s481 PIZZAHUT-SLICE-FIRE)', () => {
+describeRealMenus('Pizza Hut slices fire on the right row (s481 PIZZAHUT-SLICE-FIRE)', () => {
   const menus = loadChainMenus(MENUS);
   const fire = (line: string) => {
     const r = chainLaneDecision(line, menus);
@@ -113,7 +112,7 @@ describe('Pizza Hut slices fire on the right row (s481 PIZZAHUT-SLICE-FIRE)', ()
   });
 });
 
-describe('other chains read their variant words the same way (s481 PIZZAHUT-SLICE-FIRE)', () => {
+describeRealMenus('other chains read their variant words the same way (s481 PIZZAHUT-SLICE-FIRE)', () => {
   const menus = loadChainMenus(MENUS);
   const fire = (line: string) => {
     const r = chainLaneDecision(line, menus);
