@@ -12,6 +12,7 @@ import { Prisma } from '@prisma/client';
 import { type UnifiedCandidate } from '../gather-candidates';
 import { hasCriticalModifierMismatch } from '../filter-candidates';
 import { extractLeanPercentage, isGenericGroundMeatQuery } from '../simple-rerank';
+import { namesTypedDrinkBrand, PREPARED_DRINK_MAX_KCAL } from '../macro-plausibility';
 import {
     singularizeUnit,
     extractLabelServingUnit,
@@ -2810,6 +2811,59 @@ export function siblingFormBand(
     return { min: self * SIBLING_FORM_BAND_LO, max: self * SIBLING_FORM_BAND_HI, siblingKcal: sib };
 }
 
+/**
+ * BARE-OWN-CONTAINER (s483). A record whose OWN label serving is one drink
+ * container larger than the bare band (BARE_LABEL_MAX_GRAMS) already says what
+ * one of it is: `1 bottle (414 ml)`, `1 can (16 fl oz)`, `414mL`. Rung (C2)
+ * read such a label as unusable and billed the brand's median label instead,
+ * so a ready-to-drink record took a POWDER sibling's scoop or stick (Soylent
+ * 90 g on a 414 ml bottle, Pedialyte 15.6 g on 500 ml, Prime 9.8 g, Ghost
+ * Energy 32.5 g, Quest shake 54 g) and a bottle took a brand's cup median
+ * (Fairlife Core Power 250 g on 414 ml, Starbucks bottles 159 g on 405-443 ml).
+ * Returns the label grams when the label STARTS with one container (`1 bottle`,
+ * `1 can`, `1 carton`, `1 container`), one portion of a stated volume
+ * (`1 portion (414 ml)`) or a bare volume (`414mL`, `16.9 fl oz`, `15.2 OZA`),
+ * and sits in (BARE_LABEL_MAX_GRAMS, OWN_CONTAINER_LABEL_MAX_GRAMS]. A count
+ * other than one (`2 portion (500 ml)`, `0.5 bottle`, `22 serving (500 ml)` of
+ * a cordial) or a dose / vessel word (`1 cube (450 ml)`: the stock one cube
+ * makes; `1 pot`, `1 jar`, `1 sachet`, a `1 tub (425 ml)` of ice cream,
+ * `15 Table spoon (500 ml)` of oil) is not one serving of the drink: null.
+ * So is a panel above PREPARED_DRINK_MAX_KCAL (150 kcal/100 g): a pint of ice
+ * cream (`1 container (473 ml)`, 249 kcal), a can of hash, or a drink panel
+ * that stores per-serving kcal per 100 g (Soylent cacao 400), where the
+ * whole container would multiply the error.
+ * The caller also needs the line to NAME the record's brand
+ * (namesTypedDrinkBrand()) and not to name a juice (OWN_CONTAINER_POURED_RE):
+ * bare `orange juice` and `tropicana orange juice` both resolve a 15.2 oz
+ * Tropicana bottle and keep the brand median (240 g, a glass poured from a
+ * carton); `coconut milk coffee` on a Coco Joy bottle keeps it too. The caller
+ * then skips (C2) and label_serving_default bills the container.
+ * 600 admits a 20 oz / 600 ml bottle and keeps a 1 L or 750 ml carton and a
+ * mis-parsed `2 tb (32 fl oz)` creamer label on today's borrow. Density is
+ * deliberately NOT the test: a light-record/dense-sibling rescan lifts
+ * produce lines a retailer median already bills right (s459 pd-sib option C;
+ * s483 census: spinach 70 -> 200 g, rutabaga 93.5 -> 229 g).
+ * Census and replay: snapshots/s481/w2/seat-baresibling/digest.md.
+ */
+export const OWN_CONTAINER_LABEL_MAX_GRAMS = 600;
+const OWN_CONTAINER_LABEL_RE = /^\s*(?:1(?:\.0+)?\s*(?:bottles?|cans?|can+et+e?s?|cartons?|containers?)\b|1(?:\.0+)?\s*(?:portions?|servings?)\s*\(\s*\d[\d.]*\s*(?:ml|fl\.?\s*oz)\b|\d[\d.]*\s*(?:ml|fl\.?\s*oz|oza|onz)\b)/i;
+
+/** A juice line is a glass poured from a carton, whatever bottle answered it. */
+const OWN_CONTAINER_POURED_RE = /\b(?:juices?|jugos?|zumos?)\b/i;
+
+/** Exported for tests. The record's own single-container label grams, or null. */
+export function ownContainerLabelGrams(
+    servingGrams: number | null | undefined,
+    servingDescription: string | null | undefined,
+    kcalPer100g?: number | null,
+): number | null {
+    if (servingGrams == null || !(servingGrams > BARE_LABEL_MAX_GRAMS)) return null;
+    if (servingGrams > OWN_CONTAINER_LABEL_MAX_GRAMS) return null;
+    if (kcalPer100g != null && kcalPer100g > PREPARED_DRINK_MAX_KCAL) return null;
+    if (!servingDescription || !OWN_CONTAINER_LABEL_RE.test(servingDescription)) return null;
+    return servingGrams;
+}
+
 // A sibling's kcal/100 g, NULL unless the JSON value is a number (a cast of a
 // non-numeric string would throw and the catch would refuse every borrow).
 interface NameSiblingBorrow { grams: number; samples: number; p25: number; p75: number }
@@ -3909,10 +3963,18 @@ export async function buildOffResult(
         // Dose-anchored categories skip the borrow too: Ghost's 32.5g
         // two-scoop sibling median must not outrank the 1-scoop pre-workout
         // default (n-serv-43) — the package tiers + category CAP handle it.
+        // BARE-OWN-CONTAINER (s483): an own LABEL that is one drink container
+        // (ownContainerLabelGrams()) on a line that names the record's brand and
+        // no juice keeps the record's own answer the same way an own ml package
+        // does; label_serving_default bills it below.
         if (
             grams == null && bareRequest && !doseAnchored
             && bareLabelGrams == null && hydrated.brandName
             && !(hydrated.packageQuantityUnit === 'ml' && packageGrams != null)
+            && !(ownContainerLabelGrams(hydrated.servingGrams, hydrated.servingDescription,
+                hydrated.nutrientsPer100g?.['calories'] ?? null) != null
+                && namesTypedDrinkBrand(hydrated.brandName, parsed?.name || '', rawLine)
+                && !OWN_CONTAINER_POURED_RE.test(rawLine))
         ) {
             const sibling = await borrowSiblingLabelServing(
                 hydrated.brandName, candidate.id.replace(/^off_/, ''),
