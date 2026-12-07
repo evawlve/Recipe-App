@@ -1,13 +1,12 @@
-import * as path from 'path';
 import { chainLaneDecision, loadChainMenus } from '../reader';
+import { REAL_MENUS as MENUS, describeRealMenus } from './real-menus';
 
 // s481 REMOVAL-CLAUSE: a chain prints some dishes WITHOUT a part as rows of their own (`Farmhouse Crunch Salad - No Almonds`,
 // `Chick-fil-A Deluxe Sandwich w/ No Cheese`, `Classic Caesar Salad (without dressing)`). When the line's removal clause is the
 // removal the hit row prints, the row is the dish the words name and bills as printed, wherever the chain word sits. A removal
 // the row does not print still falls through, so no removal is ever billed as the row with the part.
-const MENUS = path.join(__dirname, '..', '..', '..', '..', 'chains', 'menus');
 
-describe('a printed removal row bills when the words name its removal (s481 REMOVAL-CLAUSE)', () => {
+describeRealMenus('a printed removal row bills when the words name its removal (s481 REMOVAL-CLAUSE)', () => {
   const menus = loadChainMenus(MENUS);
   const fire = (line: string) => {
     const r = chainLaneDecision(line, menus);

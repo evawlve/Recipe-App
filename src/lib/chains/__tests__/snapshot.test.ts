@@ -17,8 +17,7 @@ import {
   spotCheckTolerance,
   spotCheckValue,
 } from '../snapshot';
-
-const MENU_DIR = path.join(__dirname, '..', '..', '..', '..', 'chains', 'menus');
+import { HAVE_REAL_MENUS, REAL_MENUS as MENU_DIR, describeRealMenus } from './real-menus';
 
 function loadSnapshot(file: string): ChainSnapshot {
   return JSON.parse(fs.readFileSync(path.join(MENU_DIR, file), 'utf8')) as ChainSnapshot;
@@ -255,8 +254,9 @@ describe('chain snapshot gates', () => {
   });
 });
 
-describe('committed menus (chains/menus/*.json)', () => {
-  const files = fs.readdirSync(MENU_DIR).filter((f) => f.endsWith('.json')).sort();
+describeRealMenus('committed menus (chains/menus/*.json)', () => {
+  // `.each` refuses an empty table: with no real menus (CI) one placeholder stands in, and the skipped block never runs it.
+  const files = HAVE_REAL_MENUS ? fs.readdirSync(MENU_DIR).filter((f) => f.endsWith('.json')).sort() : ['(no real menus)'];
 
   it('the directory holds at least the McDonald\'s snapshot', () => {
     expect(files).toContain('mcdonalds-us.json');

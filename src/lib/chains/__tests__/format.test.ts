@@ -2,9 +2,10 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { formatSnapshot } from '../format';
 import type { ChainSnapshot } from '../snapshot';
+import { HAVE_REAL_MENUS, REAL_MENUS as MENUS, describeRealMenus } from './real-menus';
 
-const MENUS = join(__dirname, '..', '..', '..', '..', 'chains', 'menus');
-const files = readdirSync(MENUS).filter((f) => f.endsWith('.json')).sort();
+// With no real menus (CI) the table is one placeholder that the skipped block never runs: `.each` refuses an empty table.
+const files = HAVE_REAL_MENUS ? readdirSync(MENUS).filter((f) => f.endsWith('.json')).sort() : ['(no real menus)'];
 
 function tiny(): ChainSnapshot {
   const panel = { kcal: 100, proteinG: 5, carbsG: 10, fatG: 4, satFatG: null, transFatG: null, cholesterolMg: null, sodiumMg: 50, fiberG: null, sugarG: null, addedSugarG: null };
@@ -38,7 +39,9 @@ describe('formatSnapshot', () => {
     const once = formatSnapshot(tiny());
     expect(formatSnapshot(JSON.parse(once) as ChainSnapshot)).toBe(once);
   });
+});
 
+describeRealMenus('formatSnapshot over the real menus', () => {
   // "Generated, never hand-edited": every committed snapshot is exactly its own reformat.
   it.each(files)('%s is byte-identical to its formatSnapshot() output', (file) => {
     const text = readFileSync(join(MENUS, file), 'utf8');

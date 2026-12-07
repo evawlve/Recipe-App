@@ -107,8 +107,9 @@
  * grams are a placeholder (kcal / 2, the FatSecret macros-only precedent) and the item says `portionEstimated: true`.
  * `source` is `'chain'` (decision D3, lead s481): the mobile renderer shows nothing for it.
  *
- * LOAD. `loadChainMenus()` reads every `chains/menus/*.json` once per process and directory. It fails CLOSED: a
- * missing directory or any unreadable file gives an EMPTY index (no chain ever fires) with `error` set.
+ * LOAD. `loadChainMenus()` reads every `*.json` in `chainMenusDir()` (`CHAIN_MENUS_DIR`, kept outside the public repo)
+ * once per process and directory. It fails CLOSED: a missing or empty directory or any unreadable file gives an EMPTY
+ * index (no chain ever fires) with `error` set and one warn.
  */
 import * as fs from 'fs';
 import * as path from 'path';
@@ -325,10 +326,20 @@ function chainWordAt(g: string[], spellings: ChainMenus['spellings'], slug: stri
   return null;
 }
 
-export const DEFAULT_MENUS_DIR = path.join(process.cwd(), 'chains', 'menus');
+/**
+ * Where the menus live (s483 MENUS-PRIVATE, Diego 2026-12-07 "option b"): `CHAIN_MENUS_DIR`, a directory OUTSIDE the
+ * public repo. Until the DELETE row removes them, an unset variable still means the repo's own `chains/menus`.
+ */
+export function chainMenusDir(): string {
+  const dir = (process.env.CHAIN_MENUS_DIR ?? '').trim();
+  return dir !== '' ? dir : path.join(process.cwd(), 'chains', 'menus');
+}
 const loaded = new Map<string, ChainMenus>();
-/** Read every `<dir>/*.json` once per process. Fails closed: any error gives an empty index with `error` set. */
-export function loadChainMenus(dir: string = DEFAULT_MENUS_DIR): ChainMenus {
+/**
+ * Read every `<dir>/*.json` once per process. Fails closed: a missing or EMPTY directory or any bad file gives an empty
+ * index with `error` set (no chain ever fires), and one `chain_menus.load_failed` warn per directory and process.
+ */
+export function loadChainMenus(dir: string = chainMenusDir()): ChainMenus {
   const key = path.resolve(dir);
   const hit = loaded.get(key);
   if (hit) return hit;
@@ -336,6 +347,7 @@ export function loadChainMenus(dir: string = DEFAULT_MENUS_DIR): ChainMenus {
   try {
     const snaps = fs.readdirSync(key).filter(n => n.endsWith('.json')).sort()
       .map(f => JSON.parse(fs.readFileSync(path.join(key, f), 'utf8')) as ChainSnapshot);
+    if (snaps.length === 0) throw new Error(`no chain menus in ${key}`);
     for (const s of snaps) {
       if (typeof s?.chain !== 'string' || typeof s.chainName !== 'string' || !Array.isArray(s.items)) {
         throw new Error(`not a chain snapshot: ${String(s?.chain)}`);
@@ -344,6 +356,7 @@ export function loadChainMenus(dir: string = DEFAULT_MENUS_DIR): ChainMenus {
     menus = buildChainMenus(snaps);
   } catch (e) {
     menus = { ...buildChainMenus([]), error: e instanceof Error ? e.message : String(e) };
+    console.warn(JSON.stringify({ level: 'warn', msg: 'chain_menus.load_failed', error: menus.error }));
   }
   loaded.set(key, menus);
   return menus;

@@ -1,13 +1,12 @@
-import * as path from 'path';
 import { chainLaneDecision, loadChainMenus } from '../reader';
+import { REAL_MENUS as MENUS, describeRealMenus } from './real-menus';
 
 // s481 PANERA-SOUP-WORDS: Panera prints each soup as a `size=cup` row (`1 Cup` in the guide's Serving Size column) and a
 // `size=bowl` row, with no `soup` in the name, beside a bread bowl that prints it. The words that name the vessel pick the
 // row: `a cup of`, `2 bowls of`, `... soup bowl`, `... in a bread bowl`. The count is of that vessel. A bare soup still
 // falls through, and a cup or bowl printed in a dish's NAME on another chain is never read this way.
-const MENUS = path.join(__dirname, '..', '..', '..', '..', 'chains', 'menus');
 
-describe('the words that name the vessel pick the soup row (s481 PANERA-SOUP-WORDS)', () => {
+describeRealMenus('the words that name the vessel pick the soup row (s481 PANERA-SOUP-WORDS)', () => {
   const menus = loadChainMenus(MENUS);
   const fire = (line: string) => {
     const r = chainLaneDecision(line, menus);
