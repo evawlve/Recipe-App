@@ -117,6 +117,8 @@ describe('ihop-us plates printed without the guest pick (R9, IHOP-PICK-PLATES)',
     JSON.stringify({ generatedAt: '2026-11-09T14:23:28+00:00', categories: cats, items, modifiers, groups, templates });
   const plate = (id: number, name: string, defaults: number[], over: Record<string, unknown> = {}) =>
     item(id, name, 1, calc(), { templateId: 200, defaultModifiers: defaults.map((m) => link(m, m === 10 ? 0 : 100)), ...over });
+  const parse = (gs: unknown[], mods: unknown[] = modifiers) => () => ihop.parse({ menu: JSON.stringify({
+    generatedAt: '2026-11-09T14:23:28+00:00', categories: cats, items: [plate(1, 'A', [1, 11, 12])], modifiers: mods, groups: gs, templates }) });
 
   it('leaves out a plate whose egg or meat pick is empty or only the placeholder, and keeps the rest', () => {
     const { items } = ihop.parse({ menu: withPicks([
@@ -136,14 +138,21 @@ describe('ihop-us plates printed without the guest pick (R9, IHOP-PICK-PLATES)',
   });
   it('throws naming the one pick group renamed, locked or gone, and on a file with no placeholder (R10, IHOP-PICK-GUARD)', () => {
     const groups = (f: (g: (typeof pickGroups)[number]) => object) => pickGroups.map((g) => ({ ...g, ...f(g) }));
-    const parse = (gs: unknown[], mods: unknown[] = modifiers) => () => ihop.parse({ menu: JSON.stringify({
-      generatedAt: '2026-11-09T14:23:28+00:00', categories: cats, items: [plate(1, 'A', [1, 11, 12])], modifiers: mods, groups: gs, templates }) });
     expect(parse(groups((g) => (g.id === 103 ? { displayName: 'Choice of Chicken' } : {})))).toThrow(/^ihop-us: no user-changeable Chicken Choice group \(R10: renamed or gone\)$/);
     expect(parse(groups((g) => (g.id === 100 ? { disallowUserChange: 1 } : {})))).toThrow(/^ihop-us: no user-changeable Egg Choice group \(R10: renamed or gone\)$/);
     expect(parse(pickGroups.filter((g) => g.id !== 104))).toThrow(/^ihop-us: no user-changeable Pancake Choice group \(R10: renamed or gone\)$/);
     expect(parse(pickGroups, modifiers.map((m) => ({ ...m, zeroNutrition: 0 })))).toThrow(/^ihop-us: no placeholder modifier \(zeroNutrition 1\) in the file \(R10\)$/);
     expect(parse(pickGroups, modifiers.map((m) => ('zeroNutrition' in m ? { ...m, zeroNutrition: true } : m)))).toThrow(/no placeholder modifier/);
     expect(parse([...pickGroups, { id: 105, displayName: 'Meat Choice (Choose 2)', disallowUserChange: 0, modifiers: [{ id: 12 }] }])().items.map((i) => i.key)).toEqual(['ihop-a']);
+  });
+  it('throws naming a group that holds a placeholder but is no pick group, and a "*<word> Choice" that lost its flag (R10, IHOP-PICK-GUARD-2)', () => {
+    const egg2 = { id: 105, displayName: 'Egg Choice', disallowUserChange: 0, modifiers: [{ id: 10 }, { id: 11 }] };
+    const pancakeMark = { ...mod(14, '*Pancake Choice', ZERO), zeroNutrition: 1 };
+    expect(parse([...pickGroups, egg2], [...modifiers, pancakeMark])().items.map((i) => i.key)).toEqual(['ihop-a']);
+    expect(parse([...pickGroups, { ...egg2, displayName: 'Choice of Egg' }])).toThrow(/^ihop-us: group 105 "Choice of Egg" holds a placeholder but is no pick group \(R10\)$/);
+    expect(parse([...pickGroups, { ...egg2, disallowUserChange: 1 }])).toThrow(/^ihop-us: group 105 "Egg Choice" holds a placeholder but is no pick group \(R10\)$/);
+    expect(parse(pickGroups, [...modifiers, { ...pancakeMark, zeroNutrition: 0 }])).toThrow(/^ihop-us: placeholder "\*Pancake Choice" lost zeroNutrition 1 \(R10\)$/);
+    expect(parse(pickGroups, [...modifiers, { ...pancakeMark, zeroNutrition: true }])).toThrow(/^ihop-us: placeholder "\*Pancake Choice" lost zeroNutrition 1 \(R10\)$/);
   });
   it('leaves out a plate whose Chicken Choice pick is empty, and keeps the one whose chicken is a default (IHOP-CHICKEN-PICK)', () => {
     const { items } = ihop.parse({ menu: withPicks([
