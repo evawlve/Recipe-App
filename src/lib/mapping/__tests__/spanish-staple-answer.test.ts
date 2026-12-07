@@ -221,6 +221,20 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['pozole rojo', 'un pozole rojo con dos tostadas', 'pozole'],
         ['caldo de res', 'un plato de caldo de res', 'mexican beef soup'],
         ['licuado de platano', 'un licuado de platano', 'banana milk'],
+        // s483 ES-DISH-2: answers the model gave on vessel and order lines (offline replay, pin db9c5e93)
+        ['sopa de lentejas', 'un plato de sopa de lentejas', 'lentil soup'],
+        ['sopa de albóndigas', 'un tazón de sopa de albóndigas', 'meatball soup'],
+        ['huevos divorciados', 'una orden de huevos divorciados', 'fried eggs'],
+        ['fruta picada', 'un plato de fruta picada', 'fruit salad'],
+        ['tinga de pollo', 'un plato de tinga de pollo', 'chicken tinga'],
+        ['coctel de camarón', 'un plato de coctel de camaron', 'mexican shrimp cocktail'],
+        ['flautas de pollo', 'una orden de flautas de pollo', 'chicken flautas'],
+        ['picadillo de res', 'un plato de picadillo de res', 'picadillo'],
+        ['calabacitas a la mexicana', 'un plato de calabacitas a la mexicana', 'sauteed zucchini'],
+        ['pollo en salsa verde', 'un plato de pollo en salsa verde', 'chicken chile verde'],
+        ['arroz con gandules', 'un plato de arroz con gandules', 'puerto rican rice and pigeon peas'],
+        ['una corona', 'una corona', 'corona extra'],
+        ['corona', 'un vaso de corona', 'corona extra'],
     ])('answer %s for %s -> %s', (answer, line, english) => {
         expect(rewriteSpanishStapleAnswer(answer, line)).toBe(english);
     });
@@ -244,6 +258,17 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['quesadillas de queso', 'dos quesadillas de queso'],
         ['chicken soup', 'un plato de caldo de pollo'],
         ['', 'un plato de caldo de pollo'],
+        // s483 ES-DISH-2: the cut names stay out; an answer that is no member, or a member the line never typed, is kept
+        ['sincronizada', 'una sincronizada'],
+        ['atole de elote', 'un atole de elote'],
+        ['hotcakes', 'tres hotcakes'],
+        ['fruta', 'un plato de fruta picada'],
+        ['lentejas', 'un tazón de sopa de lentejas'],
+        ['tinga de pollo', 'tacos de tinga de res'],
+        ['sopa de lentejas', 'lentejas con arroz'],
+        ['albóndigas en chipotle', 'un plato de albóndigas en chipotle'],
+        ['onion', 'una corona'],
+        ['arroz con gandules', 'arroz con frijoles'],
     ])('answer %s for %s is byte-identical', (answer, line) => {
         expect(rewriteSpanishStapleAnswer(answer, line)).toBe(answer);
     });
