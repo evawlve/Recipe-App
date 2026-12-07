@@ -26,9 +26,12 @@
  *     "*Pancake Choice") not counting. Such a panel bills the plate minus its eggs, meat or pancakes ("Quick 2-Egg
  *     Breakfast" 220 kcal is the hash browns; "World Famous Pancake Flight" 0), so a line naming one falls through to
  *     the normal lookup, as the Family Feasts do. Kept when its own description says the pick is an add-on ("has the
- *     option of adding": Avocado Toast). A file with templates but no such group throws, and so does an item naming
- *     a template the file lacks, so a rename fails loudly. "Chicken Choice" is a pick the same way (s481
- *     IHOP-CHICKEN-PICK): Classic Chicken Sandwich and Chopped Chicken Salad are printed without their chicken.
+ *     option of adding": Avocado Toast). An item naming a template the file lacks throws. "Chicken Choice" is a pick
+ *     the same way (s481 IHOP-CHICKEN-PICK): Classic Chicken Sandwich and Chopped Chicken Salad are printed without
+ *     their chicken.
+ * R10 A rename fails loudly (s481 IHOP-PICK-GUARD): in a file with templates, a PICK_WORDS word that names no
+ *     user-changeable group throws, naming the missing group, and so does a file with no placeholder (no modifier
+ *     marked `zeroNutrition: 1`). Without it, renaming "Chicken Choice" alone re-admits its plates with no error.
  * Nothing imports the menu file.
  */
 import type { ChainItem, Panel } from '../../../src/lib/chains/snapshot';
@@ -43,7 +46,8 @@ const SOURCE = 'menu';
 const FAMILY_CATEGORY = 'Family Feasts';
 const WHERE = 'https://cm.ihop.com/en/nutrition/calculator';
 /** R9: the groups a guest picks the plate's eggs, meat, pancakes or chicken from (by the file's displayName). */
-const PICK_GROUP = /^(Egg|Meat|Pancake|Chicken) Choice\b/;
+const PICK_WORDS = ['Egg', 'Meat', 'Pancake', 'Chicken'] as const;
+const PICK_GROUP = new RegExp(`^(${PICK_WORDS.join('|')}) Choice\\b`);
 /** R9: the plate's own description says the pick is an add-on, so the plate is whole without it. */
 const PICK_IS_ADD_ON = /\bhas the option of adding\b/i;
 
@@ -90,11 +94,20 @@ function readFile(body: string): NixFile {
 function pickLeftEmpty(data: NixFile): (i: NixItem) => boolean {
   const placeholder = new Set((data.modifiers ?? []).filter((m) => m.zeroNutrition === 1).map((m) => String(m.id)));
   const picks = new Map<string, string[]>();
+  const seen = new Set<string>();
   for (const g of data.groups ?? []) {
-    if (g.disallowUserChange === 0 && PICK_GROUP.test(g.displayName ?? '')) picks.set(String(g.id), (g.modifiers ?? []).map((m) => String(m.id)));
+    const word = PICK_GROUP.exec(g.displayName ?? '')?.[1];
+    if (g.disallowUserChange === 0 && word !== undefined) {
+      picks.set(String(g.id), (g.modifiers ?? []).map((m) => String(m.id)));
+      seen.add(word);
+    }
   }
   const templates = new Map((data.templates ?? []).map((t) => [String(t.id), t]));
-  if (templates.size > 0 && picks.size === 0) throw new Error('ihop-us: no Egg, Meat or Pancake Choice group in the file');
+  if (templates.size > 0) {
+    const missing = PICK_WORDS.filter((w) => !seen.has(w)).map((w) => `${w} Choice`);
+    if (missing.length > 0) throw new Error(`ihop-us: no user-changeable ${missing.join(', ')} group (R10: renamed or gone)`);
+    if (placeholder.size === 0) throw new Error('ihop-us: no placeholder modifier (zeroNutrition 1) in the file (R10)');
+  }
   return (i) => {
     if (i.templateId === undefined || i.templateId === null) return false;
     const t = templates.get(String(i.templateId));
