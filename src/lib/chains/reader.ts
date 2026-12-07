@@ -38,6 +38,17 @@
  * (`2 dressing cups`, already inside the salad's own panel) and its `1 dressing cup` is the half row, so a bare
  * `panera caesar dressing` names neither and falls through (`NO_WHOLE_DEFAULT`); a typed `whole` or `half` bills that row.
  *
+ * SOUP WORDS (s481 PANERA-SOUP-WORDS). Panera prints each soup as a `size=cup` row (`1 Cup` in the guide's Serving Size
+ * column) and a `size=bowl` row, with no `soup` in the name (`Broccoli Cheddar`), beside a bread bowl that prints it
+ * (`Broccoli Cheddar Soup - Bread Bowl`). The parser makes `cup` a volume and `bowl` a count, so `a cup of panera
+ * broccoli cheddar` and `2 bowls of ...` read no row. When the words name a vessel (the unit or the word `cup`, `bowl`),
+ * the line is read again with the unit as a word and without `soup` and `in`, then with `soup`, adopting only a firing
+ * hit on a row printed IN a vessel (`vesselOf()`: its own `size=cup|bowl`, or `bread bowl` in its name). The count is of
+ * that vessel: `2 cups of ...` is two of the printed cup (Panera's cup IS one cup, so the amount and the size agree),
+ * `half a cup of ...` half of it. A bare soup names no vessel and still falls through, as does `small` or `large` (Panera
+ * prints no such size). A cup or bowl printed in a dish's NAME (`Cup of Clam Chowder`, `Chicken + Rice Bowl`) is no
+ * vessel row and is never adopted this way.
+ *
  * PIZZA (s481 SLICE-VS-PIE). Domino's prints each specialty pizza per printed FRACTION of a pie (`serving=1/5 pizza`
  * medium, `1/8` large and XL, `1/4` small; never a slice), Little Caesars prints whole pies. A fraction row fires only
  * when the words name the pie (`pizza`, `pie`, or the unit `whole`) and then bills N x the row (`pieFraction()`): a
@@ -204,6 +215,10 @@ const PIE_WORDS: ReadonlySet<string> = new Set(['pizza', 'pie']);
 const SANDWICH_WORDS: ReadonlySet<string> = new Set(['sandwich', 'sandwiche']);
 /** Words that name the whole of a shareable (after `singular()`), s481 SHARE-PLATTER. */
 const PLATTER_WORDS: ReadonlySet<string> = new Set(['order', 'platter', 'whole', 'entire']);
+/** The vessels a row can be printed in as its own `size=` (s481 PANERA-SOUP-WORDS); `bread bowl` is read from the name. */
+const VESSEL_SIZES: ReadonlySet<string> = new Set(['cup', 'bowl']);
+/** Words a vessel line carries that the menu's vessel rows may not print (`... soup bowl`, `in a bread bowl`), after `singular()`. */
+const VESSEL_FILLER: ReadonlySet<string> = new Set(['soup', 'in']);
 /** Size words the parser lifts into `qualifiers` (src/lib/parse/qualifiers.ts); read back into the line, so `tall` or `xl` blocks the match. */
 const SIZE_QUALIFIERS: ReadonlySet<string> = new Set(['small', 'medium', 'large', 'tall', 'jumbo', 'extra-large', 'xl']);
 /** Spanish size words (after `singular()`), read only on a second pass: `grande` and `chico` are also dish words. A Map, so `constructor` is no key. */
@@ -298,6 +313,12 @@ const sizeOf = (i: ChainItem): string | null => {
   const v = /(?:^|;)size=([^;]+)/.exec(i.variant ?? '')?.[1];
   if (v) return v;
   return normalise(i.name).split(' ').find(t => SIZE_WORDS.has(t)) ?? null;
+};
+/** The vessel a row is printed in: its own `size=cup|bowl`, else `bread bowl` when its name says so, else null (s481 PANERA-SOUP-WORDS). */
+const vesselOf = (i: ChainItem): string | null => {
+  const s = /(?:^|;)size=([^;]+)/.exec(i.variant ?? '')?.[1];
+  if (s && VESSEL_SIZES.has(s)) return s;
+  return findSpan(tokens(i.name), ['bread', 'bowl']) >= 0 ? 'bread bowl' : null;
 };
 /** Name minus size words: rows equal on it differ only by size. */
 const baseName = (i: ChainItem) => normalise(i.name).split(' ').filter(t => !SIZE_WORDS.has(t)).join(' ');
@@ -715,6 +736,19 @@ export function chainLaneDecision(rawText: string, menus: ChainMenus): ChainLane
     const again = readChainLine([...dropWords(read, SANDWICH_WORDS, menus), '1/2 sandwich'].join(' '), menus);
     if (again.kind === 'hit' && FIRING_STRATEGIES.has(again.strategy) && sandwichFraction(again.item) != null) { decision = again; sandwichRead = true; }
   }
+  // s481 PANERA-SOUP-WORDS: `a cup of panera broccoli cheddar`, `2 bowls of ...`, `... soup bowl`, `... in a bread bowl`. Read
+  // the line again with the unit as a word, without `soup`/`in`, then with `soup`, adopting only a firing hit on a vessel row.
+  const vesselUnit = (nu?.kind === 'volume' || nu?.kind === 'count') && VESSEL_SIZES.has(nu.unit) ? nu.unit : null;
+  if ((vesselUnit || tokens(read).some(t => VESSEL_SIZES.has(t))) && !(decision.kind === 'hit' && FIRING_STRATEGIES.has(decision.strategy))) {
+    const words = [...(vesselUnit ? [vesselUnit] : []), ...dropWords(read, VESSEL_FILLER, menus)];
+    // A bread bowl only when the words say `bread bowl` together: `panera bread ... bowl` and `... bowl with bread` name none (refute-panerasoup).
+    const breadBowlTyped = findSpan(normalise(read).split(' ').map(singular), ['bread', 'bowl']) >= 0;
+    for (const w of [words, [...words, 'soup']]) {
+      const again = readChainLine(w.join(' '), menus);
+      const v = again.kind === 'hit' ? vesselOf(again.item) : null;
+      if (again.kind === 'hit' && FIRING_STRATEGIES.has(again.strategy) && v != null && (v !== 'bread bowl' || breadBowlTyped)) { decision = again; break; }
+    }
+  }
   if (decision.kind !== 'hit') return { decision, qty, unit, name, removal, skip: null, fires: false, wire: null };
   // A count unit other than `serving` or a size (`slice`, `piece`) names a portion the row may not be: fall through (refute-reader-r2).
   const pie = pieFraction(decision.item);
@@ -727,16 +761,19 @@ export function chainLaneDecision(rawText: string, menus: ChainMenus): ChainLane
   // `a slice` / `2 slices` of a row printed as one slice is that many rows (s481 PIZZAHUT-SLICE-FIRE).
   // `a whole panera caesar salad` names the printed whole (s481 PANERA-BARE-NAMES), as `a whole` names a pie or a sandwich.
   const wholeRow = wholeUnit && sizeOf(decision.item) === 'whole';
-  const skip = nu?.kind === 'count' && nu.unit !== 'serving' && !sizeUnit && !(wholeUnit && (pie || shareable || sandwich || wholeRow)) && !sliceOfRow ? 'unit-not-a-serving'
+  // `a cup of` / `2 bowls of` a row printed in that vessel counts the vessel (s481 PANERA-SOUP-WORDS); a count of vessels is never pieces.
+  const vessel = vesselOf(decision.item);
+  const vesselRow = vesselUnit != null && vessel === vesselUnit;
+  const skip = nu?.kind === 'count' && nu.unit !== 'serving' && !sizeUnit && !vesselRow && !(wholeUnit && (pie || shareable || sandwich || wholeRow)) && !sliceOfRow ? 'unit-not-a-serving'
     : pie && !pieTyped && !servingUnit && nu?.kind !== 'mass' ? 'pie-unsaid'
     : shareable && !platterNamed ? 'platter-unsaid'
     : sizeNotOnRow(decision.item, tokens(read)) ? 'size-not-on-menu'
     : countUnsaid ? 'count-unsaid'
     // `2 orders of ...` counts orders, never pieces: the piece-count rule reads qty 1 for a named shareable.
-    : laneSkipReason(decision.item, shareable ? 1 : qty, nu && !sizeUnit && !wholeUnit ? nu.kind : null, removal !== '');
+    : laneSkipReason(decision.item, shareable || vessel != null ? 1 : qty, nu && !sizeUnit && !wholeUnit && !vesselRow ? nu.kind : null, removal !== '');
   const orderUnit = shareable && /^orders?$/.test(normalise(unit));
   const wire = !skip && FIRING_STRATEGIES.has(decision.strategy)
-    ? chainWireItem({ rawText, slug: decision.slug, item: decision.item, qty, unit: sizeUnit || wholeUnit || orderUnit || sliceOfRow ? '' : unit, menus, pie: (pieTyped ? pie : null) ?? sandwich ?? 1 })
+    ? chainWireItem({ rawText, slug: decision.slug, item: decision.item, qty, unit: sizeUnit || wholeUnit || orderUnit || sliceOfRow || vesselRow ? '' : unit, menus, pie: (pieTyped ? pie : null) ?? sandwich ?? 1 })
     : null;
   return { decision, qty, unit, name, removal, skip, fires: wire != null, wire };
 }

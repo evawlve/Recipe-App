@@ -59,7 +59,7 @@ describe('a bare Panera name is the whole (s481 PANERA-BARE-NAMES)', () => {
       ['half a panera broccoli cheddar', 'ambiguous'],
       ['panera broccoli cheddar bowl', 'panera-broccoli-cheddar-bowl 420'],
       ['panera broccoli cheddar cup', 'panera-broccoli-cheddar-cup 280'],
-      ['panera broccoli cheddar soup bowl', 'hit'],
+      ['panera broccoli cheddar soup bowl', 'panera-broccoli-cheddar-bowl 420'],
       ['panera broccoli cheddar soup bread bowl', 'panera-broccoli-cheddar-soup-bread-bowl 930'],
     ]) expect([l, fire(l)]).toEqual([l, r]);
   });
