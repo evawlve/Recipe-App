@@ -3,7 +3,7 @@
  * foodId and stores no foodName, brandName, grams or totalKcal. These tests pin that every
  * telemetry reader which judged a row by its name or its bill now SAYS it could not, instead of
  * reading the row as clean: it counts the rows, and prints the id where it printed a name.
- * Fixtures are invented (`Zesty Soup`, `fs_900001`): a fixture is stored content.
+ * Fixtures are invented (`Zesty Soup`, `fs_1000900001`): a fixture is stored content.
  */
 import * as fs from 'fs';
 import * as os from 'os';
@@ -21,8 +21,8 @@ import { makeFunnelRow } from '../failure-classes';
 const NOTICE_3 = '3 fs_ rows not judged: no name/bill stored (FatSecret ids only)';
 
 /** The same fs_ event as written before the ruling (whole) and after it (ids only). */
-const WHOLE = { foodId: 'fs_900001', foodName: 'Zesty Soup', brandName: 'Acme', grams: 10, totalKcal: 200 };
-const IDS_ONLY = { foodId: 'fs_900001', foodName: null, brandName: null, grams: null, totalKcal: null };
+const WHOLE = { foodId: 'fs_1000900001', foodName: 'Zesty Soup', brandName: 'Acme', grams: 10, totalKcal: 200 };
+const IDS_ONLY = { foodId: 'fs_1000900001', foodName: null, brandName: null, grams: null, totalKcal: null };
 
 describe('the ids-only predicate, notice and label', () => {
     it('an fs_ row with no name and no calories is ids only', () => {
@@ -47,8 +47,8 @@ describe('the ids-only predicate, notice and label', () => {
         expect(fsIdsOnlyNotice(0)).toBe('0 fs_ rows not judged: no name/bill stored (FatSecret ids only)');
     });
     it('a food label is its name, else its fs_ id, else the placeholder', () => {
-        expect(foodLabel('Zesty Soup', 'fs_900001')).toBe('Zesty Soup');
-        expect(foodLabel(null, 'fs_900001')).toBe('fs_900001');
+        expect(foodLabel('Zesty Soup', 'fs_1000900001')).toBe('Zesty Soup');
+        expect(foodLabel(null, 'fs_1000900001')).toBe('fs_1000900001');
         expect(foodLabel(null, 'off_1')).toBe('?');
         expect(foodLabel(null, null, '(none)')).toBe('(none)');
     });
@@ -62,8 +62,8 @@ describe('stuck keys (nightly sweep)', () => {
     const firstRun = { previous: null, previousCount: null, delta: null };
 
     it('an ids-only fs_ record prints its id, never "?", and the section counts it', () => {
-        const md = formatStuckKeysSection(report([{ foodId: 'fs_900001', foodName: null, n: 3 }]), firstRun).join('\n');
-        expect(md).toContain('| fs_900001 (ids only) ×3 |');
+        const md = formatStuckKeysSection(report([{ foodId: 'fs_1000900001', foodName: null, n: 3 }]), firstRun).join('\n');
+        expect(md).toContain('| fs_1000900001 (ids only) ×3 |');
         expect(md).not.toContain('"?"');
         expect(md).toContain('1 fs_ records shown by id only: no name/bill stored (FatSecret ids only)');
     });
@@ -77,7 +77,7 @@ describe('stuck keys (nightly sweep)', () => {
 describe('Mode O (adversary observe)', () => {
     const ev = (id: string, over: Partial<MelEvent>): MelEvent => ({
         id, utc: '2026-12-05 17:00:00', pt: '2026-12-05 09:00:00', rawLine: '2 cups of zesty soup', normalizedForm: 'zesty soup',
-        foodId: 'fs_900001', foodName: 'Zesty Soup', brandName: 'Acme', source: 'fatsecret', servingTier: 'volume_cup',
+        foodId: 'fs_1000900001', foodName: 'Zesty Soup', brandName: 'Acme', source: 'fatsecret', servingTier: 'volume_cup',
         grams: 10, totalKcal: 200, funnelStage: 'cache_hit', cacheHit: 'exact', ...over,
     });
 
@@ -90,7 +90,7 @@ describe('Mode O (adversary observe)', () => {
         const events = [
             ev('whole', {}),
             ev('ids1', { ...IDS_ONLY }),
-            ev('ids2', { ...IDS_ONLY, foodId: 'fs_900002' }),
+            ev('ids2', { ...IDS_ONLY, foodId: 'fs_1000900002' }),
             ev('off', { foodId: 'off_1', foodName: null, totalKcal: null, source: 'openfoodfacts' }),
             ev('none', { foodId: null, foodName: null, grams: null, totalKcal: null }),
         ];
@@ -107,7 +107,7 @@ describe('validator bulk review', () => {
     afterEach(() => { fs.rmSync(tmp, { recursive: true, force: true }); });
 
     const FS_ROW: MappingPointer = {
-        normalizedForm: 'soup zesty', source: 'fatsecret', offBarcode: null, fdcId: null, fsId: '900001',
+        normalizedForm: 'soup zesty', source: 'fatsecret', offBarcode: null, fdcId: null, fsId: '1000900001',
         foodName: 'f', brandName: null, validatedBy: 'ai', validatedAt: new Date('2026-01-01'), usedCount: 9,
     };
     const deps = (over: Partial<BulkDeps>, log: string[]): BulkDeps => ({
@@ -125,10 +125,10 @@ describe('validator bulk review', () => {
 
     it('an fs_ target whose events are all ids only is untupled as fs_ids_only, counted and printed', async () => {
         const log: string[] = [];
-        const r = await runBulkReview(deps({ readFsIdsOnlyEvents: async () => [{ foodId: 'fs_900001', events: 3 }] }, log), { ...opts, outDir: tmp });
+        const r = await runBulkReview(deps({ readFsIdsOnlyEvents: async () => [{ foodId: 'fs_1000900001', events: 3 }] }, log), { ...opts, outDir: tmp });
         expect(r.summary).toMatchObject({ tupled: 0, untupled: 1, fsIdsOnlyEvents: 3, fsIdsOnlyRows: 1 });
         expect(log).toContain(NOTICE_3);
-        expect(fs.readFileSync(path.join(tmp, 'untupled.tsv'), 'utf8')).toContain('soup zesty\tfs_900001\t9\tfs_ids_only');
+        expect(fs.readFileSync(path.join(tmp, 'untupled.tsv'), 'utf8')).toContain('soup zesty\tfs_1000900001\t9\tfs_ids_only');
     });
     it('without the ids-only read the row stays no_event_for_target and the count reads 0', async () => {
         const log: string[] = [];
@@ -160,6 +160,6 @@ describe('classify-drops --from-db (failure classes)', () => {
         const report = aggregate([idsOnlyRow()], { inputLabel: 't' });
         const examples = [...report.defects, ...report.healthy, ...report.frontier, ...(report.unclassified ? [report.unclassified] : [])]
             .flatMap(c => c.examples);
-        expect(examples.map(e => e.foodId)).toEqual(['fs_900001']);
+        expect(examples.map(e => e.foodId)).toEqual(['fs_1000900001']);
     });
 });
