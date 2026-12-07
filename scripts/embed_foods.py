@@ -19,7 +19,7 @@ also upserted as a full document (keyword fields + vector) into the off_foods
 collection, so delta rows are searchable both by keyword and semantically without
 a full resync. Postgres stays canonical.
 
-Connection: --dsn, else $EMBED_DATABASE_URL, else $DATABASE_URL, else the Mini-PC default.
+Connection: --dsn, else $EMBED_DATABASE_URL, else $DATABASE_URL (required: there is no built-in default).
 The bge model wants the query prefix ONLY at query time, never for stored documents.
 """
 import argparse
@@ -32,7 +32,6 @@ import urllib.request
 
 MODEL_NAME = "BAAI/bge-small-en-v1.5"
 DIM = 384
-DEFAULT_DSN = "postgresql://postgres:yoursecurepassword@192.168.1.21:5432/mealspire"
 DEFAULT_TS_URL = "http://192.168.1.21:8108"
 DEFAULT_TS_KEY = "xyzapikey"
 TS_COLLECTION = "off_foods"
@@ -54,7 +53,10 @@ def vec_literal(row):
 
 
 def get_dsn(cli_dsn):
-    return cli_dsn or os.environ.get("EMBED_DATABASE_URL") or os.environ.get("DATABASE_URL") or DEFAULT_DSN
+    dsn = cli_dsn or os.environ.get("EMBED_DATABASE_URL") or os.environ.get("DATABASE_URL")
+    if not dsn:
+        sys.exit("embed_foods: no database connection: pass --dsn or set EMBED_DATABASE_URL / DATABASE_URL")
+    return dsn
 
 
 class Typesense:
@@ -185,7 +187,7 @@ def listen(dsn, model, batch, encode_bs, ts):
 
 def main():
     ap = argparse.ArgumentParser(description="Embed OffFood rows for semantic search.")
-    ap.add_argument("--dsn", default=None, help="Postgres DSN (default: env or Mini-PC)")
+    ap.add_argument("--dsn", default=None, help="Postgres DSN (default: $EMBED_DATABASE_URL, else $DATABASE_URL)")
     ap.add_argument("--batch", type=int, default=2000, help="rows fetched+written per DB round trip")
     ap.add_argument("--encode-bs", type=int, default=512, help="GPU encode batch size")
     ap.add_argument("--limit", type=int, default=None, help="embed at most N rows (testing)")
