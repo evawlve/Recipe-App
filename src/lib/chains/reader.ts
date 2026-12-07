@@ -29,6 +29,15 @@
  * when the line found no dish with them in it (`Apple Grande`, `Topo Chico` are dishes); a size the menu does not have
  * falls through (`size-not-on-menu`), never the default row.
  *
+ * WHOLE AND HALF (s481 PANERA-BARE-NAMES). Panera prints each sandwich, salad, Market Bowl and its dressing twice,
+ * `size=whole` (`1 Sandwich`, `1 Salad`, `1 Bowl` in the guide's Serving Size column) and `size=half` (`1/2 Sandwich`):
+ * a bare name is one of the dish, the whole, as every other chain's plain row is (`first watch monterey club`, not its
+ * `(Half)` row). So `whole` is the last default size, `half a ...` bills 0.5 of the whole (the donut rule, Diego
+ * 2026-12-05), `panera half ...` the printed half, and the unit `whole` names the whole row. A cup or a bowl of soup is
+ * never guessed: a bare soup still falls through. Nor is a dressing: its whole row is the dressing of a whole salad
+ * (`2 dressing cups`, already inside the salad's own panel) and its `1 dressing cup` is the half row, so a bare
+ * `panera caesar dressing` names neither and falls through (`NO_WHOLE_DEFAULT`); a typed `whole` or `half` bills that row.
+ *
  * PIZZA (s481 SLICE-VS-PIE). Domino's prints each specialty pizza per printed FRACTION of a pie (`serving=1/5 pizza`
  * medium, `1/8` large and XL, `1/4` small; never a slice), Little Caesars prints whole pies. A fraction row fires only
  * when the words name the pie (`pizza`, `pie`, or the unit `whole`) and then bills N x the row (`pieFraction()`): a
@@ -160,8 +169,11 @@ function findSpan(hay: string[], needle: string[]): number {
 }
 
 export const SIZE_WORDS = new Set(['small', 'regular', 'medium', 'large', 'kid', 'kids']);
-/** The default size when the user typed none (decision D-size: 'regular', then 'medium', else no fire). */
-export const DEFAULT_SIZES = ['regular', 'medium'];
+/** The default size when the user typed none (decision D-size: 'regular', then 'medium', then 'whole', else no fire). */
+export const DEFAULT_SIZES = ['regular', 'medium', 'whole'];
+/** Row-name words whose `size=whole` row is never the default (s481 PANERA-BARE-NAMES r2): a dressing's whole is two cups. */
+const NO_WHOLE_DEFAULT = new Set(['dressing', 'vinaigrette']);
+const wholeDefaultable = (i: ChainItem) => !tokens(i.name).some(t => NO_WHOLE_DEFAULT.has(t));
 /** The sizes a typed word asks for (s481 CHAIN-SIZE). `kid` is the kids-menu axis, checked on its own. */
 export const ASKED_SIZES: ReadonlySet<string> = new Set(['small', 'medium', 'large', 'regular']);
 /** Words that name a whole pie (after `singular()`), s481 SLICE-VS-PIE. */
@@ -334,7 +346,7 @@ function pickVariant(cands: ChainItem[], typed: string[]): ChainItem[] {
   if (whole.length) c = whole;
   const plain = c.filter(i => own(i).length === 0 && sizeOf(i) == null);
   if (plain.length) return plain;
-  if (c.length > 1) for (const d of DEFAULT_SIZES) { const m = c.filter(i => sizeOf(i) === d); if (m.length === 1) return m; }
+  if (c.length > 1) for (const d of DEFAULT_SIZES) { const m = c.filter(i => sizeOf(i) === d && (d !== 'whole' || wholeDefaultable(i))); if (m.length === 1) return m; }
   return c;
 }
 
@@ -685,7 +697,9 @@ export function chainLaneDecision(rawText: string, menus: ChainMenus): ChainLane
   const countUnsaid = !pie && !shareable && !servingUnit && nu?.kind !== 'mass' && !(Number.isInteger(qty) && qty >= 2)
     && (pluralOfOnePiece(decision.item, read, decision.slug, menus) || (sandwich != null && qty === 1 && tokens(read).includes('sandwiche')));
   // `a slice` / `2 slices` of a row printed as one slice is that many rows (s481 PIZZAHUT-SLICE-FIRE).
-  const skip = nu?.kind === 'count' && nu.unit !== 'serving' && !sizeUnit && !(wholeUnit && (pie || shareable || sandwich)) && !sliceOfRow ? 'unit-not-a-serving'
+  // `a whole panera caesar salad` names the printed whole (s481 PANERA-BARE-NAMES), as `a whole` names a pie or a sandwich.
+  const wholeRow = wholeUnit && sizeOf(decision.item) === 'whole';
+  const skip = nu?.kind === 'count' && nu.unit !== 'serving' && !sizeUnit && !(wholeUnit && (pie || shareable || sandwich || wholeRow)) && !sliceOfRow ? 'unit-not-a-serving'
     : pie && !pieTyped && !servingUnit && nu?.kind !== 'mass' ? 'pie-unsaid'
     : shareable && !platterNamed ? 'platter-unsaid'
     : sizeNotOnRow(decision.item, tokens(read)) ? 'size-not-on-menu'
