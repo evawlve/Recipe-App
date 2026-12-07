@@ -84,6 +84,15 @@ const HEDGED_UNIT_RE = new RegExp(`^(${HEDGEABLE_UNIT_SOURCE})(?:[-\\s]?ish|\\.)
  * `1 glass of milk` (an unknown-unit estimate keyed on `glass`, isEstimableUnknownUnit; no gram number here). The set's consumers
  * then apply as for `taza`: the article (`un vaso`), the numerals (`dos vasos`, `medio vaso` = 0.5), `y medio`, and the word fraction
  * (`tres cuartos de vaso de leche`). Plain water bills zeroCalorieResult()'s default glass (237 g, no `glass` cell). NOT `vasito`.
+ * s483 ES-VESSELS: `tazón`/`tazon`/`tazones` -> COUNT unit `bowl`, `plato(s)` -> `plate`, `puño(s)`/`puno(s)` -> `handful` (as
+ * `puñado`). Each was no unit at all: `un tazon de avena` sent the whole line to the normalize model, `un plato
+ * de arroz con pollo` billed the 100 g floor, `dos platos de arroz` read qty 1. With it, each reads as its English twin (`1 bowl of
+ * avena`, `2 plates of arroz`): the `de` dropped, and the serving layer bills the vessel exactly as it does in English (bowl,
+ * handful: the AMBIGUOUS_UNITS per-food estimate; plate: the unknown-unit estimate, isEstimableUnknownUnit; floors in
+ * UNIT_MIN_GRAMS: bowl 25 g, plate 50 g, handful 10 g). No gram number is added here. NOT `platito` or `plato hondo` (a size the
+ * parse cannot carry: `un plato hondo de pozole` reads 1 plate of `hondo de pozole`, the shape `un vaso grande de leche` has), and
+ * not `copa`, `pieza`/`trozo`/`pedazo`/`rodaja`, `porción`, `orden`, `paquete`, `cuchara` (queued, each with its reason), and
+ * not `bolsa(s)`: English `a bag of chips` bills a 150-200 g bag, and which bag `una bolsa de papitas` means is unmeasured (queued).
  */
 export const SPANISH_UNIT_TOKENS: ReadonlySet<string> = new Set([
   'cucharada', 'cucharadas', 'cucharadita', 'cucharaditas', 'taza', 'tazas', 'mililitro', 'mililitros',
@@ -94,6 +103,8 @@ export const SPANISH_UNIT_TOKENS: ReadonlySet<string> = new Set([
   'litro', 'litros',
   'sobre', 'sobres',
   'vaso', 'vasos',
+  'tazón', 'tazon', 'tazones', 'plato', 'platos',
+  'puño', 'puños', 'puno', 'punos',
 ]);
 
 export function normalizeUnitToken(tok: string): NormalizedUnit {
@@ -207,6 +218,9 @@ export function normalizeUnitToken(tok: string): NormalizedUnit {
     'lata': 'can', 'latas': 'can',
     'botella': 'bottle', 'botellas': 'bottle',
     'puñado': 'handful', 'puñados': 'handful', 'punado': 'handful', 'punados': 'handful',
+    // s483 ES-VESSELS: the bowl, the plate, the fist-handful (see SPANISH_UNIT_TOKENS). Each reads the English unit its twin parses to.
+    'tazón': 'bowl', 'tazon': 'bowl', 'tazones': 'bowl', 'plato': 'plate', 'platos': 'plate',
+    'puño': 'handful', 'puños': 'handful', 'puno': 'handful', 'punos': 'handful',
     // s462 ES-SOBRE: the packet (see SPANISH_UNIT_TOKENS). Exact tokens only.
     'sobre': 'packet', 'sobres': 'packet',
     // s481 VASO-DE: the glass (see SPANISH_UNIT_TOKENS). Both forms read `glass`, the unit `1 glass of milk` already parses to.

@@ -214,6 +214,13 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['café con leche', 'una taza de cafe con leche', 'cafe con leche'],
         ['Caldo de Pollo', 'UN PLATO DE CALDO DE POLLO', 'chicken soup'],
         ['un caldo de pollo', 'un tazón de caldo de pollo', 'chicken soup'],
+        // s483 ES-DISH: the model trims the vessel or the dish word and answers a member
+        ['frijoles', 'una taza de frijoles de la olla', 'pinto beans'],
+        ['frijoles', 'un plato de frijoles de la olla', 'pinto beans'],
+        ['pozole rojo', 'un plato de pozole rojo', 'pozole'],
+        ['pozole rojo', 'un pozole rojo con dos tostadas', 'pozole'],
+        ['caldo de res', 'un plato de caldo de res', 'mexican beef soup'],
+        ['licuado de platano', 'un licuado de platano', 'banana milk'],
     ])('answer %s for %s -> %s', (answer, line, english) => {
         expect(rewriteSpanishStapleAnswer(answer, line)).toBe(english);
     });
@@ -226,9 +233,12 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['sal', 'salsa verde'],
         ['platano', 'un licuado de banana'],
         // not a member (whole name, one article): the answer keeps its name
-        ['licuado de platano', 'un licuado de platano'],
-        ['caldo de res', 'caldo de res'],
         ['champurrado', 'un champurrado'],
+        ['beans', 'frijoles'],
+        ['refried beans', 'frijoles refritos'],
+        ['pozole', 'un plato de pozole rojo'],
+        ['oats', 'un tazon de avena'],
+        ['licuado de platano', 'un licuado de banana'],
         ['knorr caldo de pollo', 'un sobre de caldo de pollo knorr'],
         ['caldo de pollo con arroz', 'caldo de pollo con arroz'],
         ['quesadillas de queso', 'dos quesadillas de queso'],
@@ -248,7 +258,8 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
 describe('the mapper reads the model answer through seat 2', () => {
     it.each([
         // the saved canonicalBase is the canonical key form (sorted, singular): `enchilada red`
-        ['un plato de caldo de pollo', 'caldo de pollo', 'chicken soup', 'Chicken Soup', 'chicken soup'],
+        // s483 ES-VESSELS: `plato` is a unit now (seat 1 reads `caldo de pollo`), so seat 2 is pinned on `platito`, still no unit.
+        ['un platito de caldo de pollo', 'caldo de pollo', 'chicken soup', 'Chicken Soup', 'chicken soup'],
         ['una orden de enchiladas rojas', 'enchiladas rojas', 'red enchiladas', 'Red Chile Cheese Enchiladas', 'enchilada red'],
     ])('%s -> model %s: the last retrieval query, the rerank query and the saved canonicalBase read %s', async (line, answer, english, record, key) => {
         currentLine = line;

@@ -67,6 +67,13 @@
  * one, and no source prints how many: it falls through (`count-unsaid`, `pluralOfOnePiece()`). A typed count of 2 or
  * more bills that many pieces; the singular (`pizza hut breadstick`), `1 serving` and a weight bill as before.
  *
+ * PIECES AND PACKS (s483 PIECE-VS-PACK). A PACK row prints a count and names what it counts in the plural (`8 ct Chick-fil-A
+ * Nuggets`, `Classic Bone-In Wings (6 pcs)`, `packCount()`). A typed count of 2 or more (no unit, or `piece`; no number in the
+ * words) that a pack of the line's dish prints is that pack, billed once (`8 chick fil a nuggets` -> the 8-ct, 250). Otherwise a
+ * count of ONE piece the chain also sells in packs falls through (`6 popeyes wings`: `Wing` x 6 or the 6-piece? `pack-printed`),
+ * and so does one piece of a pack (`chick fil a nugget` is not the 8-ct `Chick-fil-A Nuggets`: `one-of-pack`). Pieces no pack
+ * is printed for still bill per piece (`6 slim chickens buffalo wings`).
+ *
  * VARIANT WORDS AND SLICES (s481 PIZZAHUT-SLICE-FIRE). A typed variant value (`hand tossed`, `thin n crispy`, `personal`,
  * `gluten free`) names the row's variant, never a dish word: when the words as typed match no dish exactly or as a set,
  * each row drops the typed words of its OWN variant values (a whole value, none of its words in the dish's name) and is
@@ -87,7 +94,7 @@
  * (Cheesecake Factory's `One-Half ... Sandwich` of Renee's Special): neither is read this way.
  *
  * FALL-THROUGH (`laneSkipReason()`): a removal clause (`no mayo`), a row whose protein, carbs or fat the chain does
- * not publish, a weight with no published grams, any volume, and a piece count of a pack (`four nuggets`). A removal
+ * not publish, a weight with no published grams, any volume, and a piece count of a pack no row prints (`16 nuggets`). A removal
  * the hit row PRINTS is no fall-through (s481 REMOVAL-CLAUSE, `removalPrinted()`): `panera farmhouse crunch salad no
  * almonds` bills `Farmhouse Crunch Salad - No Almonds` wherever the chain word sits. The
  * macros rule exists because the mobile card reads a null macro as 0 (`per100gFor()` in mobile
@@ -119,6 +126,8 @@ export type ChainMenus = {
   spellings: Array<{ slug: string; tokens: string[] }>;
   /** By slug: another chain's word printed inside one of this chain's own dish names (`chipotle` for Chili's). */
   dishWords: Map<string, Set<string>>;
+  /** The piece words: the singular `pieceHead()` of every PACK row on every menu (`packCount()`: `nugget`, `wing`, `roll`). */
+  pieceWords: Set<string>;
   error: string | null;
 };
 
@@ -268,7 +277,39 @@ export function buildChainMenus(snaps: ChainSnapshot[]): ChainMenus {
     }
     dishWords.set(snap.chain, words);
   }
-  return { bySlug, rowsBySlug, spellings, dishWords, error: null };
+  const pieceWords = new Set<string>();
+  for (const snap of snaps) for (const item of snap.items) if (packCount(item) != null) pieceWords.add(singular(pieceHead(item)));
+  return { bySlug, rowsBySlug, spellings, dishWords, pieceWords, error: null };
+}
+
+/**
+ * The count a row's NAME prints (s483 PIECE-VS-PACK): `8 ct Chick-fil-A Nuggets` 8, `Classic Bone-In Wings (6 pcs)` 6,
+ * `Chicken Tenders (3)` 3, `(3) Original Buttermilk Pancakes` 3, `Egg Roll (1 pc.)` 1; null when it prints none.
+ */
+function printedCount(item: ChainItem): number | null {
+  const m = /(?:^|[\s(])(\d+)\s*(?:pc|pcs|piece|pieces|ct|count|pack|pk)\b|\((\d+)\)/i.exec(item.name);
+  const n = Number(m?.[1] ?? m?.[2]);
+  return Number.isInteger(n) && n >= 1 ? n : null;
+}
+
+/**
+ * The noun a row counts (s483 PIECE-VS-PACK): the last word of the name's first " - " part, cut at a comma, `w/` or `with`,
+ * parentheses, counts and size words dropped. `Classic Bone-In Wings (6 pcs)` -> `wings`, `Original Chicken Tenders, 4 Piece`
+ * -> `tenders`, `Tenders - Classic Or Spicy (3 pcs)` -> `tenders`, `Wing` -> `wing`. `pluralOfOnePiece()` keeps its own head.
+ */
+function pieceHead(item: ChainItem): string {
+  const part = item.name.split(' - ')[0].split(',')[0].split(/\s(?:w\/|with\b)/i)[0].replace(/\([^)]*\)/g, ' ');
+  return normalise(part).split(' ').filter(w => w && !/^\d+$/.test(w) && !COUNT_WORDS.has(w) && !SIZE_WORDS.has(w)).pop() ?? '';
+}
+
+/**
+ * The printed count of a PACK row: one that prints a count AND names what it counts in the plural (`8 ct Chick-fil-A Nuggets`,
+ * `Classic Bone-In Wings (6 pcs)`, `Fortune Cookies (1 pc)`); null otherwise. A count printed beside a singular head counts
+ * something else (`5 Ct Nuggets Kid's Meal`, `North Atlantic Cod Dinner, 2 Piece`, `Tacos al Carbón (3)`), so that row is no pack.
+ */
+function packCount(item: ChainItem): number | null {
+  const h = pieceHead(item);
+  return h && singular(h) !== h ? printedCount(item) : null;
 }
 
 /**
@@ -560,6 +601,37 @@ export function pluralOfOnePiece(item: ChainItem, read: string, slug: string, me
   return !!head && singular(head) === head && typed.some(w => w !== head && !SIZE_WORDS.has(w) && singular(w) === head);
 }
 
+/**
+ * True when the row is ONE piece (its name prints no count above one and its `pieceHead()` is singular: `Wing`) and the chain
+ * also prints a pack of 2 or more of that piece (`packCount()`: `Classic Bone-In Wings (6 pcs)`), kids rows aside (s483 PIECE-VS-PACK): a typed count may
+ * then name pieces or packs, and the menu does not say which.
+ */
+function packOfPiecePrinted(item: ChainItem, slug: string, menus: ChainMenus): boolean {
+  const h = pieceHead(item);
+  const n = printedCount(item);
+  if (!h || (n ?? 1) > 1 || (n == null && singular(h) !== h)) return false;
+  return (menus.rowsBySlug.get(slug) ?? []).some(r => r.item !== item && !isKidsRow(r.item) && (packCount(r.item) ?? 0) >= 2
+    && singular(pieceHead(r.item)) === singular(h));
+}
+
+/**
+ * True when the words name ONE piece of a row printed as a pack of pieces (s483 PIECE-VS-PACK): the row's `pieceHead()` is
+ * the plural of a piece word (`pieceWords`: `Chick-fil-A Nuggets`, the 8-ct; `BBQ Caesar Wings`), and the words carry it
+ * only in the singular (`chick fil a nugget`), with no number in them. One piece is not printed: fall through.
+ */
+function onePieceOfPack(item: ChainItem, read: string, slug: string, menus: ChainMenus): boolean {
+  const h = pieceHead(item);
+  const one = singular(h);
+  if (!h || one === h || !menus.pieceWords.has(one)) return false;
+  let typed = normalise(read).split(' ').filter(Boolean);
+  for (const s of menus.spellings) {
+    if (s.slug !== slug) continue;
+    const at = findSpan(typed, s.tokens);
+    if (at >= 0) { typed = [...typed.slice(0, at), ...typed.slice(at + s.tokens.length)]; break; }
+  }
+  return typed.includes(one) && !typed.some(w => w !== one && singular(w) === one) && !typed.some(w => /^\d+$/.test(w));
+}
+
 /** Strategies the lane may fire on. `subset` is measured, never fired. */
 export const FIRING_STRATEGIES: ReadonlySet<string> = new Set(['exact', 'set']);
 
@@ -798,6 +870,19 @@ export function chainLaneDecision(rawText: string, menus: ChainMenus): ChainLane
       if (again.kind === 'hit' && FIRING_STRATEGIES.has(again.strategy) && v != null && (v !== 'bread bowl' || breadBowlTyped)) { decision = again; break; }
     }
   }
+  // s483 PIECE-VS-PACK: `8 chick fil a nuggets`, `6 popeyes classic bone-in wings`. A typed count of 2 or more (no unit, or
+  // `piece`) is read again with the count as a menu prints it, adopting only a firing hit on a PACK row of that very count
+  // (`packCount()`); that row then bills once.
+  // Words that already print a count (`2 del taco caramel cheesecake bites (2 pc.)`) count orders of that row, as before.
+  const pieceUnit = nu?.kind === 'count' && nu.unit === 'piece';
+  const countTyped = Number.isInteger(qty) && qty >= 2 && (!unit || pieceUnit) && !tokens(read).some(t => /^\d+$/.test(t)) ? qty : null;
+  let packRead = false;
+  if (countTyped != null) {
+    for (const w of [`${countTyped} ct ${read}`, `${countTyped} ${read}`]) {
+      const again = readChainLine(w, menus);
+      if (again.kind === 'hit' && FIRING_STRATEGIES.has(again.strategy) && packCount(again.item) === countTyped) { decision = again; packRead = true; break; }
+    }
+  }
   if (decision.kind !== 'hit') return { decision, qty, unit, name, removal, skip: null, fires: false, wire: null };
   // A count unit other than `serving` or a size (`slice`, `piece`) names a portion the row may not be: fall through (refute-reader-r2).
   const pie = pieFraction(decision.item);
@@ -813,18 +898,21 @@ export function chainLaneDecision(rawText: string, menus: ChainMenus): ChainLane
   // `a cup of` / `2 bowls of` a row printed in that vessel counts the vessel (s481 PANERA-SOUP-WORDS); a count of vessels is never pieces.
   const vessel = vesselOf(decision.item);
   const vesselRow = vesselUnit != null && vessel === vesselUnit;
-  const skip = nu?.kind === 'count' && nu.unit !== 'serving' && !sizeUnit && !vesselRow && !(wholeUnit && (pie || shareable || sandwich || wholeRow)) && !sliceOfRow ? 'unit-not-a-serving'
+  const skip = nu?.kind === 'count' && nu.unit !== 'serving' && !sizeUnit && !vesselRow && !(wholeUnit && (pie || shareable || sandwich || wholeRow)) && !sliceOfRow && !packRead ? 'unit-not-a-serving'
     : pie && !pieTyped && !servingUnit && nu?.kind !== 'mass' ? 'pie-unsaid'
     : shareable && !platterNamed ? 'platter-unsaid'
     : sizeNotOnRow(decision.item, tokens(read)) ? 'size-not-on-menu'
     : vessel === 'bread bowl' && !breadBowlTyped && FIRING_STRATEGIES.has(decision.strategy) ? 'bread-bowl-unsaid'
     : countUnsaid ? 'count-unsaid'
+    // s483 PIECE-VS-PACK: a count of one piece the chain also sells in packs (`6 popeyes wings`), and one piece of a pack.
+    : countTyped != null && !packRead && packOfPiecePrinted(decision.item, decision.slug, menus) ? 'pack-printed'
+    : countTyped == null && nu?.kind !== 'mass' && onePieceOfPack(decision.item, read, decision.slug, menus) ? 'one-of-pack'
     // `2 orders of ...` counts orders, never pieces: the piece-count rule reads qty 1 for a named shareable.
-    : laneSkipReason(decision.item, shareable || vessel != null ? 1 : qty, nu && !sizeUnit && !wholeUnit && !vesselRow ? nu.kind : null,
+    : laneSkipReason(decision.item, shareable || vessel != null || packRead ? 1 : qty, nu && !sizeUnit && !wholeUnit && !vesselRow && !packRead ? nu.kind : null,
       removal !== '' && !removalPrinted(decision.item, removal, decision.slug, menus));
   const orderUnit = shareable && /^orders?$/.test(normalise(unit));
   const wire = !skip && FIRING_STRATEGIES.has(decision.strategy)
-    ? chainWireItem({ rawText, slug: decision.slug, item: decision.item, qty, unit: sizeUnit || wholeUnit || orderUnit || sliceOfRow || vesselRow ? '' : unit, menus, pie: (pieTyped ? pie : null) ?? sandwich ?? 1 })
+    ? chainWireItem({ rawText, slug: decision.slug, item: decision.item, qty: packRead ? 1 : qty, unit: sizeUnit || wholeUnit || orderUnit || sliceOfRow || vesselRow || packRead ? '' : unit, menus, pie: (pieTyped ? pie : null) ?? sandwich ?? 1 })
     : null;
   return { decision, qty, unit, name, removal, skip, fires: wire != null, wire };
 }

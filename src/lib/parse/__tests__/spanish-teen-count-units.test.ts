@@ -45,7 +45,7 @@ describe('a count above diez before a Spanish unit word == digit twin', () => {
 describe('everything else is byte-identical to base (origin/master 470d7b68): qty 1, the whole line is the name', () => {
   test.each([
     'siete onzas de pollo', 'siete tazas de arroz', 'siete onzas de tequila siete leguas', 'siete leguas',
-    'quince paste', 'once upon a farm', 'a quince', 'once', 'quince minutos', 'veinte platos de arroz', 'doce de leite',
+    'quince paste', 'once upon a farm', 'a quince', 'once', 'quince minutos', 'doce de leite', // s483 ES-VESSELS: `veinte platos de arroz` moved (spanish-bowl-plate-units.test.ts)
     'treinta y dos', 'treinta y tres', 'veinte y medio', 'una 33',
   ])('%s unchanged', (line) => {
     expect(core(line)).toEqual({ qty: 1, multiplier: 1, unit: null, rawUnit: null, name: line, unitHint: null, qualifiers: null });

@@ -52,7 +52,7 @@ describe('the measured members read their unit', () => {
 
 describe('everything else is byte-identical to base (qty 1, the whole line is the name)', () => {
   test.each([
-    'una manzana', 'un platano', 'una pieza de pan', 'un plato de sopa', // s481 VASO-DE: `un vaso de leche|agua` moved (spanish-vessel-unit.test.ts)
+    'una manzana', 'un platano', 'una pieza de pan', // s481 VASO-DE: `un vaso de leche|agua` moved (spanish-vessel-unit.test.ts); s483 ES-VESSELS: `un plato de sopa` moved (spanish-bowl-plate-units.test.ts)
     'una orden de tacos', 'una medida de proteína ascent de vainilla', 'una medida de proteína', 'una coca cola de lata',
     'uno pizza', 'una', 'un',
     // s459 rf-esart controls: English words that contain or equal the article, an English unit after it, a hedge before it.
