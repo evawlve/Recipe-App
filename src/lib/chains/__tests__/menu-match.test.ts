@@ -401,6 +401,56 @@ describe('chain spellings people type (s481 CHAIN-SPELLINGS)', () => {
   });
 });
 
+describe('chains as people say them (s481 CHAIN-ALIASES)', () => {
+  const menus = loadChainMenus(MENUS);
+  const read = (line: string) => {
+    const r = chainLaneDecision(line, menus);
+    const d = r.decision;
+    return d.kind === 'no-chain' ? 'no-chain' : `${d.kind} ${d.slug}${r.wire ? ' ' + r.wire.nutrition.calories : ''}`;
+  };
+  it('each new spelling reaches its chain and fires the dish the chain\'s own name fires', () => {
+    for (const [line, full, want] of [
+      ['canes box combo', 'raising canes box combo', 'hit raising-canes-us 1270'], ["raising cane's box combo", 'raising canes box combo', 'hit raising-canes-us 1270'],
+      ['raisingcanes box combo', 'raising canes box combo', 'hit raising-canes-us 1270'],
+      ['papa john cheese pizza', "papa john's cheese pizza", 'hit papa-johns-us 1680'], ['papajohns cheese pizza', "papa john's cheese pizza", 'hit papa-johns-us 1680'],
+      ['dominoes bacon and jalapeno stuffed cheesy bread piece', "domino's bacon and jalapeno stuffed cheesy bread piece", 'hit dominos-us 170'],
+      ['pizzahut black forest ham and cheese sandwich', 'pizza hut black forest ham and cheese sandwich', 'hit pizza-hut-us 870'],
+      ['jack n the box american cheese', 'jack in the box american cheese', 'hit jack-in-the-box-us 40'],
+      ['jackinthebox american cheese', 'jack in the box american cheese', 'hit jack-in-the-box-us 40'],
+      ['pollo loco avocado salsa', 'el pollo loco avocado salsa', 'hit el-pollo-loco-us 20'],
+      ["cheesecake factory's adams peanut butter cup fudge ripple cheesecake", 'cheesecake factory adams peanut butter cup fudge ripple cheesecake', 'hit cheesecake-factory-us 1250'],
+      ['i-hop all natural black angus jr cheeseburger', 'ihop all natural black angus jr cheeseburger', 'hit ihop-us 710'],
+      ["qdoba's barqs root beer", 'qdoba barqs root beer', 'hit qdoba-us 280'], ["subway's all american club protein bowl", 'subway all american club protein bowl', 'hit subway-us 680'],
+      ['culver banana split 2 scoop', "culver's banana split 2 scoop", 'hit culvers-us 1260'], ['arby angus cheesesteak', "arby's angus cheesesteak", 'hit arbys-us 690'],
+      ['chickfilla bacon egg and cheese biscuit', 'chick-fil-a bacon egg and cheese biscuit', 'hit chick-fil-a-us 420'],
+      ["mickey d's egg mcmuffin", "mcdonald's egg mcmuffin", 'hit mcdonalds-us 310'], ['little ceasars bbq caesar wings', 'little caesars bbq caesar wings', 'hit little-caesars-us 620'],
+    ]) {
+      expect([line, read(line)]).toEqual([line, read(full)]);
+      expect([line, read(line)]).toEqual([line, want]);
+    }
+    expect(chainSpelledIn('canes box combo', 'raising-canes-us', menus)).toBe(true);
+  });
+  it('a chain named twice is named once: the two re-keyed rows still fire', () => {
+    for (const [line, want] of [
+      ['canes sauce', 'hit raising-canes-us 190'], ['raising canes sauce', 'hit raising-canes-us 190'], ["raising cane's cane's sauce", 'hit raising-canes-us 190'],
+      ['raising canes canes sauce', 'hit raising-canes-us 190'], ['pollo loco sauce', 'hit el-pollo-loco-us 180'], ['el pollo loco pollo loco sauce', 'hit el-pollo-loco-us 180'],
+      ['chick fil a chick fil a nuggets', 'hit chick-fil-a-us 250'],
+    ]) expect([line, read(line)]).toEqual([line, want]);
+  });
+  it('a food word or another brand is never read as a chain', () => {
+    for (const line of ['pepper jack cheese', 'monterey jack', 'jack links beef jerky', 'jack sourdough jack', '1 tsp cane sugar', 'a candy cane',
+      'domino brown sugar', 'papas fritas', 'arroz con pollo', 'pollo asado', 'cfa nuggets', 'jitb tacos', 'maccas big mac']) {
+      expect([line, read(line)]).toEqual([line, 'no-chain']);
+    }
+    expect(read('jack in the box sourdough jack')).toBe('hit jack-in-the-box-us 690');
+    expect(read('2 candy canes')).toBe('no-item raising-canes-us');
+  });
+  it("'panera bread' is no spelling: bread starts Panera's own dish names", () => {
+    expect(read('panera bread portion croissant')).toBe('hit panera-us 260');
+    expect(read("panera's caesar salad")).toBe(read('panera caesar salad'));
+  });
+});
+
 describe("a Chili's party platter is not on the menu (s481 CHILIS-BIG-BARE)", () => {
   const menus = loadChainMenus(MENUS);
   const fire = (line: string) => {
