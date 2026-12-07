@@ -1,6 +1,6 @@
 /**
  * The golden eval writes FatSecret records as ids only (fatsecret-eval-output.ts).
- * Fixtures are INVENTED (fs_900001 "Zesty Test Bar" by "Zest Co"): a real FatSecret
+ * Fixtures are INVENTED (fs_1000900001 "Zesty Test Bar" by "Zest Co"): a real FatSecret
  * name in a test file would itself be stored content.
  */
 import {
@@ -15,7 +15,7 @@ import {
 import { describeDrift, scoreNlpCase, scoreSearchCase } from '../assertions';
 
 const FS_ITEM = {
-    foodId: 'fs_900001', foodName: 'Zesty Test Bar', brandName: 'Zest Co', source: 'fatsecret',
+    foodId: 'fs_1000900001', foodName: 'Zesty Test Bar', brandName: 'Zest Co', source: 'fatsecret',
     grams: 40, matchConfidence: 0.91,
     nutrition: { calories: 180, protein: 8 }, nutritionPer100g: { kcal100: 450, protein100: 20 },
 };
@@ -23,14 +23,14 @@ const OFF_ITEM = {
     foodId: 'off_1', foodName: 'Oat Thing', brandName: 'Oaty', source: 'openfoodfacts',
     grams: 30, matchConfidence: 0.8, nutrition: { calories: 110 }, nutritionPer100g: { kcal100: 370 },
 };
-const FS_HIT = { id: 'fs_900001', name: 'Zesty Test Bar', brand: 'Zest Co', kcal100: 450 };
+const FS_HIT = { id: 'fs_1000900001', name: 'Zesty Test Bar', brand: 'Zest Co', kcal100: 450 };
 const OFF_HIT = { id: 'off_1', name: 'Oat Thing', brand: 'Oaty', kcal100: 370 };
 
 const leaks = (s: string) => /Zesty Test Bar|Zest Co|450|180|\b40\b/.test(s);
 
 describe('isFatSecretId', () => {
     it('is true for an fs_ id only', () => {
-        expect(isFatSecretId('fs_900001')).toBe(true);
+        expect(isFatSecretId('fs_1000900001')).toBe(true);
         expect(isFatSecretId('off_1')).toBe(false);
         expect(isFatSecretId(null)).toBe(false);
         expect(isFatSecretId(42)).toBe(false);
@@ -39,8 +39,8 @@ describe('isFatSecretId', () => {
 
 describe('fatSecretLabels', () => {
     it('collects names and brands of fs_ parse items and search hits, longest first, nothing else', () => {
-        expect(fatSecretLabels([OFF_ITEM, FS_ITEM])).toEqual([['Zesty Test Bar', 'fs_900001'], ['Zest Co', 'fs_900001']]);
-        expect(fatSecretLabels([OFF_HIT, FS_HIT])).toEqual([['Zesty Test Bar', 'fs_900001'], ['Zest Co', 'fs_900001']]);
+        expect(fatSecretLabels([OFF_ITEM, FS_ITEM])).toEqual([['Zesty Test Bar', 'fs_1000900001'], ['Zest Co', 'fs_1000900001']]);
+        expect(fatSecretLabels([OFF_HIT, FS_HIT])).toEqual([['Zesty Test Bar', 'fs_1000900001'], ['Zest Co', 'fs_1000900001']]);
         expect(fatSecretLabels([OFF_ITEM, OFF_HIT])).toEqual([]);
         expect(fatSecretLabels({ not: 'a list' })).toEqual([]);
     });
@@ -51,7 +51,7 @@ describe('redactFatSecretDetail', () => {
 
     it('writes the passing nlp line with the id and no FatSecret number, keeping confidence and tier', () => {
         const out = redactFatSecretDetail('mapped: "Zesty Test Bar" grams=40 conf=0.91 tier=fs_default_serving', labels);
-        expect(out).toBe(`mapped: "fs_900001" grams=${IDS_ONLY_VALUE} conf=0.91 tier=fs_default_serving`);
+        expect(out).toBe(`mapped: "fs_1000900001" grams=${IDS_ONLY_VALUE} conf=0.91 tier=fs_default_serving`);
     });
 
     it('returns a line about a response with no fs_ record byte-for-byte', () => {
@@ -61,7 +61,7 @@ describe('redactFatSecretDetail', () => {
 
     it('replaces only the fs_ name in a mixed search list', () => {
         const out = redactFatSecretDetail('top3: ["Oat Thing", "Zesty Test Bar"]', fatSecretLabels([OFF_HIT, FS_HIT]));
-        expect(out).toBe('top3: ["Oat Thing", "fs_900001"]');
+        expect(out).toBe('top3: ["Oat Thing", "fs_1000900001"]');
     });
 
     it('covers every scoreNlpCase failure format', () => {
@@ -73,8 +73,8 @@ describe('redactFatSecretDetail', () => {
         expect(failures.length).toBeGreaterThanOrEqual(7);
         const out = redactFatSecretDetail(failures.join('; '), labels);
         expect(leaks(out)).toBe(false);
-        expect(out).toContain('"fs_900001"');
-        expect(out).toContain('[fs_900001]');
+        expect(out).toContain('"fs_1000900001"');
+        expect(out).toContain('[fs_1000900001]');
         expect(out).toContain('confidence=0.91');
     });
 
@@ -85,20 +85,20 @@ describe('redactFatSecretDetail', () => {
         } as any, [{ ...FS_HIT, kcal100: 0 }, OFF_HIT]);
         const out = redactFatSecretDetail(detail, fatSecretLabels([FS_HIT, OFF_HIT]));
         expect(out).not.toMatch(/Zesty Test Bar/);
-        expect(out).toContain('"fs_900001"');
+        expect(out).toContain('"fs_1000900001"');
         expect(out).toContain('"Oat Thing"');
     });
 });
 
 describe('redactFatSecretObserved', () => {
     it('keeps the fs_ id, source and confidence and drops name, grams and calories', () => {
-        const o = { foodId: 'fs_900001', foodName: 'Zesty Test Bar', source: 'fatsecret', grams: 40, kcal: 180, kcal100: 450, confidence: 0.91, itemCount: 1 };
+        const o = { foodId: 'fs_1000900001', foodName: 'Zesty Test Bar', source: 'fatsecret', grams: 40, kcal: 180, kcal100: 450, confidence: 0.91, itemCount: 1 };
         expect(redactFatSecretObserved(o)).toEqual({ ...o, foodName: null, grams: null, kcal: null, kcal100: null });
     });
 
     it('adds no key a search observation did not have', () => {
-        const o = { foodId: 'fs_900001', foodName: 'Zesty Test Bar', kcal100: 450, itemCount: 3 };
-        expect(redactFatSecretObserved(o)).toEqual({ foodId: 'fs_900001', foodName: null, kcal100: null, itemCount: 3 });
+        const o = { foodId: 'fs_1000900001', foodName: 'Zesty Test Bar', kcal100: 450, itemCount: 3 };
+        expect(redactFatSecretObserved(o)).toEqual({ foodId: 'fs_1000900001', foodName: null, kcal100: null, itemCount: 3 });
     });
 
     it('returns a non-fs_ observation and undefined unchanged', () => {
@@ -122,16 +122,16 @@ describe('fsValueComparable and the notice', () => {
 
 describe('describeDrift on fs_ pins', () => {
     it('does not report an ids-only baseline against a live value as drift', () => {
-        const was = { foodId: 'fs_900001', foodName: null, grams: null, kcal100: null, itemCount: 1 };
-        const now = { foodId: 'fs_900001', foodName: 'Zesty Test Bar', grams: 40, kcal100: 450, itemCount: 1 };
+        const was = { foodId: 'fs_1000900001', foodName: null, grams: null, kcal100: null, itemCount: 1 };
+        const now = { foodId: 'fs_1000900001', foodName: 'Zesty Test Bar', grams: 40, kcal100: 450, itemCount: 1 };
         expect(describeDrift(was, now)).toEqual([]);
     });
 
     it('shows an fs_ record by its id and never prints its values', () => {
         const was = { foodId: 'off_1', foodName: 'Oat Thing', grams: 30, kcal100: 370, itemCount: 1 };
-        const now = { foodId: 'fs_900001', foodName: 'Zesty Test Bar', grams: 40, kcal100: 450, itemCount: 1 };
+        const now = { foodId: 'fs_1000900001', foodName: 'Zesty Test Bar', grams: 40, kcal100: 450, itemCount: 1 };
         const out = describeDrift(was, now).join('; ');
-        expect(out).toBe('record off_1 -> fs_900001 ("Oat Thing" -> "fs_900001"); grams moved (fs_ values not written); kcal100 moved (fs_ values not written)');
+        expect(out).toBe('record off_1 -> fs_1000900001 ("Oat Thing" -> "fs_1000900001"); grams moved (fs_ values not written); kcal100 moved (fs_ values not written)');
     });
 
     it('still reports a non-fs_ move with its values', () => {

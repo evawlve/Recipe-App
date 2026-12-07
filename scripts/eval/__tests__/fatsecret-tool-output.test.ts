@@ -7,7 +7,7 @@
  * fixture below a FatSecret NAME (or serving) decides an outcome in memory, and the
  * written copy keeps that outcome without the content that decided it.
  *
- * Every record here is INVENTED (fs_900001.. "Zesty Test Bar" / "Zest Co"). Never put a
+ * Every record here is INVENTED (fs_1000900001.. "Zesty Test Bar" / "Zest Co"). Never put a
  * real FatSecret name or number in this file.
  */
 import * as fs from 'fs';
@@ -47,14 +47,14 @@ function screenRow(over: Partial<ScreenRow>): ScreenRow {
         per100g: { calories: K100, protein: 21.0625, carbs: 22.0625, fat: 60.0625 },
         off_serving_grams: null, off_serving_size: '', pkg_qty: null, pkg_unit: '', corruptreason: '', dupof: '',
         fs_serving_desc: SERVING, fs_serving_grams: GRAMS, fs_serving_nutrients: { calories: KCAL, protein: 4, carbohydrate: 9, fat: 1 },
-        recid: '900001', n_off_servings: 0, off_serv_min_g: null, off_serv_max_g: null,
+        recid: '1000900001', n_off_servings: 0, off_serv_min_g: null, off_serv_max_g: null,
         seed: 'zest co zesty test bar',
         ...over,
     };
 }
 // Same row, same seed: only the record's NAME differs. The wafer has no `bar`, so D3 decides EVICT on the name.
 const FS_KEEP = screenRow({});
-const FS_EVICT = screenRow({ key: 'co test wafer zest zesty', recid: '900002', recname: WAFER, mapfoodname: WAFER });
+const FS_EVICT = screenRow({ key: 'co test wafer zest zesty', recid: '1000900002', recname: WAFER, mapfoodname: WAFER });
 const OFF_ROW = screenRow({
     key: 'oat plain test toasted', src: 'openfoodfacts', recid: '0000000800001', recname: 'Plain Test Oat', mapfoodname: 'Plain Test Oat',
     recbrand: 'Oat Test Co', mapbrand: 'Oat Test Co', seed: 'oat test co plain test oat',
@@ -74,7 +74,7 @@ describe('correctness-screen writes FatSecret verdicts as ids only', () => {
         const written = redactScreenVerdicts(v);
         expect(decisions(written)).toEqual(decisions(v));
         expect(written.map(x => x.tierD.map(h => [h.rule, h.severity]))).toEqual(v.map(x => x.tierD.map(h => [h.rule, h.severity])));
-        expect(written[1]).toMatchObject({ record: IDS_ONLY_VALUE, brand: IDS_ONLY_VALUE, recid: '900002', source: 'fatsecret' });
+        expect(written[1]).toMatchObject({ record: IDS_ONLY_VALUE, brand: IDS_ONLY_VALUE, recid: '1000900002', source: 'fatsecret' });
         expect(written[0].tierL).toMatchObject({ verdict: 'ACCEPT', axis: 'none', confidence: 0.9, reason: IDS_ONLY_VALUE });
         expect(leaks(JSON.stringify(written))).toEqual([]);
     });
@@ -106,10 +106,10 @@ const event = (nf: string, foodId: string, foodName: string, grams: number, kcal
     nf, foodId, rawLine: nf, foodName, brandName: BRAND, grams, totalKcal: kcal, servingTier: null, noCache: false,
     lastSeen: new Date('2026-11-01'),
 });
-const VB_ROWS = [pointer('bar test zesty', { fs: '900001' }), pointer('test wafer zesty', { fs: '900002' }), pointer('oat plain test', { off: '800001' })];
+const VB_ROWS = [pointer('bar test zesty', { fs: '1000900001' }), pointer('test wafer zesty', { fs: '1000900002' }), pointer('oat plain test', { off: '800001' })];
 const VB_EVENTS = [
-    event('bar test zesty', 'fs_900001', NAME, GRAMS, KCAL),
-    event('test wafer zesty', 'fs_900002', WAFER, GRAMS, KCAL),
+    event('bar test zesty', 'fs_1000900001', NAME, GRAMS, KCAL),
+    event('test wafer zesty', 'fs_1000900002', WAFER, GRAMS, KCAL),
     event('oat plain test', 'off_800001', 'Plain Test Oat', 40, 152),
 ];
 const NOON = new Date('2026-11-14T20:00:00Z');
@@ -136,11 +136,11 @@ describe('validator-bulk-review writes FatSecret rows as ids only', () => {
         await runBulkReview(vbDeps(byName), { outDir: tmp, dryRun: false, concurrency: 1, paceMs: 0, printPrompts: 0 });
         expect(byName.mock.calls.map(c => c[0].foodName).sort()).toEqual(['Plain Test Oat', NAME, WAFER]);
         const outcomes = read('outcomes.jsonl').trim().split('\n').map(l => JSON.parse(l));
-        const fsOut = outcomes.find(o => o.foodId === 'fs_900002');
+        const fsOut = outcomes.find(o => o.foodId === 'fs_1000900002');
         expect(fsOut).toMatchObject({ billedGrams: null, billedKcal: null, outcome: 'written' });
         expect(fsOut.detail).toMatchObject({ verdict: 'SUSPECT', axis: 'identity', reason: IDS_ONLY_VALUE });
         const suspects = read('suspects.tsv').split('\n').filter(l => l && !l.startsWith('#')).slice(1).map(l => l.split('\t'));
-        expect(suspects.map(s => [s[1], s[2], s[6], s[7], s[12]])).toEqual([['test wafer zesty', 'fs_900002', '', '', IDS_ONLY_VALUE]]);
+        expect(suspects.map(s => [s[1], s[2], s[6], s[7], s[12]])).toEqual([['test wafer zesty', 'fs_1000900002', '', '', IDS_ONLY_VALUE]]);
         expect(leaks(read('outcomes.jsonl') + read('suspects.tsv'))).toEqual([]);
     });
 
@@ -157,11 +157,11 @@ describe('validator-bulk-review writes FatSecret rows as ids only', () => {
             log: (l) => lines.push(l),
         }), { outDir: tmp, dryRun: true, concurrency: 1, paceMs: 0, printPrompts: 3 });
         const printed = lines.join('\n');
-        expect(printed).toContain(`fs_900001 ${IDS_ONLY_VALUE}`);
+        expect(printed).toContain(`fs_1000900001 ${IDS_ONLY_VALUE}`);
         expect(printed).toContain('record "Plain Test Oat" 152 kcal');
         expect(leaks(printed)).toEqual([]);
         const prior: CacheValidationOutcome = { outcome: 'suppressed', priorVerdict: 'SUSPECT', priorId: 'v1', priorAxis: 'panel', priorReason: `"${NAME}" ${KCAL}` };
-        expect(idsOnlyOutcome('fs_900001', prior)).toMatchObject({ priorVerdict: 'SUSPECT', priorAxis: 'panel', priorReason: IDS_ONLY_VALUE });
+        expect(idsOnlyOutcome('fs_1000900001', prior)).toMatchObject({ priorVerdict: 'SUSPECT', priorAxis: 'panel', priorReason: IDS_ONLY_VALUE });
         expect(idsOnlyOutcome('off_800001', prior)).toBe(prior);
     });
 });
@@ -176,9 +176,9 @@ const basis = fsServingKcalBasis({
     servings: [{ servingId: '700001', description: SERVING, nutrients: { calories: KCAL, protein: 4, carbohydrate: 9, fat: 1 } }],
 });
 const FS_PLAN: Plan = {
-    seed: 'zesty test bar', key: 'bar test zesty', action: 'UPDATE', target: 'fs_900001',
-    oldFood: `${WAFER} [${BRAND}]`, oldFsId: '900002', newFood: NAME, newBrand: BRAND, kcal100: null,
-    servingBasis: basis ?? undefined, source: 'fatsecret', offBarcode: null, fdcId: null, fsId: '900001',
+    seed: 'zesty test bar', key: 'bar test zesty', action: 'UPDATE', target: 'fs_1000900001',
+    oldFood: `${WAFER} [${BRAND}]`, oldFsId: '1000900002', newFood: NAME, newBrand: BRAND, kcal100: null,
+    servingBasis: basis ?? undefined, source: 'fatsecret', offBarcode: null, fdcId: null, fsId: '1000900001',
 };
 const OFF_PLAN: Plan = {
     seed: 'plain test oat', key: 'oat plain test', action: 'CREATE', target: 'off_0000000800001',
@@ -190,10 +190,10 @@ describe('apply-repoints names a FatSecret record by its id', () => {
     it('a FatSecret serving decides the plan; the printout and the sidecar keep the ids and the serving id only', () => {
         expect(basis).toEqual({ kcal: KCAL, servingId: '700001', description: SERVING });
         const lines = planLines(FS_PLAN);
-        expect(lines[1]).toBe(`         was: fs_900002 ${IDS_ONLY_VALUE}`);
-        expect(lines[2]).toBe(`         now: fs_900001 ${IDS_ONLY_VALUE} (nutrition from a serving row)`);
+        expect(lines[1]).toBe(`         was: fs_1000900002 ${IDS_ONLY_VALUE}`);
+        expect(lines[2]).toBe(`         now: fs_1000900001 ${IDS_ONLY_VALUE} (nutrition from a serving row)`);
         const entry = outcomeWrittenEntry(FS_PLAN);
-        expect(entry).toMatchObject({ target: 'fs_900001', fsId: '900001', wasFood: null, nowFood: null, servingBasis: { servingId: '700001' } });
+        expect(entry).toMatchObject({ target: 'fs_1000900001', fsId: '1000900001', wasFood: null, nowFood: null, servingBasis: { servingId: '700001' } });
         expect(Object.keys(entry.servingBasis!)).toEqual(['servingId']);
         expect(leaks(lines.join('\n') + JSON.stringify(entry))).toEqual([]);
     });

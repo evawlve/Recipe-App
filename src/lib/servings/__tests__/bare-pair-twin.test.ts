@@ -53,9 +53,9 @@ describe('barePairTwin()', () => {
 });
 
 describe('hydrateAndSelectServing() bare-pair twin wrapper', () => {
-    const candidate = { id: 'fs_123', source: 'fatsecret' as const, name: 'Pancakes', score: 1 } as any;
+    const candidate = { id: 'fs_1000000123', source: 'fatsecret' as const, name: 'Pancakes', score: 1 } as any;
     const result = (over: Record<string, unknown>) => ({
-        source: 'fatsecret', foodId: 'fs_123', foodName: 'Pancakes', grams: 76, kcal: 1,
+        source: 'fatsecret', foodId: 'fs_1000000123', foodName: 'Pancakes', grams: 76, kcal: 1,
         protein: 0, carbs: 0, fat: 0, confidence: 1, quality: 'high', rawLine: '2 pancakes', ...over,
     });
 
