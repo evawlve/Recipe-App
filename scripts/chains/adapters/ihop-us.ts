@@ -32,6 +32,10 @@
  * R10 A rename fails loudly (s481 IHOP-PICK-GUARD): in a file with templates, a PICK_WORDS word that names no
  *     user-changeable group throws, naming the missing group, and so does a file with no placeholder (no modifier
  *     marked `zeroNutrition: 1`). Without it, renaming "Chicken Choice" alone re-admits its plates with no error.
+ *     Two structural checks catch ONE group renamed among several of a kind (s481 IHOP-PICK-GUARD-2): a group that
+ *     holds a placeholder must be a user-changeable pick group, and a modifier named "*<word> Choice" must keep
+ *     `zeroNutrition: 1`; each throws naming the group or the modifier. On the 2026-12-05 file a single rename they
+ *     do not catch (a group with no placeholder) re-admits at most 1 plate.
  * Nothing imports the menu file.
  */
 import type { ChainItem, Panel } from '../../../src/lib/chains/snapshot';
@@ -48,6 +52,8 @@ const WHERE = 'https://cm.ihop.com/en/nutrition/calculator';
 /** R9: the groups a guest picks the plate's eggs, meat, pancakes or chicken from (by the file's displayName). */
 const PICK_WORDS = ['Egg', 'Meat', 'Pancake', 'Chicken'] as const;
 const PICK_GROUP = new RegExp(`^(${PICK_WORDS.join('|')}) Choice\\b`);
+/** R10: the file's empty placeholder for a pick ("*Egg Choice", "*Pancake Choice"), by its modifier name. */
+const PLACEHOLDER_NAME = new RegExp(`^\\*(${PICK_WORDS.join('|')}) Choice\\b`);
 /** R9: the plate's own description says the pick is an add-on, so the plate is whole without it. */
 const PICK_IS_ADD_ON = /\bhas the option of adding\b/i;
 
@@ -107,6 +113,13 @@ function pickLeftEmpty(data: NixFile): (i: NixItem) => boolean {
     const missing = PICK_WORDS.filter((w) => !seen.has(w)).map((w) => `${w} Choice`);
     if (missing.length > 0) throw new Error(`ihop-us: no user-changeable ${missing.join(', ')} group (R10: renamed or gone)`);
     if (placeholder.size === 0) throw new Error('ihop-us: no placeholder modifier (zeroNutrition 1) in the file (R10)');
+    for (const m of data.modifiers ?? []) {
+      if (PLACEHOLDER_NAME.test(m.name ?? '') && m.zeroNutrition !== 1) throw new Error(`ihop-us: placeholder "${m.name}" lost zeroNutrition 1 (R10)`);
+    }
+    for (const g of data.groups ?? []) {
+      if (picks.has(String(g.id)) || !(g.modifiers ?? []).some((m) => placeholder.has(String(m.id)))) continue;
+      throw new Error(`ihop-us: group ${g.id} "${g.displayName ?? ''}" holds a placeholder but is no pick group (R10)`);
+    }
   }
   return (i) => {
     if (i.templateId === undefined || i.templateId === null) return false;
