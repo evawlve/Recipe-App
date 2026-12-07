@@ -43,8 +43,8 @@ describe('the words that name the vessel pick the soup row (s481 PANERA-SOUP-WOR
       ['panera bread bowl broccoli cheddar', 'panera-broccoli-cheddar-soup-bread-bowl 1 930'],
       ['panera vegetarian creamy tomato soup with croissant croutons bread bowl', 'panera-vegetarian-creamy-tomato-with-croissant-croutons-bread-bowl 1 880'],
       ['panera vegetarian autumn squash soup bread bowl', 'hit'],
-      // `bread` and `bowl` apart name no bread bowl: the brand's own `panera bread`, a side of bread.
-      ['panera bread broccoli cheddar bowl', 'hit'],
+      // `bread` and `bowl` apart name no bread bowl: the brand's own `panera bread` (its bowl, s481 PANERA-BREAD-SPELLING), a side of bread.
+      ['panera bread broccoli cheddar bowl', 'panera-broccoli-cheddar-bowl 1 420'],
       ['panera broccoli cheddar bowl with bread', 'hit'],
     ]) expect([l, fire(l)]).toEqual([l, r]);
   });
