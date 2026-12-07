@@ -355,10 +355,23 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['frijoles refritos', 'frijoles refritos'],
         ['pozole verde', 'pozole verde'],
         ['dos enchiladas verdes', 'enchiladas verdes'],
-        ['un plato de caldo de pollo', 'un plato de caldo de pollo'],
+        ['un platito de caldo de pollo', 'un platito de caldo de pollo'], // s483 ES-VESSELS: `un plato de` moved (below)
     ])('control %s keeps its own name in retrieval', async (line, name) => {
         await mapIngredientWithFallback(line);
         expect(queries().length).toBeGreaterThan(0);
         expect(queries().every((q) => q === name)).toBe(true);
+    });
+
+    // s483 ES-VESSELS: `plato` and `tazón` are units, so the member rides the input door (seat 1) and the vessel stays the unit.
+    it.each([
+        ['un plato de caldo de pollo', 'plate', 'chicken soup'],
+        ['un tazón de caldo de pollo', 'bowl', 'chicken soup'],
+        ['dos platos de caldo de pollo', 'plate', 'chicken soup'],
+    ])('%s keeps the %s and retrieves %s', async (line, unit, english) => {
+        await mapIngredientWithFallback(line);
+        const parsed = mockGatherCandidates.mock.calls.map((c) => c[1] as { name?: string; unit?: string } | null);
+        expect(parsed.length).toBeGreaterThan(0);
+        expect(parsed.every((p) => p?.unit === unit && p?.name === english)).toBe(true);
+        expect(queries().every((q) => q === english)).toBe(true);
     });
 });
