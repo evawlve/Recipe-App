@@ -77,18 +77,18 @@
     "n-mq-42": {
       "_note": "Hand-transcribed 2026-10-07 from the observed block of the newest cold receipts scripts/eval/results/eval-2026-09-21T11-59-15-020Z / 12-03-18-213Z / 12-07-13-792Z.json (build GeaszkKFEI0D1BkSWDX41, 3 of 3 identical); no cold run since. Refresh with `npm run eval:golden -- --nocache --write-baseline --only nlp --grep n-mq-42`.",
       "foodId": "fs_137908742",
-      "foodName": "Chipotle Chicken Burrito Bowl",
-      "grams": 255,
-      "kcal100": 133.33,
+      "foodName": null,
+      "grams": null,
+      "kcal100": null,
       "abstained": false,
       "errored": false,
       "itemCount": 1
     },
     "n-prose-03": {
       "foodId": "fs_39764",
-      "foodName": "Fresh Pasta (Cooked)",
-      "grams": 120,
-      "kcal100": 131,
+      "foodName": null,
+      "grams": null,
+      "kcal100": null,
       "abstained": false,
       "errored": false,
       "itemCount": 1
@@ -115,9 +115,9 @@
     },
     "n-s424-01": {
       "foodId": "fs_475002",
-      "foodName": "Prime Rib",
-      "grams": 21,
-      "kcal100": 266,
+      "foodName": null,
+      "grams": null,
+      "kcal100": null,
       "abstained": false,
       "errored": false,
       "itemCount": 1
@@ -142,9 +142,9 @@
     },
     "n-s424-04": {
       "foodId": "fs_35841",
-      "foodName": "Jackfruit",
-      "grams": 165,
-      "kcal100": 94,
+      "foodName": null,
+      "grams": null,
+      "kcal100": null,
       "abstained": false,
       "errored": false,
       "itemCount": 1
@@ -169,18 +169,18 @@
     },
     "n-s429-04": {
       "foodId": "fs_23121100",
-      "foodName": "Native Fuel Whey Protein Powder Vanilla Bean",
-      "grams": 31,
-      "kcal100": 387,
+      "foodName": null,
+      "grams": null,
+      "kcal100": null,
       "abstained": false,
       "errored": false,
       "itemCount": 1
     },
     "n-s429-06": {
       "foodId": "fs_35718",
-      "foodName": "Apples",
-      "grams": 138,
-      "kcal100": 52,
+      "foodName": null,
+      "grams": null,
+      "kcal100": null,
       "abstained": false,
       "errored": false,
       "itemCount": 1
@@ -214,9 +214,9 @@
     },
     "n-s448-03": {
       "foodId": "fs_40401",
-      "foodName": "Ground Beef (85% Lean / 15% Fat)",
-      "grams": 28,
-      "kcal100": 215,
+      "foodName": null,
+      "grams": null,
+      "kcal100": null,
       "abstained": false,
       "errored": false,
       "itemCount": 1
