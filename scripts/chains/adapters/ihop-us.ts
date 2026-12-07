@@ -35,7 +35,11 @@
  *     Two structural checks catch ONE group renamed among several of a kind (s481 IHOP-PICK-GUARD-2): a group that
  *     holds a placeholder must be a user-changeable pick group, and a modifier named "*<word> Choice" must keep
  *     `zeroNutrition: 1`; each throws naming the group or the modifier. On the 2026-12-05 file a single rename they
- *     do not catch (a group with no placeholder) re-admits at most 1 plate.
+ *     do not catch (a group with no placeholder) re-admits at most 1 plate. A plate KEPT although one of its defaults
+ *     is a placeholder throws too, naming the plate, the placeholder and the group of its template holding it, or none
+ *     (s481 IHOP-PICK-GUARD-3): an egg or pancake group deleted, or dropped from a plate's template, re-admitted up to
+ *     10 plates on that file. R9's add-on plates are exempt: the file marks an add-on only in its description (Avocado
+ *     Toast's group, template and defaults are shaped like a plate's).
  * Nothing imports the menu file.
  */
 import type { ChainItem, Panel } from '../../../src/lib/chains/snapshot';
@@ -121,16 +125,25 @@ function pickLeftEmpty(data: NixFile): (i: NixItem) => boolean {
       throw new Error(`ihop-us: group ${g.id} "${g.displayName ?? ''}" holds a placeholder but is no pick group (R10)`);
     }
   }
+  const names = new Map((data.modifiers ?? []).map((m) => [String(m.id), m.name ?? '']));
+  const members = new Map((data.groups ?? []).map((g) => [String(g.id), (g.modifiers ?? []).map((m) => String(m.id))]));
   return (i) => {
-    if (i.templateId === undefined || i.templateId === null) return false;
-    const t = templates.get(String(i.templateId));
-    if (!t) throw new Error(`ihop-us: ${i.name} names template ${i.templateId}, not in templates`);
+    const t = i.templateId === undefined || i.templateId === null ? undefined : templates.get(String(i.templateId));
+    if (i.templateId !== undefined && i.templateId !== null && !t) throw new Error(`ihop-us: ${i.name} names template ${i.templateId}, not in templates`);
     if (PICK_IS_ADD_ON.test(i.description ?? '')) return false;
-    const filled = new Set((i.defaultModifiers ?? []).map((l) => String(l.id)).filter((id) => !placeholder.has(id)));
-    return (t.groups ?? []).some((g) => {
-      const members = picks.get(String(g.id));
-      return members !== undefined && !members.some((id) => filled.has(id));
+    const defaults = (i.defaultModifiers ?? []).map((l) => String(l.id));
+    const filled = new Set(defaults.filter((id) => !placeholder.has(id)));
+    const left = (t?.groups ?? []).some((g) => {
+      const pick = picks.get(String(g.id));
+      return pick !== undefined && !pick.some((id) => filled.has(id));
     });
+    const blank = defaults.find((id) => placeholder.has(id));
+    if (!left && blank !== undefined) {
+      const holders = (t?.groups ?? []).map((g) => String(g.id)).filter((id) => (members.get(id) ?? []).includes(blank));
+      const held = holders.length > 0 ? `group ${holders.join(', ')}` : 'no group';
+      throw new Error(`ihop-us: kept plate "${i.name}" defaults to the placeholder "${names.get(blank) ?? blank}" and its template ${i.templateId ?? 'none'} has ${held} holding it (R10)`);
+    }
+    return left;
   };
 }
 
