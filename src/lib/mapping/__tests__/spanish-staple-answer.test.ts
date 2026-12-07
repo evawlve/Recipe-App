@@ -258,7 +258,8 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
 describe('the mapper reads the model answer through seat 2', () => {
     it.each([
         // the saved canonicalBase is the canonical key form (sorted, singular): `enchilada red`
-        ['un plato de caldo de pollo', 'caldo de pollo', 'chicken soup', 'Chicken Soup', 'chicken soup'],
+        // s483 ES-VESSELS: `plato` is a unit now (seat 1 reads `caldo de pollo`), so seat 2 is pinned on `platito`, still no unit.
+        ['un platito de caldo de pollo', 'caldo de pollo', 'chicken soup', 'Chicken Soup', 'chicken soup'],
         ['una orden de enchiladas rojas', 'enchiladas rojas', 'red enchiladas', 'Red Chile Cheese Enchiladas', 'enchilada red'],
     ])('%s -> model %s: the last retrieval query, the rerank query and the saved canonicalBase read %s', async (line, answer, english, record, key) => {
         currentLine = line;
