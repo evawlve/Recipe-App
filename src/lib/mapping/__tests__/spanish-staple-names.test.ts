@@ -157,6 +157,46 @@ const TARGETS: Array<[string, string]> = [
     ['una tostada de pollo', 'chicken tostada'],
     ['tostadas de pollo', 'chicken tostadas'],
     ['tacos de barbacoa', 'barbacoa tacos'],
+    // s483 ES-DISH-2: 66 everyday home lines, each served another food, a floor or nothing (the module header)
+    ['cafe de olla', 'mexican coffee'],
+    ['un café de olla', 'mexican coffee'],
+    ['tostada de tinga', 'chicken tostada'],
+    ['una tostada de tinga', 'chicken tostada'],
+    ['tostadas de tinga', 'chicken tostadas'],
+    ['tamal de rajas', 'rajas tamale'],
+    ['un tamal de rajas', 'rajas tamale'],
+    ['tamales de rajas', 'rajas tamales'],
+    ['huevos a la mexicana', 'scrambled eggs'],
+    ['unos Huevos a la Mexicana', 'scrambled eggs'],
+    ['huevos divorciados', 'fried eggs'],
+    ['tamal de dulce', 'sweet tamale'],
+    ['tamales de dulce', 'sweet tamales'],
+    ['fruta picada', 'fruit salad'],
+    ['licuado de mango', 'mango smoothie'],
+    ['un licuado de mango', 'mango smoothie'],
+    ['tinga de pollo', 'chicken tinga'],
+    ['la tinga de pollo', 'chicken tinga'],
+    ['sopa de albóndigas', 'meatball soup'],
+    ['una sopa de albondigas', 'meatball soup'],
+    ['sopa de lentejas', 'lentil soup'],
+    ['calabacitas a la mexicana', 'sauteed zucchini'],
+    ['picadillo de res', 'picadillo'],
+    ['flautas de pollo', 'chicken flautas'],
+    ['una flauta de pollo', 'chicken flauta'],
+    ['tostada de ceviche', 'ceviche tostada'],
+    ['tostadas de ceviche', 'ceviche tostadas'],
+    ['coctel de camarón', 'mexican shrimp cocktail'],
+    ['agua de sandía', 'watermelon juice'],
+    ['una agua de sandia', 'watermelon juice'],
+    ['nopales asados', 'grilled nopales'],
+    ['tamal verde', 'green chicken tamale'],
+    ['tamales verdes', 'green chicken tamales'],
+    ['pollo en salsa verde', 'chicken chile verde'],
+    ['arroz con gandules', 'puerto rican rice and pigeon peas'],
+    ['el arroz con gandules', 'puerto rican rice and pigeon peas'],
+    ['una corona', 'corona extra'],
+    ['la Corona', 'corona extra'],
+    ['corona', 'corona extra'],
 ];
 
 // Byte-identical: every one is a real English or Spanish line whose longer name must survive, or a
@@ -165,7 +205,7 @@ const CONTROLS: string[] = [
     'luna', 'luna bar', '1 luna bar chocolate', 'luna protein bar', 'half moon cookie',
     'cafe con leche', 'cafe latte', 'premier protein cafe latte', 'a cafe au lait', 'healthy choice cafe steamers',
     'chorizo al vino tinto', 'sal de mar', 'sal y pimienta', 'salsa', 'salt', 'coffee', 'beer', 'croissant',
-    'pan', 'un pan', 'pan dulce', 'queso', 'te', 'un te', 'cuernito', 'una corona', 'corona', 'cerveza corona',
+    'pan', 'un pan', 'pan dulce', 'queso', 'te', 'un te', 'cuernito', 'cerveza corona',
     'vinegar', 'salami', 'medium coffee', 'a cuppa',
     'piña colada', 'papa johns pizza', 'papas fritas', 'papas', 'ron', 'ron zacapa', 'te verde matcha latte',
     // s462 STAPLE2: a longer name keeps `dulce` / `chocolate caliente`, and bare `chocolate` is not hot chocolate.
@@ -193,10 +233,23 @@ const CONTROLS: string[] = [
     'pozole', 'pozole verde', 'pozole blanco', 'pozole rojo de puerco', 'un plato de pozole rojo',
     'caldo de res con arroz', 'caldo de res knorr', 'un cubito de caldo de res', 'un plato de caldo de res',
     'licuado de fresa con platano', 'un vaso de licuado de platano', 'champurrado', 'un champurrado', 'avena', 'un tazon de avena',
-    'atole', 'atole de elote', 'atole de avena', 'un atole de avena', 'tostadas', 'tostada de tinga', 'tostadas de pollo y frijoles',
+    'atole', 'atole de elote', 'atole de avena', 'un atole de avena', 'tostadas', 'tostadas de pollo y frijoles',
     'taco de barbacoa', 'barbacoa', 'tacos de barbacoa de borrego', 'enchilada verde', 'enchiladas verdes de pollo', 'enchiladas verdes',
     'dos enchiladas verdes',
     'pinto beans', 'beans', 'banana milk', 'mexican beef soup', 'chicken tostada', 'barbacoa tacos', 'green enchiladas',
+    // s483 ES-DISH-2: whole names only; a longer dish, another filling, the cut names and the English twins keep theirs.
+    'cafe de olla con leche', 'tostadas de tinga de pollo', 'tacos de tinga', 'tinga de res', 'tamal de rajas con queso',
+    'tamal de puerco', 'tamal de elote', 'tamales de pollo', 'tamales verdes de puerco', 'huevos a la mexicana con frijoles',
+    'huevos estrellados', 'fruta', 'fruta picada con chile', 'licuado de mango con leche', 'sopa de tortilla', 'lentejas',
+    'calabacitas', 'calabacitas con queso', 'picadillo', 'flautas', 'flautas de papa', 'ceviche', 'tostadas de ceviche de camaron',
+    'coctel de frutas', 'agua de jamaica', 'nopales', 'ensalada de nopales', 'sope', 'sopes de frijoles', 'albondigas',
+    'sope de chorizo', 'un sope de chorizo', 'sopes de chorizo', 'dos sopes de chorizo',
+    'pollo en salsa roja', 'albondigas en chipotle', 'albóndigas en chipotle', 'sincronizada', 'una sincronizada', 'dos sincronizadas', 'hotcakes', 'tres hotcakes', 'mole poblano',
+    'arroz con gandules y pernil', 'arroz', 'gandules', 'rice and pigeon peas', 'puerto rican rice and pigeon peas', 'coronas', 'dos coronas',
+    'corona light', 'una corona light', 'corona extra', 'una corona extra', 'una coronita', 'a corona', 'corona beer',
+    'mexican coffee', 'chicken tinga', 'rajas tamale', 'fried eggs', 'sweet tamale', 'fruit salad', 'mango smoothie',
+    'meatball soup', 'lentil soup', 'sauteed zucchini', 'chicken flautas', 'ceviche tostada', 'mexican shrimp cocktail',
+    'watermelon juice', 'grilled nopales', 'green chicken tamale', 'chorizo sope', 'chicken chile verde',
 ];
 
 describe('rewriteSpanishStapleNames()', () => {
@@ -236,6 +289,13 @@ describe('detectBrandInQuery(): `luna` inside a staple phrase is not the Luna Ba
     });
     it.each(['frijoles', 'pozole rojo', 'caldo de res', 'un licuado de platano', 'dos tostadas de pollo', 'tres tacos de barbacoa',
         'dos enchiladas verdes'])('s483 %s: no brand, so no mask', (line) => {
+        expect(detectBrandInQuery(line)).toEqual({ isBranded: false, matchedBrand: null });
+    });
+    it.each(['un café de olla', 'tres tostadas de tinga', 'un tamal de rajas', 'dos tamales de rajas', 'huevos a la mexicana',
+        'huevos divorciados', 'dos tamales de dulce', 'una taza de fruta picada', 'un licuado de mango', 'tinga de pollo',
+        'sopa de albóndigas', 'sopa de lentejas', 'calabacitas a la mexicana', 'picadillo de res', 'tres flautas de pollo',
+        'una tostada de ceviche', 'coctel de camarón', 'un vaso de agua de sandía', 'nopales asados', 'dos tamales verdes',
+        'un sope de chorizo', 'dos sopes de chorizo', 'pollo en salsa verde', 'arroz con gandules'])('s483 ES-DISH-2 %s: no brand, so no mask', (line) => {
         expect(detectBrandInQuery(line)).toEqual({ isBranded: false, matchedBrand: null });
     });
     it.each(['luna', 'luna bar', '1 luna bar chocolate', 'luna protein bar'])('%s: still the luna brand', (line) => {
@@ -294,6 +354,34 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['un licuado de platano', 'banana milk'],
         ['dos tostadas de pollo', 'chicken tostadas'],
         ['tres tacos de barbacoa', 'barbacoa tacos'],
+        ['un café de olla', 'mexican coffee'],
+        ['tres tostadas de tinga', 'chicken tostadas'],
+        ['una tostada de tinga', 'chicken tostada'],
+        ['un tamal de rajas', 'rajas tamale'],
+        ['dos tamales de rajas', 'rajas tamales'],
+        ['dos huevos a la mexicana', 'scrambled eggs'],
+        ['huevos divorciados', 'fried eggs'],
+        ['un tamal de dulce', 'sweet tamale'],
+        ['3 tamales de dulce', 'sweet tamales'],
+        ['fruta picada', 'fruit salad'],
+        ['un licuado de mango', 'mango smoothie'],
+        ['tinga de pollo', 'chicken tinga'],
+        ['sopa de albóndigas', 'meatball soup'],
+        ['una sopa de lentejas', 'lentil soup'],
+        ['calabacitas a la mexicana', 'sauteed zucchini'],
+        ['picadillo de res', 'picadillo'],
+        ['tres flautas de pollo', 'chicken flautas'],
+        ['una flauta de pollo', 'chicken flauta'],
+        ['una tostada de ceviche', 'ceviche tostada'],
+        ['dos tostadas de ceviche', 'ceviche tostadas'],
+        ['coctel de camarón', 'mexican shrimp cocktail'],
+        ['agua de sandía', 'watermelon juice'],
+        ['nopales asados', 'grilled nopales'],
+        ['un tamal verde', 'green chicken tamale'],
+        ['dos tamales verdes', 'green chicken tamales'],
+        ['pollo en salsa verde', 'chicken chile verde'],
+        ['arroz con gandules', 'puerto rican rice and pigeon peas'],
+        ['una corona', 'corona extra'],
     ])('solo line %s: every retrieval query, parsed.name and the normalize input read %s', async (line, english) => {
         await mapIngredientWithFallback(line);
         expect(queries().length).toBeGreaterThan(0);
@@ -327,12 +415,30 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['1 taza de caldo de pollo', 'chicken soup'],
         ['una taza de sopa de pollo', 'chicken soup'],
         ['una taza de caldo de res', 'mexican beef soup'],
+        ['una taza de café de olla', 'mexican coffee'],
+        ['una taza de fruta picada', 'fruit salad'],
+        ['una taza de sopa de lentejas', 'lentil soup'],
+        ['media taza de tinga de pollo', 'chicken tinga'],
+        ['una taza de arroz con gandules', 'puerto rican rice and pigeon peas'],
     ])('%s keeps the cup and retrieves %s', async (line, english) => {
         await mapIngredientWithFallback(line);
         const parsed = mockGatherCandidates.mock.calls.map((c) => c[1] as { name?: string; unit?: string } | null);
         expect(parsed.length).toBeGreaterThan(0);
         expect(parsed.every((p) => p?.unit === 'cup' && p?.name === english)).toBe(true);
         expect(queries().every((q) => q === english)).toBe(true);
+    });
+
+    // s483 ES-DISH-2: the cut names and a longer dish keep their own name in retrieval.
+    it.each([
+        ['un champurrado', 'un champurrado'],
+        ['una sincronizada', 'una sincronizada'],
+        ['tres hotcakes', 'hotcakes'],
+        ['un atole de elote', 'un atole de elote'],
+        ['tostadas de tinga de pollo', 'tostadas de tinga de pollo'],
+    ])('ES-DISH-2 control %s keeps %s in retrieval', async (line, name) => {
+        await mapIngredientWithFallback(line);
+        expect(queries().length).toBeGreaterThan(0);
+        expect(queries().every((q) => q === name)).toBe(true);
     });
 
     it.each([
