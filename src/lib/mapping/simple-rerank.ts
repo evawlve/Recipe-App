@@ -428,6 +428,7 @@ const SYNONYMS: Record<string, string[]> = {
     'scallops': ['skallops'],  // Plural form (for raw text matching)
     'skallops': ['scallops'],
 };
+Object.setPrototypeOf(SYNONYMS, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
 // Brands known to produce nutrition bars/snacks that shouldn't match produce
 const BAR_BRANDS = new Set([
@@ -1770,6 +1771,7 @@ const VARIANT_SIZE_TOKENS: Record<string, string> = {
     medium: 'medium', med: 'medium', regular: 'medium', reg: 'medium',
     large: 'large', lg: 'large', big: 'large',
 };
+Object.setPrototypeOf(VARIANT_SIZE_TOKENS, null); // s483 PROTO-KEY: a user word never reads an inherited key
 const VARIANT_SIZE_ALL = new Set(Object.keys(VARIANT_SIZE_TOKENS));
 
 // Distinguishing qualifier tokens that describe a DIFFERENT SKU than the plain

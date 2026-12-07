@@ -107,9 +107,11 @@ const BRITISH_TO_AMERICAN: Record<string, string[]> = {
     'gammon': ['ham'],
     'bacon rashers': ['bacon strips'],
 };
+Object.setPrototypeOf(BRITISH_TO_AMERICAN, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
 // Reverse mapping: American → British
 const AMERICAN_TO_BRITISH: Record<string, string[]> = {};
+Object.setPrototypeOf(AMERICAN_TO_BRITISH, null); // s483 PROTO-KEY: a user word never reads an inherited key
 for (const [british, americans] of Object.entries(BRITISH_TO_AMERICAN)) {
     for (const american of americans) {
         if (!AMERICAN_TO_BRITISH[american]) {

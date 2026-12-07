@@ -659,6 +659,7 @@ const UNIT_TO_ML: Record<string, number> = {
     'fl oz': 30, floz: 30,
     l: 1000, liter: 1000, liters: 1000,
 };
+Object.setPrototypeOf(UNIT_TO_ML, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
 /** Count-based unit aliases → canonical label */
 const COUNT_ALIASES: Record<string, string> = {
@@ -669,6 +670,7 @@ const COUNT_ALIASES: Record<string, string> = {
     each: 'piece', ea: 'piece',
     serving: 'piece', servings: 'piece',
 };
+Object.setPrototypeOf(COUNT_ALIASES, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
 /**
  * Look up the grams for a serving unit from AiGeneratedServing.

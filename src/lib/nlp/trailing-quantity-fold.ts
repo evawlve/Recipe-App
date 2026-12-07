@@ -132,6 +132,7 @@ const LEAD = new Set([
 const NUM_WORDS: Record<string, number> = {
   one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
 };
+Object.setPrototypeOf(NUM_WORDS, null); // s483 PROTO-KEY: a user word never reads an inherited key
 const SIZE = new Set(['big', 'small', 'large', 'little', 'full', 'whole', 'heaping', 'level', 'medium', 'generous', 'huge']);
 const UNITS = new Set([
   'cup', 'bowl', 'piece', 'slice', 'serving', 'helping', 'plate', 'plateful', 'handful', 'scoop', 'tbsp', 'tsp',
@@ -151,6 +152,7 @@ function isLiquid(w: string[]): boolean {
   return w.slice(0, -1).every(x => LIQUID_MODS.has(x) || (last === 'juice' && ['orange', 'apple'].includes(x)));
 }
 const FRACTION_WORDS: Record<string, number> = { quarter: 0.25, fourth: 0.25, third: 1 / 3 };
+Object.setPrototypeOf(FRACTION_WORDS, null); // s483 PROTO-KEY: a user word never reads an inherited key
 const QTY_WORDS = new Set([...Object.keys(NUM_WORDS), 'half', 'couple', 'dozen', 'few', 'several']);
 const HEAD_STOP = new Set(['with', 'and', 'in', 'on', 'over', 'topped', 'plus']);
 const FOOD_BAD_START = new Set(['and', 'or', 'with', 'plus', 'then', 'but', 'of']);

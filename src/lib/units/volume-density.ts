@@ -129,6 +129,7 @@ export const VOLUME_UNIT_ML: Record<string, number> = {
     'quart': 946.353, 'quarts': 946.353,
     'gallon': 3785.41, 'gallons': 3785.41,
 };
+Object.setPrototypeOf(VOLUME_UNIT_ML, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
 /**
  * The spellings lane B1b (2026-08-17) admitted to every volume branch at once —

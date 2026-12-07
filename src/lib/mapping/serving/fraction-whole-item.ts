@@ -208,6 +208,7 @@ export const BARE_MASS_WHOLE_MARGIN = 1.5;
 const SIZE_UNIT: Readonly<Record<string, 'small' | 'medium' | 'large'>> = {
     small: 'small', sm: 'small', medium: 'medium', med: 'medium', large: 'large', lg: 'large',
 };
+Object.setPrototypeOf(SIZE_UNIT, null); // s483 PROTO-KEY: a user word never reads an inherited key
 const BELOW_STANDARD_SIZE = new Set(['kid', 'kids', 'kiddie', 'child', 'mini', 'little', 'snack', 'fun', 'junior', 'jr']);
 /** Predicate 7: words that name a PACKAGE of the food, not one item of it. */
 const PACKAGE_WORDS = new Set([

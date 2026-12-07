@@ -413,6 +413,7 @@ export const DISCRETE_PIECE_FLOOR_GRAMS: Record<string, number> = {
     slice: 30,
     tortilla: 45,
 };
+Object.setPrototypeOf(DISCRETE_PIECE_FLOOR_GRAMS, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
 /** The bounded piece floor implied by a food name, else null. */
 export function discretePieceFloor(name: string): { unit: string; grams: number } | null {

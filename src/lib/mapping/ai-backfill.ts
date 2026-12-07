@@ -44,6 +44,7 @@ const VOLUME_UNIT_TO_ML: Record<string, number> = {
     second: 0.25,      // 1 second of spray ≈ 0.25ml oil
     seconds: 0.25,
 };
+Object.setPrototypeOf(VOLUME_UNIT_TO_ML, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
 // Count-based units - synced with unit-type.ts COUNT_UNITS
 const COUNT_UNITS = new Set([

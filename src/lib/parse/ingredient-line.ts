@@ -315,6 +315,7 @@ const SPANISH_NUMERAL_DIGITS: Record<string, string> = {
   media: '0.5', medio: '0.5',
   un: '1', una: '1', uno: '1',
 };
+Object.setPrototypeOf(SPANISH_NUMERAL_DIGITS, null); // s483 PROTO-KEY: a user word never reads an inherited key
 // s459 rf-esart: `una botella de 600 ml de coca cola` names its OWN measure after the unit word, so the article stays untouched
 // there: base bills the in-name volume (cold: 600 g, 473 g, 372 g) where the unit bills the record's package (500 g, 355 g, 900 g).
 // Article only: the numeral-led form (`dos botellas de 600 ml`, #630) is unchanged.
@@ -362,6 +363,7 @@ function rewriteSpanishNumeral(mergedTokens: string[], detectedBrand: string | n
 // cups of `pollo`. Lines with `y` reach the AI segmenter first, which split or rewrote those in 4 of 4 draws (s459 rf-ymedia).
 // MEASURED (s459 pd-ymedia): organic Spanish population 0 (MEL noCache=false, SegmentationCache, s457/s459 organic sets).
 const ES_Y_FRACTIONS: Record<string, number> = { media: 0.5, medio: 0.5, cuarto: 0.25 };
+Object.setPrototypeOf(ES_Y_FRACTIONS, null); // s483 PROTO-KEY: a user word never reads an inherited key
 /** At tokens[k] === `y`: the fraction and the index of the food word after `de`/`del`, or null. */
 function spanishFractionAfterY(tokens: string[], k: number): { frac: number; end: number } | null {
   const at = (j: number): string => tokens[j]?.toLowerCase() ?? '';
@@ -383,17 +385,21 @@ function spanishFractionAfterY(tokens: string[], k: number): { frac: number; end
 // SPANISH_COUNT_STOP_PAIRS (OffFood/FatSecretFood name census). Measurement: s457 pd-p4, carried in this PR's body.
 const foldEs = (t: string): string => t.toLowerCase().normalize('NFD').replace(/\p{Mn}/gu, '');
 const ES_ONES: Record<string, number> = { un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9 };
+Object.setPrototypeOf(ES_ONES, null); // s483 PROTO-KEY: a user word never reads an inherited key
 const ES_TEENS: Record<string, number> = {
   diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19,
   veinte: 20, veintiun: 21, veintiuno: 21, veintiuna: 21, veintidos: 22, veintitres: 23, veinticuatro: 24, veinticinco: 25,
   veintiseis: 26, veintisiete: 27, veintiocho: 28, veintinueve: 29,
 };
+Object.setPrototypeOf(ES_TEENS, null); // s483 PROTO-KEY: a user word never reads an inherited key
 const ES_TENS: Record<string, number> = { treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, setenta: 70, ochenta: 80, noventa: 90 };
+Object.setPrototypeOf(ES_TENS, null); // s483 PROTO-KEY: a user word never reads an inherited key
 const ES_HUNDREDS: Record<string, number> = {
   cien: 100, ciento: 100, doscientos: 200, doscientas: 200, trescientos: 300, trescientas: 300, cuatrocientos: 400, cuatrocientas: 400,
   quinientos: 500, quinientas: 500, seiscientos: 600, seiscientas: 600, setecientos: 700, setecientas: 700, ochocientos: 800,
   ochocientas: 800, novecientos: 900, novecientas: 900,
 };
+Object.setPrototypeOf(ES_HUNDREDS, null); // s483 PROTO-KEY: a user word never reads an inherited key
 const SPANISH_COUNT_EXCLUDED: ReadonlySet<string> = new Set(['un', 'una', 'uno', 'siete', 'once', 'quince']);
 // s481 ES-NUMBERS: `once` (11) and `quince` (15) are excluded above because they are English words. They ARE the count when
 // BOTH hold: isSpanishLine() calls the line Spanish, and the word right after the count is a Spanish lexicon word (a STRONG
@@ -551,11 +557,15 @@ function normalizeFractionalMeasure(mergedTokens: string[]): void {
 // Runs before rewriteSpanishNumeral(), which would otherwise read `tres cuartos` as the count 3 of `cuartos`.
 // Measurement: s459 pd-qty34 (organic members, the adversarial list, the replay), carried in this PR body.
 const EN_FRACTION_NUMERATORS: Record<string, number> = { a: 1, an: 1, one: 1, two: 2, three: 3 };
+Object.setPrototypeOf(EN_FRACTION_NUMERATORS, null); // s483 PROTO-KEY: a user word never reads an inherited key
 const EN_FRACTION_WORDS: Record<string, number> = {
   half: 2, halves: 2, third: 3, thirds: 3, quarter: 4, quarters: 4, fourth: 4, fourths: 4,
 };
+Object.setPrototypeOf(EN_FRACTION_WORDS, null); // s483 PROTO-KEY: a user word never reads an inherited key
 const ES_FRACTION_NUMERATORS: Record<string, number> = { un: 1, una: 1, uno: 1, dos: 2, tres: 3 };
+Object.setPrototypeOf(ES_FRACTION_NUMERATORS, null); // s483 PROTO-KEY: a user word never reads an inherited key
 const ES_FRACTION_WORDS: Record<string, number> = { cuarto: 4, cuartos: 4, tercio: 3, tercios: 3 };
+Object.setPrototypeOf(ES_FRACTION_WORDS, null); // s483 PROTO-KEY: a user word never reads an inherited key
 /** `<numerator> <fraction word>`, or a bare fraction word (numerator 1). */
 function readWordFraction(
   w0: string, w1: string, nums: Record<string, number>, words: Record<string, number>,
@@ -1555,6 +1565,7 @@ export function parseIngredientLine(line: string): ParsedIngredient | null {
       const SAME_UNIT_FRACTIONS: Record<string, number> = {
         half: 0.5, quarter: 0.25, third: 1 / 3,
       };
+      Object.setPrototypeOf(SAME_UNIT_FRACTIONS, null); // s483 PROTO-KEY: a user word never reads an inherited key
       const sameUnitFraction = SAME_UNIT_FRACTIONS[mergedTokens[fracIdx]?.toLowerCase() ?? ''];
       if (sameUnitFraction !== undefined) {
         qty += sameUnitFraction;

@@ -650,6 +650,7 @@ function zeroCalorieResult(parsed: ParsedIngredient | null | undefined, rawLine:
         'bottle': 500, 'bottles': 500,
         'can': 355, 'cans': 355,
     };
+    Object.setPrototypeOf(WATER_UNIT_GRAMS, null); // s483 PROTO-KEY: a user word never reads an inherited key
     const unitLower = parsed?.unit?.toLowerCase() || 'cup';
     const gramsPerUnit = WATER_UNIT_GRAMS[unitLower] || 237;  // Default to 1 cup
     const qty = parsed ? parsed.qty * parsed.multiplier : 1;
@@ -1137,6 +1138,7 @@ async function mapIngredientWithFallbackCore(
             'cream': 'heavy cream',
             'extract': 'vanilla extract',
         };
+        Object.setPrototypeOf(GENERIC_FALLBACKS, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
         const baseNameLower = baseName.toLowerCase().trim();
         let usedGenericFallback = false;

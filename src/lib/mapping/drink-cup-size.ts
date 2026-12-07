@@ -28,6 +28,7 @@ export type CupSizeClass = 'short' | 'small' | 'medium' | 'large' | 'xlarge';
 export const CAFE_CUP_SIZE_WORDS: Readonly<Record<string, CupSizeClass>> = {
     short: 'short', tall: 'small', grande: 'medium', venti: 'large', trenta: 'xlarge',
 };
+Object.setPrototypeOf(CAFE_CUP_SIZE_WORDS, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
 /** True when the line (or the rerank query) has a prepared-drink head noun: latte, cappuccino, mocha, flat white, ... */
 export function isPreparedDrinkLine(query: string, rawLine?: string): boolean {
@@ -35,6 +36,7 @@ export function isPreparedDrinkLine(query: string, rawLine?: string): boolean {
 }
 
 const PLAIN_SIZE_WORDS: Readonly<Record<string, CupSizeClass>> = { small: 'small', medium: 'medium', large: 'large' };
+Object.setPrototypeOf(PLAIN_SIZE_WORDS, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
 /**
  * The cup size a RECORD NAME states (`Matcha Latte (Venti)` -> large, `Iced Latte - Small` -> small),
