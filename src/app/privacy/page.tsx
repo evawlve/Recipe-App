@@ -12,7 +12,7 @@ export const dynamic = 'force-static';
 // Diego's decision — do not change without his say-so.
 const PRIVACY_CONTACT = 'team.mealspire@gmail.com';
 
-const LAST_UPDATED = '5 December 2026';
+const LAST_UPDATED = '7 December 2026';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy — Kinda Healthy',
@@ -28,7 +28,7 @@ type Block =
 type Section = { heading: string; blocks: Block[] };
 
 const INTRO =
-  'Kinda Healthy is a food-logging app. This policy explains what it collects, what it does not, and what happens to health data specifically. It applies to the iOS app and the service behind it.';
+  'Kinda Healthy is a food-logging app. This policy explains what it collects, what it does not, and what happens to health data specifically. It applies to the Kinda Healthy app on iPhone and on Android, and to the service behind it.';
 
 const SECTIONS: Section[] = [
   {
@@ -45,6 +45,14 @@ const SECTIONS: Section[] = [
       {
         kind: 'p',
         text: 'That is the complete list. We ask for read access only — the app never writes anything to Apple Health and holds no write permission.',
+      },
+      // Android: the mobile app has no Health Connect (or any other health) package, so the
+      // Android build reads no health data at all; Apple Health is reached only through
+      // `src/lib/healthkit.ts`, which answers "not available" off iOS (mobile repo).
+      {
+        kind: 'p',
+        lead: 'On Android.',
+        text: 'Apple Health is on iPhone only. The Android app reads no health data from your phone: it does not use Health Connect or any other health service.',
       },
       {
         kind: 'p',
@@ -95,6 +103,18 @@ const SECTIONS: Section[] = [
             lead: 'Your account.',
             text: 'Your email address, and a password stored only in hashed form by our authentication provider. We never see your password.',
           },
+          // Sign in with Apple / Google (mobile `src/lib/social-sign-in.ts`; the web deletion
+          // page's AuthCard offers Google too). Worded "if" so it is true with
+          // SOCIAL_SIGN_IN_ENABLED off and on. Apple: FULL_NAME + EMAIL scopes, the name is
+          // written to user_profiles.display_name; Google: the signup trigger copies
+          // raw_user_meta_data.name (REASONING: Supabase fills it from the token), and
+          // profileDisplayName() shows it on the Profile screen. Android offers neither TODAY (no
+          // Apple there means no Google either, App Review 4.8), but Google on Android is planned
+          // after launch, so this bullet names no platform.
+          {
+            lead: 'If you sign in with Apple or Google.',
+            text: 'You may be offered Sign in with Apple or Sign in with Google instead of a password. If you use one, Apple or Google gives us your email address, your name, and an ID for your account with them, and our authentication provider stores these with your account. The app shows that name on your Profile. Apple lets you edit your name and hide your real email address before you share them. Google also sends a link to your profile picture; the app does not use it. We never see your Apple or Google password. Not every way to sign in is offered on every device.',
+          },
           {
             lead: 'What you tell us about yourself during setup.',
             text: 'Weight, height, age, biological sex, activity level and your weight goal — used to work out your calorie and macronutrient targets, and stored with your account so your targets survive reinstalling the app.',
@@ -104,8 +124,12 @@ const SECTIONS: Section[] = [
             text: 'The foods and meals you log, their quantities, and the date and meal you logged them to.',
           },
           {
+            lead: 'Weigh-ins, saved meals and your streak.',
+            text: 'The weights you record, the meals you save to log again, and your logging streak, stored with your account.',
+          },
+          {
             lead: 'What you type or say into Magic Log.',
-            text: 'The text of a food entry is sent to our nutrition-matching service so it can be turned into foods with nutrition data; that service may send the text to the AI model providers listed under “Who else processes data”. The text of the entry and the food record it matched are kept in a server-side log that we use to find and fix bad matches. Entries that fail to parse are recorded the same way. Entries made while signed in are tagged with a scrambled code derived from your account — not your email or name — so we can tell real use apart from our own testing. Deleting your account removes that code from the log.',
+            text: 'The text of a food entry is sent to our nutrition-matching service so it can be turned into foods with nutrition data; that service may send the text to the AI model providers listed under “Who else processes data”. The text of the entry and the food record it matched are kept in a server-side log that we use to find and fix bad matches. Entries made while signed in are tagged with a scrambled code derived from your account — not your email or name — so we can tell real use apart from our own testing. Deleting your account removes that code from the log. Entries that fail to parse are also kept, in a separate log linked to your account, so we can see what went wrong; deleting your account removes that link.',
           },
           {
             lead: 'Barcodes you scan.',
@@ -124,7 +148,7 @@ const SECTIONS: Section[] = [
     blocks: [
       {
         kind: 'p',
-        text: 'No advertising identifiers. No analytics or tracking SDKs of any kind — the iOS app contains none. No location. No contacts. No photos or photo library access. No cross-app or cross-site tracking. We do not sell personal data, and we do not share it with data brokers or advertisers.',
+        text: 'No advertising identifiers. No analytics or tracking SDKs of any kind — neither the iPhone app nor the Android app contains one. No location. No contacts. No photos or photo library access. No cross-app or cross-site tracking. We do not sell personal data, and we do not share it with data brokers or advertisers.',
       },
       {
         kind: 'p',
@@ -142,6 +166,10 @@ const SECTIONS: Section[] = [
           {
             lead: 'Our database and authentication provider',
             text: 'stores your account, your targets and your food log on our behalf.',
+          },
+          {
+            lead: 'Apple and Google',
+            text: 'confirm who you are if you choose Sign in with Apple or Sign in with Google, and send us the details listed under “If you sign in with Apple or Google” above.',
           },
           {
             lead: 'Our API host',
@@ -170,16 +198,27 @@ const SECTIONS: Section[] = [
             delete your account in the app: open Profile, tap Settings, then tap “Delete account”.
             That deletes your account and everything stored with it — your targets, your food log and
             your weight entries — and removes the scrambled code from our server-side logs; the text
-            of past entries stays in those logs with nothing linking it to you. You can do the same on
-            the web, from the{' '}
+            of past entries stays in those logs with nothing linking it to you. If you signed in with
+            Apple or Google, the email address, name and ID we received from them are deleted too.
+            You can do the same on the web, from the{' '}
             <a href="/account/delete" className="underline decoration-2 underline-offset-4">
               account deletion page
             </a>
-            . You can also write to {PRIVACY_CONTACT} and we will delete it for you. You can remove
+            . If that page does not offer the way you sign in, use the app instead. You can also
+            write to {PRIVACY_CONTACT} and we will delete it for you. If you signed in
+            with Apple or Google, you can also remove Kinda Healthy from the apps that use your Apple
+            Account or Google Account, in that account’s settings. You can remove
             health access at any time using the steps above, which takes effect immediately and
             independently of anything else.
           </>
         ),
+      },
+      // REASONING: store builds read mobile .env.production, whose API and Supabase origins are
+      // both https; dev builds on the LAN are not the published app.
+      {
+        kind: 'p',
+        lead: 'Keeping it safe.',
+        text: 'Everything the app sends to our service and to our authentication provider travels over an encrypted (HTTPS) connection.',
       },
     ],
   },
