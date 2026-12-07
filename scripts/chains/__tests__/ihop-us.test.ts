@@ -1,8 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import type { ChainSnapshot } from '../../../src/lib/chains/snapshot';
 import ihop from '../adapters/ihop-us';
 import { fdaRound } from '../lib/fda-round';
+import { committedMenu, describeRealMenus } from './committed-menu';
 
 // A small synthetic file in the Nutritionix INM shape (never a copy of the real one).
 type N = Record<string, number>;
@@ -178,8 +176,8 @@ describe('ihop-us plates printed without the guest pick (R9, IHOP-PICK-PLATES)',
   });
 });
 
-describe('ihop-us committed menu closes exactly', () => {
-  const snap = JSON.parse(readFileSync(join(__dirname, '..', '..', '..', 'chains', 'menus', 'ihop-us.json'), 'utf8')) as ChainSnapshot;
+describeRealMenus('ihop-us committed menu closes exactly', () => {
+  const snap = committedMenu('ihop-us');
   const RULES = { kcal: 'kcal', fatG: 'fat', satFatG: 'fat', transFatG: 'fat', cholesterolMg: 'chol', sodiumMg: 'sodium',
     carbsG: 'gram', fiberG: 'gram', sugarG: 'gram', proteinG: 'gram' } as const;
 

@@ -1,8 +1,7 @@
-import * as fs from 'fs';
-import * as path from 'path';
 import moes, { DRINK_LABELS, HEADINGS, LABELS, LEGEND, PROTEIN_LABELS, UNITS, readChart } from '../adapters/moes-us';
 import { CHAIN_FETCH_MAX_SOURCES } from '../lib/polite-fetch';
-import { spotCheckKcal, type ChainSnapshot } from '../../../src/lib/chains/snapshot';
+import { spotCheckKcal } from '../../../src/lib/chains/snapshot';
+import { committedMenu, itRealMenus } from './committed-menu';
 
 // A small synthetic chart in the shape of pdf-text.ts's TSV of Moe's "Nutrition Chart" PDF (never a copy of the whole one).
 // Cells: kcal, fat, sat fat, trans fat, chol, sodium, carbs, fiber, sugar, protein, each printed left-aligned under its label.
@@ -148,8 +147,8 @@ describe('moes-us parse', () => {
     expect(moes.spotChecks).toHaveLength(7);
     for (const sc of moes.spotChecks) expect([sc.itemKey, sc.removeComponentKeys, sc.addParts.length > 0, /: a PARSE check, not a second source$/.test(sc.where)]).toEqual([null, [], true, true]);
   });
-  it('the committed menu: 42 components, 84 portions, no items, no grams, undated, every spot check rebuilt to its observed kcal', () => {
-    const snap = JSON.parse(fs.readFileSync(path.join(__dirname, '../../../chains/menus/moes-us.json'), 'utf8')) as ChainSnapshot;
+  itRealMenus('the committed menu: 42 components, 84 portions, no items, no grams, undated, every spot check rebuilt to its observed kcal', () => {
+    const snap = committedMenu('moes-us');
     expect([snap.items.length, snap.components.length, snap.components.reduce((n, c) => n + c.portions.length, 0)]).toEqual([0, 42, 84]);
     expect(snap.sources.map((s) => [s.sourceDate, s.generatedAt])).toEqual([[null, null]]);
     expect(snap.components.flatMap((c) => c.portions).filter((p) => p.grams !== null)).toEqual([]);

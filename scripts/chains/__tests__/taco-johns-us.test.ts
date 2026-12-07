@@ -1,8 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import type { ChainSnapshot } from '../../../src/lib/chains/snapshot';
 import tacoJohns from '../adapters/taco-johns-us';
 import { fdaRound } from '../lib/fda-round';
+import { committedMenu, describeRealMenus } from './committed-menu';
 
 // A small synthetic file in the Nutritionix INM shape (never a copy of the real one).
 type N = Record<string, number>;
@@ -99,8 +97,8 @@ describe('taco-johns-us default modifiers (CHAIN-6b)', () => {
   });
 });
 
-describe('taco-johns-us committed menu closes exactly but for one named cell', () => {
-  const snap = JSON.parse(readFileSync(join(__dirname, '..', '..', '..', 'chains', 'menus', 'taco-johns-us.json'), 'utf8')) as ChainSnapshot;
+describeRealMenus('taco-johns-us committed menu closes exactly but for one named cell', () => {
+  const snap = committedMenu('taco-johns-us');
   const RULES = { kcal: 'kcal', fatG: 'fat', satFatG: 'fat', transFatG: 'fat', cholesterolMg: 'chol', sodiumMg: 'sodium',
     carbsG: 'gram', fiberG: 'gram', sugarG: 'gram', proteinG: 'gram' } as const;
 

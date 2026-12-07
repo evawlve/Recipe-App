@@ -1,8 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import type { ChainSnapshot } from '../../../src/lib/chains/snapshot';
 import culvers, { SOURCE_ERRORS } from '../adapters/culvers-us';
 import { fdaRound } from '../lib/fda-round';
+import { committedMenu, describeRealMenus } from './committed-menu';
 
 // A small synthetic file in the Nutritionix INM shape (never a copy of the real one).
 type N = Record<string, number>;
@@ -84,8 +82,8 @@ describe('culvers-us parse', () => {
   });
 });
 
-describe('culvers-us committed menu', () => {
-  const snap = JSON.parse(readFileSync(join(__dirname, '..', '..', '..', 'chains', 'menus', 'culvers-us.json'), 'utf8')) as ChainSnapshot;
+describeRealMenus('culvers-us committed menu', () => {
+  const snap = committedMenu('culvers-us');
   const RULES = { kcal: 'kcal', fatG: 'fat', satFatG: 'fat', transFatG: 'fat', cholesterolMg: 'chol', sodiumMg: 'sodium',
     carbsG: 'gram', fiberG: 'gram', sugarG: 'gram', proteinG: 'gram' } as const;
 

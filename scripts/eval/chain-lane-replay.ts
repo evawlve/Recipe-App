@@ -13,8 +13,9 @@
  * FatSecret is ids-only everywhere (Diego, 2026-12-03), so no FatSecret name, panel or serving is committed. A grader
  * passes a richer copy kept OUTSIDE the repo; when its header has `winnerName` / `winnerKcal`, they are echoed.
  *
+ * The menus come from `CHAIN_MENUS_DIR` (the private copy, s483 MENUS-PRIVATE), as the reader reads them; a missing one throws.
  * Usage (from the repo root):
- *   npx ts-node --project tsconfig.scripts.json --transpile-only -r tsconfig-paths/register \
+ *   CHAIN_MENUS_DIR=<private dir> npx ts-node --project tsconfig.scripts.json --transpile-only -r tsconfig-paths/register \
  *     scripts/eval/chain-lane-replay.ts [population.tsv] > decisions.tsv
  * The decision TSV goes to stdout; a one-line JSON summary goes to stderr.
  */

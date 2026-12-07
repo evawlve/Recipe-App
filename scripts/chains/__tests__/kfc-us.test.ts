@@ -1,9 +1,8 @@
-import * as fs from 'fs';
-import * as path from 'path';
 import kfc, { BUNDLES, CALC_FIELDS, ONE_PIECE, PER_100G, SOURCE_ERRORS, cleanName, nameAndVariant, singularName } from '../adapters/kfc-us';
 import { CHAIN_FETCH_MAX_SOURCES } from '../lib/polite-fetch';
 import { slugify } from '../lib/text';
-import { checkSnapshot, newestFetchedAt, reportPasses, spotCheckKcal, type ChainSnapshot } from '../../../src/lib/chains/snapshot';
+import { checkSnapshot, newestFetchedAt, reportPasses, spotCheckKcal } from '../../../src/lib/chains/snapshot';
+import { committedMenu, itRealMenus } from './committed-menu';
 
 // A small synthetic file in the shape of the Nutritionix calculator file KFC's calculator page loads (never a copy of the real one).
 type N = Record<string, unknown>;
@@ -123,8 +122,8 @@ describe('kfc-us parse', () => {
     expect([ONE_PIECE.test('Kentucky Fried Nuggets (1)'), ONE_PIECE.test('Original Recipe Tender (each)'), ONE_PIECE.test('Sweet Kernel Corn (Family)')]).toEqual([true, true, false]);
     expect([singularName('Kentucky Fried Nuggets'), singularName('Biscuit'), singularName('Colonel Buttery Spread Glass')]).toEqual(['Kentucky Fried Nugget', 'Biscuit', 'Colonel Buttery Spread Glass']);
   });
-  it('the committed menu: 219 items, 57 components, 83 parts, page date 2026-11-30, every gate green and every spot check rebuilt to its observed kcal', () => {
-    const snap = JSON.parse(fs.readFileSync(path.join(__dirname, '../../../chains/menus/kfc-us.json'), 'utf8')) as ChainSnapshot;
+  itRealMenus('the committed menu: 219 items, 57 components, 83 parts, page date 2026-11-30, every gate green and every spot check rebuilt to its observed kcal', () => {
+    const snap = committedMenu('kfc-us');
     expect([snap.items.length, snap.components.length, snap.items.reduce((n, i) => n + i.parts.length, 0)]).toEqual([219, 57, 83]);
     expect(snap.sources.map((s) => [s.id, s.sourceDate])).toEqual([['calculator', null], ['page', '2026-11-30']]);
     expect(reportPasses(checkSnapshot(snap, 'kfc-us', newestFetchedAt(snap)))).toBe(true);

@@ -1,8 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import chipotle, { ADDONS, COPIED, DROPS, GRAMS_PER_OZ, HEADER, TORTILLAS, ZERO_DECLARED, readCalculator } from '../adapters/chipotle-us';
 import { CHAIN_FETCH_MAX_SOURCES } from '../lib/polite-fetch';
-import type { ChainSnapshot } from '../../../src/lib/chains/snapshot';
+import { committedMenu, describeRealMenus } from './committed-menu';
 
 // A small synthetic table in the shape of the Chipotle calculator TSV (never a copy of the real one). The ids of the rows that
 // ADDONS, TORTILLAS and DROPS name are real; their numbers are not. Cells after the portion: kcal, kcal from fat, fat,
@@ -164,8 +162,8 @@ describe('chipotle-us parse', () => {
   });
 });
 
-describe('chipotle-us committed menu (chains/menus/chipotle-us.json)', () => {
-  const snap = JSON.parse(readFileSync(join(__dirname, '..', '..', '..', 'chains', 'menus', 'chipotle-us.json'), 'utf8')) as ChainSnapshot;
+describeRealMenus('chipotle-us committed menu (chains/menus/chipotle-us.json)', () => {
+  const snap = committedMenu('chipotle-us');
   const portions = snap.components.flatMap((c) => c.portions.map((p) => ({ key: c.key, ...p })));
   it('holds 66 items, 30 components with 135 portions and 7 spot checks, read on 2026-12-02 UTC with no printed date', () => {
     expect([snap.items.length, snap.components.length, portions.length, snap.spotChecks.length]).toEqual([66, 30, 135, 7]);

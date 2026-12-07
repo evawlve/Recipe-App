@@ -1,8 +1,6 @@
-import * as fs from 'fs';
-import * as path from 'path';
 import littleCaesars, { HEADER, MARK_AVAILABILITY, NO_NUMBERS, SOURCE_ERRORS, readGuide } from '../adapters/little-caesars-us';
 import { CHAIN_FETCH_MAX_SOURCES } from '../lib/polite-fetch';
-import type { ChainSnapshot } from '../../../src/lib/chains/snapshot';
+import { committedMenu, itRealMenus } from './committed-menu';
 
 // A small synthetic guide in the shape of pdf-text.ts's TSV of Little Caesars' nutrition guide (never a copy of the real one).
 // Numbers: kcal, kcal from fat, fat, sat fat, trans fat, chol, sodium, carbs, fiber, sugar, protein.
@@ -125,8 +123,8 @@ describe('little-caesars-us parse', () => {
     for (const sc of littleCaesars.spotChecks) expect(Object.values(sc.observed).filter((v) => v === null)).toEqual([null]);
     for (const sc of littleCaesars.spotChecks) expect(sc.where).toMatch(/: a PARSE check, not a second source$/);
   });
-  it('the committed menu: 44 items, 2 regional, no weight on any row, no source date, the source errors absent', () => {
-    const snap = JSON.parse(fs.readFileSync(path.join(__dirname, '../../../chains/menus/little-caesars-us.json'), 'utf8')) as ChainSnapshot;
+  itRealMenus('the committed menu: 44 items, 2 regional, no weight on any row, no source date, the source errors absent', () => {
+    const snap = committedMenu('little-caesars-us');
     expect(snap.items).toHaveLength(44);
     expect(snap.items.filter((i) => i.availability === 'regional')).toHaveLength(2);
     expect(snap.items.filter((i) => i.servingG !== null)).toEqual([]);
