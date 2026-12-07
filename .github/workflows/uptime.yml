@@ -22,8 +22,8 @@ name: uptime
 
 on:
   schedule:
-    # every 5 minutes (GitHub's minimum), offset off the top of the hour, when GitHub is busiest
-    - cron: '3-59/5 * * * *'
+    # every 5 minutes (GitHub's minimum), in the plain form GitHub documents (s481: the '3-59/5' range form never started a run)
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 
 permissions: {}
