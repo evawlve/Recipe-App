@@ -52,17 +52,17 @@
  * rice (the side dish, not a rice soup). Deploy 62 served each another food: `platano` -> FS "Plantains" 148 g / 181 kcal,
  * `sopa de arroz` -> OFF "Arroz sopa mani" (a canned peanut-rice drink) 360 g / 230 kcal. English, live: FoodMapping `banana`
  * -> FDC "Bananas, raw" (89 kcal/100 g, 118 g / 105 kcal), `mexican rice` -> FS "Mexican Rice" (82 kcal/100 g, a cup 243 g /
- * 199 kcal). Whole names only, so `platano macho`, `platanos fritos`, `licuado de platano` and `sopa de fideo` keep theirs.
+ * 199 kcal). Whole names only, so `platano macho`, `platanos fritos` and `sopa de fideo` keep theirs (`licuado de platano` is its
+ * own member since s483).
  * s479 CALDO-CUP: `caldo de pollo` -> `chicken soup` (Diego 2026-12-01: the soup dish, a cup about 75 kcal), with its plain twin
  * `sopa de pollo`. Live before (deploy 64, 2026-12-02, cold): `una taza de caldo de pollo` -> OFF Campbell's "Caldo De Pollo" (a
  * broth) 240 g / 8 kcal, `una taza de sopa de pollo` -> OFF Maggi's dry noodle pack 120 g / 420 kcal. The entry was dropped
  * before deploy 63 because `chicken soup` then won OFF Lew's & Son (a cup 232 kcal); SOUP_DISH_QUERY in simple-rerank.ts owns why, and
- * the fix. `caldo de res`, bare `caldo`, `consome de pollo` and `un plato de caldo de pollo` (`plato` is no unit) keep theirs.
+ * the fix. Bare `caldo`, `consome de pollo` and `un plato de caldo de pollo` (`plato` is no unit) keep theirs.
  * Known residual: the parser strips every unit, so `un sobre de sopa de pollo` (a dry packet, 41 g / 144 kcal) becomes a packet of the
  * served soup (English twin 85 g / 26 kcal). No such line has been logged.
- * NOT here (record first): `licuado de platano` -> `banana smoothie`. The one English record, OFF "Banana Smoothie", carries a
- * protein-shake panel (1.35 g carbs, 7.5 g protein per 100 g), so `un licuado de platano` would trade today's 37 g of carbs for
- * 2.7 g. It waits for that record.
+ * Never `licuado de platano` -> `banana smoothie`: the one English record, OFF "Banana Smoothie", carries a protein-shake panel
+ * (1.35 g carbs, 7.5 g protein per 100 g), so a licuado would bill 2.7 g of carbs. s483 maps it to `banana milk` (below).
  * s481 ES-ANSWER: SEAT 2, the whole-name tier read on the normalize model's ANSWER (rewriteSpanishStapleAnswer()). The seats
  * above read what the user typed, so a wrapper the parser does not strip hides a member: `un plato de caldo de pollo`
  * (`plato` is no unit and no article) reaches the Spanish normalize whole, the model answers `caldo de pollo` (AiNormalizeCache
@@ -73,8 +73,24 @@
  * on deploy 67 against its English twin probed cold the same day: `quesadilla de queso` (OFF "Queso Quesadilla", a cheese,
  * 28 g / 100 kcal; `cheese quesadilla` 167 g / 540 kcal) and `enchiladas rojas` (StarLite plant-based "Chick'n" enchiladas
  * 55.5 g / 79 kcal; `red enchiladas` 128 g / 230 kcal). `una orden de enchiladas rojas` reaches its member only through seat 2.
- * NOT here (s481): `caldo de res` (`beef vegetable soup` 245 g / 52 kcal, under a plate's band), `champurrado` (no English name;
- * `chocolate atole` is a dry mix on the 100 g floor), `licuado de platano` (above: the record).
+ * NOT here (s481): `champurrado` (no English name; `chocolate atole` is a dry mix on the 100 g floor). `caldo de res` (`beef
+ * vegetable soup` is 21 kcal/100 g, under a soup's band) and `licuado de platano` joined in s483 ES-DISH (below).
+ * s483 ES-DISH: four more members, the same route (the Spanish normalize keeps the name or answers a word that floors).
+ * Deploy 76 (2026-12-07), each line's served record against its English twin replayed offline on frozen pools (Mac, pin
+ * 9562780e, read-only): `frijoles` -> `pinto beans` (the model's `beans` is OFF "Beans" on the 100 g floor; `pinto beans`
+ * bills a real serving, and its warm key `bean pinto` is FDC 175200, cooked), `pozole rojo` -> `pozole` (La Costena "Pozole
+ * Rojo" bills its 100 g label serving; `pozole` is a bowl, 245 g), `caldo de res` -> `mexican beef soup` (a Knorr bouillon,
+ * 60 g / 9 kcal; the twin is a served-soup record, fs_2987), `licuado de platano` -> `banana milk` (a plantain product on the floor;
+ * the twin is a banana milk drink, 240 g / 137 kcal; `banana smoothie` stays refused, above). Through seat 2 they also catch
+ * `un plato de pozole rojo` and `una taza de frijoles de la olla` (the model answers `frijoles`). Three more from a 40-line
+ * sweep of everyday Mexican home lines, each served another food today: `tostada(s) de pollo` -> `chicken tostada(s)` (OFF
+ * "Pollo", plain chicken), `tacos de barbacoa` -> `barbacoa tacos` (the meat on the 100 g floor). NOT here: `enchiladas
+ * verdes` (`green enchiladas` wins a frozen entree whose label serving is two enchiladas, 210 g, so `dos enchiladas verdes`
+ * would bill four, 420 g / 920 kcal: a per-enchilada record first), `atole de avena` (dry oats today, but `oatmeal` in any
+ * English target is rewritten to dry `rolled oats` by normalization-rules.ts when the model is skipped: a cooked-oats row),
+ * `champurrado`
+ * (every English twin is a dry mix on the floor or a thinner hot cocoa: a record row), `avena` (`un tazon de avena` reaches the
+ * model whole and it answers English `oats`: a vessel-unit and cooked-state row, not a name).
  * Pure and idempotent (the one output that is also an input, `cafe con leche`, maps to itself). Text with no match is returned byte-identical.
  * Deliberately NOT here, each measured cold on deploy 44 (s459 pd-luna): `pan` / `un pan` (a "Pan"
  * bread record, 375 kcal/100 g: the right food), `te` / `un te` (a Tea record), `cuernito` (also a
@@ -129,6 +145,15 @@ export const SPANISH_STAPLE_WHOLE_NAMES: Readonly<Record<string, string>> = {
     // s481 ES-ANSWER: deploy 67 (2026-12-05), the served record today; English twin probed cold the same day.
     'quesadilla de queso': 'cheese quesadilla', // OFF "Queso Quesadilla" (a cheese) 28 g / 100 kcal; twin 167 g / 540 kcal
     'enchiladas rojas': 'red enchiladas',       // StarLite plant-based "Enchiladas Chick'n Rojas" 55.5 g / 79 kcal; twin 128 g / 230 kcal
+    // s483 ES-DISH: deploy 76 (2026-12-07), the served record today; English twin from the offline frozen-pool replay (Mac, 9562780e).
+    'frijoles': 'pinto beans',            // `beans` (the model's answer): OFF "Beans" on the 100 g floor; twin OFF pinto beans 126 g, warm key `bean pinto` = FDC 175200 cooked
+    'pozole rojo': 'pozole',              // OFF La Costena "Pozole Rojo" 100 g / 87 kcal; twin OFF Juanita's "Pozole" 245 g / 331 kcal (FoodMapping `pozole`)
+    'caldo de res': 'mexican beef soup',  // OFF Knorr "Caldo con sabor a res" (a bouillon) 60 g / 9 kcal; twin fs_2987 (a served soup)
+    'licuado de platano': 'banana milk',  // OFF "Platano del Campo" (a plantain) on the 100 g floor; twin OFF "banana milk" 240 g / 137 kcal
+    // s483 ES-DISH, the next batch (`more-lines`): each one's served record today is another food; twin replayed the same way.
+    'tostada de pollo': 'chicken tostada',    // OFF "Pollo" (plain chicken) 200 g; twin fs_2246149 (a tostada)
+    'tostadas de pollo': 'chicken tostadas',  // the same OFF "Pollo"; twin fs_2246149, billed per tostada
+    'tacos de barbacoa': 'barbacoa tacos',    // OFF "Barbacoa" (the meat) on the 100 g floor for three; twin fs_55157298, billed per taco
 };
 
 const ARTICLE = '(?:(?:un|una|unos|unas|el|la|los|las)\\s+)?';
