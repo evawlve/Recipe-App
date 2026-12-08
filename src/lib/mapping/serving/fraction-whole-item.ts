@@ -129,6 +129,92 @@ export function isFractionOfAnItem(parsed: ParsedIngredient | null, rawLine: str
 }
 
 /**
+ * Predicate 1, SPANISH, for a short HEAD LIST, with a SEEDED whole (s483 FRACTION-ES-HEADS). `medio pollo`, `media
+ * pizza` and `media baguette` carry no article for FRACTION_OF_AN_ITEM_RE to read, so they bill half the record's
+ * portion (MEASURED warm, deploy 80: 50 g, 106 g and 37 g). A Spanish fraction word carries no item signal of its own
+ * (`medio kilo`, `media taza`, `media pechuga`), so the signal is the HEAD NOUN right after the fraction, from a list
+ * of items a person halves whole, and the parser's item must start on it. Word forms only: `medio | media`, `un
+ * tercio | dos tercios | tres cuartos de un | una`. A numeral (`1/2 pollo`, `½ pizza`) is not read (`1/2 pizza` is an
+ * English line too); `la mitad de un pollo` and `un cuarto de pollo` parse qty 1 and never reach here.
+ * THE WHOLE IS A SEED, NEVER THE MODEL (s483 refute-es11): getOrCreateAmbiguousServing()'s `whole` is a gpt-4o-mini
+ * draw that the first non-nosave request SAVES for the record for good; on `Pollo` it drew as-sold bone-in birds
+ * (1,200-1,600 g) on 7 of 22 read-only draws, so half the time-of-first-use luck would bill 600-800 g for good. A
+ * Spanish head line asks no model and saves nothing: its whole is FRACTION_ES_WHOLE_GRAMS, capped at the record's own
+ * gram package (a 350 g frozen pizza is that pizza). Predicates 2-8 apply unchanged (margin, cap, raise-only).
+ * English lines keep the English rule and its model rung, byte-identical. buildFatSecretResult() asks none of this.
+ */
+export const FRACTION_ES_WHOLE_GRAMS: ReadonlyMap<string, number> = new Map([
+    // USDA SR 171450 (roasted broiler, meat and skin) `0.5 chicken, bone removed` 299 g: the whole bird eaten.
+    ['pollo', 600],
+    // A 10-12 in pie; a bare-mass label of 400 g or more keeps today's bill by the 1.5x margin (a frozen pizza
+    // labelled by its own weight), and a gram package below 600 g is the pizza.
+    ['pizza', 600],
+    // A standard French baguette; gpt-4o-mini answered 250 g on 24 of 24 read-only draws (s483).
+    ['baguette', 250],
+]);
+/** The English head-final twin of each head (`Pepperoni Pizza`). `chicken` never meets predicate 4 on a `pollo` line. */
+const FRACTION_ES_TWIN: ReadonlyMap<string, string> = new Map([['pollo', 'chicken'], ['pizza', 'pizza'], ['baguette', 'baguette']]);
+/** Spanish puts the head FIRST: a record whose head word comes after one of these (`Arroz con pollo`, `Salsa para pizza`) is another food. */
+const FRACTION_ES_LINKS = new Set(['de', 'del', 'para', 'con', 'en', 'al', 'a', 'sabor']);
+const FRACTION_OF_A_HEAD_ES_RE = new RegExp(
+    String.raw`^\s*(?:medio|media|(?:un|una)\s+tercio\s+de\s+(?:un|una)|dos\s+tercios\s+de\s+(?:un|una)`
+    + String.raw`|tres\s+cuartos\s+de\s+(?:un|una))\s+([^\s,.;:!?()]+)`,
+    'i',
+);
+/**
+ * A product, a part or a cut MADE FROM the head, after it on the line or the record (one folded word; stems end open).
+ * A topping (`de jamon`, `de chorizo`) is not one.
+ */
+const FRACTION_ES_NOT_THE_ITEM = new RegExp('^(?:' + [
+    'roll', 'bite', 'sauc', 'salsa', 'crust', 'corteza', 'dough', 'masa', 'base', 'kits?$', 'mix$', 'mixes$', 'season',
+    'sazon', 'condiment', 'caldo', 'consom', 'sopa', 'soup', 'broth', 'stock', 'cubito', 'bouillon', 'nugget', 'tender',
+    'strip', 'wing', 'alita', 'alas$', 'pechug', 'breast', 'muslo', 'thigh', 'pierna', 'jamoncito', 'filete', 'fillet',
+    'solomillo', 'drumstick', 'sandwich', 'torta', 'burrito', 'pocket', 'bagel', 'slice', 'rebanad', 'pedazo', 'porci',
+    'snack', 'chips?$', 'crisps?$', 'crips$', 'cracker', 'stick', 'empanad', 'rebozad', 'empanizad', 'cheese', 'sabor',
+    'flavo', 'ramen',
+].join('|') + ')');
+/** A smaller-than-standard item: its whole is not the seed (`media pizza chica` keeps today's bill). */
+const FRACTION_ES_SMALL = new Set(['chica', 'chico', 'chicas', 'chicos', 'pequena', 'pequeno', 'personal', 'individual', 'mini']);
+
+function foldedWords(s: string | null | undefined): string[] {
+    return (s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z]+/).filter(Boolean);
+}
+
+/** The listed Spanish head a unit-less fraction 0 < q < 1 names (`medio pollo` -> `pollo`), or null. */
+export function spanishFractionHead(parsed: ParsedIngredient | null, rawLine: string): string | null {
+    if (!parsed || parsed.unit) return null;
+    const q = parsed.qty * (parsed.multiplier ?? 1);
+    if (!(q > 0 && q < 1)) return null;
+    const head = FRACTION_OF_A_HEAD_ES_RE.exec(rawLine ?? '')?.[1]?.toLowerCase();
+    if (!head || !FRACTION_ES_WHOLE_GRAMS.has(head)) return null;
+    const item = foldedWords(parsed.name);
+    if (item[0] !== head) return null;
+    if (fractionSizeUnit(parsed) || parsed.unitHint) return null; // `media pizza slice`: the parser lifts `slice` into unitHint
+    const rest = [...item.slice(1), ...(parsed.qualifiers ?? []).flatMap((w) => foldedWords(w))];
+    if (rest.some((w) => FRACTION_ES_NOT_THE_ITEM.test(w) || FRACTION_ES_SMALL.has(w))) return null;
+    return head;
+}
+
+/**
+ * The RECORD is the head itself: Spanish head-first (`Pollo`, `Pizza Salami`, `PIZZA DE QUESO`) with no product word
+ * after the head (`Pizza Rolls`, `Pollo Jamoncitos`), or English head-final on the twin (`Thin Crust Pizza`) with no
+ * Spanish link word before it (`Arroz con pollo`, `Salsa para pizza`, `Rebanada de pizza` are other foods).
+ */
+export function spanishHeadRecordIsTheItem(head: string, recordName: string | null | undefined): boolean {
+    const w = foldedWords(recordName);
+    if (!w.length) return false;
+    if (w[0] === head) return !w.slice(1).some((x) => FRACTION_ES_NOT_THE_ITEM.test(x));
+    return singularizeUnit(w[w.length - 1]) === FRACTION_ES_TWIN.get(head) && !w.some((x) => FRACTION_ES_LINKS.has(x));
+}
+
+/** The seeded whole of a listed head, capped at the record's own gram package. */
+export function spanishHeadWholeGrams(head: string, packageQuantity: number | null | undefined, packageUnit: string | null | undefined): number | null {
+    const seed = FRACTION_ES_WHOLE_GRAMS.get(head);
+    if (seed == null) return null;
+    return packageUnit === 'g' && packageQuantity != null && packageQuantity > 0 ? Math.min(seed, packageQuantity) : seed;
+}
+
+/**
  * Predicate 4 (s461 rf-whole): the RECORD is the item. The `whole` estimate is asked of
  * the record's own name, so when the winner is a product MADE FROM the item, or the item
  * is a dish built on the record, the model answers a bottle, a box, a pack or a whole cut:
