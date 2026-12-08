@@ -73,8 +73,7 @@ describe('dropSeasoningParts: the live segmentations (deploy 80), plus a `y`-onl
     ['un mango con chamoy', ['un mango', 'con chamoy']],
     ['una coca con hielo', ['una coca', 'con hielo']],
     ['tacos con todo', ['tacos', 'todo']],
-    ['jicama with chili and lime', ['jicama', 'chili', 'lime']],
-    ['cucumber with lime', ['cucumber', 'lime']],
+    // English lines read the English list (s483 SEASON-DROP-EN, seasoning-part-drop-en.test.ts), never the Spanish one.
     ['tacos and chile', ['tacos', 'chile']],
     ['fries with salt and pepper', ['fries', 'sal']],
     // s483 refute-es7: a kept dish name's word is the dish, however the segmenter cut it.
