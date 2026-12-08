@@ -43,6 +43,7 @@ import { requestAiNutrition, createAiNutritionBudget, type AiNutritionBudget } f
 import { AI_NUTRITION_BACKFILL_ENABLED, AI_NUTRITION_HYDRATION_MAX_PER_REQUEST } from '../config';
 import { hydrateOffCandidate, type HydratedOffFood } from '../../openfoodfacts/hydrate';
 import { MAX_REAL_GTIN_LENGTH } from '../corrupt-mark';
+import { oneItemFromPackageLabel, packageLabelAsksOneItem, packageOneItemSeedGrams } from './package-one-item';
 import {
     applyOffBareQueryGuard,
     bareDrinkCupOverride,
@@ -4051,6 +4052,27 @@ export async function buildOffResult(
         const labelIsOneWholeUnit = labelUnitCount === 1 && labelUnitWord != null
             && labelUnitWord.length >= 3 && !LABEL_MEASURE_WORDS.has(labelUnitWord)
             && !LABEL_CONTAINER_WORDS.has(labelUnitWord);
+        // (E1) ONE WHOLE ITEM ON A PACKAGE LABEL (s483 ES14), before (E): a unitless count on a real-GTIN
+        // mass label of 1,000 g or more bills qty x a SEEDED whole item when the record's whole name is a
+        // seed and the label holds at least 5 of it, not the package (`una hamburguesa` on `4009.0g` -> 113 g,
+        // `2 hamburgers` 226 g). No model, no saved row: the rule and its guards are package-one-item.ts.
+        if (grams == null && !barePluralRequest && hydrated.servingGrams && packageLabelAsksOneItem({
+            qty, foodId: candidate.id, labelGrams: hydrated.servingGrams,
+            labelDescription: hydrated.servingDescription,
+            packageQuantityUnit: hydrated.packageQuantityUnit, labelIsOneWholeUnit,
+            recordName: hydrated.foodName, line: rawLine,
+        })) {
+            const seedGrams = packageOneItemSeedGrams(hydrated.foodName);
+            const one = oneItemFromPackageLabel(seedGrams, hydrated.servingGrams);
+            if (one != null) {
+                grams = qty * one;
+                servingDescription = `${qty} whole (${one.toFixed(1)}g each, label ~ ${Math.round(hydrated.servingGrams / one)} items)`;
+                servingTier = 'package_label_whole_item';
+            }
+            logger.info('off.build_result.package_label_whole_item', {
+                foodId: candidate.id, qty, labelGrams: hydrated.servingGrams, seedGrams, taken: one != null,
+            });
+        }
         if (grams == null && !barePluralRequest && !bareRequest && qty >= 2
             && hydrated.servingGrams && hydrated.servingGrams > 0 && !labelIsOneWholeUnit) {
             const amb = await getOrCreateAmbiguousServing(
