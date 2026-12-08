@@ -702,8 +702,10 @@ export async function estimateAmbiguousServing(
  * other rungs of getOrCreateAmbiguousServing() already answer edible weights (the count seeds are USDA edible
  * portions: `banana` 118 g peeled, `avocado` 201 g without skin and seed, `mango` 336 g; the FDC rung reads SR
  * household weights), and returns before this point. The model rung alone answers the item AS SOLD: MEASURED
- * (deploy 51, cold) `half a rotisserie chicken` on fs_2314048 (Wal-Mart, meat-and-skin panel 298 kcal/100 g)
- * billed 450-600 g / 1,339-1,786 kcal from a 900-1,200 g whole bird.
+ * (deploy 51, cold) `half a rotisserie chicken` billed 450-600 g from a 900-1,200 g whole bird, on a
+ * meat-and-skin FatSecret record:
+ * fs_2314048
+ * (ids only: the repo keeps no FatSecret name or panel).
  *
  * So after the model answers a `whole`, a SECOND, narrow question asks what part of the item is not eaten and
  * what share is (EDIBLE_YIELD_SCHEMA), and the as-sold answer is scaled by that share. The first question is

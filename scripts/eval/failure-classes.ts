@@ -596,17 +596,17 @@ export const FAILURE_CLASSES: FailureClass[] = [
         detector: row => atStage(row, SERVED_STAGES) && row.quality.degenerateMacros,
         exemplars: ['brazil nuts', 'buckwheat', 'cassava', 'chicken salad sandwich', 'cheesecake factory pasta', 'barbecue sauce'],
         exemplarRows: [
-            { rawLine: 'brazil nuts', funnelStage: 'saved', source: 'fatsecret', foodName: 'Brazil Nuts', grams: 100, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0, confidence: 0.98 },
-            { rawLine: 'chicken salad sandwich', funnelStage: 'saved', source: 'fatsecret', foodName: 'Chicken Salad Sandwich', brandName: 'Whole Foods Market', grams: 187, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0, confidence: 0.95 },
-            { rawLine: 'cheesecake factory pasta', funnelStage: 'under_gate', dropReason: 'under_gate:close_match', source: 'fatsecret', foodName: 'Pasta Carbonara with Chicken', brandName: 'Cheesecake Factory', grams: 1110, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0, confidence: 0.74 },
+            { rawLine: 'brazil nuts', funnelStage: 'saved', source: 'fatsecret', foodId: 'fs_1483000001', foodName: 'Brazil Nuts', grams: 100, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0, confidence: 0.98 },
+            { rawLine: 'chicken salad sandwich', funnelStage: 'saved', source: 'fatsecret', foodId: 'fs_1483000002', foodName: 'Chicken Salad Sandwich', brandName: 'Example Deli', grams: 187, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0, confidence: 0.95 },
+            { rawLine: 'cheesecake factory pasta', funnelStage: 'under_gate', dropReason: 'under_gate:close_match', source: 'fatsecret', foodId: 'fs_1483000003', foodName: 'Chicken Carbonara Pasta Plate', brandName: 'Cheesecake Factory', grams: 1110, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0, confidence: 0.74 },
             // The MappingEventLog shape: no per-100g panel, only a billed total.
-            { rawLine: 'barbecue sauce', funnelStage: 'saved', source: 'fatsecret', foodName: 'Barbecue Sauce', grams: 15.6, totalKcal: 0, confidence: 0.95 },
+            { rawLine: 'barbecue sauce', funnelStage: 'saved', source: 'fatsecret', foodId: 'fs_1483000004', foodName: 'Barbecue Sauce', grams: 15.6, totalKcal: 0, confidence: 0.95 },
         ],
         counterRows: [
             // A real zero-calorie food that short-circuits at the fast path: not this class.
-            { rawLine: 'water', funnelStage: 'fast_path', dropReason: 'fast_path:zero_calorie', source: 'fatsecret', foodName: 'Water', grams: 237, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0 },
+            { rawLine: 'water', funnelStage: 'fast_path', dropReason: 'fast_path:zero_calorie', source: 'fatsecret', foodId: 'fs_1483000005', foodName: 'Water', grams: 237, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0 },
             // A gate BLOCKED this write, so nothing was poisoned.
-            { rawLine: 'boiled potatoes', funnelStage: 'save_rejected', dropReason: 'save_rejected:zero_macros', source: 'fatsecret', foodName: 'Potatoes (Flesh, with Salt, Boiled)', grams: 78, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0 },
+            { rawLine: 'boiled potatoes', funnelStage: 'save_rejected', dropReason: 'save_rejected:zero_macros', source: 'fatsecret', foodId: 'fs_1483000006', foodName: 'Boiled Potatoes with Salt', grams: 78, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0 },
             { rawLine: 'clif bar', funnelStage: 'saved', source: 'openfoodfacts', foodName: 'CLIF BAR', brandName: 'CLIF', grams: 68, kcalPer100g: 367.6, proteinPer100g: 14, carbsPer100g: 66, fatPer100g: 7 },
         ],
         goldenCaseIds: [],
@@ -651,7 +651,7 @@ export const FAILURE_CLASSES: FailureClass[] = [
             // Pure fat: 900 kcal/100g is real, and exactly its own Atwater value.
             { rawLine: 'olive oil', funnelStage: 'cache_hit', source: 'openfoodfacts', foodName: 'Olive oil', grams: 14, kcalPer100g: 900, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 100 },
             // Alcohol is invisible to Atwater but is not corrupt — and it is rejected by its own gate.
-            { rawLine: 'martini', funnelStage: 'save_rejected', dropReason: 'save_rejected:implausible_macros:atwater:kcal_exceeds_computed', source: 'fatsecret', foodName: 'Martini', grams: 71, kcalPer100g: 226, proteinPer100g: 0, carbsPer100g: 0.1, fatPer100g: 0 },
+            { rawLine: 'martini', funnelStage: 'save_rejected', dropReason: 'save_rejected:implausible_macros:atwater:kcal_exceeds_computed', source: 'fatsecret', foodId: 'fs_1483000007', foodName: 'Martini', grams: 71, kcalPer100g: 212, proteinPer100g: 0, carbsPer100g: 3.5, fatPer100g: 0 },
         ],
         goldenCaseIds: ['n-mq-27'],
         fixPRs: [116, 119],
@@ -769,7 +769,7 @@ export const FAILURE_CLASSES: FailureClass[] = [
         },
         exemplars: ['chipotle chicken burrito', 'qdoba chicken bowl', 'panera green goddess cobb salad', 'mac and cheese', "stouffer's mac and cheese"],
         exemplarRows: [
-            { rawLine: 'chipotle chicken burrito', funnelStage: 'saved', source: 'fatsecret', foodName: 'Chicken Burrito Filling', brandName: 'Chipotle', grams: 118, totalKcal: 166, kcalPer100g: 141, proteinPer100g: 12, carbsPer100g: 8, fatPer100g: 7, confidence: 0.95 },
+            { rawLine: 'chipotle chicken burrito', funnelStage: 'saved', source: 'fatsecret', foodId: 'fs_1483000008', foodName: 'Shredded Chicken for Burritos', brandName: 'Chipotle', grams: 118, totalKcal: 219, kcalPer100g: 186, proteinPer100g: 21, carbsPer100g: 4, fatPer100g: 9.5, confidence: 0.95 },
             { rawLine: "stouffer's mac and cheese", funnelStage: 'cache_hit', source: 'openfoodfacts', foodName: 'MAC & CHEESE', brandName: "Stouffer's", grams: 28, kcalPer100g: 141.2, proteinPer100g: 5, carbsPer100g: 17, fatPer100g: 6, confidence: 0.95 },
             { rawLine: 'qdoba chicken bowl', funnelStage: 'under_gate', dropReason: 'under_gate:simple_rerank', source: 'openfoodfacts', foodName: 'Qdoba, Chicken Fajita Nachos', brandName: 'Qdoba', grams: 57, kcalPer100g: 25.7, proteinPer100g: 2, carbsPer100g: 3, fatPer100g: 1, confidence: 0.72 },
             { rawLine: 'panera green goddess cobb salad', funnelStage: 'under_gate', dropReason: 'under_gate:fallback_after_serving_failure', source: 'openfoodfacts', foodName: 'Panera Bread, Green Goddess Dressing, For Half Salads', brandName: 'Panera Bread', grams: 100, kcalPer100g: 57, proteinPer100g: 1, carbsPer100g: 3, fatPer100g: 5, confidence: 0.7 },
@@ -777,9 +777,9 @@ export const FAILURE_CLASSES: FailureClass[] = [
         ],
         counterRows: [
             // n-mq-42: the assembled record wins and the magnitude is right. MUST NOT fire.
-            { rawLine: 'chipotle chicken burrito bowl', funnelStage: 'saved', source: 'fatsecret', foodName: 'Chipotle Chicken Burrito Bowl', brandName: 'Chipotle', grams: 350, totalKcal: 606, kcalPer100g: 173, proteinPer100g: 10, carbsPer100g: 17, fatPer100g: 6, confidence: 0.96 },
+            { rawLine: 'chipotle chicken burrito bowl', funnelStage: 'saved', source: 'fatsecret', foodId: 'fs_1483000009', foodName: 'Chipotle Chicken Burrito Bowl', brandName: 'Chipotle', grams: 350, totalKcal: 532, kcalPer100g: 152, proteinPer100g: 9.5, carbsPer100g: 19, fatPer100g: 4.2, confidence: 0.96 },
             // A genuinely small two-token item: no dish noun, no conjunction.
-            { rawLine: 'egg roll', funnelStage: 'saved', source: 'fatsecret', foodName: 'Egg Roll', grams: 64, totalKcal: 150, kcalPer100g: 234, proteinPer100g: 7, carbsPer100g: 24, fatPer100g: 6 },
+            { rawLine: 'egg roll', funnelStage: 'saved', source: 'fatsecret', foodId: 'fs_1483000010', foodName: 'Egg Roll', grams: 64, totalKcal: 140, kcalPer100g: 218, proteinPer100g: 6.5, carbsPer100g: 27, fatPer100g: 9.4 },
             // An ingredient query, not a dish.
             { rawLine: 'spinach', funnelStage: 'cache_hit', source: 'openfoodfacts', foodName: 'Spinach', grams: 100, kcalPer100g: 16.3, proteinPer100g: 2.9, carbsPer100g: 1.4, fatPer100g: 0.4 },
             // Measured false positive of the earlier, looser detector: one product whose name
@@ -856,9 +856,9 @@ export const FAILURE_CLASSES: FailureClass[] = [
         detector: row => atStage(row, SERVED_STAGES) && row.quality.uncoveredQueryTokens.length > 0,
         exemplars: ["michelangelo's chicken parmesan", 'sweetgreen spicy sabzi', "moe's queso"],
         exemplarRows: [
-            { rawLine: "michelangelo's chicken parmesan", funnelStage: 'under_gate', dropReason: 'under_gate:simple_rerank', source: 'fatsecret', foodName: 'Chicken Parmesan', grams: 159, kcalPer100g: 160, proteinPer100g: 14, carbsPer100g: 9, fatPer100g: 8, confidence: 0.73 },
-            { rawLine: 'sweetgreen spicy sabzi', funnelStage: 'under_gate', dropReason: 'under_gate:close_match', source: 'fatsecret', foodName: 'Aloo Sabzi', grams: 250, kcalPer100g: 96, proteinPer100g: 2, carbsPer100g: 12, fatPer100g: 4, confidence: 0.71 },
-            { rawLine: "moe's queso", funnelStage: 'under_gate', dropReason: 'under_gate:close_match', source: 'fatsecret', foodName: 'Queso Asadero', grams: 28.35, kcalPer100g: 356, proteinPer100g: 23, carbsPer100g: 3, fatPer100g: 28, confidence: 0.74 },
+            { rawLine: "michelangelo's chicken parmesan", funnelStage: 'under_gate', dropReason: 'under_gate:simple_rerank', source: 'fatsecret', foodId: 'fs_1483000011', foodName: 'Chicken Parmesan', grams: 159, kcalPer100g: 175, proteinPer100g: 16.5, carbsPer100g: 8.5, fatPer100g: 8.6, confidence: 0.73 },
+            { rawLine: 'sweetgreen spicy sabzi', funnelStage: 'under_gate', dropReason: 'under_gate:close_match', source: 'fatsecret', foodId: 'fs_1483000012', foodName: 'Potato Sabzi', grams: 250, kcalPer100g: 118, proteinPer100g: 2.6, carbsPer100g: 14.5, fatPer100g: 6, confidence: 0.71 },
+            { rawLine: "moe's queso", funnelStage: 'under_gate', dropReason: 'under_gate:close_match', source: 'fatsecret', foodId: 'fs_1483000013', foodName: 'Queso Fresco Slices', grams: 28.35, kcalPer100g: 331, proteinPer100g: 19.5, carbsPer100g: 5.5, fatPer100g: 26.5, confidence: 0.74 },
         ],
         counterRows: [
             { rawLine: 'ground beef 90/10', funnelStage: 'under_gate', dropReason: 'under_gate:simple_rerank', source: 'openfoodfacts', foodName: 'Ground Beef 85% Lean 15% Fat', brandName: "Rastelli's", grams: 112, kcalPer100g: 232, proteinPer100g: 19, carbsPer100g: 0, fatPer100g: 17, confidence: 0.78 },
@@ -961,12 +961,12 @@ export const FAILURE_CLASSES: FailureClass[] = [
         detector: row => row.funnelStage === 'save_rejected' && hasDropClass(row, 'cross_source_margin'),
         exemplars: ['brussels sprouts', 'red bell pepper', 'pretzels', 'frozen brussels sprouts'],
         exemplarRows: [
-            { rawLine: 'brussels sprouts', normalizedForm: 'brussels sprouts', funnelStage: 'save_rejected', dropReason: 'save_rejected:cross_source_margin', source: 'fatsecret', foodName: 'Brussels Sprouts', grams: 19, kcalPer100g: 43, proteinPer100g: 3, carbsPer100g: 9, fatPer100g: 0.3, confidence: 0.98, hadIncumbent: true },
-            { rawLine: 'pretzels', normalizedForm: 'pretzels', funnelStage: 'save_rejected', dropReason: 'save_rejected:cross_source_margin', source: 'fatsecret', foodName: 'Pretzels', grams: 3, kcalPer100g: 380, proteinPer100g: 10, carbsPer100g: 80, fatPer100g: 3, confidence: 0.98, hadIncumbent: true },
+            { rawLine: 'brussels sprouts', normalizedForm: 'brussels sprouts', funnelStage: 'save_rejected', dropReason: 'save_rejected:cross_source_margin', source: 'fatsecret', foodId: 'fs_1483000014', foodName: 'Brussels Sprouts', grams: 19, kcalPer100g: 38, proteinPer100g: 2.7, carbsPer100g: 7.2, fatPer100g: 0.6, confidence: 0.98, hadIncumbent: true },
+            { rawLine: 'pretzels', normalizedForm: 'pretzels', funnelStage: 'save_rejected', dropReason: 'save_rejected:cross_source_margin', source: 'fatsecret', foodId: 'fs_1483000015', foodName: 'Pretzels', grams: 3, kcalPer100g: 371, proteinPer100g: 10.4, carbsPer100g: 76, fatPer100g: 2.4, confidence: 0.98, hadIncumbent: true },
         ],
         counterRows: [
             { rawLine: 'dymatize casein', funnelStage: 'save_rejected', dropReason: 'save_rejected:sub_threshold_no_displace', source: 'openfoodfacts', foodName: 'Elite Casein', brandName: 'Dymatize nutrition', grams: 36, kcalPer100g: 361 },
-            { rawLine: 'brussels sprouts', funnelStage: 'saved', source: 'fatsecret', foodName: 'Brussels Sprouts', grams: 19, kcalPer100g: 43, proteinPer100g: 3, carbsPer100g: 9, fatPer100g: 0.3 },
+            { rawLine: 'brussels sprouts', funnelStage: 'saved', source: 'fatsecret', foodId: 'fs_1483000016', foodName: 'Brussels Sprouts', grams: 19, kcalPer100g: 38, proteinPer100g: 2.7, carbsPer100g: 7.2, fatPer100g: 0.6 },
         ],
         goldenCaseIds: [],
         fixPRs: [132],
@@ -994,7 +994,7 @@ export const FAILURE_CLASSES: FailureClass[] = [
             { rawLine: 'dymatize casein', normalizedForm: 'dymatize casein', funnelStage: 'save_rejected', dropReason: 'save_rejected:sub_threshold_no_displace', source: 'openfoodfacts', foodName: 'Elite Casein', brandName: 'Dymatize nutrition', grams: 36, kcalPer100g: 361, proteinPer100g: 78, carbsPer100g: 6, fatPer100g: 2, confidence: 0.83, hadIncumbent: true },
         ],
         counterRows: [
-            { rawLine: 'pretzels', funnelStage: 'save_rejected', dropReason: 'save_rejected:cross_source_margin', source: 'fatsecret', foodName: 'Pretzels', grams: 3, kcalPer100g: 380 },
+            { rawLine: 'pretzels', funnelStage: 'save_rejected', dropReason: 'save_rejected:cross_source_margin', source: 'fatsecret', foodId: 'fs_1483000017', foodName: 'Pretzels', grams: 3, kcalPer100g: 371 },
         ],
         goldenCaseIds: [],
         fixPRs: [],
@@ -1017,7 +1017,7 @@ export const FAILURE_CLASSES: FailureClass[] = [
         detector: row => row.funnelStage === 'save_rejected' && hasDropClass(row, 'serving_downgrade'),
         exemplars: ['pret a manger chicken caesar wrap'],
         exemplarRows: [
-            { rawLine: 'pret a manger chicken caesar wrap', normalizedForm: 'pret a manger chicken caesar wrap', funnelStage: 'save_rejected', dropReason: 'save_rejected:serving_downgrade', source: 'fatsecret', foodName: 'Chicken Caesar Wrap', brandName: 'Market Sandwich', grams: 330, kcalPer100g: 200, proteinPer100g: 12, carbsPer100g: 20, fatPer100g: 8, confidence: 0.98, hadIncumbent: true },
+            { rawLine: 'pret a manger chicken caesar wrap', normalizedForm: 'pret a manger chicken caesar wrap', funnelStage: 'save_rejected', dropReason: 'save_rejected:serving_downgrade', source: 'fatsecret', foodId: 'fs_1483000018', foodName: 'Chicken Caesar Wrap', brandName: 'Example Kitchen', grams: 330, kcalPer100g: 214, proteinPer100g: 11.5, carbsPer100g: 22, fatPer100g: 9, confidence: 0.98, hadIncumbent: true },
         ],
         counterRows: [
             { rawLine: 'red bull', funnelStage: 'saved', source: 'openfoodfacts', foodName: 'Red Bull', brandName: 'Red Bull', grams: 250, kcalPer100g: 45 },
@@ -1046,7 +1046,7 @@ export const FAILURE_CLASSES: FailureClass[] = [
             { rawLine: 'restaurant burger and fries', normalizedForm: 'burger and fries', funnelStage: 'save_rejected', dropReason: 'save_rejected:bare_category_takeover', source: 'openfoodfacts', foodName: 'Burger', grams: 100, kcalPer100g: 212, proteinPer100g: 14, carbsPer100g: 18, fatPer100g: 10, confidence: 0.98 },
         ],
         counterRows: [
-            { rawLine: 'mcdonalds big mac', funnelStage: 'saved', source: 'fatsecret', foodName: 'Big Mac', brandName: "McDonald's", grams: 219, kcalPer100g: 257 },
+            { rawLine: 'mcdonalds big mac', funnelStage: 'saved', source: 'fatsecret', foodId: 'fs_1483000019', foodName: 'Big Mac', brandName: "McDonald's", grams: 219, kcalPer100g: 241 },
         ],
         goldenCaseIds: [],
         fixPRs: [],
@@ -1070,11 +1070,11 @@ export const FAILURE_CLASSES: FailureClass[] = [
         detector: row => row.funnelStage === 'save_rejected' && hasDropClass(row, 'zero_macros'),
         exemplars: ['boiled potatoes', 'ben and jerrys cherry garcia'],
         exemplarRows: [
-            { rawLine: 'boiled potatoes', normalizedForm: 'boiled potatoes', funnelStage: 'save_rejected', dropReason: 'save_rejected:zero_macros', source: 'fatsecret', foodName: 'Potatoes (Flesh, with Salt, Boiled)', grams: 78, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0, confidence: 0.95 },
-            { rawLine: 'ben and jerrys cherry garcia', normalizedForm: 'ben and jerrys cherry garcia', funnelStage: 'save_rejected', dropReason: 'save_rejected:zero_macros', source: 'fatsecret', foodName: 'Cherry Garcia Ice Cream - Mini Cups', brandName: "Ben & Jerry's", grams: 130, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0, confidence: 0.98 },
+            { rawLine: 'boiled potatoes', normalizedForm: 'boiled potatoes', funnelStage: 'save_rejected', dropReason: 'save_rejected:zero_macros', source: 'fatsecret', foodId: 'fs_1483000020', foodName: 'Boiled Potatoes with Salt', grams: 78, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0, confidence: 0.95 },
+            { rawLine: 'ben and jerrys cherry garcia', normalizedForm: 'ben and jerrys cherry garcia', funnelStage: 'save_rejected', dropReason: 'save_rejected:zero_macros', source: 'fatsecret', foodId: 'fs_1483000021', foodName: 'Cherry Garcia Frozen Dessert', brandName: "Ben & Jerry's", grams: 130, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0, confidence: 0.98 },
         ],
         counterRows: [
-            { rawLine: 'brazil nuts', funnelStage: 'saved', source: 'fatsecret', foodName: 'Brazil Nuts', grams: 100, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0 },
+            { rawLine: 'brazil nuts', funnelStage: 'saved', source: 'fatsecret', foodId: 'fs_1483000022', foodName: 'Brazil Nuts', grams: 100, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0 },
         ],
         goldenCaseIds: [],
         fixPRs: [],
@@ -1129,10 +1129,10 @@ export const FAILURE_CLASSES: FailureClass[] = [
         exemplars: ['cream of wheat', 'shredded wheat', 'just bare chicken nuggets', 'real good foods chicken breast strips'],
         exemplarRows: [
             { rawLine: 'cream of wheat', normalizedForm: 'cream of wheat', funnelStage: 'save_rejected', dropReason: 'save_rejected:brand_mismatch', source: 'openfoodfacts', foodName: 'Wheat', brandName: 'First Street', grams: 30, kcalPer100g: 250, proteinPer100g: 8, carbsPer100g: 50, fatPer100g: 1, confidence: 0.98 },
-            { rawLine: 'just bare chicken nuggets', normalizedForm: 'just bare chicken nuggets', funnelStage: 'save_rejected', dropReason: 'save_rejected:brand_mismatch', source: 'fatsecret', foodName: 'Chicken Nuggets', grams: 16, kcalPer100g: 297, proteinPer100g: 15, carbsPer100g: 17, fatPer100g: 18, confidence: 0.98 },
+            { rawLine: 'just bare chicken nuggets', normalizedForm: 'just bare chicken nuggets', funnelStage: 'save_rejected', dropReason: 'save_rejected:brand_mismatch', source: 'fatsecret', foodId: 'fs_1483000023', foodName: 'Chicken Nuggets', grams: 16, kcalPer100g: 271, proteinPer100g: 14.2, carbsPer100g: 19.5, fatPer100g: 15.4, confidence: 0.98 },
         ],
         counterRows: [
-            { rawLine: 'nutzo seven nut butter', funnelStage: 'save_rejected', dropReason: 'save_rejected:core_token_mismatch', source: 'fatsecret', foodName: 'Seven and Seven', grams: 32, kcalPer100g: 89 },
+            { rawLine: 'nutzo seven nut butter', funnelStage: 'save_rejected', dropReason: 'save_rejected:core_token_mismatch', source: 'fatsecret', foodId: 'fs_1483000024', foodName: 'Seven Layer Dip', grams: 32, kcalPer100g: 165 },
         ],
         goldenCaseIds: ['n-mq-23'],
         fixPRs: [110],
@@ -1156,7 +1156,7 @@ export const FAILURE_CLASSES: FailureClass[] = [
         detector: row => row.funnelStage === 'save_rejected' && hasDropClass(row, 'core_token_mismatch'),
         exemplars: ['nutzo seven nut butter', 'restaurant orange chicken', 'scrambled eggs with cheese'],
         exemplarRows: [
-            { rawLine: 'nutzo seven nut butter', normalizedForm: 'nutzo seven nut butter', funnelStage: 'save_rejected', dropReason: 'save_rejected:core_token_mismatch', source: 'fatsecret', foodName: 'Seven and Seven', grams: 32, kcalPer100g: 89, proteinPer100g: 0, carbsPer100g: 8, fatPer100g: 0, confidence: 0.87 },
+            { rawLine: 'nutzo seven nut butter', normalizedForm: 'nutzo seven nut butter', funnelStage: 'save_rejected', dropReason: 'save_rejected:core_token_mismatch', source: 'fatsecret', foodId: 'fs_1483000025', foodName: 'Seven Layer Dip', grams: 32, kcalPer100g: 165, proteinPer100g: 5.5, carbsPer100g: 12, fatPer100g: 10.6, confidence: 0.87 },
             { rawLine: 'restaurant orange chicken', normalizedForm: 'orange chicken', funnelStage: 'save_rejected', dropReason: 'save_rejected:core_token_mismatch', source: 'openfoodfacts', foodName: "BJ's Restaurant & Brewhouse, Orange Juice", brandName: "BJ's Restaurant & Brewhouse", grams: 100, kcalPer100g: 124, proteinPer100g: 1, carbsPer100g: 30, fatPer100g: 0, confidence: 1 },
             { rawLine: 'scrambled eggs with cheese', normalizedForm: 'scrambled eggs with cheese', funnelStage: 'save_rejected', dropReason: 'save_rejected:core_token_mismatch', source: 'fdc', foodName: 'homemade made with egg cooked pasta', grams: 28, kcalPer100g: 130, proteinPer100g: 6, carbsPer100g: 20, fatPer100g: 2, confidence: 1 },
         ],
@@ -1217,7 +1217,7 @@ export const FAILURE_CLASSES: FailureClass[] = [
         exemplars: ['shrimp scampi', 'red lobster shrimp scampi', 'shrimp stir fry', 'tuna casserole'],
         exemplarRows: [
             { rawLine: 'shrimp scampi', normalizedForm: 'shrimp scampi', funnelStage: 'save_rejected', dropReason: 'save_rejected:implausible_macros:category:lean_cut_protein_below_floor', source: 'openfoodfacts', foodName: 'Shrimp scampi', grams: 85, kcalPer100g: 222.2, proteinPer100g: 11, carbsPer100g: 12, fatPer100g: 14, confidence: 0.98 },
-            { rawLine: 'tuna casserole', normalizedForm: 'tuna casserole', funnelStage: 'save_rejected', dropReason: 'save_rejected:implausible_macros:category:lean_cut_protein_below_floor', source: 'fatsecret', foodName: 'Tuna Casserole', brandName: 'NutriSystem', grams: 227, kcalPer100g: 79, proteinPer100g: 6, carbsPer100g: 10, fatPer100g: 2, confidence: 0.98 },
+            { rawLine: 'tuna casserole', normalizedForm: 'tuna casserole', funnelStage: 'save_rejected', dropReason: 'save_rejected:implausible_macros:category:lean_cut_protein_below_floor', source: 'fatsecret', foodId: 'fs_1483000026', foodName: 'Tuna Casserole', brandName: 'Example Meals', grams: 227, kcalPer100g: 92, proteinPer100g: 5.2, carbsPer100g: 11.8, fatPer100g: 2.6, confidence: 0.98 },
         ],
         counterRows: [
             { rawLine: 'grape nuts', funnelStage: 'save_rejected', dropReason: 'save_rejected:implausible_macros:category:fresh_produce_kcal_over', source: 'openfoodfacts', foodName: 'Grape nuts', brandName: 'Post', grams: 58, kcalPer100g: 344.8 },
@@ -1243,7 +1243,7 @@ export const FAILURE_CLASSES: FailureClass[] = [
             && hasDropClass(row, 'implausible_macros:atwater:kcal_exceeds_computed', 'implausible_macros:atwater:*'),
         exemplars: ['martini'],
         exemplarRows: [
-            { rawLine: 'martini', normalizedForm: 'martini', funnelStage: 'save_rejected', dropReason: 'save_rejected:implausible_macros:atwater:kcal_exceeds_computed', source: 'fatsecret', foodName: 'Martini', grams: 71, kcalPer100g: 226, proteinPer100g: 0, carbsPer100g: 0.1, fatPer100g: 0, confidence: 0.98 },
+            { rawLine: 'martini', normalizedForm: 'martini', funnelStage: 'save_rejected', dropReason: 'save_rejected:implausible_macros:atwater:kcal_exceeds_computed', source: 'fatsecret', foodId: 'fs_1483000027', foodName: 'Martini', grams: 71, kcalPer100g: 212, proteinPer100g: 0, carbsPer100g: 3.5, fatPer100g: 0, confidence: 0.98 },
         ],
         counterRows: [
             { rawLine: 'beef stew', funnelStage: 'save_rejected', dropReason: 'save_rejected:implausible_macros:estimate:kcal_vs_expected', source: 'openfoodfacts', foodName: 'Beef stew', brandName: 'The food Life', grams: 350, kcalPer100g: 20 },
@@ -1274,7 +1274,7 @@ export const FAILURE_CLASSES: FailureClass[] = [
             { rawLine: 'mofongo', normalizedForm: 'mofongo', funnelStage: 'save_rejected', dropReason: 'save_rejected:implausible_macros:estimate:protein_over_expected', source: 'openfoodfacts', foodName: 'Mofongo', grams: 100, kcalPer100g: 500, proteinPer100g: 30, carbsPer100g: 40, fatPer100g: 25, confidence: 0.98 },
         ],
         counterRows: [
-            { rawLine: 'martini', funnelStage: 'save_rejected', dropReason: 'save_rejected:implausible_macros:atwater:kcal_exceeds_computed', source: 'fatsecret', foodName: 'Martini', grams: 71, kcalPer100g: 226 },
+            { rawLine: 'martini', funnelStage: 'save_rejected', dropReason: 'save_rejected:implausible_macros:atwater:kcal_exceeds_computed', source: 'fatsecret', foodId: 'fs_1483000028', foodName: 'Martini', grams: 71, kcalPer100g: 212 },
         ],
         goldenCaseIds: [],
         fixPRs: [109],
@@ -1324,7 +1324,7 @@ export const FAILURE_CLASSES: FailureClass[] = [
         detector: row => row.funnelStage === 'save_rejected',
         exemplars: ['<any query whose save gate has no class yet>'],
         exemplarRows: [
-            { rawLine: '<any query whose save gate has no class yet>', funnelStage: 'save_rejected', dropReason: 'save_rejected:some_new_gate', source: 'fatsecret', foodName: 'Something', grams: 50, kcalPer100g: 200, proteinPer100g: 5, carbsPer100g: 20, fatPer100g: 5 },
+            { rawLine: '<any query whose save gate has no class yet>', funnelStage: 'save_rejected', dropReason: 'save_rejected:some_new_gate', source: 'fatsecret', foodId: 'fs_1483000029', foodName: 'Something', grams: 50, kcalPer100g: 150, proteinPer100g: 4, carbsPer100g: 25, fatPer100g: 3.5 },
         ],
         counterRows: [
             { rawLine: 'ground turkey', funnelStage: 'under_gate', dropReason: 'under_gate:clear_winner', source: 'openfoodfacts', foodName: '85% lean ground turkey', grams: 112, kcalPer100g: 214 },
@@ -1359,11 +1359,11 @@ export const FAILURE_CLASSES: FailureClass[] = [
             { rawLine: 'ground beef 90/10', normalizedForm: 'ground beef 90/10', funnelStage: 'under_gate', dropReason: 'under_gate:simple_rerank', source: 'openfoodfacts', foodName: 'Ground Beef 85% Lean 15% Fat', brandName: "Rastelli's", grams: 112, kcalPer100g: 232, proteinPer100g: 19, carbsPer100g: 0, fatPer100g: 17, confidence: 0.78 },
             { rawLine: 'ground turkey', normalizedForm: 'ground turkey', funnelStage: 'under_gate', dropReason: 'under_gate:clear_winner', source: 'openfoodfacts', foodName: '85% lean ground turkey', grams: 112, kcalPer100g: 214, proteinPer100g: 17, carbsPer100g: 0, fatPer100g: 15, confidence: 0.83 },
             { rawLine: 'honey bunches of oats', normalizedForm: 'honey bunches of oats', funnelStage: 'under_gate', dropReason: 'under_gate:close_match', source: 'openfoodfacts', foodName: 'Honey Bunches of Oats', brandName: 'Post', grams: 53, kcalPer100g: 433.9, proteinPer100g: 7, carbsPer100g: 85, fatPer100g: 5, confidence: 0.82 },
-            { rawLine: 'panera bacon turkey bravo sandwich', normalizedForm: 'panera bacon turkey bravo sandwich', funnelStage: 'under_gate', dropReason: 'under_gate:close_match', source: 'fatsecret', foodName: 'Bacon Turkey Bravo Sandwich on Tomato Basil - Whole', brandName: 'Panera Bread', grams: 435, kcalPer100g: 200, proteinPer100g: 12, carbsPer100g: 20, fatPer100g: 8, confidence: 0.71 },
+            { rawLine: 'panera bacon turkey bravo sandwich', normalizedForm: 'panera bacon turkey bravo sandwich', funnelStage: 'under_gate', dropReason: 'under_gate:close_match', source: 'fatsecret', foodId: 'fs_1483000030', foodName: 'Turkey Bravo Sandwich with Bacon', brandName: 'Panera Bread', grams: 435, kcalPer100g: 226, proteinPer100g: 13.5, carbsPer100g: 24.5, fatPer100g: 8.4, confidence: 0.71 },
         ],
         counterRows: [
             { rawLine: 'clif bar', funnelStage: 'saved', source: 'openfoodfacts', foodName: 'CLIF BAR', brandName: 'CLIF', grams: 68, kcalPer100g: 367.6, proteinPer100g: 14, carbsPer100g: 66, fatPer100g: 7 },
-            { rawLine: 'pretzels', funnelStage: 'save_rejected', dropReason: 'save_rejected:cross_source_margin', source: 'fatsecret', foodName: 'Pretzels', grams: 3, kcalPer100g: 380 },
+            { rawLine: 'pretzels', funnelStage: 'save_rejected', dropReason: 'save_rejected:cross_source_margin', source: 'fatsecret', foodId: 'fs_1483000031', foodName: 'Pretzels', grams: 3, kcalPer100g: 371 },
         ],
         goldenCaseIds: [],
         fixPRs: [139],
@@ -1490,7 +1490,7 @@ export const FAILURE_CLASSES: FailureClass[] = [
             { rawLine: 'chipotle chicken burrito', normalizedForm: 'chipotle chicken burrito', funnelStage: 'no_match', dropReason: 'no_match:confidence_too_low', source: 'ai_estimated', foodName: 'chipotle chicken burrito', grams: 0, totalKcal: 0, confidence: 0 },
         ],
         counterRows: [
-            { rawLine: 'chipotle chicken burrito', funnelStage: 'saved', source: 'fatsecret', foodName: 'Chicken Burrito Filling', brandName: 'Chipotle', grams: 118, totalKcal: 166, kcalPer100g: 141, proteinPer100g: 12, carbsPer100g: 8, fatPer100g: 7 },
+            { rawLine: 'chipotle chicken burrito', funnelStage: 'saved', source: 'fatsecret', foodId: 'fs_1483000032', foodName: 'Shredded Chicken for Burritos', brandName: 'Chipotle', grams: 118, totalKcal: 219, kcalPer100g: 186, proteinPer100g: 21, carbsPer100g: 4, fatPer100g: 9.5 },
         ],
         goldenCaseIds: ['n-mq-38'],
         fixPRs: [],
@@ -1515,12 +1515,12 @@ export const FAILURE_CLASSES: FailureClass[] = [
         detector: row => row.funnelStage === 'fast_path' && !isPureWaterQuery(row.rawLine),
         exemplars: ['canned tuna in water', 'vitamin water'],
         exemplarRows: [
-            { rawLine: 'canned tuna in water', funnelStage: 'fast_path', dropReason: 'fast_path:zero_calorie', source: 'fatsecret', foodName: 'Water', grams: 237, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0, confidence: 1 },
-            { rawLine: 'vitamin water', funnelStage: 'fast_path', dropReason: 'fast_path:zero_calorie', source: 'fatsecret', foodName: 'Water', grams: 237, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0, confidence: 1 },
+            { rawLine: 'canned tuna in water', funnelStage: 'fast_path', dropReason: 'fast_path:zero_calorie', source: 'fatsecret', foodId: 'fs_1483000033', foodName: 'Water', grams: 237, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0, confidence: 1 },
+            { rawLine: 'vitamin water', funnelStage: 'fast_path', dropReason: 'fast_path:zero_calorie', source: 'fatsecret', foodId: 'fs_1483000034', foodName: 'Water', grams: 237, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0, confidence: 1 },
         ],
         counterRows: [
-            { rawLine: '2 cups water', funnelStage: 'fast_path', dropReason: 'fast_path:zero_calorie', source: 'fatsecret', foodName: 'Water', grams: 474, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0 },
-            { rawLine: 'water', funnelStage: 'fast_path', dropReason: 'fast_path:zero_calorie', source: 'fatsecret', foodName: 'Water', grams: 237, kcalPer100g: 0 },
+            { rawLine: '2 cups water', funnelStage: 'fast_path', dropReason: 'fast_path:zero_calorie', source: 'fatsecret', foodId: 'fs_1483000035', foodName: 'Water', grams: 474, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0 },
+            { rawLine: 'water', funnelStage: 'fast_path', dropReason: 'fast_path:zero_calorie', source: 'fatsecret', foodId: 'fs_1483000036', foodName: 'Water', grams: 237, kcalPer100g: 0 },
         ],
         goldenCaseIds: [],
         fixPRs: [120],
@@ -1540,12 +1540,12 @@ export const FAILURE_CLASSES: FailureClass[] = [
         detector: row => row.funnelStage === 'fast_path' && isPureWaterQuery(row.rawLine),
         exemplars: ['water', '2 cups water', 'ice'],
         exemplarRows: [
-            { rawLine: 'water', funnelStage: 'fast_path', dropReason: 'fast_path:zero_calorie', source: 'fatsecret', foodName: 'Water', grams: 237, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0, confidence: 1 },
-            { rawLine: '2 cups water', funnelStage: 'fast_path', dropReason: 'fast_path:zero_calorie', source: 'fatsecret', foodName: 'Water', grams: 474, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0, confidence: 1 },
-            { rawLine: 'ice', funnelStage: 'fast_path', dropReason: 'fast_path:zero_calorie', source: 'fatsecret', foodName: 'Ice', grams: 100, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0, confidence: 1 },
+            { rawLine: 'water', funnelStage: 'fast_path', dropReason: 'fast_path:zero_calorie', source: 'fatsecret', foodId: 'fs_1483000037', foodName: 'Water', grams: 237, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0, confidence: 1 },
+            { rawLine: '2 cups water', funnelStage: 'fast_path', dropReason: 'fast_path:zero_calorie', source: 'fatsecret', foodId: 'fs_1483000038', foodName: 'Water', grams: 474, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0, confidence: 1 },
+            { rawLine: 'ice', funnelStage: 'fast_path', dropReason: 'fast_path:zero_calorie', source: 'fatsecret', foodId: 'fs_1483000039', foodName: 'Ice', grams: 100, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0, confidence: 1 },
         ],
         counterRows: [
-            { rawLine: 'canned tuna in water', funnelStage: 'fast_path', dropReason: 'fast_path:zero_calorie', source: 'fatsecret', foodName: 'Water', grams: 237, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0 },
+            { rawLine: 'canned tuna in water', funnelStage: 'fast_path', dropReason: 'fast_path:zero_calorie', source: 'fatsecret', foodId: 'fs_1483000040', foodName: 'Water', grams: 237, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0 },
         ],
         goldenCaseIds: [],
         fixPRs: [120],
@@ -1602,7 +1602,7 @@ export const FAILURE_CLASSES: FailureClass[] = [
             { rawLine: 'pop tarts', normalizedForm: 'pop tarts', funnelStage: 'saved', source: 'openfoodfacts', foodName: 'Pop Tarts', brandName: "Kellogg's", grams: 96, kcalPer100g: 395.8, proteinPer100g: 4, carbsPer100g: 72, fatPer100g: 9, confidence: 0.96 },
         ],
         counterRows: [
-            { rawLine: 'brazil nuts', funnelStage: 'saved', source: 'fatsecret', foodName: 'Brazil Nuts', grams: 100, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0 },
+            { rawLine: 'brazil nuts', funnelStage: 'saved', source: 'fatsecret', foodId: 'fs_1483000041', foodName: 'Brazil Nuts', grams: 100, kcalPer100g: 0, proteinPer100g: 0, carbsPer100g: 0, fatPer100g: 0 },
             { rawLine: 'yellow bell pepper', funnelStage: 'cache_hit', source: 'openfoodfacts', foodName: 'Yellow Bell Pepper', grams: 164, kcalPer100g: 27, proteinPer100g: 1, carbsPer100g: 6, fatPer100g: 0.2 },
         ],
         goldenCaseIds: [],
