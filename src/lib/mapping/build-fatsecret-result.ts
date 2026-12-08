@@ -82,7 +82,7 @@ function requestBillsByServing(parsed: ParsedIngredient | null): boolean {
 }
 
 /**
- * A serving row that literally calls itself one serving ("1 serving (85 g)",
+ * A serving row that literally calls itself one serving ("1 serving (100 g)",
  * "1 serving, cooked"). Deliberately anchored and count-1: "2 servings" is a
  * multiple and "1 serving size" style prose is not what FatSecret emits. 3,565
  * such rows exist on the box, 3,422 of them inside the 3-400g bare band
@@ -92,20 +92,20 @@ function requestBillsByServing(parsed: ParsedIngredient | null): boolean {
 const EXPLICIT_ONE_SERVING_RE = /^\s*1\s+serving\b/i;
 
 /**
- * A SPIRIT IS ONE POUR, NOT ONE FLUID OUNCE (s461 BARE-SPIRIT-POUR). FatSecret's generic Rum fs_7582, Vodka
- * fs_7731, Tequila fs_305929, Whiskey fs_7693, Bourbon fs_307205 and Gin (90 Proof) fs_37734 declare
- * "1 fl oz (no ice)" / "1 fl oz" (28 g) as their default serving, and each carries its own drink beside it:
- * "1 jigger" / "1 jigger 1.5 fl oz", 42 g (box, read-only, 2026-11-16). A unitless request for a spirit
+ * A SPIRIT IS ONE POUR, NOT ONE FLUID OUNCE (s461 BARE-SPIRIT-POUR). Six generic FatSecret spirit records
+ * (fs_7582, fs_7731, fs_305929, fs_7693, fs_307205, fs_37734) were the case that motivated this rule.
+ * Such a record declares a fluid-ounce row as its default serving and carries its own pour row beside it
+ * (box, read-only, 2026-11-16). A unitless request for a spirit
  * (`tequila`, `a whiskey`, `1 rum`, `2 tequilas`) counts drinks, so each drink is the record's own pour row.
- * Generic Gin fs_7581 already declares "1 jigger" and is unchanged.
+ * A seventh generic spirit record (fs_7581) already declares its pour row and is unchanged.
  *
  * All four conditions are properties of the RECORD, never a list of lines:
  *  - the declared default is a `1 fl oz` row (a brand record declaring "1 serving" / "1 shot" is left alone);
- *  - the panel is ethanol only: > 150 kcal/100 g, protein 0, fat 0, carbs < 1 g (whiskey carries 0.1), so a
+ *  - the panel is ethanol only: > 150 kcal/100 g, protein 0, fat 0, carbs < 1 g (a trace passes), so a
  *    cocktail, a liqueur or a seltzer never qualifies;
  *  - the name is a spirit (SPIRIT_WORD_RE, owned by filter-candidates.ts);
  *  - the record has a `1 jigger` / `1 shot` row (the caller passes `usableServings`, which all carry grams).
- *    No row, no change: no 42 g is synthesised and a "1 serving" row is not read as a pour.
+ *    No row, no change: no pour weight is synthesised and a "1 serving" row is not read as a pour.
  * The caller adds the fifth, about the REQUEST: no unit at all, so `a whiskey` = `1 whiskey` and `2 tequilas` is
  * two pours. A line with a unit keeps its own path: `a shot of` (#688 made `shot` a count unit, estimated per
  * drink), `1.5 oz`, `a dash of`, `a bottle of`.
@@ -269,8 +269,8 @@ function servingMatchesVolumeUnit(s: FsServingView, unit: string): boolean {
  * structurally unreachable. That is not a rare shape — 7,768 FatSecretServing
  * rows carry grams and a volume-named description with NULL volumeMl, against
  * 2,478 rows the density path can see at all (measured 2026-08-03, box; see the
- * call site for the re-derive). `fs_4501` "White Rice" is the worked example:
- * its servings are `1 cup cooked` = 158 g and `1 cup, dry, yields` = 570 g, both
+ * call site for the re-derive). `fs_4501` is the worked example:
+ * it carries two cup-named rows, a cooked one and a dry-yield one, both
  * volumeMl NULL, so `1 cup white rice` fell to the category density fallback and
  * billed 240 ml x 0.5 = 120 g.
  *
@@ -297,13 +297,13 @@ function servingMatchesVolumeUnit(s: FsServingView, unit: string): boolean {
  *     full cup by 2-4x, so the label's own quantity is divided out. Note that
  *     `labelLeadingCount()` in count-label.ts CANNOT be reused for this: it is
  *     integer-only and returns null below 2, i.e. null for every shape above.
- *  2. A YIELD IS NOT A PORTION. "1 cup, dry, yields" states what a cup of the
- *     dry product becomes after cooking (570 g for rice), not what a cup weighs
+ *  2. A YIELD IS NOT A PORTION. A dry-yield cup label states what a cup of the
+ *     dry product becomes after cooking, not what a cup weighs
  *     — billing it would be ~3x wrong. Only 5 of the 3,677 defaults say "yield"
  *     but 51 of the 1,153 non-default cup rows do, and they are the worst-wrong
  *     rows in either slice, so they are refused. Plain "dry" is NOT refused:
  *     those 77 default rows (and 2 non-default) are ordinary fractional portions
- *     ("1/4 cup dry" = 43 g) and are a correct answer to a volume request.
+ *     (a quarter-cup dry row, say) and are a correct answer to a volume request.
  *  3. IT READS THE DESCRIPTION ONLY, not `measurementDescription`. The
  *     population above was measured on `description`, and the quantity is parsed
  *     from that same string — gating on a field the measurement never covered
@@ -341,16 +341,16 @@ function sameCountNoun(token: string, noun: string): boolean {
  *  1. THE SERVING LABEL NAMES THE NOUN: "1 quesadilla", "2 cookies",
  *     "1 serving" for `serving`. Its leading quantity is the answer.
  *  2. THE LABEL IS THE GENERIC "1 serving" AND THE RECORD NAME NAMES THE NOUN:
- *     "Pepperoni - Personal Pan Pizza Slice" for `slice`, "Chili Small" for
- *     `small`, "Chicken Nuggets - 4 Pieces" for `piece` (4). The answer is the
+ *     a record whose name ends in the noun, for `slice`; one whose name ends in a size word, for
+ *     `small`; one whose name ends in a count and the noun, for `piece`. The answer is the
  *     integer directly before the noun, else 1. REFUSED when the name carries
- *     any number that does not directly precede the noun — in "Classic Bone-in
- *     Wings - 6 Pieces" (650 kcal) or "30 Count Boneless Wings" (1,820 kcal)
+ *     any number that does not directly precede the noun — in a wings record whose name
+ *     ends in a piece count, or one whose name LEADS with a count,
  *     the count is of something else, and reading `wing` as 1 per serving
- *     would bill `6 wings` at 6 x 650. (Names sampled 2026-11-15, box: chain
- *     records enumerate the whole serving, "Chicken Nuggets - 6 Pieces" 260.)
+ *     would bill `6 wings` at six whole servings. (Names sampled 2026-11-15, box: chain
+ *     records enumerate the whole serving in their names.)
  *
- * No lexicon and no size table: `small fries` on "World Famous Fries - Kids"
+ * No lexicon and no size table: `small fries` on a fries record named for another size
  * says nothing about `small`, so it stays unresolved.
  */
 function panellessUnitsPerServing(s: FsServingView, foodName: string, noun: string): number | null {
@@ -383,15 +383,15 @@ const LABEL_MEASURE_RE = /^\s*(?:\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)\s*(fl\.?
 
 /**
  * Grams of a serving whose LABEL states its mass (or a fluid volume), or null.
- * Used only for panel-less records, whose servings carry no grams: "1 1/2 oz" on
- * Fireball (fs_4709204) is 42.5 g, and a `shot` estimate is then billed against
+ * Used only for panel-less records, whose servings carry no grams: a mass label
+ * converts to grams (fs_4709204 was the case), and a `shot` estimate is then billed against
  * it instead of dropping the record.
  *
  * MASS AND FLUID OUNCES ONLY. A `cup`/`tbsp`/`tsp`/`ml` label needs a density
  * to meet a gram estimate, and the category density misreads the foods these
- * records are: `a bowl of kimchi jjigae` on "Kimchi Jjigae" (`1 cup` 295 kcal)
+ * records are: `a bowl of kimchi jjigae` on a panel-less record
  * read the stew as a 0.5 g/ml solid, 120 g a cup, and billed a 300 g bowl at
- * 737 kcal against today's 387 (replay, 2026-11-15). A fluid-ounce label is a
+ * about twice today's figure (replay, 2026-11-15). A fluid-ounce label is a
  * pourable by construction, so it takes the owner's flat pourable figure
  * (`VOLUME_UNIT_ML['fl oz']`, 1 g/ml) and no classifier.
  */
@@ -522,7 +522,7 @@ export async function buildFatSecretResult(
         && /^\s*100\s*g(?:rams?)?\s*$/i.test(s.description);
 
     // ...but only demote it when its per-100g can actually recover the serving
-    // weight. For a genuinely zero-calorie drink — Diet Coke, sparkling water,
+    // weight. For a genuinely zero-calorie drink — a diet soda, sparkling water,
     // unsweetened tea, 50 such records on the box — every panel nutrient is 0,
     // so there is nothing to invert and dropping the row would trade a 100g
     // display for a 1g one showing the same, correct, 0 kcal. Leave those
@@ -533,7 +533,7 @@ export async function buildFatSecretResult(
         s.grams != null && s.grams > 0 && !(panelIsInvertible && isPer100gPanelServing(s)));
     // A serving may carry per-serving macros WITHOUT any gram weight —
     // FatSecret's generic "1 serving" restaurant records are exactly this shape
-    // (e.g. Impossible Whopper: "1 serving" = 630 kcal / 28p / 62c / 32f, grams
+    // (e.g. a chain burger record: one serving carrying all its macros, grams
     // null, per100g {}). Those are still billable serving-by-serving via the
     // macro-only branch in the count/serving cascade below, so keep the
     // candidate alive whenever ANY serving has macros — not only the
@@ -623,8 +623,8 @@ export async function buildFatSecretResult(
         // never displaces the more precise density path above.
         //
         // This WAS scoped to `defaultServingId` (b3821f4, 2026-08-03), on the
-        // argument that "a record can hold several cup rows ('1 cup cooked'
-        // 158 g vs '1 cup, dry, yields' 570 g on fs_4501 itself), where picking
+        // argument that "a record can hold several cup rows (a cooked row and a
+        // dry-yield row on fs_4501 itself), where picking
         // among them without a declaration is the positional pick this module
         // already had to fix once at the hydrate step." That ambiguity is real
         // and it is still refused — it is the rule immediately below, and it is
@@ -639,10 +639,10 @@ export async function buildFatSecretResult(
         // `isPer100gPanelServing()` has already demoted out of `usableServings`
         // (so `declaredDefault` resolved to undefined and the record had no
         // default at all here), or a piece row measuring something else:
-        //   fs_6242  "Cilantro"  default "100 g" panel  → 1 cup 16 g, billed 120
-        //   fs_6249  "Leek"      default "1 leek"       → 1 cup 89 g, billed 120
-        //   fs_36457 "Parsley"   default "100 g" panel  → 1 cup 60 g, billed 120
-        //   fs_17779963 "Shakshuka" default "100 g"     → 1 cup 300 g, billed 120
+        //   fs_6242      default is the per-100 g panel row  → its own cup row, billed 120
+        //   fs_6249      default is a piece row              → its own cup row, billed 120
+        //   fs_36457     default is the per-100 g panel row  → its own cup row, billed 120
+        //   fs_17779963  default is the per-100 g panel row  → its own cup row, billed 120
         // `defaultServingId` is a claim about which portion to SHOW, not about
         // which unit a row measures.
         //
@@ -666,10 +666,10 @@ export async function buildFatSecretResult(
         //
         // A record can carry several rows naming the same unit, and then the
         // default's choice among them is a claim about PRODUCT FORM, not about
-        // what the user asked for. `fs_39558` "Brown Sugar" is the case: it holds
-        // `1 tsp unpacked` = 3 g (its declared default), `1 tsp brownulated` =
-        // 3.2 g and `1 tsp packed` = 4.6 g. Billing a bare "1 tsp brown sugar"
-        // as unpacked is picking a variant the request never named — recipes mean
+        // what the user asked for. `fs_39558` is the case: it holds three
+        // teaspoon rows for three product forms, and its declared default is the
+        // lightest form. Billing a bare "1 tsp brown sugar"
+        // as that form is picking a variant the request never named — recipes mean
         // packed, which is why golden `n-dens-03` bands [3.5, 5.5]. Refusing here
         // falls through to the category density, which answers the generic
         // question generically.
@@ -677,7 +677,7 @@ export async function buildFatSecretResult(
         // Cheap, measured 2026-08-03 on the box: of the 3,672 records whose
         // declared default is a non-yield cup row, 3,624 (98.7%) have exactly one
         // such row, so this gives up 1.3% of the population. Note `fs_4501`
-        // "White Rice" stays in: its second cup row is `1 cup, dry, yields`,
+        // stays in: its second cup row is a dry-yield row,
         // which the yield rule already removed before this count is taken.
         // Re-measured 2026-08-18 on the set this now also reaches: 86.4% for cup,
         // so it gives up 13.6% there — and those are the records where the choice
@@ -775,8 +775,8 @@ export async function buildFatSecretResult(
         // plural predicate lived inside map-ingredient-with-fallback and could
         // not be imported here without an import cycle — so the rule was
         // structurally unavailable to this copy, not merely forgotten.
-        // Measured by the winner-gate 2026-08-01: bare `almonds` billed 1.2 g /
-        // 7 kcal here against OFF's 28 g / 160 kcal.
+        // Measured by the winner-gate 2026-08-01: bare `almonds` billed 1.2 g
+        // (one piece) here against OFF's 28 g.
         const barePlural = isBarePluralRequest(parsed, rawLine, parsed?.name || foodName);
         const bareSingular = !barePlural && isBareUnitlessQty1(parsed, rawLine);
         let noun = barePlural
@@ -787,7 +787,7 @@ export async function buildFatSecretResult(
         let match = noun ? usableServings.find(s => servingMatchesNoun(s, noun!)) : undefined;
         // Lexicon-free fallback for unitless lines ("15 pretzels"): the noun
         // lexicon is deliberately conservative, but an fs serving whose label
-        // contains the request's trailing token ("1 pretzel (Include nuggets)")
+        // contains the request's trailing token (a one-pretzel label, say)
         // is itself proof the token is a countable piece of THIS food. Only
         // fires when such a serving exists, so no false discrete billing.
         //
@@ -798,12 +798,12 @@ export async function buildFatSecretResult(
         //
         // `trader joes chicken breast` (golden eval n-mq-47, drift measured
         // 2026-08-02) resolved trailing token `breast` against
-        // `1/2 breast, bone and skin removed` on `fs_4881229`. That row carries
-        // grams 118 and **numberOfUnits 0.5**, so the per-unit arithmetic below
-        // derives 118 / 0.5 = 236 g — one whole breast. The arithmetic is
+        // a half-piece row on `fs_4881229`. That row carries
+        // **numberOfUnits 0.5**, so the per-unit arithmetic below
+        // derives its grams / 0.5 — one whole piece. The arithmetic is
         // correct; the ANSWER is wrong, because a bare request asks what one
-        // serving is and that record says so itself, on a row reading
-        // `1 serving (90 g)`. 236 g is outside the case's [80, 200] band; 90 g
+        // serving is and that record says so itself, on its own one-serving
+        // row. The whole piece is outside the case's [80, 200] band; that row
         // is inside it.
         //
         // Note what this is NOT: a size ceiling. A ceiling was the obvious read
@@ -830,12 +830,12 @@ export async function buildFatSecretResult(
             // HEAD-NOUN-ONLY WAS TOO NARROW. The scan above asks only whether a
             // serving names the request's LAST token, but FatSecret routinely
             // labels the piece with a MODIFIER of the product name instead of its
-            // head noun. `fs_519595` "Cherry Tomatoes" carries `1 cherry` at 17 g
+            // head noun. `fs_519595` labels its per-piece row with the modifier
             // — the record's own per-piece row, and exactly the answer golden
-            // n-serv-13 wants (5 x 17 = 85 g, band [50, 120]) — while the request
+            // n-serv-13 wants (band [50, 120]) — while the request
             // head noun is `tomatoes`. Nothing matched, so resolution fell through
-            // to the declared `1 serving (123 g)` row and `5 cherry tomatoes`
-            // billed 5 x 123 = 615 g / 110 kcal.
+            // to the declared one-serving row and `5 cherry tomatoes`
+            // billed five whole servings, far above the band.
             //
             // `labelPieceMatchesItem` is the predicate for this and count-label.ts
             // has owned it since the OFF lane adopted it: is the label's piece word
@@ -844,7 +844,7 @@ export async function buildFatSecretResult(
             // map-ingredient-with-fallback (re-derive: `grep -rn labelPieceMatchesItem src/`).
             //
             // It is also the guard, which is why no measure-word exclusion list is
-            // needed here: `1 cup` (149 g) and `1 oz` (26 g) sit on this very
+            // needed here: a cup row and an ounce row sit on this very
             // record and are rejected because neither `cup` nor `oz` is a word in
             // "cherry tomatoes". A serving must be named by the request itself to
             // be billed per-piece against it.
@@ -883,9 +883,9 @@ export async function buildFatSecretResult(
             if (match) {
                 // `numberOfUnits` counts SERVINGS, not pieces, so it is 1 on a
                 // serving whose label already enumerates the pieces. fs_63588
-                // reads `13 chips` at 28.35 g with numberOfUnits 1: dividing by
-                // numberOfUnits calls the whole 13-chip serving one chip, and
-                // `13 tortilla chips` bills 13 x 28.35 = 368.55 g / 1950 kcal
+                // has a row whose label counts its pieces, with numberOfUnits 1: dividing by
+                // numberOfUnits calls the whole multi-piece serving one piece, and
+                // `13 tortilla chips` billed thirteen whole servings
                 // (golden n-serv-35, n-tot-05; band [28, 70]).
                 //
                 // When the label enumerates the matched noun, ITS count is the
@@ -896,21 +896,21 @@ export async function buildFatSecretResult(
                 //
                 // Guarded, not substituted: `servingLabelCountsPiece` requires a
                 // count >= 2 naming this noun (or a generic piece word) and a
-                // sane per-piece weight, so `1 thin slice` and `1 serving (123 g)`
+                // sane per-piece weight, so `1 slice` and `1 serving (100 g)`
                 // still fall through to numberOfUnits untouched. It ALSO now
                 // declines any label that states a fraction, because
-                // `labelLeadingCount` reads `2/3 spear` as the integer 2 and
+                // `labelLeadingCount` reads a fraction-led label as its leading integer and
                 // this `??` chain would then never consult the fraction below —
-                // fs_22330689 billing 28/2 = 14 g for a spear the label calls
-                // 42 g. count-label.ts owns that refusal and the measurement.
+                // fs_22330689 billing far less than its own label states for one
+                // piece. count-label.ts owns that refusal and the measurement.
                 const labelPieceCount = servingLabelCountsPiece(match.description, match.grams, noun)
                     ? labelLeadingCount(match.description)
                     : null;
                 // AND A LABEL THAT STATES ITS OWN FRACTION OUTRANKS numberOfUnits.
                 // `labelLeadingCount` is integer-only and null below 2, so it
-                // cannot see "1/6 baguette" (fs_245852, grams 50,
+                // cannot see a label stating a fraction of one piece (fs_245852,
                 // numberOfUnits 1). That row falls to numberOfUnits, so ONE
-                // baguette bills 50 g when the label says a whole one is 300.
+                // piece bills one row's grams when the label says a whole one is several rows.
                 //
                 // THIS DEFECT IS PRE-EXISTING, NOT INHERITED FROM THE FRACTION
                 // READER, and the measurement is what settles it. All 2,236
@@ -941,10 +941,10 @@ export async function buildFatSecretResult(
                 //
                 // Bounded to labels that STATE a fraction: `labelFractionQuantity`
                 // gates on the same `leadingLabelFraction()` that lets
-                // `extractLabelServingUnit` read the word, so "13 chips",
-                // "2 scoops" and "1 serving (123 g)" return null here and keep
-                // numberOfUnits untouched. `1/2 breast, bone and skin removed`
-                // (fs_4881229, numberOfUnits 0.5, golden n-mq-47) is in the
+                // `extractLabelServingUnit` read the word, so "12 pieces",
+                // "2 scoops" and "1 serving (100 g)" return null here and keep
+                // numberOfUnits untouched. The half-piece row on fs_4881229
+                // (numberOfUnits 0.5, golden n-mq-47) is in the
                 // agreement class and does not move.
                 const unitsPerServing = labelPieceCount
                     ?? labelFractionQuantity(match.description)
@@ -994,7 +994,7 @@ export async function buildFatSecretResult(
         // 16.9% of queries. Fixing the lane starvation made FatSecret the winner
         // for these lines and the gate measured the cost immediately
         // (2026-08-02, regression pool): `1 handful almonds` 30g -> 1.2g and
-        // `1 sleeve saltine crackers` 113g / 490kcal -> 3g / 13kcal, both
+        // `1 sleeve saltine crackers` 113g -> 3g, both
         // billing ONE almond and ONE cracker.
         //
         // Banding the default serving would NOT have fixed these. This builder
@@ -1018,19 +1018,19 @@ export async function buildFatSecretResult(
         // serving to scale nor a panel, logs `no_macros_for_serving` and returns
         // null — and the mapper bills the NEXT candidate
         // (`fallback_after_serving_failure`). `1 shot of cinnamon whiskey` lost
-        // Fireball (125 kcal) to "Cinnamon Whiskey Caramels" that way.
+        // fs_4709204 (panel-less) to an unrelated record that way.
         //
         // NOT "skip this step whenever there is no panel": billing the serving
         // x qty is right only when the serving IS one of the requested unit.
-        // `10 piece wendys nuggets` on "Chicken Nuggets - 4 Pieces" (1 serving =
-        // 170 kcal) would bill 1,700 kcal; `small fries` on "World Famous Fries
-        // - Kids" would bill a kids' portion. So the record must SAY how many of
+        // `10 piece wendys nuggets` on a record whose one serving is several pieces
+        // would bill ten whole servings; `small fries` on a fries record named for
+        // another size would bill that size. So the record must SAY how many of
         // the unit its serving holds — `panellessUnitsPerServing()` — or its
-        // serving must be labelled as a measure ("1 1/2 oz",
+        // serving must be labelled as a measure (an ounce label,
         // `measureLabelGrams()`). Either way the serving gets a weight in the
         // estimate's own grams, so step 4 bills the RECORD's macros and the
         // displayed grams stay the estimate (a large coffee is ~500 g, not the
-        // 2.5 g a 2.0 kcal/g density gives its 5 kcal). A record that says
+        // few grams a 2.0 kcal/g density gives its few kcal). A record that says
         // neither keeps today's behaviour.
         const panellessCountUnit = !per100 && usableServings.length === 0 && unit != null
             && (isAmbiguousUnit(unit) || classifyUnit(unit) === 'count');
@@ -1038,9 +1038,9 @@ export async function buildFatSecretResult(
             ? panellessUnitsPerServing(macroServingPick, foodName, singularizeUnit(unit!))
             : null;
         // A CUP SIZE THE RECORD ITSELF IS (s459 LATTE-c): `a large matcha latte` on
-        // `Matcha Latte (Venti)` asks for exactly the cup the record describes, so its own serving
-        // answers and no estimate is asked for (live, deploy 40: `a large matcha latte` on the Tall
-        // record took a 250 g AI cup, below the record's own 340 g). Prepared-drink lines only, and
+        // a record whose name states the large cup asks for exactly the cup it describes, so its own serving
+        // answers and no estimate is asked for (live, deploy 40: `a large matcha latte` on the small-cup
+        // record took a 250 g AI cup, below the record's own serving). Prepared-drink lines only, and
         // only when the record name states that ONE size (recordCupSizeClass(): tall = small,
         // grande = medium, venti = large); a size the record does not state keeps the estimate.
         // The skip falls through to the declared default / macro-only serving below. The record must
@@ -1105,9 +1105,9 @@ export async function buildFatSecretResult(
         // couldn't resolve (bare qty-1, "1 serving", unmatched nouns).
         //
         // BAND ON THE BARE PATH. A record's declared default is not necessarily
-        // single-serving-scale: FatSecret's own `defaultServingId` for `Almonds`
-        // (fs_37040) is the 1.2g "1 almond" row, so suppressing the count branch
-        // above changed only which TIER billed 1.2g, not the number — measured
+        // single-serving-scale: FatSecret's own `defaultServingId` for fs_37040
+        // is a single-piece row far below one serving, so suppressing the count branch
+        // above changed only which TIER billed that row, not the number — measured
         // by the winner-gate, 2026-08-01. OFF gates its equivalent step on
         // `usableBareLabelServing()` and routes onward when it fails; this
         // cascade had no band and no successor, so an out-of-band serving was
@@ -1119,10 +1119,10 @@ export async function buildFatSecretResult(
         // one situation: the declared default IS the per-100g panel row that
         // `isPer100gPanelServing` demotes out of `usableServings` above. That is
         // 569 foods, 568 of which have another serving to land on positionally
-        // (measured 2026-08-02, box). `Chicken` (fs_1623) is one: its declared
-        // default is the shared "100 g" row, and the positional pick billed
-        // whichever serving the include happened to return first — 85g before
-        // this branch was ordered, 7g ("1 thin slice") after. Ordering made it
+        // (measured 2026-08-02, box). fs_1623 is one: its declared
+        // default is the shared per-100 g row, and the positional pick billed
+        // whichever serving the include happened to return first — one row before
+        // this branch was ordered, a far smaller one after. Ordering made it
         // reproducible without making it right; reproducible-and-wrong is worse,
         // because it stops being noticed.
         //
@@ -1141,7 +1141,7 @@ export async function buildFatSecretResult(
         //
         // Reject, do NOT substitute. Picking "the next in-band serving" looks
         // better and is not safe: `usableServings` comes from an unordered
-        // include, and fs_37040's other in-band servings are 28.35g AND 143g.
+        // include, and the other in-band servings of fs_37040 differ widely.
         // Falling through is deterministic — the request lands on the fabricated
         // per-100g tier, which the bare-query guard REPLACEs with the category
         // default (`almonds` -> 28g, `coca cola` -> 355g). That only ever fires
@@ -1209,26 +1209,26 @@ export async function buildFatSecretResult(
             if (macroServing) {
                 const m = servingMacros(macroServing.nutrients)!;
                 // Invert the record's own per-100g panel when it has one: that
-                // recovers the real weight instead of estimating it, so a tall
-                // flat white bills 340g rather than the 85g a 2.0 kcal/g solid
-                // -food density implies, and a brewed coffee ~477g rather than
-                // 2.5g. Falls back to the estimate for records with no panel at
-                // all (Impossible Whopper and friends), which is what it was
+                // recovers the real weight instead of estimating it, so a chain's
+                // prepared drink bills its own serving weight rather than the far
+                // lighter weight the flat solid-food density implies, a brewed
+                // coffee most of all. Falls back to the estimate for records with no panel at
+                // all (the chain-restaurant records), which is what it was
                 // written for.
                 const fromPanel = per100 ? gramsFromPer100gPanel(m, per100) : null;
                 const estPerServingGrams = fromPanel ?? estimateServingGrams(m);
                 // FLOOR ONLY — not the label band. This tier is the next thing
                 // to catch a bare request the default-serving band just
                 // rejected, and it reaches the identical answer by a different
-                // route: inverting the 1-almond serving's 7 kcal against a 578
-                // kcal/100g panel is 1.2g again. Banding one branch and not the
+                // route: inverting the one-almond serving against the record's own
+                // panel gives 1.2g again. Banding one branch and not the
                 // other would have made the fix inert while looking like it
                 // worked.
                 //
                 // But only the FLOOR transfers. The first version applied the
                 // full 3–400g label band here and the existing panel-inversion
-                // tests killed it: a brewed coffee legitimately inverts to
-                // ~477g, and a 400g ceiling sent it to the flat 100g default.
+                // tests killed it: a large brewed coffee legitimately inverts to
+                // more than 400g, and that ceiling sent it to the flat 100g default.
                 // These grams are not a label — they are arithmetic on the
                 // record's own panel, validated at 98.1% within 5% — so the
                 // upper bound has no basis on this tier. The defect being fixed
@@ -1291,8 +1291,8 @@ export async function buildFatSecretResult(
 
     // A FRACTION OF ONE ITEM, THE FATSECRET TWIN (s462 WHOLE-ONE-FS; the rule and its
     // predicates: serving/fraction-whole-item.ts, which buildOffResult() also asks).
-    // `half a rotisserie chicken` on fs_2314048 (Wal-Mart, default `3 oz` 84 g) billed
-    // 0.5 x 84 = 42 g. When the line says `half a <item>`, the record is the item, and
+    // `half a rotisserie chicken` on fs_2314048 (a branded record whose default is a small mass row)
+    // billed half of that row. When the line says `half a <item>`, the record is the item, and
     // the "one" it billed is a portion by FatSecret's label convention (no serving, a bare
     // mass, or `1 serving (N g)`: fsFractionOneIsPortion()), bill qty x the item's `whole`
     // weight, with the OFF rule's class guards. A branded `1 serving` is the menu item and
@@ -1374,7 +1374,7 @@ export async function buildFatSecretResult(
 
     // A cup word bills the record's OWN size row (s459 LATTE-b; the rule and its guards:
     // drinkCupSizeRow() in bare-query-guard). `a grande chai latte` on fs_10975795 billed the
-    // `1 cup` 204 g default because `grande` is no unit; the record's `1 medium` row (408 g) is
+    // record's one-cup default because `grande` is no unit; the record's own medium row is
     // the cup it names. After every rung and the bare guard, so it is raise-only against all
     // of them; a record without the row keeps today's bill. The tier is the one `a medium chai
     // latte` already takes on the same row.
