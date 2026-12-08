@@ -65,7 +65,7 @@ describe('hasSuspiciousMacros ignoreCeilings — ceilings drop, floors stay', ()
 describe('filterCandidatesByTokens — branded restaurant items survive', () => {
     it('keeps "Arby\'s Curly Fries" for "arbys curly fries"', () => {
         const cands = [
-            cand({ source: 'fatsecret', name: 'Curly Fries - Large', brandName: "Arby's" }),
+            cand({ id: 'fs_9000003101', source: 'fatsecret', name: 'Curly Fries', brandName: "Arby's" }),
             cand({ source: 'fdc', name: 'new zealand imported striploin cooked fast fried beef', brandName: null }),
         ];
         const { filtered } = filterCandidatesByTokens(cands, 'arbys curly fries', {
@@ -77,10 +77,11 @@ describe('filterCandidatesByTokens — branded restaurant items survive', () => 
     it('keeps the Starbucks wrap despite normal-but-"suspicious" macros', () => {
         const cands = [
             cand({
+                id: 'fs_9000003102',
                 source: 'fatsecret',
-                name: 'Spinach, Feta & Egg White Wrap',
+                name: 'Spinach Feta Wrap',
                 brandName: 'Starbucks',
-                nutrition: { per100g: true, kcal: 182, protein: 12.58, fat: 5.03, carbs: 21.38 } as any,
+                nutrition: { per100g: true, kcal: 205, protein: 10.5, fat: 5.3, carbs: 28.8 } as any,
             }),
         ];
         const { filtered } = filterCandidatesByTokens(cands, 'starbucks spinach feta wrap', {
@@ -138,18 +139,20 @@ describe('disqualifier scan ignores the brand name', () => {
     // whole catalogue rejected: 476 ingested FatSecret records across 66 brands.
     // Observed live before the fix — "qdoba chicken burrito" gathered 8 Qdoba
     // FatSecret records and 0 survived, all on disqualifier "grill".
+    // Invented names (the line's own words, `Test` for the rest) on a venue brand that carries `grill`.
     const qdoba = [
-        'Chicken Queso Burrito', 'Cholula Hot & Sweet Chicken Burrito', 'Quesabirria Burrito',
-        'Southwest Steak Burrito', 'Grilled Chicken - Kids', 'Keto Bowl - Chicken',
-        'Grilled Adobo Chicken', 'Chicken Queso Bowl',
+        'Chicken Queso Burrito', 'Test Chicken Burrito', 'Test Bean Burrito',
+        'Test Steak Burrito', 'Test Grilled Chicken - Kids', 'Test Chicken Bowl',
+        'Test Grilled Chicken', 'Chicken Queso Bowl', 'Test Rice with Chicken Burrito',
     ];
 
-    it('keeps Qdoba Mexican Grill records for "qdoba chicken burrito"', () => {
+    it('keeps Qdoba venue-grill-brand records for "qdoba chicken burrito"', () => {
         const cands = qdoba.map(name => cand({
+            id: 'fs_9000003110',
             source: 'fatsecret',
             name,
-            brandName: 'Qdoba Mexican Grill',
-            nutrition: { per100g: true, kcal: 185, protein: 9.5, fat: 6.2, carbs: 22 } as any,
+            brandName: 'Qdoba Test Grill',
+            nutrition: { per100g: true, kcal: 160, protein: 11.5, fat: 4, carbs: 19.5 } as any,
         }));
         const { filtered } = filterCandidatesByTokens(cands, 'qdoba chicken burrito', {
             rawLine: 'qdoba chicken burrito',
@@ -160,10 +163,11 @@ describe('disqualifier scan ignores the brand name', () => {
 
     it('keeps a venue-brand record when the brand word is only in the brand', () => {
         const cands = [cand({
+            id: 'fs_9000003120',
             source: 'fatsecret',
             name: 'Chipotle Chicken Burrito',
-            brandName: 'The Gym Kitchen',
-            nutrition: { per100g: true, kcal: 153, protein: 8.4, fat: 3.1, carbs: 22.5 } as any,
+            brandName: 'Test Gym Kitchen',
+            nutrition: { per100g: true, kcal: 176, protein: 7, fat: 3.4, carbs: 29.4 } as any,
         })];
         const { filtered } = filterCandidatesByTokens(cands, 'chipotle chicken burrito', {
             rawLine: 'chipotle chicken burrito',
@@ -217,17 +221,17 @@ describe('disqualifier scan ignores the brand name', () => {
 
 describe('S3 — the brand relax key falls back to the head noun instead of starving', () => {
     // K2 re-pointed the relaxed retry from the head noun to the BRAND token, which is right when
-    // the brand is satisfiable (it stops `culvers butter burger` billing a Kowalskis bun) and
+    // the brand is satisfiable (it stops `culvers butter burger` billing a store-brand bun) and
     // catastrophic when it is not: the pool that exists to RESTORE an emptied filter comes back
     // empty and the line resolves to nothing at all. These pin both halves.
 
-    it('is a NO-OP when the brand relax admits something (the Kowalskis class)', () => {
+    it('is a NO-OP when the brand relax admits something (the store-bun class)', () => {
         // `culvers butter burger` — the brand IS in the pool, so the fallback must never be
         // reached and the output must be exactly the brand-key result: the Culver's rows only.
         const cands = [
-            cand({ name: 'ButterBurger Cheese', brandName: "Culver's" }),
-            cand({ name: 'ButterBurger Deluxe', brandName: "Culver's" }),
-            cand({ name: 'Butter Burger buns', brandName: 'Kowalskis' }),
+            cand({ name: 'ButterBurger Single', brandName: "Culver's" }),
+            cand({ name: 'ButterBurger Double', brandName: "Culver's" }),
+            cand({ name: 'Butter Burger buns', brandName: 'Grocerly' }),
         ];
         const { filtered } = filterCandidatesByTokens(cands, 'culvers butter burger', {
             rawLine: 'culvers butter burger',
@@ -235,7 +239,7 @@ describe('S3 — the brand relax key falls back to the head noun instead of star
         });
         const brands = filtered.map(c => c.brandName);
         expect(brands).toEqual(["Culver's", "Culver's"]);
-        expect(brands).not.toContain('Kowalskis');
+        expect(brands).not.toContain('Grocerly');
     });
 
     it('recovers the head noun when the brand relax admits NOTHING (churchs coleslaw)', () => {
