@@ -22,8 +22,8 @@ import { brandAlreadyPresent, brandPresentForPrepend, brandWasConsumedAsQuantity
  *   GENUINE — must not move
  *     birthday cake one                       off_0788434108096 "One birthday cake
  *                                             protein bars"                242 serves
- *     almond bliss one                        fs_11357046 "One - Almond Bliss"
- *                                             [Oh Yeah!]                     1 serve
+ *     almond bliss one                        fs_11357046 (the brand's own
+ *                                             record)                        1 serve
  *     and bar chocolate fiber oat one rolled  off_0016299147449 "Fiber one, chewy
  *                                             bars, oats & chocolate"        1 serve
  *
@@ -616,7 +616,7 @@ describe('brandAlreadyPresent — the containment clauses both guards share (#16
  * PUNCH #167 FIX-FORWARD (Lane A S51, 2026-09-15). #438 deployed with one measured
  * regression: golden n-supp-22 posts items-form `2 rx bars` with brand `rxbar` and
  * normalizedForm `protein bar`, clause 2 read `rxbar` inside `rxbars`, guard 1
- * returned `rx bars` without the prepend, and retrieval went from RXBAR to "Fig Bars"
+ * returned `rx bars` without the prepend, and retrieval went from RXBAR to an unrelated record
  * (`fs_38893`, cold 3/3). Guard 1 now asks `brandPresentForPrepend()`, which skips
  * clause 2 for a brand that folds to one word. The spelling comes from the golden
  * FIXTURE, never a segmenter draw (both pinned S50 draws carried `rx`).

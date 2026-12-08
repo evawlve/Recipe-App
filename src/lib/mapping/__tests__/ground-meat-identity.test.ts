@@ -8,7 +8,7 @@
  *     records in OffFood / FatSecretFood / FdcFood are labelled that way (census
  *     2026-08-24), so the line gathered beef/turkey rows, admitted none and fell
  *     to the AI-stub lane (100 g / 165 kcal, `ai_estimated`, live on
- *     qwm6HGP465bEqu0Upz5_l) while "Ground Chicken" fs_1737 and FDC 171116 sat
+ *     qwm6HGP465bEqu0Upz5_l) while the generic FatSecret record fs_1737 and FDC 171116 sat
  *     unreached.
  *   - `ground lamb` (not in the default's list) was prep-stripped to `lamb` and
  *     shared that cache key with bare `lamb`, whose FoodMapping row is a

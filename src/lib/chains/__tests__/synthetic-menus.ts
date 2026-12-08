@@ -89,10 +89,12 @@ const QUELVORY = chain('quelvory-zz', 'Quelvory', [
   row('plum-salad-without-pecans', 'Plum Salad without Pecans', [747, 32, 51.9, 45.7], { servingG: 322 }),
 ]);
 
-/** A pizza chain that prints each pie per FRACTION (`serving=1/5 pizza`) and each sandwich per HALF. */
+/** A pizza chain that prints each pie per FRACTION (`serving=1/5 pizza`) and each sandwich per HALF; a personal size and a one-size crust (s483 PIE-WORD). */
 const DRABNIK = chain('drabnik-zz', 'Drabnik', [
   row('megazza-medium', 'Megazza', [378, 19.8, 39.6, 15.6], { variant: 'crust=hand flumped;serving=1/5 pizza;size=medium', servingG: 134 }),
   row('megazza-large', 'Megazza', [266, 12.6, 32.5, 9.5], { variant: 'crust=hand flumped;serving=1/8 pizza;size=large', servingG: 89 }),
+  row('megazza-personal', 'Megazza', [174, 6.8, 23.4, 5.9], { variant: 'crust=hand flumped;serving=1/4 pizza;size=personal', servingG: 64 }),
+  row('megazza-thin-wobble', 'Megazza', [141, 7.3, 16.5, 5.1], { variant: 'crust=thin wobble;serving=1/8 pizza', servingG: 47 }),
   row('philly-wumpus-medium', 'Philly Wumpus', [511, 23.7, 59.9, 19.6], { variant: 'crust=hand flumped;serving=1/5 pizza;size=medium', servingG: 191 }),
   row('philly-wumpus-half', 'Philly Wumpus (1/2 sandwich)', [376, 19.4, 28.7, 20.4], { variant: 'serving=1/2 sandwich', servingG: 168 }),
   row('grotto-half', 'Grotto (1/2 sandwich)', [228, 9.6, 21.1, 11.7], { variant: 'serving=1/2 sandwich', servingG: 96 }),

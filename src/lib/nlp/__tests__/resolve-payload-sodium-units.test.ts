@@ -15,7 +15,7 @@
  * resolveFoodDetails should be added here, not tested in isolation.
  *
  * The values are real. Measured on the box 2026-08-15:
- *   fs_3272   "Soy Sauce"            panel sodium 5.637  (its own 100 g serving row reads 5637 mg)
+ *   fs_3272   panel sodium in grams per 100 g (its own per-100 g serving row reads the same figure in mg)
  *   AiGeneratedFood.sodiumMgPer100g  213 rows, min 0, max 1200, mean 427.5
  * 1200 is the falsifier for the AI column's unit: as grams per 100 g it would be
  * twelve times the mass of the food, which is not a quantity. It is milligrams.
