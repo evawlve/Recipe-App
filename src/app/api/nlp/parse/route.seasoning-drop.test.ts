@@ -138,16 +138,34 @@ describe('/api/nlp/parse Spanish seasoning part drop', () => {
     expect(mapped()).toEqual([['un mango', 'mango']]);
   });
 
-  test('a line of seasonings alone, a real second food and an English line are mapped as the segmenter returned them', async () => {
+  test('a line of seasonings alone, a real second food and an English line LED by a seasoning are mapped as the segmenter returned them', async () => {
     llmReturns([seg('chile y limon')]);
     await POST(parseRequest({ text: 'chile y limon' }));
     llmReturns([seg('tacos', 'tacos'), seg('salsa', 'salsa')]);
     await POST(parseRequest({ text: 'tacos con salsa' }));
-    llmReturns([seg('cucumber', 'cucumber'), seg('lime', 'lime')]);
-    await POST(parseRequest({ text: 'cucumber with lime' }));
+    llmReturns([seg('salt', 'salt'), seg('vinegar chips', 'vinegar chips')]);
+    await POST(parseRequest({ text: 'salt and vinegar chips' }));
     expect(mapped()).toEqual([
-      ['chile y limon', 'chile y limon'], ['tacos', 'tacos'], ['salsa', 'salsa'], ['cucumber', 'cucumber'], ['lime', 'lime'],
+      ['chile y limon', 'chile y limon'], ['tacos', 'tacos'], ['salsa', 'salsa'], ['salt', 'salt'], ['vinegar chips', 'vinegar chips'],
     ]);
     expect(dropLogs()).toHaveLength(0);
+  });
+
+  test('s483 SEASON-DROP-EN: "cucumber with lime" cut by the segmenter reaches the mapper as the cucumber alone', async () => {
+    llmReturns([seg('cucumber', 'cucumber'), seg('lime', 'lime')]);
+    await POST(parseRequest({ text: 'cucumber with lime' }));
+    expect(mapped()).toEqual([['cucumber', 'cucumber']]);
+    expect(dropLogs()).toHaveLength(1);
+  });
+
+  test('s483 SEASON-DROP-EN ?stream=1: the English drop runs BEFORE the segments frame', async () => {
+    llmReturns([seg('jicama', 'jicama'), seg('chili', 'chili'), seg('lime', 'lime')]);
+    const res = await POST(parseRequest({ text: 'jicama with chili and lime', stream: true }));
+    const frames: ParseStreamFrame[] = decodeSseFrames(await res.text()).frames;
+    expect(frames.map(f => f.type)).toEqual(['segments', 'item', 'done']);
+    const segments = frames[0] as Extract<ParseStreamFrame, { type: 'segments' }>;
+    expect(segments.items.map(i => i.rawText)).toEqual(['jicama']);
+    expect(mapped()).toEqual([['jicama', 'jicama']]);
+    expect(dropLogs()).toEqual([['nlp_parse.seasoning_part_drop', { count: 2 }]]);
   });
 });
