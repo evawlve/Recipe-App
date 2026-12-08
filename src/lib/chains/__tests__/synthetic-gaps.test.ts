@@ -16,7 +16,7 @@ const BRIMBLE = buildChainMenus([chain('brimble-zz', 'Brimble', [
 
 describe('synthetic: rules the real-menu suites alone pinned (s483 MENUS-PRIVATE R3-i)', () => {
   it('the unit piece is a count: N piece of a printed N-pack bills that pack once (PIECE-VS-PACK pieceUnit)', () => {
-    for (const [l, r] of [['8 piece zorblax snibbets', '8-ct-snibbets 1 307'], ['3 piece zorblax zibber tenders', 'zibber-tenders-3 1 417']]) {
+    for (const [l, r] of [['8 piece zorblax snibbets', '8-ct-snibbets 1 682'], ['3 piece zorblax zibber tenders', 'zibber-tenders-3 1 576']]) {
       expect([l, fire(l)]).toEqual([l, r]);
     }
   });

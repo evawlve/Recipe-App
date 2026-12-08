@@ -6,6 +6,7 @@ import {
 } from '../reader';
 import { isRestaurantChain } from '../../nlp/restaurant-brand-fill';
 import { detectBrandInQuery } from '../../mapping/brand-detector';
+import { checkAtwater } from '../snapshot';
 import { SYNTH, SYNTH_SNAPSHOTS, SYNTH_WORDS, chain, item } from './synthetic-menus';
 
 // s483 SYNTHETIC-MENUS, the UNBRANDED read and the rules of the fixture itself. The invented chains are in no brand list,
@@ -146,8 +147,8 @@ describe('the production chain words reach their chain on an invented menu (CHAI
 
 describe('synthetic: the unbranded read', () => {
   it('a size the parser lifts into qualifiers is read back, and one the menu does not have blocks the match', () => {
-    for (const [l, r] of [['zorblax small fizzwater', 'fizzwater-small 1 127'], ['zorblax fizzwater large', 'fizzwater-large 1 257'],
-      ['large zorblax glorp fries', 'glorp-fries-large 1 487'], ['zorblax xl fizzwater', 'no-item'], ['medium zorblax glorp fries', 'hit:size-not-on-menu']]) {
+    for (const [l, r] of [['zorblax small fizzwater', 'fizzwater-small 1 158'], ['zorblax fizzwater large', 'fizzwater-large 1 313'],
+      ['large zorblax glorp fries', 'glorp-fries-large 1 311'], ['zorblax xl fizzwater', 'no-item'], ['medium zorblax glorp fries', 'hit:size-not-on-menu']]) {
       expect([l, fire(l)]).toEqual([l, r]);
     }
   });
@@ -168,7 +169,8 @@ describe('synthetic: the unbranded read', () => {
     expect(chainSpelledIn('zorblaxland cookies', 'zorblax-zz', SYNTH)).toBe(false);
     expect(chainSpelledIn(undefined, 'zorblax-zz', SYNTH)).toBe(false);
   });
-  it('every synthetic key round-trips as a chain food id', () => {
+  it('every synthetic key round-trips as a chain food id, and every panel passes the Atwater check', () => {
+    expect(SYNTH_SNAPSHOTS.flatMap(checkAtwater)).toEqual([]);
     const bad = SYNTH_SNAPSHOTS.flatMap(s => s.items.filter(i => {
       const back = parseChainFoodId(chainFoodId(s.chain, i.key));
       return !back || back.slug !== s.chain || back.key !== i.key;
@@ -176,7 +178,7 @@ describe('synthetic: the unbranded read', () => {
     expect(bad).toEqual([]);
   });
   it('pieFraction, servesOf and the card name read only what the row prints', () => {
-    expect(pieFraction(item('a', 'A', 1, { variant: 'crust=hand tossed;serving=1/8 pizza;size=large' }))).toBe(8);
+    expect(pieFraction(item('a', 'A', 1, { variant: 'crust=hand flumped;serving=1/8 pizza;size=large' }))).toBe(8);
     for (const v of ['serving=1/2 sandwich', 'serving=1 dish', 'serving=1/4 of tots', 'size=large', null]) expect([v, pieFraction(item('c', 'C', 1, { variant: v }))]).toEqual([v, null]);
     expect(servesOf(item('a', 'A', 1, { variant: 'diet=gluten free;serves=2' }))).toBe('2');
     for (const v of ['serving=1/5 pizza', 'size=large', 'menu=kids', null]) expect([v, servesOf(item('c', 'C', 1, { variant: v }))]).toEqual([v, null]);
