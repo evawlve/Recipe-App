@@ -412,6 +412,42 @@ const TARGETS: Array<[string, string]> = [
     ['Chocolate Abuelita', 'hot chocolate'],
     ['chocolate caliente abuelita', 'hot chocolate'],
     ['un chocolate caliente abuelita', 'hot chocolate'],
+    // s485 ES-DISH-8: each member's line serves another food or a floor today (the module header)
+    ['dona', 'donut'],
+    ['una dona', 'donut'],
+    ['Una Dona', 'donut'],
+    ['dona de chocolate', 'chocolate glazed donut'],
+    ['una dona de chocolate', 'chocolate glazed donut'],
+    ['donas de chocolate', 'chocolate glazed donut'],
+    ['unas donas de chocolate', 'chocolate glazed donut'],
+    ['pastel', 'cake'],
+    ['un pastel', 'cake'],
+    ['pasteles', 'cakes'],
+    ['unos pasteles', 'cakes'],
+    ['torta de milanesa', 'steak sandwich'],
+    ['una torta de milanesa', 'steak sandwich'],
+    ['tortas de milanesa', 'steak sandwich'],
+    ['unas tortas de milanesa', 'steak sandwich'],
+    ['carne de puerco en salsa verde', 'pork chile verde'],
+    ['la carne de puerco en salsa verde', 'pork chile verde'],
+    ['ensalada verde', 'garden salad'],
+    ['una ensalada verde', 'garden salad'],
+    ['cebollita', 'green onion'],
+    ['una cebollita', 'green onion'],
+    ['cebollitas', 'green onions'],
+    ['unas cebollitas', 'green onions'],
+    ['papa al horno', 'baked potato'],
+    ['una papa al horno', 'baked potato'],
+    ['carne de res guisada', 'beef stew'],
+    ['gelatina de fresa', 'strawberry gelatin'],
+    ['una gelatina de fresa', 'strawberry gelatin'],
+    ['elote en vaso', 'elote style corn'],
+    ['un elote en vaso', 'elote style corn'],
+    ['elote asado', 'corn on the cob'],
+    ['un elote asado', 'corn on the cob'],
+    ['Elote Asado', 'corn on the cob'],
+    ['elotes asados', 'corn on the cob'],
+    ['unos elotes asados', 'corn on the cob'],
 ];
 
 // Byte-identical: every one is a real English or Spanish line whose longer name must survive, or a
@@ -428,7 +464,7 @@ const CONTROLS: string[] = [
     'chocolate caliente con malvaviscos', 'leche con chocolate caliente', 'candy', 'hot chocolate',
     // s473 S2: only the whole composite moves; two-food and longer names keep theirs.
     'pan con mantequilla', 'cereal con leche', 'arroz con pollo', 'arroz con leche', 'arroz', 'elote',
-    'pan de elote con queso', 'torta de jamon y queso', 'torta', 'una torta de milanesa', 'cafe con leche y pan dulce',
+    'pan de elote con queso', 'torta de jamon y queso', 'torta', 'cafe con leche y pan dulce',
     'una taza de cafe con leche', 'rice and beans', 'cornbread', 'ham sandwich',
     // s475 S2f: only the whole dish name moves; longer names and other dishes keep theirs.
     'enchiladas', 'enchiladas de queso', 'enchiladas de pollo verdes', 'una orden de enchiladas rojas', 'huevos', 'huevos rancheros',
@@ -468,7 +504,7 @@ const CONTROLS: string[] = [
     // s483 ES-DISH-3: whole names only; the cut names, a longer dish, another filling and the English twins keep theirs.
     'tamal de pollo', 'un tamal de pollo', 'dos tamales de pollo', 'dos quesadillas de queso', 'carne molida',
     'chilaquiles rojos', 'chilaquiles verdes', 'chilaquiles', 'tacos al pastor', 'tacos dorados', 'tacos de pescado', 'tacos de pollo',
-    'caldo de camarón', 'té de canela', 'un te de canela', 'esquites', 'elote preparado', 'quesadilla de papa', 'torta de milanesa',
+    'caldo de camarón', 'té de canela', 'un te de canela', 'esquites', 'elote preparado', 'quesadilla de papa',
     'pollo con mole', 'mole con pollo', 'pollo rostizado', 'caldo tlalpeño', 'galleta de avena', 'una galleta de avena', 'panes',
     'enchilada verde', 'cafe de olla y pan', 'cafés', 'huevo', 'huevo cocido', 'huevos cocidos', 'huevo a la mexicana con frijoles',
     'huevos fritos', 'dos huevos fritos', 'huevos fritos con frijoles', 'pechuga', 'pechuga de pollo', 'pechuga asada con ensalada', 'sopa de verduras con pollo',
@@ -484,7 +520,7 @@ const CONTROLS: string[] = [
     'quesadilla de flor de calabaza', 'quesadillas de pollo con queso', 'quesadilla de pollo con queso', 'quesadilla de queso con flor de calabaza',
     'carne molida con papas', 'enchilada de pollo con mole', 'enchilada de queso', 'enchilada', 'milanesas de pollo', 'milanesas',
     'ensaladas', 'licuados', 'licuados de fresa', 'licuados de mango', 'caldo de verduras con pollo', 'caldo de verduras knorr',
-    'un cubito de caldo de verduras', 'caldo de albondigas de pollo', 'albondigas de pollo', 'carne de puerco en salsa verde',
+    'un cubito de caldo de verduras', 'caldo de albondigas de pollo', 'albondigas de pollo',
     'costillas de puerco en salsa verde', 'puerco en salsa roja', 'puerco', 'mole de olla de res', 'mole', 'mole verde',
     'ensalada de atun con mayonesa', 'tostada de ensalada de atun', 'atun', 'pure de papa instantaneo', 'pure de papa en polvo',
     'pure de manzana', 'pure', 'taco de bistec', 'un taco de bistec', 'tortas de jamon', 'aguas de horchata', 'ensalada de papa',
@@ -495,7 +531,7 @@ const CONTROLS: string[] = [
     'pan de platano con nuez', 'pan de elote y pan de platano', 'panes de platano', 'omelet', 'omelette', 'omelets', 'omelet de claras',
     'omelet de queso con jamon', 'omelette de jamon y queso', 'omelet de champinones', 'omelettes de queso y jamon', 'torta', 'tortas',
     'torta de pierna con queso', 'torta de pierna adobada', 'tortas de chorizo', 'dos tortas de chorizo', 'torta de chorizo con huevo',
-    'torta cubana sin jamon', 'elote cocido con mantequilla', 'un elotito cocido', 'elotes', 'elote asado', 'elotes cocidos con mayonesa', 'agua de limon con chia', 'agua con limon', 'un vaso de agua con limón',
+    'torta cubana sin jamon', 'elote cocido con mantequilla', 'un elotito cocido', 'elotes', 'elotes cocidos con mayonesa', 'agua de limon con chia', 'agua con limon', 'un vaso de agua con limón',
     'agua de limon con pepino', 'agua de limon sin azucar', 'limonada', 'nieves', 'nieves de mango', 'nieves de limon con chamoy', 'cuernito', 'cuernitos',
     'un cuernito', 'cuerno de chocolate', 'cuernos de azucar', 'licuados de papaya', 'dos licuados de papaya', 'licuado de papaya con avena', 'licuado de mamey',
     'licuado de manzana con avena', 'licuados de manzana verde', 'higado', 'higado de pollo', 'higado encebollado con arroz', 'caldo de queso con papa',
@@ -524,7 +560,7 @@ const CONTROLS: string[] = [
     'una sopa fría de coditos', 'mexican noodle soup', 'dos pescados', 'caldos de pollo y gallina',
     // s483 PAN-DULCE-ATOLE: whole names only; the right-today singulars, the cut names, a longer name and the English twins keep theirs.
     'concha', 'una concha', 'la concha', 'una conchita', 'conchitas', 'conchas de pasta', 'sopa de conchas', 'conchas de vainilla',
-    'una concha de chocolate', 'conchas rellenas', 'conchas marinas', 'dona', 'una dona', 'donas glaseadas', 'donas krispy kreme', 'donas bimbo',
+    'una concha de chocolate', 'conchas rellenas', 'conchas marinas', 'donas glaseadas', 'donas krispy kreme', 'donas bimbo',
     'una donita', 'garibaldi', 'un garibaldi', 'garibaldis', 'campechana', 'una campechana', 'coctel campechano', 'cuernito', 'un cuernito',
     'cuernitos', 'atole de fresa', 'atole de guayaba', 'atole de nuez', 'atole de cajeta', 'un atolito', 'champurrado de avena',
     'un champurradito', 'oreja de cerdo', 'una oreja de cerdo', 'orejas de puerco', 'tacos de oreja', 'oreja de elefante', 'una orejita',
@@ -537,6 +573,17 @@ const CONTROLS: string[] = [
     'una taza de chocolate con leche', 'abuelita', 'chocolate abuelita con leche', 'una tableta de chocolate abuelita', 'chocolates abuelita',
     'avena con leche', 'una taza de avena con leche', 'una taza de avena', 'nescafe con leche', 'nescafé con leche', 'un nescafe',
     'mexican hot chocolate', 'chocolate caliente mexicano', 'a cup of hot chocolate',
+    // s485 ES-DISH-8: the refused and right-today names, longer names, claims, diminutives, a vessel or piece word and the English twins keep theirs.
+    'torta de huevo', 'una torta de huevo', 'torta de tamal', 'una torta de tamal', 'bistec a la mexicana', 'tacos de pescado', 'dos tacos de pescado',
+    'tacos de pastor', 'tres tacos de pastor', 'tacos al pastor', 'chilaquiles rojos', 'pambazos', 'un pambazo', 'sincronizadas', 'enchiladas verdes',
+    'tacos de papa', 'carne guisada', 'papas al horno', 'dos papas al horno', 'ensaladas verdes',
+    'gelatinas de fresa', 'gelatina de fresa sin azucar', 'gelatina de fresa light', 'una gelatina', 'gelatina de leche', 'pastel de chocolate',
+    'pastel de tres leches', 'pastel azteca', 'pastel de nata', 'a pastel de nata', 'un pedazo de pastel', 'un pastelito', 'una donita',
+    'una dona glaseada', 'dona glaseada de krispy kreme', 'dona de azucar', 'milanesa', 'una milanesa', 'torta de milanesa de pollo',
+    'carne de puerco', 'puerco en salsa verde con frijoles', 'ensalada verde con aguacate', 'ensalada', 'cebolla', 'una cebolla', 'cebollas',
+    'cebollitas cambray', 'papa al horno con queso', 'carne de res', 'elote en vaso con mayonesa', 'elote', 'un elote',
+    'donut', 'chocolate glazed donut', 'cake', 'cakes', 'steak sandwich', 'garden salad', 'green onion', 'green onions', 'baked potato',
+    'beef stew', 'strawberry gelatin', 'elote style corn', 'grilled corn',
 ];
 
 describe('rewriteSpanishStapleNames()', () => {
@@ -623,6 +670,12 @@ describe('detectBrandInQuery(): `luna` inside a staple phrase is not the Luna Ba
     it.each(['un capuchino', '1 capuchino', 'una taza de capuchino', 'chocolate abuelita', 'una taza de chocolate abuelita',
         'chocolate caliente abuelita',
     ])('s485 DRY-FOR-PREPARED %s: no brand, so no mask', (line) => {
+        expect(detectBrandInQuery(line)).toEqual({ isBranded: false, matchedBrand: null });
+    });
+    it.each(['una dona', '1 dona', 'una dona de chocolate', 'dos donas de chocolate', 'un pedazo de pastel', 'dos pasteles',
+        'una torta de milanesa', 'dos tortas de milanesa', 'carne de puerco en salsa verde', 'ensalada verde', 'cebollitas', 'una cebollita',
+        'una papa al horno', 'carne de res guisada', 'gelatina de fresa', 'un elote en vaso', 'elote asado', 'un elote asado', 'dos elotes asados',
+    ])('s485 ES-DISH-8 %s: no brand, so no mask', (line) => {
         expect(detectBrandInQuery(line)).toEqual({ isBranded: false, matchedBrand: null });
     });
     it.each(['luna', 'luna bar', '1 luna bar chocolate', 'luna protein bar'])('%s: still the luna brand', (line) => {
@@ -835,6 +888,27 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['chocolate abuelita', 'hot chocolate'],
         ['una taza de chocolate abuelita', 'hot chocolate'],
         ['chocolate caliente abuelita', 'hot chocolate'],
+        // s485 ES-DISH-8: one bare, counted or slice line per member
+        ['una dona', 'donut'],
+        ['1 dona', 'donut'],
+        ['una dona de chocolate', 'chocolate glazed donut'],
+        ['dos donas de chocolate', 'chocolate glazed donut'],
+        ['pastel', 'cake'],
+        ['una rebanada de pastel', 'cake'],
+        ['dos pasteles', 'cakes'],
+        ['una torta de milanesa', 'steak sandwich'],
+        ['dos tortas de milanesa', 'steak sandwich'],
+        ['carne de puerco en salsa verde', 'pork chile verde'],
+        ['ensalada verde', 'garden salad'],
+        ['cebollitas', 'green onions'],
+        ['una cebollita', 'green onion'],
+        ['una papa al horno', 'baked potato'],
+        ['carne de res guisada', 'beef stew'],
+        ['gelatina de fresa', 'strawberry gelatin'],
+        ['un elote en vaso', 'elote style corn'],
+        ['elote asado', 'corn on the cob'],
+        ['un elote asado', 'corn on the cob'],
+        ['dos elotes asados', 'corn on the cob'],
     ])('solo line %s: every retrieval query, parsed.name and the normalize input read %s', async (line, english) => {
         await mapIngredientWithFallback(line);
         expect(queries().length).toBeGreaterThan(0);
@@ -850,6 +924,7 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['arroz con frijoles', 'arroz con frijoles', 'rice and beans'],
         ['2 huevos revueltos con una tortilla de maiz', 'huevos revueltos', 'scrambled eggs'],
         ['una manzana y un platano', 'platano', 'banana'],
+        ['carne asada con nopales cebollitas y tortillas', 'cebollitas', 'green onions'],
     ])('segmenter item %s (normalizedForm %s): the retrieval query is %s', async (line, nf, english) => {
         await mapIngredientWithFallback(line, { normalizedForm: nf });
         expect(queries().length).toBeGreaterThan(0);
