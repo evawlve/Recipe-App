@@ -199,6 +199,28 @@
  * model's own English bills the sauce, 14 g), `agua de pina` (`pineapple agua fresca` bills a 473 g bottle), `oreja` (`palmier`
  * bills the 100 g floor), `mollete(s)`, `mixiotes`, `guajolota`, `chicharron prensado`, `bigote`, `cocol`, `besos`, `atun a la
  * mexicana` and the atoles (no English twin is the dish: a record row each).
+ * s483 PAN-DULCE-ATOLE: 23 more whole names, the same two seats: the pan dulce and atole lines ES-DISH-6 queued. Each one's
+ * served record, live on deploy 80 (warm, 2026-12-08, two sends), is another food, a dry atole mix billed as the drink, or a
+ * 100 g floor; its English twin, probed live three times, bills the food bare, counted and in its vessel. Atole: `atole(s)`,
+ * `atole de maizena` (and `de maicena`, its other spelling), `de masa`, `de vainilla`, `de arroz` and `de elote` (a dry mix on
+ * the 100 g floor, or 10-120 g of a powder, rice wafers, corn flour, an alfajor cookie or a masa) -> `atole corn meal beverage`,
+ * a prepared atole: 249 g bare and counted, 498 g for two, a cup 249 g, a glass 240 g (USDA FNDDS `Atole`: a cup is 248 g). `champurrado(s)` and `atole de chocolate` (a dry mix on the 100 g floor, or
+ * a chocolate cake, 60 g) -> `champurrado corn beverage`: 254 g bare and counted, 508 g for two (FNDDS `Atole de chocolate`: a
+ * cup is 248 g). This lifts the earlier refusals of `champurrado` and `atole de elote` (above), measured before a prepared record
+ * was found. Pan dulce: `bigote(s)`, `cocol(es)`, `ojo(s) de buey`, `oreja(s)` and `beso(s)` (strawberries, a pita, coconut,
+ * cocoa, a cut of beef, a mushroom, a 6 g palmier cookie, basil, a sauce, a candy) -> `mexican sweet roll(s)`, a generic pan dulce:
+ * 56 g bare, 96 g a piece when counted, 192 g for two (FNDDS `Pan Dulce, no topping`: small 56 g, medium 76 g, large 96 g).
+ * `conchas` (a serving-less record on the 100 g floor for any count) -> `concha`, the record `una concha` already serves: 60 g,
+ * 120 g for two. `donas` (a taco-shop salsa) -> `donuts`: 50 g bare, 100 g for two. Rough portions: a pan dulce bills 96 g a
+ * piece whatever its kind (an oreja is a richer puff pastry, a cocol or an ojo de buey about the same: REASONING); the atoles
+ * bill a USDA prepared atole made partly with milk (a whole-milk atole is richer: REASONING). NOT here, each measured: `concha`
+ * and `una dona` (right today, 60 g and 57 g),
+ * `garibaldi` (the English biscuit of that name; an English line too), `campechana` (a seafood cocktail of that name, 340 g: a
+ * cook may mean either), `cuernito` (a cucumber, 200 g, today; kept out in s459: also a pasta word), `atole de avena` (the oat
+ * twin's name holds `oatmeal`), `atole de fresa` and `de guayaba` (a fruit drink today), `panques` (pancakes; the singular is
+ * a coin flip of two right records), `mollete(s)` (a dish), `dos teleras` (6 g on a label-piece rung: not a name) and
+ * `empanada(s) dulce(s)` (a 22 g packaged one: a weight row). The concha piece seed (FLOOR_PIECE_SEEDS) stays out too: the
+ * record `dos conchas` draws sits above any bread window.
  * Pure and idempotent (the one output that is also an input, `cafe con leche`, maps to itself). Text with no match is returned byte-identical.
  * Deliberately NOT here, each measured cold on deploy 44 (s459 pd-luna): `pan` / `un pan` (a "Pan"
  * bread record, 375 kcal/100 g: the right food), `te` / `un te` (a Tea record), `cuernito` (also a
@@ -428,6 +450,40 @@ export const SPANISH_STAPLE_WHOLE_NAMES: Readonly<Record<string, string>> = {
     //   twin fs_80393890.
     'natilla': 'custard',                          // OFF "Natilla" (a sour cream) 30 g (4 of 4); twin 244 g a cup, 488 g for two
     //   twin fs_1199.
+    // s483 PAN-DULCE-ATOLE: the served record today (live, deploy 80, warm, two sends); the twin probed live three times.
+    'atole': 'atole corn meal beverage',           // OFF "Atole" (a dry mix) on the 100 g floor (2 of 2); twin 249 g bare and counted, a cup 249 g
+    //   twin fs_7640.
+    'atoles': 'atole corn meal beverage',          // the same dry mix, 100 g bare and for two (2 of 2); twin 498 g for two
+    'atole de maizena': 'atole corn meal beverage', // another record, 10 g (2 of 2)
+    //   today fs_1748374.
+    'atole de maicena': 'atole corn meal beverage', // OFF "alfajor de maicena" (a cookie) on the 100 g floor (3 of 3, s485 refuter)
+    'atole de masa': 'atole corn meal beverage',   // OFF "Masa" 55 g, then a masa pie 149 g (2 of 2, s485 refuter)
+    //   today fs_7138.
+    'atole de vainilla': 'atole corn meal beverage', // OFF "Atole Vainilla" (a dry mix) 11 g (2 of 2)
+    'atole de arroz': 'atole corn meal beverage',  // OFF "Obleas de arroz" (rice wafers) 11 g (2 of 2)
+    'atole de elote': 'atole corn meal beverage',  // OFF "Corn Flour" 120 g, then the dry mix on the 100 g floor
+    'champurrado': 'champurrado corn beverage',    // OFF "Champurrado" (a dry mix) on the 100 g floor (2 of 2); twin 254 g bare and counted
+    //   twin fs_7665.
+    'champurrados': 'champurrado corn beverage',   // the same dry mix, 100 g for two (2 of 2); twin 508 g for two
+    'atole de chocolate': 'champurrado corn beverage', // OFF "Bolo de chocolate" (a cake) 60 g (2 of 2)
+    'bigote': 'mexican sweet roll',                // strawberries 12 g, a pita on the 100 g floor, a chicken breast 150 g, another record 124 g; twin 56 g bare, 96 g a piece
+    //   twin fs_3526; today fs_513528.
+    'bigotes': 'mexican sweet rolls',              // a salsa on the 100 g floor for two, then 29 g for two; bare an estimate 30 g or 40 g; twin 192 g for two, 56 g bare
+    //   today fs_1097 and fs_1654633.
+    'cocol': 'mexican sweet roll',                 // OFF "Coconut" or "Cocoa" on the 100 g floor (2 of 2)
+    'cocoles': 'mexican sweet rolls',              // cocoa or coconut cookies on the 100 g floor, an estimate 15 g a piece
+    'ojo de buey': 'mexican sweet roll',           // OFF "Beef eye of round" on the 100 g floor, 85 g of another beef cut, an estimate 150 g
+    'ojos de buey': 'mexican sweet rolls',         // an estimate of a jam, 15 g a piece (2 of 2)
+    'oreja': 'mexican sweet roll',                 // OFF "Galletas Orejas" (a palmier cookie) 6 g (2 of 2)
+    'orejas': 'mexican sweet rolls',               // a mushroom 99 g, the cookie 6 g; 12 g for two (2 of 2)
+    //   today fs_36394.
+    'beso': 'mexican sweet roll',                  // basil, an estimate 25 g; `un beso` a teriyaki sauce 14 g or an estimate 30 g
+    //   today fs_33905.
+    'besos': 'mexican sweet rolls',                // OFF "Besos de Moza" (a candy) 36 g (2 of 2); two: the candy 200 g or a bell pepper 472 g
+    'conchas': 'concha',                           // OFF "Conchas" on the 100 g floor for any count (2 of 2); twin 120 g for two, 60 g bare
+    //   twin fs_2326549.
+    'donas': 'donuts',                             // a salsa 34 g, 68 g for two (2 of 2); twin OFF 0859594006314 50 g bare, 100 g for two
+    //   today fs_53628972.
 };
 
 const ARTICLE = '(?:(?:un|una|unos|unas|el|la|los|las)\\s+)?';

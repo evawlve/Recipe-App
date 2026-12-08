@@ -353,6 +353,56 @@ const TARGETS: Array<[string, string]> = [
     ['unas tortitas de atun', 'tuna patties'],
     ['natilla', 'custard'],
     ['una natilla', 'custard'],
+    // s483 PAN-DULCE-ATOLE: each member's line serves another food, a dry atole mix or a floor today (the module header)
+    ['atole', 'atole corn meal beverage'],
+    ['un atole', 'atole corn meal beverage'],
+    ['Atole', 'atole corn meal beverage'],
+    ['atoles', 'atole corn meal beverage'],
+    ['unos atoles', 'atole corn meal beverage'],
+    ['atole de maizena', 'atole corn meal beverage'],
+    ['un atole de maizena', 'atole corn meal beverage'],
+    ['atole de maicena', 'atole corn meal beverage'],
+    ['un atole de maicena', 'atole corn meal beverage'],
+    ['atole de masa', 'atole corn meal beverage'],
+    ['un atole de masa', 'atole corn meal beverage'],
+    ['atole de vainilla', 'atole corn meal beverage'],
+    ['un atole de vainilla', 'atole corn meal beverage'],
+    ['atole de arroz', 'atole corn meal beverage'],
+    ['un atole de arroz', 'atole corn meal beverage'],
+    ['atole de elote', 'atole corn meal beverage'],
+    ['un atole de elote', 'atole corn meal beverage'],
+    ['champurrado', 'champurrado corn beverage'],
+    ['un champurrado', 'champurrado corn beverage'],
+    ['Champurrado', 'champurrado corn beverage'],
+    ['champurrados', 'champurrado corn beverage'],
+    ['unos champurrados', 'champurrado corn beverage'],
+    ['atole de chocolate', 'champurrado corn beverage'],
+    ['un atole de chocolate', 'champurrado corn beverage'],
+    ['bigote', 'mexican sweet roll'],
+    ['un bigote', 'mexican sweet roll'],
+    ['bigotes', 'mexican sweet rolls'],
+    ['unos bigotes', 'mexican sweet rolls'],
+    ['cocol', 'mexican sweet roll'],
+    ['un cocol', 'mexican sweet roll'],
+    ['cocoles', 'mexican sweet rolls'],
+    ['unos cocoles', 'mexican sweet rolls'],
+    ['ojo de buey', 'mexican sweet roll'],
+    ['un ojo de buey', 'mexican sweet roll'],
+    ['ojos de buey', 'mexican sweet rolls'],
+    ['unos ojos de buey', 'mexican sweet rolls'],
+    ['oreja', 'mexican sweet roll'],
+    ['una oreja', 'mexican sweet roll'],
+    ['orejas', 'mexican sweet rolls'],
+    ['unas orejas', 'mexican sweet rolls'],
+    ['beso', 'mexican sweet roll'],
+    ['un beso', 'mexican sweet roll'],
+    ['besos', 'mexican sweet rolls'],
+    ['unos besos', 'mexican sweet rolls'],
+    ['conchas', 'concha'],
+    ['unas conchas', 'concha'],
+    ['Conchas', 'concha'],
+    ['donas', 'donuts'],
+    ['unas donas', 'donuts'],
 ];
 
 // Byte-identical: every one is a real English or Spanish line whose longer name must survive, or a
@@ -388,8 +438,8 @@ const CONTROLS: string[] = [
     'frijoles refritos', 'frijoles de la olla', 'frijoles negros', 'frijoles charros', 'una taza de frijoles de la olla', 'frijol',
     'pozole', 'pozole verde', 'pozole blanco', 'pozole rojo de puerco', 'un plato de pozole rojo',
     'caldo de res con arroz', 'caldo de res knorr', 'un cubito de caldo de res', 'un plato de caldo de res',
-    'licuado de fresa con platano', 'un vaso de licuado de platano', 'champurrado', 'un champurrado', 'avena', 'un tazon de avena',
-    'atole', 'atole de elote', 'atole de avena', 'un atole de avena', 'tostadas', 'tostadas de pollo y frijoles',
+    'licuado de fresa con platano', 'un vaso de licuado de platano', 'avena', 'un tazon de avena',
+    'atole de avena', 'un atole de avena', 'tostadas', 'tostadas de pollo y frijoles',
     'taco de barbacoa', 'barbacoa', 'tacos de barbacoa de borrego', 'enchilada verde', 'enchiladas verdes de pollo', 'enchiladas verdes',
     'dos enchiladas verdes',
     'pinto beans', 'beans', 'banana milk', 'mexican beef soup', 'chicken tostada', 'barbacoa tacos', 'green enchiladas',
@@ -442,7 +492,7 @@ const CONTROLS: string[] = [
     'licuado de manzana con avena', 'licuados de manzana verde', 'higado', 'higado de pollo', 'higado encebollado con arroz', 'caldo de queso con papa',
     'caldo de queso sonorense', 'espagueti blanco con pollo', 'espagueti verde', 'ensalada de manzana con nuez', 'ensaladas de manzana',
     'tamales de frijol', 'tacos de frijol', 'tacos de huevo', 'cocteles de camaron', 'chocolates calientes', 'sopa de letras', 'sopa de garbanzo',
-    'tortitas de papa', 'tortitas de carne', 'una tortita de carne', 'lengua en salsa', 'conchas', 'dos conchas', 'pollo en mole', 'mole de pollo',
+    'tortitas de papa', 'tortitas de carne', 'una tortita de carne', 'lengua en salsa', 'dos conchas', 'pollo en mole', 'mole de pollo',
     'jugos verdes', 'crema de elote', 'hamburguesa', 'una hamburguesa', 'bistec de res', 'chocolate de agua',
     'banana bread', 'cheese omelet', 'ham omelet', 'roast pork sandwich', 'chorizo sandwich', 'cuban sandwich', 'a cuban sandwich', 'corn on the cob',
     'limeade', 'lime sorbets', 'croissants', 'papaya smoothie', 'apple smoothie', 'beef liver', 'potato cheese soup', 'spaghetti alfredo',
@@ -457,12 +507,21 @@ const CONTROLS: string[] = [
     'puntas a la mexicana con arroz', 'ejotes', 'ejotes con huevo', 'tortita de atun', 'una tortita de atun', 'atun a la mexicana',
     'atun', 'tacos de canasta', 'tacos de papa', 'costillas en salsa verde', 'costillas en salsa roja', 'chicharron en salsa verde',
     'huevos en salsa verde', 'pollo entomatado', 'pollo encacahuatado', 'agua de pina', 'mollete', 'molletes', 'mixiotes',
-    'natillas', 'unas natillas', 'nata', 'natilla de chocolate', 'pollo a la crema con champiñones', 'crema', 'oreja',
+    'natillas', 'unas natillas', 'nata', 'natilla de chocolate', 'pollo a la crema con champiñones', 'crema',
     'grilled fish', 'pumpkin empanada', 'carnitas sandwich', 'chocolate milk', 'squash soup', 'beef tips', 'sauteed green beans',
     'tuna patties', 'custard', 'chicken in cream sauce', 'cream of squash soup', 'grilled fish tacos',
     // r2 (refute-esdish6): `pollo a la crema` is cut (two twin records; a piece bills 22 g); the cold coditos salad keeps its name.
     'pollo a la crema', 'el pollo a la crema', 'una pieza de pollo a la crema', 'sopa fria de coditos', 'sopa de coditos fria',
     'una sopa fría de coditos', 'mexican noodle soup', 'dos pescados', 'caldos de pollo y gallina',
+    // s483 PAN-DULCE-ATOLE: whole names only; the right-today singulars, the cut names, a longer name and the English twins keep theirs.
+    'concha', 'una concha', 'la concha', 'una conchita', 'conchitas', 'conchas de pasta', 'sopa de conchas', 'conchas de vainilla',
+    'una concha de chocolate', 'conchas rellenas', 'conchas marinas', 'dona', 'una dona', 'donas glaseadas', 'donas krispy kreme', 'donas bimbo',
+    'una donita', 'garibaldi', 'un garibaldi', 'garibaldis', 'campechana', 'una campechana', 'coctel campechano', 'cuernito', 'un cuernito',
+    'cuernitos', 'atole de fresa', 'atole de guayaba', 'atole de nuez', 'atole de cajeta', 'un atolito', 'champurrado de avena',
+    'un champurradito', 'oreja de cerdo', 'una oreja de cerdo', 'orejas de puerco', 'tacos de oreja', 'oreja de elefante', 'una orejita',
+    'besos de moza', 'un beso de nuez', 'besitos de coco', 'un besito', 'un cocol de anis', 'ojo', 'buey', 'un bigotito', 'panques', 'mollete',
+    'pan dulce', 'un pan dulce', 'polvoron', 'mantecada', 'telera', 'empanada dulce', 'pan de muerto', 'mexican sweet roll', 'mexican sweet rolls',
+    'donuts', 'a donut', 'atole corn meal beverage', 'champurrado corn beverage', 'a palmier', 'pig ear', 'hot chocolate', 'champorado',
 ];
 
 describe('rewriteSpanishStapleNames()', () => {
@@ -537,6 +596,13 @@ describe('detectBrandInQuery(): `luna` inside a staple phrase is not the Luna Ba
         'una torta ahogada', 'un budín de pan', 'dos licuados de chocolate', 'crema de calabaza', 'puntas a la mexicana', 'ejotes a la mexicana',
         'dos tortitas de atún', 'una natilla', 'dos caldos de gallina', 'dos pescados a la plancha',
     ])('s483 ES-DISH-6 %s: no brand, so no mask', (line) => {
+        expect(detectBrandInQuery(line)).toEqual({ isBranded: false, matchedBrand: null });
+    });
+    it.each(['un atole', 'dos atoles', 'un atole de maizena', 'un atole de maicena', 'un atole de masa',
+        'atole de vainilla', 'atole de arroz', 'atole de elote', 'un champurrado',
+        'dos champurrados', 'atole de chocolate', 'un bigote', 'dos bigotes', 'un cocol', 'cocoles', 'un ojo de buey', 'dos ojos de buey', 'una oreja',
+        'dos orejas', 'un beso', 'dos besos', 'dos conchas', 'conchas', 'donas', 'dos donas',
+    ])('s483 PAN-DULCE-ATOLE %s: no brand, so no mask', (line) => {
         expect(detectBrandInQuery(line)).toEqual({ isBranded: false, matchedBrand: null });
     });
     it.each(['luna', 'luna bar', '1 luna bar chocolate', 'luna protein bar'])('%s: still the luna brand', (line) => {
@@ -717,6 +783,31 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['puntas a la mexicana', 'beef tips'],
         ['dos tortitas de atún', 'tuna patties'],
         ['una natilla', 'custard'],
+        // s483 PAN-DULCE-ATOLE: one counted or bare line per member
+        ['un atole', 'atole corn meal beverage'],
+        ['dos atoles', 'atole corn meal beverage'],
+        ['un atole de maizena', 'atole corn meal beverage'],
+        ['un atole de maicena', 'atole corn meal beverage'],
+        ['un atole de masa', 'atole corn meal beverage'],
+        ['un atole de vainilla', 'atole corn meal beverage'],
+        ['un atole de arroz', 'atole corn meal beverage'],
+        ['un atole de elote', 'atole corn meal beverage'],
+        ['un champurrado', 'champurrado corn beverage'],
+        ['dos champurrados', 'champurrado corn beverage'],
+        ['un atole de chocolate', 'champurrado corn beverage'],
+        ['un bigote', 'mexican sweet roll'],
+        ['dos bigotes', 'mexican sweet rolls'],
+        ['un cocol', 'mexican sweet roll'],
+        ['dos cocoles', 'mexican sweet rolls'],
+        ['un ojo de buey', 'mexican sweet roll'],
+        ['dos ojos de buey', 'mexican sweet rolls'],
+        ['una oreja', 'mexican sweet roll'],
+        ['dos orejas', 'mexican sweet rolls'],
+        ['un beso', 'mexican sweet roll'],
+        ['dos besos', 'mexican sweet rolls'],
+        ['dos conchas', 'concha'],
+        ['conchas', 'concha'],
+        ['dos donas', 'donuts'],
     ])('solo line %s: every retrieval query, parsed.name and the normalize input read %s', async (line, english) => {
         await mapIngredientWithFallback(line);
         expect(queries().length).toBeGreaterThan(0);
@@ -765,6 +856,8 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['una taza de caldo de albondigas', 'meatball soup'],
         ['una taza de ensalada de manzana', 'apple salad'],
         ['una taza de natilla', 'custard'],
+        ['una taza de atole', 'atole corn meal beverage'],
+        ['una taza de champurrado', 'champurrado corn beverage'],
     ])('%s keeps the cup and retrieves %s', async (line, english) => {
         await mapIngredientWithFallback(line);
         const parsed = mockGatherCandidates.mock.calls.map((c) => c[1] as { name?: string; unit?: string } | null);
@@ -775,10 +868,10 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
 
     // s483 ES-DISH-2: the cut names and a longer dish keep their own name in retrieval.
     it.each([
-        ['un champurrado', 'un champurrado'],
+        ['un atole de fresa', 'un atole de fresa'],
         ['una sincronizada', 'una sincronizada'],
         ['tres hotcakes', 'hotcakes'],
-        ['un atole de elote', 'un atole de elote'],
+        ['un atole de guayaba', 'un atole de guayaba'],
         ['tostadas de tinga de pollo', 'tostadas de tinga de pollo'],
     ])('ES-DISH-2 control %s keeps %s in retrieval', async (line, name) => {
         await mapIngredientWithFallback(line);
@@ -918,6 +1011,8 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['un plato de crema de calabaza', 'plate', 'squash soup'],
         ['un vaso de licuado de chocolate', 'glass', 'chocolate milk'],
         ['un plato de puntas a la mexicana', 'plate', 'beef tips'],
+        ['un vaso de atole', 'glass', 'atole corn meal beverage'],
+        ['un vaso de champurrado', 'glass', 'champurrado corn beverage'],
     ])('%s keeps the %s and retrieves %s', async (line, unit, english) => {
         await mapIngredientWithFallback(line);
         const parsed = mockGatherCandidates.mock.calls.map((c) => c[1] as { name?: string; unit?: string } | null);

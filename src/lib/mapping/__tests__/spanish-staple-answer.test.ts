@@ -274,6 +274,17 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['pescado a la plancha', 'un filete de pescado a la plancha', 'grilled fish'],
         ['budin de pan', 'una rebanada de budín de pan', 'bread pudding'],
         ['licuado de chocolate', 'un licuado de chocolate bien frio', 'chocolate milk'],
+        // s483 PAN-DULCE-ATOLE: a vessel, a wrapper, a claim or a trailing word the model trims
+        ['atole', 'un vaso de atole', 'atole corn meal beverage'],
+        ['atole', 'un jarro de atole', 'atole corn meal beverage'],
+        ['atole', 'un atole sin azúcar', 'atole corn meal beverage'],
+        ['atole', 'un poco de atole', 'atole corn meal beverage'],
+        ['atole de elote', 'un atole de elote', 'atole corn meal beverage'],
+        ['champurrado', 'un champurrado', 'champurrado corn beverage'],
+        ['champurrado', 'una taza de champurrado', 'champurrado corn beverage'],
+        ['conchas', 'dos conchas de vainilla', 'concha'],
+        ['oreja', 'una oreja grande', 'mexican sweet roll'],
+        ['donas', 'dos donas glaseadas', 'donuts'],
     ])('answer %s for %s -> %s', (answer, line, english) => {
         expect(rewriteSpanishStapleAnswer(answer, line)).toBe(english);
     });
@@ -286,7 +297,6 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['sal', 'salsa verde'],
         ['platano', 'un licuado de banana'],
         // not a member (whole name, one article): the answer keeps its name
-        ['champurrado', 'un champurrado'],
         ['beans', 'frijoles'],
         ['refried beans', 'frijoles refritos'],
         ['pozole', 'un plato de pozole rojo'],
@@ -298,7 +308,6 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['', 'un plato de caldo de pollo'],
         // s483 ES-DISH-2: the cut names stay out; an answer that is no member, or a member the line never typed, is kept
         ['sincronizada', 'una sincronizada'],
-        ['atole de elote', 'un atole de elote'],
         ['hotcakes', 'tres hotcakes'],
         ['fruta', 'un plato de fruta picada'],
         ['lentejas', 'un tazón de sopa de lentejas'],
@@ -343,6 +352,17 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['custard', 'una natilla'],
         ['pollo a la crema', 'una pieza de pollo a la crema'],
         ['sopa de coditos', 'una sopa fría de coditos'],
+        // s483 PAN-DULCE-ATOLE: the model's own answer for a longer line (live, deploy 80), or a member the line never typed, keeps its name
+        ['pork ear', 'una oreja de cerdo'],
+        ['pork tacos', 'tacos de oreja'],
+        ['besos de moza', 'besos de moza'],
+        ['sopa de conchas', 'sopa de conchas'],
+        ['conchas de pasta', 'conchas de pasta'],
+        ['atole de fresa', 'un atole de fresa'],
+        ['champurrado de avena', 'champurrado de avena'],
+        ['atole', 'un atolito'],
+        ['oreja', 'una orejita'],
+        ['donas', 'una dona'],
     ])('answer %s for %s is byte-identical', (answer, line) => {
         expect(rewriteSpanishStapleAnswer(answer, line)).toBe(answer);
     });
