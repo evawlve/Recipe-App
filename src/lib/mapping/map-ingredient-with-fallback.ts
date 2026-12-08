@@ -13,6 +13,7 @@ import { IDENTITY_QUALIFIERS } from '../parse/qualifiers';
 import { VOLUME_UNIT_ML, LARGE_VOLUME_UNIT_SPELLINGS, pickVolumeUnits } from '../units/volume-density';
 import { normalizeIngredientName, rewriteRegionalDishWords } from './normalization-rules';
 import { rewriteSpanishStapleAnswer, rewriteSpanishStapleNames } from './spanish-staple-names';
+import { restoreSpanishClaims } from './spanish-claims';
 import { gatherCandidates, confidenceGate, assessConfidence, type UnifiedCandidate, type GatherOptions } from './gather-candidates';
 import { funnelReason, type FunnelStage, type FunnelSink } from './funnel';
 import {
@@ -1898,6 +1899,23 @@ async function mapIngredientWithFallbackCore(
             normalizedName = spanishAnswer;
         }
         if (aiCanonicalBase) aiCanonicalBase = rewriteSpanishStapleAnswer(aiCanonicalBase, trimmed);
+
+        // s483 ES-CLAIM: the Spanish arm of restoreNutritionModifiers(). The model drops a Spanish product claim by
+        // draw (`coca sin azúcar` -> `coca`, `cerveza sin alcohol` -> `beer`) and the line bills the regular product.
+        // Adds back only a claim the line states and the answer lacks in every spelling, only on a PRODUCT head, never
+        // on a drink you sweeten yourself (`café sin azúcar` keeps `coffee`). Rules and draws: spanish-claims.ts.
+        // Runs after the whole-name rewrite so a member answer is rewritten first; canonicalBase is the rerank query.
+        const spanishClaims = restoreSpanishClaims(trimmed, normalizedName);
+        if (spanishClaims.added.length > 0) {
+            logger.info('mapping.spanish_claim_restored', { rawLine: trimmed, before: normalizedName, after: spanishClaims.restored, restored: spanishClaims.added });
+            normalizedName = spanishClaims.restored;
+        }
+        // The model's canonical_base drops the claim on its own (`refresco sin azúcar` -> name `sugar free soda`, base `soda`).
+        // Assigned only when a claim was added, so a line with no claim keeps its base byte-identical.
+        if (aiCanonicalBase) {
+            const baseClaims = restoreSpanishClaims(trimmed, aiCanonicalBase);
+            if (baseClaims.added.length > 0) aiCanonicalBase = baseClaims.restored;
+        }
 
         // Step 1-WATER, seat 2: the same whole-name zero-calorie identity, read on the NORMALIZED name.
         // A line whose plain-water name only appears after the normalize step never reached seat 1:
