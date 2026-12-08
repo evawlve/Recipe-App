@@ -298,13 +298,29 @@
  * normalize key of a line whose echoed head keeps the item whole). Known residuals: the oatmeal
  * record is cooked in water, so a milk avena logs a little low (REASONING); if the segmenter ever answers an English form
  * (`oatmeal with milk`) the door is not reached and the line bills a 240 g oat waffle (measured as an item): the LP watches
- * it; a milk word after the name (`una taza de avena con leche deslactosada`) is kept whole but misses this entry: one
- * oatmeal record at 33 g a cup (measured; today dry oats 156 g plus a 240 g milk). NOT here, each measured: the
+ * it; a milk word after the name (`una taza de avena con leche deslactosada`) is the s485 AVENA-MILK-TAIL tier below. NOT here, each measured: the
  * cheese quesadillas (`dos quesadillas de harina con queso` bills a quesadilla today, 480 g or 226 g for two as the model's
  * answer rotates, plus a 30 g cheese; kept whole, the segmenter's own form, 226 g or 312 g and no cheese, but `una
  * quesadilla con queso` is cut by the segmenter itself, which no list reaches: one part-drop row fixes both), `nescafe con leche` (the detected brand
  * holds a dry powder record: 15 g bare, but 120 g of it for a cup, kept whole or not), `gelatina de
  * fresa con leche` (kept whole it bills a 36 g gelatin; the `strawberry gelatin` twin rotates between 35 g and 100 g).
+ * s485 AVENA-MILK-TAIL: a milk word typed after `avena con leche`, `atole con leche` or `atoles con leche` (MILK_TAIL, one
+ * or two of: deslactosada, descremada, semidescremada, entera, light, evaporada, sin lactosa, de almendra(s), de soya / soja,
+ * de coco, de avena, de arroz) is dropped before the whole-name lookup, so the line gets its plain form's English name.
+ * CON_KEEP_WHOLE keeps such a line whole (a kept name ends at a word boundary) and the segmenter answers the Spanish name
+ * with the milk word last (`avena con leche deslactosada`, `atoles con leche light`: 24 of 24 items, live, deploy 80, warm,
+ * 2026-12-08, read from the normalize key of a line whose echoed head keeps the item whole). With no tier each such name
+ * bills another food (measured): one oatmeal record at 33 g a cup, an oat cookie 120 g, a chickpea-oat milk or an oat-almond
+ * drink 240 g, another food 152 g to 254 g for an atole, an evaporated milk 30 g, a model estimate 500 g for two atoles.
+ * With it the line reaches the mapper as its plain form does: cooked oatmeal 240 g a cup, the atole 249 g (REASONING: the
+ * same English name, so the same record). One word reaches further: simpleRerank() reads modifiers off the RAW line and
+ * `light` is one (extractModifierConstraints(), offline: it asks for a low-fat token, costs a plain candidate 0.4 and
+ * rejects one named `regular`; no other MILK_TAIL word raises a constraint), so a light line's cold pick may differ from
+ * its plain form's: the LP watches it. Today (deploy 80, before SPLIT-EXTRA) the line is cut in two: dry oats 156 g plus
+ * a 240 g milk, the atole on the 100 g floor plus a 240 g skim milk. A tier, not entries: one closed word list serves the
+ * three heads, where entries would be one table row per word per head. NOT here: `condensada` (a sweetener poured on the
+ * dish, not the milk it is cooked in: REASONING), a brand after the milk (`leche lala`: the brand path), `cafe con leche`
+ * (its entry is a fold; a milk word after it is not measured), and every head this set does not name.
  * Pure and idempotent (the one output that is also an input, `cafe con leche`, maps to itself). Text with no match is returned byte-identical.
  * Deliberately NOT here, each measured cold on deploy 44 (s459 pd-luna): `pan` / `un pan` (a "Pan"
  * bread record, 375 kcal/100 g: the right food), `te` / `un te` (a Tea record), `cuernito` (also a
@@ -622,6 +638,9 @@ const wholeKeys = Object.keys(SPANISH_STAPLE_WHOLE_NAMES)
     .map((k) => k.replace(/ /g, '\\s+'))
     .join('|');
 const WHOLE_NAME = new RegExp(`^\\s*${ARTICLE}(${wholeKeys})\\s*$`, 'i');
+/** s485 AVENA-MILK-TAIL: the heads whose trailing milk word is dropped before the lookup, and that closed word list (module header). */
+const MILK_TAIL_HEADS: ReadonlySet<string> = new Set(['avena con leche', 'atole con leche', 'atoles con leche']);
+const MILK_TAIL = /(?:\s+(?:deslactosada|descremada|semidescremada|entera|light|evaporada|sin\s+lactosa|de\s+(?:almendras?|soya|soja|coco|avena|arroz))){1,2}\s*$/i;
 /** The phrase tier: `media luna` / `medias lunas` / `medialuna(s)` (and `media-luna`) -> croissant(s), plural by the `luna` token. */
 const PHRASE = /\b(?:medias?[\s-]+lunas?|medialunas?)\b/i;
 const PHRASE_ALL = /\b(?:medias?[\s-]+(lunas?)|media(lunas?))\b/gi;
@@ -629,6 +648,14 @@ const LEADING_ARTICLE_BEFORE_PHRASE = /^\s*(?:un|una|unos|unas)\s+(?=(?:medias?[
 
 function fold(text: string): string {
     return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+/** The whole-name match of `folded` with its milk word dropped, only when what is left is a MILK_TAIL_HEADS name; else null. */
+function milkTailMatch(folded: string): RegExpMatchArray | null {
+    const head = folded.replace(MILK_TAIL, '');
+    if (head === folded) return null;
+    const m = head.match(WHOLE_NAME);
+    return m && MILK_TAIL_HEADS.has(m[1].toLowerCase().replace(/\s+/g, ' ')) ? m : null;
 }
 
 /**
@@ -647,7 +674,7 @@ export function maskSpanishStaplePhrases(text: string): string {
 export function rewriteSpanishStapleNames(text: string): string {
     if (!text) return text;
     const folded = fold(text);
-    const whole = folded.match(WHOLE_NAME);
+    const whole = folded.match(WHOLE_NAME) ?? milkTailMatch(folded);
     if (whole) {
         const english = SPANISH_STAPLE_WHOLE_NAMES[whole[1].toLowerCase().replace(/\s+/g, ' ')];
         if (english) return english;
