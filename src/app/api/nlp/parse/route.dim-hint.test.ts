@@ -2,8 +2,8 @@
  * /api/nlp/parse - s483 DIM-HINT: a segmented item whose own words the parser's Spanish diminutive fold rewrites reaches the
  * mapper with NO segmenter normalizedForm, as the same words typed alone do. Measured live (seat-dimhint, build
  * 9fjmkzetUTP3PxhkMv9im): the form keeps the diminutive (`sopita de fideo` -> dry noodles) or mistranslates it (`pancito` ->
- * pancake), and the mapper prefers the form to the parser's folded name. A brand line, an English line, `tortillitas` (not a
- * Spanish line) and a base-word item keep their form.
+ * pancake), and the mapper prefers the form to the parser's folded name. A brand line, an English line, a bare `tortillitas`
+ * (not a Spanish line; `tres tortillitas` is, s483 TORTILLITA) and a base-word item keep their form.
  */
 
 import { NextRequest } from 'next/server';
@@ -91,6 +91,7 @@ describe('/api/nlp/parse DIM-HINT: a folded diminutive item reaches the mapper w
     ['unos frijolitos', 'frijolitos'],
     ['un caldito de pollo', 'caldito de pollo'],
     ['cene una sopita de fideo', 'sopita de fideo'],
+    ['tres tortillitas', 'tortillitas'],
   ])('item %s with form %s: the mapper gets no form', async (rawText, normalizedForm) => {
     const response = await POST(parseRequest({ items: [{ rawText, normalizedForm }] }));
     expect(response.status).toBe(200);
@@ -102,7 +103,7 @@ describe('/api/nlp/parse DIM-HINT: a folded diminutive item reaches the mapper w
   test.each([
     ['base word', 'una sopa de fideo', 'sopa de fideo'],
     ['brand line', 'un cafecito nescafe', 'cafecito nescafe'],
-    ['not a Spanish line (tortilla is an English menu word)', 'unas tortillitas', 'tortillitas'],
+    ['not a Spanish line (an English word beside the diminutive)', 'tres tortillitas with butter', 'tortillitas with butter'],
     ['no marker', 'cafecito', 'cafecito'],
     ['English', 'two scrambled eggs', 'scrambled eggs'],
     ['unlisted diminutive', 'unas papitas', 'papitas'],

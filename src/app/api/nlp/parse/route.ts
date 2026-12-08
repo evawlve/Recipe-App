@@ -692,8 +692,8 @@ export async function POST(req: NextRequest) {
         // s483 DIM-HINT: an item whose own food word the parser's Spanish diminutive fold rewrites (`una sopita de fideo`, `un
         // pancito`) reaches the mapper with no segmenter form, exactly as the same words typed alone do (the fast path sends
         // ''). The mapper prefers the form to the parser's name, and the form keeps the diminutive (dry noodles for `sopita de
-        // fideo`) or mistranslates it (pancake for `pancito`). Not on a brand line, an English line, `tortillitas` (the parser
-        // does not fold those) or a measure-only fold (`una tacita de chocolate`). Owner: foldsSpanishFoodDiminutive() in
+        // fideo`) or mistranslates it (pancake for `pancito`). Not on a brand line, an English line, a bare `tortillitas` (the
+        // parser does not fold it) or a measure-only fold (`una tacita de chocolate`). Owner: foldsSpanishFoodDiminutive() in
         // src/lib/parse/ingredient-line.ts.
         const hint = normalizedForm && foldsSpanishFoodDiminutive(mapLine) ? '' : normalizedForm;
         if (hint !== normalizedForm) logger.info('nlp_parse.diminutive_hint_dropped', { rawText, normalizedForm });

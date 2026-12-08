@@ -130,7 +130,7 @@ describe('foldsSpanishFoodDiminutive() is the parser fold of a food word, read o
   });
   it.each([
     ...KEPT_LINES.map(([l]) => l),
-    'un cafecito nescafe', 'unas tortillitas', 'tres tortillitas', 'una aguita de jamaica', 'cafecito', 'frijolitos',
+    'un cafecito nescafe', '3 tortillitas', 'tres tortillitas with butter', 'una aguita de jamaica', 'cafecito', 'frijolitos',
     'a cafecito', 'coffee', 'chicken soup', '2 eggs', 'una sopa de fideo', '', '   ',
   ])('%s does not fold', (l) => {
     expect(foldsSpanishFoodDiminutive(l)).toBe(false);
