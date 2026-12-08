@@ -662,10 +662,12 @@ export function bareDrinkCupOverride(input: BareDrinkCupInput): BareQueryGuardOv
 }
 
 // A CUP WORD PICKS A FATSECRET RECORD'S OWN SIZE ROW (s459 LATTE-b). FatSecret's generic drink
-// records declare their own cups: `Chai Latte` fs_10975795 carries `1 small` 306 g / `1 medium`
-// 408 g / `1 large` 485 g beside a `1 cup` 204 g default. `small` / `medium` / `large` parse as a
-// unit and already reach those rows (fs_label_count); `tall` / `grande` / `venti` parse as no unit,
-// so `a grande chai latte` billed the 204 g default. This names the row the cup word asks for, in
+// records declare their own cups: a small, a medium and a large size row beside a cup default
+// (ids only here: the repo keeps no FatSecret name, label or weight). The record that showed it:
+// fs_10975795
+// (`small` / `medium` / `large` parse as a unit and already reach those rows (fs_label_count);
+// `tall` / `grande` / `venti` parse as no unit, so `a grande chai latte` billed the cup default.)
+// This names the row the cup word asks for, in
 // the DRINK_CUP_SIZE_GRAMS pairing (tall = small, grande = medium, venti = large); it never invents
 // grams, so a FatSecret record keeps FatSecret's own cup weights. Same line guards as the OFF cup
 // (drinkCupFor(): qty 1, no other amount, the size word in the drink's own clause, not iced on the

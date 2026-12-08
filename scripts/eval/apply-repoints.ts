@@ -308,8 +308,9 @@ async function planOne(r: Repoint): Promise<Plan> {
     // The nutrition test is `== null`, never `!kcal`. persistFatSecretHits()
     // writes `nutrientsPer100g: (per100 ?? {})` — an EMPTY OBJECT, not null —
     // when derivation fails, so readKcal returns null and this catches it; but
-    // a genuine zero-calorie record (fs_6409498 Bang Energy Drink) must pass.
-    // The FDC branch used not to check at all; it does now.
+    // a genuine zero-calorie record must pass; the FatSecret record that showed it:
+    // fs_6409498
+    // (the FDC branch used not to check at all; it does now.)
     if (kcal == null && servingBasis == null) {
         return {
             ...base,

@@ -277,11 +277,13 @@ export interface SearchCaseSpec {
      * 49 rows across 9 of the 105 search cases, and it stays red on 16 of them
      * after the defect is fixed, because 0/0/0/0 is a COMPLETE AND CORRECT panel
      * for water, black coffee and diet soda. `s-edge-03` ("water") alone returns
-     * five genuine zero-calorie rows carrying real FatSecret servings ("Tap Water",
-     * 1 cup / 237 g). Narrowing it with "...and the row's only portion is the
-     * route's own `100 g` placeholder" does not rescue it either: `Coke Zero (Can)`
-     * (fs_4041569) and `Bottled Water` (fs_450123) carry a REAL FatSecret `100 g`
-     * serving whose label is byte-identical to the placeholder.
+     * five genuine zero-calorie rows carrying real FatSecret servings. Narrowing it
+     * with "...and the row's only portion is the route's own `100 g` placeholder"
+     * does not rescue it either: two FatSecret records carry a REAL `100 g` serving
+     * whose label is byte-identical to the placeholder:
+     * fs_4041569
+     * fs_450123
+     * (ids only: the repo keeps no FatSecret name or panel).
      *
      * So there is no wire-observable predicate separating "we manufactured this
      * zero" from "this food has no calories" — the two shapes are equal on the
