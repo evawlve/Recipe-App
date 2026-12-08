@@ -20,8 +20,8 @@
  * the card must describe the number it bills. Raw-basis means: the name says raw/uncooked,
  * OR the name is silent and the record is an Open Food Facts retail product (raw meat is
  * sold raw; a cooked product says so on the pack). A silent FatSecret / FDC / AI record
- * makes NO claim from its name: FatSecret's generic "Chicken Breast" (fs_1641) bills 195
- * kcal/100 g and "Chicken Thigh" (fs_1695) 245 — cooked-basis panels under raw-sounding
+ * makes NO claim from its name: two generic FatSecret records (fs_1641, fs_1695)
+ * carry cooked-basis panels under raw-sounding
  * names (MEL 30-day medians, measured 2026-11-12). Since s457 P1 THE PANEL GUARD below
  * calls such an unbranded FatSecret record 'cooked' once its panel clears the raw ceiling;
  * every other silent FatSecret / FDC / AI record still makes no claim, which is always
@@ -53,9 +53,9 @@
  *     brisket labels reach 310-353, so no kcal ceiling separates it.
  *   - a silent, UNBRANDED FatSecret record is 'cooked' once the panel is more than
  *     FS_COOKED_MARGIN over the ceiling. FatSecret's generic plain cuts are as-eaten
- *     values ("Chicken Thigh" 245 against raw 221 / roasted 232; "Chicken Breast" 195
- *     against raw 172 / roasted 197), so the label then describes the number billed. A
- *     branded FatSecret record is a retail label (Kirkland "Ribeye Steak" 332 is raw) and
+ *     values (each sits above USDA's raw figure for its cut and near the roasted one),
+ *     so the label then describes the number billed. A
+ *     branded FatSecret record is a retail label (a branded steak record can carry a raw panel) and
  *     still makes no claim. Never re-picks a record, never changes the billed number.
  * Out of the guard (unchanged behaviour): names with a fat-ratio word (ground, minced,
  * lean, fat) because fat, not cooking, sets their kcal; belly, skin and wings (retail raw
@@ -139,8 +139,8 @@ export const OFF_OMIT_MARGIN = 1.25;
 
 /**
  * Any of these anywhere in the name (parentheses included) puts the record outside the panel guard.
- * `skin` is tested on the HEAD only: "Chicken Skin" and "Skin-on Thighs" are out, while FatSecret's
- * "Chicken Thigh (Skin Eaten)" is the same as-eaten generic as "Chicken Thigh" and stays in.
+ * `skin` is tested on the HEAD only (the name before a parenthesis): a skin item and a skin-on cut
+ * are out, while a generic as-eaten cut whose parenthesis says the skin was eaten stays in.
  */
 const NO_BAND = new Set(['ground', 'minced', 'mince', 'lean', 'fat', 'belly', 'wing', 'wings']);
 

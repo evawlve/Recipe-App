@@ -9,7 +9,7 @@
  *    live and wrote name, panel and servings into AiGeneratedFood. The door is deleted;
  *    what is left is a read by id.
  *
- * Every fixture is INVENTED (`fs_9100002` "Quorvel Oat Bites"): no real FatSecret name or
+ * Every fixture is INVENTED (an invented id and an invented name): no real FatSecret name or
  * number belongs in a test. Nothing here can reach a model, FatSecret or a database.
  */
 

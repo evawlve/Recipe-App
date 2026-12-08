@@ -61,6 +61,28 @@ describe('splitSpanishCon: kept whole', () => {
     expect(out.items[0]).toBe(items[0]);
   });
 
+  // s483 CON-DIM: a listed diminutive counts as its base word inside a kept name, on a Spanish line.
+  it.each([
+    'un cafecito con leche', 'una lechita con chocolate', 'un arrocito con frijolitos', 'una aguita con miel', 'cafecito con leche',
+    'una tacita de lechita con chocolate', 'unas fresitas con crema',
+  ])('diminutive kept whole: %s', (raw) => {
+    const items = [it_(raw)];
+    const out = splitSpanishCon(items);
+    expect(out.items[0]).toBe(items[0]);
+    expect(out.splits).toEqual([]);
+  });
+
+  it.each([
+    ['unos huevitos con chorizo', ['unos huevitos', 'chorizo']],
+    ['una lechita con fresa', ['una lechita', 'fresa']],
+    ['lechita con chocolate', ['lechita', 'chocolate']],
+    ['un cafecito con leche con pan', ['un cafecito con leche', 'pan']],
+    // the fast-path list is masked FIRST: an overlap with CON_KEEP_WHOLE (`chocolate con leche`) keeps the fast-path name
+    ['una lechita con chocolate con lechita', ['una lechita con chocolate', 'lechita']],
+  ])('diminutive still split: %s -> %j', (raw, parts) => {
+    expect(texts([it_(raw)])).toEqual(parts);
+  });
+
   it('a branded item is never split', () => {
     const items = [it_('nachos con queso', 'nachos con queso', 'taco bell')];
     expect(splitSpanishCon(items).items[0]).toBe(items[0]);
