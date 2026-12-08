@@ -118,8 +118,10 @@ export async function GET(req: NextRequest) {
         // (`client.ts`, `id: String(raw.food_id)`). AiGeneratedFood.id is a cuid, so a
         // numeric id can never match it: the unprefixed call resolved nothing and shipped a
         // 200 carrying `name: ''`, all-zero nutrition and `servingOptions: []`. Verified on
-        // the live DB — `95103` resolves to name '' / 0 kcal, `fs_95103` to
-        // 'Original Potato Crisps' / 536 kcal / 12 serving options.
+        // the live DB: the bare number resolved to that empty record, the prefixed id to a
+        // full record with its serving options. The id:
+        // fs_95103
+        // (ids only: the repo keeps no FatSecret name or panel).
         //
         // ensureFoodCached still takes the BARE id (it keys AiGeneratedFood) and is
         // deliberately called with NO `client` option: passing one makes it fetch live and
@@ -132,8 +134,8 @@ export async function GET(req: NextRequest) {
         await ensureFoodCached(fsResult.foodId);
         const resolved = await resolveFoodDetails(fsFoodId);
         // Resolved-ness is judged on the NAME, never on the nutrition. All-zero macros are a
-        // legitimate value, not a miss — FatSecretFood 4041569 'Coke Zero (Can)' really is
-        // 0 kcal / 0 protein / 0 carbs / 0 fat — so gating on isDegenerateNutrition here
+        // legitimate value, not a miss — a zero-calorie FatSecret record really has an all-zero
+        // panel (one such record is FatSecretFood fsId 4041569) — so gating on isDegenerateNutrition here
         // would throw away a correct hit. An empty name is the unambiguous "matched no row".
         if (resolved.name) {
           foodId = fsFoodId;

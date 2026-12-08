@@ -376,6 +376,41 @@ export function maskAdvertisedAbsence(query: string): string {
 }
 
 /**
+ * s483 LIQUID-HEAD: the liquids rule in getBareQueryDefault() matches `milk|juice|broth|stock|water`
+ * ANYWHERE in a name, so a name whose liquid word is not the thing being poured billed a 240 g cup.
+ * Measured over MappingEventLog, 365 days to 2026-12-07: `canned tuna in water` 751 events at 240 g
+ * (`bare_category_default`), plus `evaporated milk`, `nonfat dry milk`, `coconut milk yogurt` and a
+ * milk or bouillon POWDER read off the matched record's name. True here = getBareQueryDefault() answers
+ * NOTHING for the name (no rule above the liquids rule moves: they returned first). It does not fall
+ * through to the rules below: that reads a category out of the solid food (`almond milk yogurt` ->
+ * the nuts rule's 28 g, `milk on cereal` -> the cereal rule's 40 g). Four shapes, nothing else:
+ *   1. a packing medium: a canned / packed food, then `in|en` [its own|spring|light|natural|fruit|100%] water|juice
+ *      (`canned tuna in water`, `peaches in juice`). `tea in hot water`, `lemon in water` and
+ *      `oatmeal in water` name no packed food and keep the cup;
+ *   2. a form that is not poured: powdered|dry|dried|condensed|evaporated|frozen|concentrated before the
+ *      liquid word, or powder|concentrate|enhancer|bouillon|cubes|granules|mix after it.
+ *      `orange juice from concentrate` keeps the cup;
+ *   3. the liquid word modifies a solid food after it (`milk chocolate`, `water chestnuts`, `milk bread`);
+ *   4. a squeezed or cooking juice: lemon|lime|clam|pickle juice (`lemon juice in water` is a drink and keeps the cup);
+ * Deliberately NOT declined: `with` / `con` (`coffee with milk`, `cafe con leche`, `cereal with milk`
+ * are a cup or a bowl: golden n-s476-02 bands `cafe con leche` at 156-324 g), `in milk` / `in broth`
+ * (`oats in milk`, `wonton in broth` are a bowl). Owner: the s483 LIQUID-HEAD report (mobile repo).
+ */
+const PACKED_FOOD = '(?:canned|tinned|packed|chunk|solid|flaked|tuna|salmon|sardines?|mackerel|anchovies|crab|chicken|clams?|oysters?|peach(?:es)?|pears?|pineapples?|mandarins?|oranges?|fruit|apricots?|cherries|beans|chickpeas|artichokes?|hearts|mozzarella|corn|mushrooms)';
+const LIQUID_IN_PACKING_MEDIUM = new RegExp(
+    `\\b${PACKED_FOOD}\\b.*\\b(?:in|en)\\s+(?:(?:its|their)\\s+own\\s+|(?:spring|light|natural|fruit|100%)\\s+)?(?:water|juice)\\b`,
+);
+const LIQUID_NOT_POURED_FORM = /\b(?:powdered|dry|dried|condensed|evaporated|frozen|concentrated?)\s+(?:[a-z]+\s+)?(?:milk|juice|broth|stock)\b|\b(?:milk|juice|broth|stock|water)\s+(?:powder|concentrate|enhancer|bouillon|cubes?|granules|mix)\b/;
+const LIQUID_MODIFIES_A_SOLID = /\b(?:milk|juice|broth|stock|water)\s+(?:chocolates?|choc|breads?|rolls?|buns?|chestnuts?|yogh?urts?|candy|candies|duds|crackers?|biscuits?|cookies?|thistle|caramels?)\b/;
+const LIQUID_SQUEEZED_OR_COOKING = /\b(?:lemon|lime|clam|pickle)\s+juice\b(?!\s+(?:in|with|and)\s+(?:[a-z]+\s+)?water\b)/;
+function liquidIsNotAPour(nameStr: string): boolean {
+    return LIQUID_IN_PACKING_MEDIUM.test(nameStr)
+        || LIQUID_NOT_POURED_FORM.test(nameStr)
+        || LIQUID_MODIFIES_A_SOLID.test(nameStr)
+        || LIQUID_SQUEEZED_OR_COOKING.test(nameStr);
+}
+
+/**
  * Returns a standard serving estimate for bare queries (no unit, qty=1).
  * Prevents "Baking Flour" from defaulting to a 454g package or "Mayonnaise" to a 340g jar.
  */
@@ -432,8 +467,9 @@ export function getBareQueryDefault(foodName: string): { grams: number, descript
         return { grams: 414, description: "1 can (standard bare query serving)" };
     }
 
-    // Liquids (milk, juice, broth): 1 cup / 240g
+    // Liquids (milk, juice, broth): 1 cup / 240g. s483 LIQUID-HEAD: nothing when the liquid is not poured (liquidIsNotAPour).
     if (/\b(milk|juice|broth|stock|water)\b/.test(nameStr)) {
+        if (liquidIsNotAPour(nameStr)) return null;
         return { grams: 240, description: "1 cup (standard bare query serving)" };
     }
 
@@ -666,8 +702,10 @@ export async function estimateAmbiguousServing(
  * other rungs of getOrCreateAmbiguousServing() already answer edible weights (the count seeds are USDA edible
  * portions: `banana` 118 g peeled, `avocado` 201 g without skin and seed, `mango` 336 g; the FDC rung reads SR
  * household weights), and returns before this point. The model rung alone answers the item AS SOLD: MEASURED
- * (deploy 51, cold) `half a rotisserie chicken` on fs_2314048 (Wal-Mart, meat-and-skin panel 298 kcal/100 g)
- * billed 450-600 g / 1,339-1,786 kcal from a 900-1,200 g whole bird.
+ * (deploy 51, cold) `half a rotisserie chicken` billed 450-600 g from a 900-1,200 g whole bird, on a
+ * meat-and-skin FatSecret record:
+ * fs_2314048
+ * (ids only: the repo keeps no FatSecret name or panel).
  *
  * So after the model answers a `whole`, a SECOND, narrow question asks what part of the item is not eaten and
  * what share is (EDIBLE_YIELD_SCHEMA), and the as-sold answer is scaled by that share. The first question is

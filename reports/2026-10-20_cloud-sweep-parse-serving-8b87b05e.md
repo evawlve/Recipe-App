@@ -165,9 +165,9 @@ import { parseIngredientLine } from '../parse/ingredient-line';
 const sv = (servingId: string, description: string, md: string, grams: number, numberOfUnits = 1, volumeMl: number | null = null) =>
     ({ servingId, description, measurementDescription: md, grams, volumeMl, numberOfUnits, nutrients: { calories: grams * 0.6, protein: 1, carbohydrate: 1, fat: 1 } });
 const FOODS: Record<string, any> = {
-    milk: { fsId: '793', name: 'Milk', defaultServingId: 'c', servings: [sv('c', '1 cup', 'cup', 244, 1, 236.6), sv('fo', '1 fl oz', 'fl oz', 30.5, 1, 29.6), sv('g', '100 g', 'g', 100, 100)] },
-    egg: { fsId: '3092', name: 'Egg', defaultServingId: 'l', servings: [sv('l', '1 large', 'large', 50), sv('cu', '1 cup', 'cup', 243), sv('g', '100 g', 'g', 100, 100)] },
-    pizza: { fsId: '55', name: 'Cheese Pizza', defaultServingId: 'sl', servings: [sv('sl', '1 slice', 'slice', 107), sv('pz', '1 pizza (12")', 'pizza', 856), sv('g', '100 g', 'g', 100, 100)] },
+    milk: { fsId: '1483000101', name: 'Milk', defaultServingId: 'c', servings: [sv('c', '1 cup', 'cup', 244, 1, 236.6), sv('fo', '1 fl oz', 'fl oz', 30.5, 1, 29.6), sv('g', '100 g', 'g', 100, 100)] },
+    egg: { fsId: '1483000102', name: 'Egg', defaultServingId: 'l', servings: [sv('l', '1 large', 'large', 50), sv('cu', '1 cup', 'cup', 243), sv('g', '100 g', 'g', 100, 100)] },
+    pizza: { fsId: '1483000103', name: 'Cheese Pizza', defaultServingId: 'sl', servings: [sv('sl', '1 slice', 'slice', 107), sv('pz', '1 pizza (12")', 'pizza', 856), sv('g', '100 g', 'g', 100, 100)] },
 };
 const grams = async (line: string, food: string) => {
     const f = FOODS[food];
