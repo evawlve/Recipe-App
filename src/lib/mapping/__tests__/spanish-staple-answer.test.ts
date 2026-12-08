@@ -251,6 +251,17 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['ensalada de atun', 'una porción de ensalada de atún', 'tuna salad'],
         ['pure de papa', 'una porción de puré de papa', 'mashed potatoes'],
         ['quesadillas de pollo', 'dos quesadillas de pollo', 'chicken quesadillas'],
+        // s483 ES-DISH-5: a wrapper or a trailing word the model trims
+        ['caldo de queso', 'un plato hondo de caldo de queso', 'potato cheese soup'],
+        ['cuerno', 'un cuerno de mantequilla', 'croissant'],
+        ['agua de limon', 'una jarra de agua de limón', 'limeade'],
+        ['espagueti blanco', 'un poco de espagueti blanco', 'spaghetti alfredo'],
+        ['torta cubana', 'una torta cubana grande', 'cuban sandwich'],
+        ['licuado de manzana', 'un licuado de manzana con miel', 'apple smoothie'],
+        ['elotes cocidos', 'dos elotes cocidos con limon', 'corn on the cob'],
+        ['elote cocido', 'un elote cocido con mantequilla', 'corn on the cob'],
+        ['omelettes de queso', 'dos omelettes de queso con jamon', 'cheese omelet'],
+        ['higado encebollado', 'un platito de hígado encebollado', 'beef liver'],
     ])('answer %s for %s -> %s', (answer, line, english) => {
         expect(rewriteSpanishStapleAnswer(answer, line)).toBe(english);
     });
@@ -302,6 +313,15 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['pure de papa', 'pure de manzana'],
         ['caldo de verduras', 'un cubito de caldo de res'],
         ['mashed potatoes', 'una taza de pure de papa'],
+        // s483 ES-DISH-5: the other number left out, a member the line never typed, or no member, keeps its name
+        ['cuerno', 'un cuernito'],
+        ['torta de chorizo', 'dos tortas de chorizo'],
+        ['licuado de papaya', 'dos licuados de papaya'],
+        ['agua de limon', 'una limonada'],
+        ['agua de limon', 'un vaso de agua con limón'],
+        ['caldo de queso', 'una quesadilla'],
+        ['natilla', 'una natilla'],
+        ['elote cocido', 'un elotito cocido'],
     ])('answer %s for %s is byte-identical', (answer, line) => {
         expect(rewriteSpanishStapleAnswer(answer, line)).toBe(answer);
     });
