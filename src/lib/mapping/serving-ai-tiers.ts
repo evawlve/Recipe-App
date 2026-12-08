@@ -511,6 +511,10 @@ export const BORROWED_OR_DEFAULTED_SERVING_TIERS: readonly string[] = Object.fre
         // OTHER same-name OFF records state on their labels, for a counted piece left on the 100 g floor. Another
         // record's weight, not this record's.
         'floor_piece_sibling',
+        // floorSpoonGrams() in floor-spoon-seed.ts (s483 FLOOR-SPOON): qty x a table spoon or bag weight (the OFF
+        // label median for that condiment or chips) for a condiment or chips left on the 100 g floor. A table
+        // number, not this record's weight.
+        'floor_spoon_seed',
         // The density lexicon. Both buildOffResult() and buildFdcResult() stamp this
         // name on their `!volumeResolved` fallback: grams = qty x a per-unit ml
         // constant x a NAME-inferred category density (resolveVolumeGrams() in
