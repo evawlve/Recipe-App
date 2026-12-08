@@ -462,6 +462,32 @@ const TARGETS: Array<[string, string]> = [
     ['burrito de frijol con queso', 'bean and cheese burrito'],
     ['un burrito de frijol con queso', 'bean and cheese burrito'],
     ['burritos de frijol con queso', 'bean and cheese burrito'],
+    // s485 AVENA-MILK-TAIL: a milk word after the avena or atole name is dropped before the lookup (the segmenter's form, measured)
+    ['avena con leche deslactosada', 'cooked oatmeal'],
+    ['avena con leche descremada', 'cooked oatmeal'],
+    ['avena con leche semidescremada', 'cooked oatmeal'],
+    ['avena con leche entera', 'cooked oatmeal'],
+    ['avena con leche light', 'cooked oatmeal'],
+    ['una avena con leche light', 'cooked oatmeal'],
+    ['avena con leche evaporada', 'cooked oatmeal'],
+    ['avena con leche sin lactosa', 'cooked oatmeal'],
+    ['avena con leche de almendra', 'cooked oatmeal'],
+    ['avena con leche de almendras', 'cooked oatmeal'],
+    ['avena con leche de soya', 'cooked oatmeal'],
+    ['avena con leche de soja', 'cooked oatmeal'],
+    ['avena con leche de coco', 'cooked oatmeal'],
+    ['avena con leche de avena', 'cooked oatmeal'],
+    ['avena con leche de arroz', 'cooked oatmeal'],
+    ['avena con leche deslactosada light', 'cooked oatmeal'],
+    ['Avena con Leche Deslactosada', 'cooked oatmeal'],
+    ['atole con leche deslactosada', 'atole corn meal beverage'],
+    ['un atole con leche light', 'atole corn meal beverage'],
+    ['atole con leche descremada', 'atole corn meal beverage'],
+    ['atole con leche entera', 'atole corn meal beverage'],
+    ['atole con leche de soya', 'atole corn meal beverage'],
+    ['atole con leche de coco', 'atole corn meal beverage'],
+    ['atole con leche evaporada', 'atole corn meal beverage'],
+    ['atoles con leche light', 'atole corn meal beverage'],
 ];
 
 // Byte-identical: every one is a real English or Spanish line whose longer name must survive, or a
@@ -599,10 +625,15 @@ const CONTROLS: string[] = [
     'donut', 'chocolate glazed donut', 'cake', 'cakes', 'steak sandwich', 'garden salad', 'green onion', 'green onions', 'baked potato',
     'beef stew', 'strawberry gelatin', 'elote style corn', 'grilled corn',
     // s485 SPLIT-EXTRA: the cut names, longer names and the English twins keep theirs (`avena con leche` itself moved to TARGETS).
-    'galletas de avena con leche', 'licuado de avena con leche', 'avena con leche y platano', 'avena con leche de almendra', 'avena con platano',
+    'galletas de avena con leche', 'licuado de avena con leche', 'avena con leche y platano', 'avena con platano',
     'quesadillas de harina con queso', 'quesadilla con queso', 'una quesadilla con queso', 'gelatina de fresa con leche', 'atole de avena con leche',
     'burrito de pollo con queso', 'burrito de frijoles', 'un burrito de frijoles', 'burritos de frijoles con queso y arroz', 'frijoles con queso',
     'cooked oatmeal', 'oatmeal with milk', 'bean and cheese burrito', 'a bean and cheese burrito', 'atole with milk',
+    // s485 AVENA-MILK-TAIL: a word off the list, a head off the set, a milk word with no head, a third word and the English twins keep theirs.
+    'avena con leche condensada', 'atole con leche condensada', 'avena con leche lala', 'avena con leche deslactosada y platano',
+    'avena con leche de vaca', 'avena con leche light deslactosada entera', 'cafe con leche deslactosada', 'cafe con leche light',
+    'arroz con leche deslactosada', 'galletas de avena con leche deslactosada', 'atole de avena con leche light', 'leche deslactosada',
+    'avena light', 'avena deslactosada', 'avena con platano light', 'oatmeal with almond milk', 'oatmeal with lactose free milk',
 ];
 
 describe('rewriteSpanishStapleNames()', () => {
@@ -700,6 +731,11 @@ describe('detectBrandInQuery(): `luna` inside a staple phrase is not the Luna Ba
     it.each(['una taza de avena con leche', 'una avena con leche', 'atole con leche', 'dos atoles con leche', 'un burrito de frijoles con queso',
         'dos burritos de frijol con queso',
     ])('s485 SPLIT-EXTRA %s: no brand, so no mask', (line) => {
+        expect(detectBrandInQuery(line)).toEqual({ isBranded: false, matchedBrand: null });
+    });
+    it.each(['una taza de avena con leche light', 'una taza de avena con leche deslactosada light', 'una avena con leche light',
+        'un tazón de avena con leche de coco', 'un atole con leche de soya', 'dos atoles con leche light', 'un atole con leche evaporada',
+    ])('s485 AVENA-MILK-TAIL %s: no brand, so no mask', (line) => {
         expect(detectBrandInQuery(line)).toEqual({ isBranded: false, matchedBrand: null });
     });
     it.each(['luna', 'luna bar', '1 luna bar chocolate', 'luna protein bar'])('%s: still the luna brand', (line) => {
@@ -953,6 +989,9 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['atole con leche', 'atole con leche', 'atole corn meal beverage'],
         ['un burrito de frijoles con queso', 'burrito de frijoles con queso', 'bean and cheese burrito'],
         ['dos burritos de frijoles con queso', 'burritos de frijoles con queso', 'bean and cheese burrito'],
+        // s485 AVENA-MILK-TAIL: the segmenter's form keeps the milk word last (measured)
+        ['un atole con leche deslactosada', 'atole con leche deslactosada', 'atole corn meal beverage'],
+        ['dos atoles con leche light', 'atoles con leche light', 'atole corn meal beverage'],
     ])('segmenter item %s (normalizedForm %s): the retrieval query is %s', async (line, nf, english) => {
         await mapIngredientWithFallback(line, { normalizedForm: nf });
         expect(queries().length).toBeGreaterThan(0);
@@ -1087,6 +1126,10 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['una taza de avena con leche', 'avena con leche'],
         ['un plato de avena con leche', 'avena con leche'],
         ['una avena con leche', 'avena con leche'],
+        // s485 AVENA-MILK-TAIL
+        ['una taza de avena con leche deslactosada', 'avena con leche deslactosada'],
+        ['un tazón de avena con leche de almendra', 'avena con leche de almendra'],
+        ['dos tazas de avena con leche light', 'avena con leche light'],
     ])('segmenter item %s (normalizedForm %s): the normalize input reads cooked oatmeal, retrieval cooked rolled oats', async (line, nf) => {
         await mapIngredientWithFallback(line, { normalizedForm: nf });
         expect(queries().length).toBeGreaterThan(0);
