@@ -129,6 +129,8 @@ export type ChainMenus = {
   dishWords: Map<string, Set<string>>;
   /** The piece words: the singular `pieceHead()` of every PACK row on every menu (`packCount()`: `nugget`, `wing`, `roll`). */
   pieceWords: Set<string>;
+  /** By slug: the rest of the chain's trading name (`ChainWords.nameTails`). */
+  nameTails: ReadonlyMap<string, string>;
   error: string | null;
 };
 
@@ -185,6 +187,13 @@ export const CHAIN_SPELLINGS: Record<string, string[]> = {
  * after the spelling and only when no row of the chain prints it before the next typed word (`Bread Bowl`, `Bread Portion`).
  */
 const CHAIN_NAME_TAILS: ReadonlyMap<string, string> = new Map([['panera-us', 'bread']]);
+
+/**
+ * The words the reader knows about chains beyond their menus, by slug (s483 SYNTHETIC-MENUS): extra spellings and the
+ * trading-name tail. Production always reads `CHAIN_WORDS`; the synthetic suites pass their own for invented chains.
+ */
+export type ChainWords = { spellings: Readonly<Record<string, readonly string[]>>; nameTails: ReadonlyMap<string, string> };
+export const CHAIN_WORDS: ChainWords = { spellings: CHAIN_SPELLINGS, nameTails: CHAIN_NAME_TAILS };
 
 const NUMBER_WORDS: Record<string, string> = {
   one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9', ten: '10',
@@ -243,12 +252,12 @@ const SIZE_QUALIFIERS: ReadonlySet<string> = new Set(['small', 'medium', 'large'
 export const SPANISH_SIZES: ReadonlyMap<string, string> = new Map([['chico', 'small'], ['chica', 'small'], ['mediano', 'medium'], ['mediana', 'medium'], ['grande', 'large']]);
 
 /** The index over a set of snapshots: spellings longest first, each item's name tokens computed once. */
-export function buildChainMenus(snaps: ChainSnapshot[]): ChainMenus {
+export function buildChainMenus(snaps: ChainSnapshot[], words: ChainWords = CHAIN_WORDS): ChainMenus {
   const bySlug = new Map<string, ChainSnapshot>();
   const spellings: ChainMenus['spellings'] = [];
   for (const snap of snaps) {
     bySlug.set(snap.chain, snap);
-    const all = new Set([normalise(snap.chainName), ...(CHAIN_SPELLINGS[snap.chain] ?? [])]);
+    const all = new Set([normalise(snap.chainName), ...(words.spellings[snap.chain] ?? [])]);
     for (const s of all) spellings.push({ slug: snap.chain, tokens: normalise(s).split(' ') });
   }
   spellings.sort((a, b) => b.tokens.length - a.tokens.length);
@@ -280,7 +289,7 @@ export function buildChainMenus(snaps: ChainSnapshot[]): ChainMenus {
   }
   const pieceWords = new Set<string>();
   for (const snap of snaps) for (const item of snap.items) if (packCount(item) != null) pieceWords.add(singular(pieceHead(item)));
-  return { bySlug, rowsBySlug, spellings, dishWords, pieceWords, error: null };
+  return { bySlug, rowsBySlug, spellings, dishWords, pieceWords, nameTails: words.nameTails, error: null };
 }
 
 /**
@@ -535,7 +544,7 @@ export function chainSpelledIn(text: unknown, slug: string, menus: ChainMenus): 
  * portion croissant` keep `bread` as the dish's own word (s481 PANERA-BREAD-SPELLING).
  */
 function nameTailAt(t: string[], i: number, slug: string, menus: ChainMenus): boolean {
-  const w = CHAIN_NAME_TAILS.get(slug);
+  const w = menus.nameTails.get(slug);
   if (!w || i >= t.length || singular(t[i]) !== w) return false;
   if (i + 1 >= t.length) return true;
   const pair = [w, singular(t[i + 1])];

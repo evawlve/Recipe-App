@@ -1,9 +1,7 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { PANEL_FIELDS, checkSpotChecks, spotCheckKcal, spotCheckValue } from '../../../src/lib/chains/snapshot';
-import type { ChainSnapshot } from '../../../src/lib/chains/snapshot';
 import applebees from '../adapters/applebees-us';
 import { fdaRound } from '../lib/fda-round';
+import { committedMenu, describeRealMenus } from './committed-menu';
 
 // A small synthetic file in the Nutritionix INM shape (never a copy of the real one).
 type N = Record<string, number>;
@@ -190,8 +188,8 @@ describe('applebees-us Kids Menu tile (CHAIN-5d)', () => {
   });
 });
 
-describe('applebees-us committed menu closes exactly', () => {
-  const snap = JSON.parse(readFileSync(join(__dirname, '..', '..', '..', 'chains', 'menus', 'applebees-us.json'), 'utf8')) as ChainSnapshot;
+describeRealMenus('applebees-us committed menu closes exactly', () => {
+  const snap = committedMenu('applebees-us');
   const RULES = { kcal: 'kcal', fatG: 'fat', satFatG: 'fat', transFatG: 'fat', cholesterolMg: 'chol', sodiumMg: 'sodium',
     carbsG: 'gram', fiberG: 'gram', sugarG: 'gram', proteinG: 'gram' } as const;
 
@@ -225,9 +223,9 @@ describe('applebees-us committed menu closes exactly', () => {
   });
 });
 
-describe('applebees-us spot checks (CHAIN-5e)', () => {
+describeRealMenus('applebees-us spot checks (CHAIN-5e)', () => {
   const FULL = ['coca-cola-menu', 'kids-shake-chocolate-menu', 'perfect-margarita-menu'];
-  const snap = JSON.parse(readFileSync(join(__dirname, '..', '..', '..', 'chains', 'menus', 'applebees-us.json'), 'utf8')) as ChainSnapshot;
+  const snap = committedMenu('applebees-us');
 
   it('14 first-party reads, each an item alone that the committed menu reproduces EXACTLY, dated the day it was read', () => {
     expect(snap.spotChecks.every((sc) => sc.itemKey === `applebees-${sc.id.replace(/-menu$/, '')}` && sc.removeComponentKeys.length === 0 && sc.addParts.length === 0)).toBe(true);

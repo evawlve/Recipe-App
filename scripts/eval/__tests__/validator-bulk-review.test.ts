@@ -35,7 +35,7 @@ const EVENTS: BulkEvent[] = [
     ev('rolled oats', 'off_9348219004831', 'oatmeal', 40, 160, null, false, '2026-10-01'),
     ev('rolled oats', 'off_9348219004831', '1 cup oatmeal', 80, 320, null, false, '2026-11-01'),
     ev('soft taco', 'off_1', 'two soft tacos', 100, 200, null, false, '2026-11-01'),
-    ev('brown rice', 'fs_999', '1 cup brown rice', 100, 100, null, false, '2026-11-01'),
+    ev('brown rice', 'fs_1000000999', '1 cup brown rice', 100, 100, null, false, '2026-11-01'),
     ev('egg', 'fdc_2', 'an egg', 50, 70, null, true, '2026-11-01'),
     ev('pattie peppermint york', 'off_3', '100g pattie peppermint york', 40, 150, null, false, '2026-08-12'),
     ev('york peppermint pattie', 'off_3', 'york peppermint pattie', 40, 150, null, false, '2026-07-24'),

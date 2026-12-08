@@ -8,8 +8,8 @@
  *    mobile repo `sync-docs/reports/2026-11-14_chain-menu-nutrition-handoff-for-50-to-100-chains.md` §5). It saves
  *    each body and a `fetch.json` manifest with its sha256 into a raw directory OUTSIDE the repo.
  *  - `build-snapshot.ts` reads that directory, checks every body against the manifest's sha256, runs `parse()`, and
- *    writes `chains/menus/<chain>.json` through `formatSnapshot()`. With `--check` it writes nothing and compares, so
- *    "re-run the adapter on the saved source and get the committed bytes" is one command.
+ *    writes `<CHAIN_MENUS_DIR>/<chain>.json` (the private menus, never the repo: `menus-dir.ts`) through `formatSnapshot()`.
+ *    With `--check` it writes nothing and compares, so "re-run the adapter on the saved source and get the kept bytes" is one command.
  * `parse()` must be deterministic and must never invent a number: a field the source does not publish is null.
  */
 import { createHash } from 'node:crypto';

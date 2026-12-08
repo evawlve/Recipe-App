@@ -1,8 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import type { ChainSnapshot } from '../../../src/lib/chains/snapshot';
 import arbys, { HEADER, SOURCE_ERRORS, readGuide } from '../adapters/arbys-us';
 import { CHAIN_FETCH_MAX_SOURCES } from '../lib/polite-fetch';
+import { committedMenu, itRealMenus } from './committed-menu';
 
 // A small synthetic guide in the shape of pdf-text.ts's TSV of the Arby's PDF (never a copy of the real one).
 // Cells: weight, kcal, kcal from fat, fat, sat fat, trans fat, chol, sodium, carbs, fiber, sugar, protein.
@@ -117,8 +115,8 @@ describe('arbys-us parse', () => {
     for (const sc of arbys.spotChecks) expect(Object.values(sc.observed).filter((v) => v === null)).toEqual([null]);
     for (const sc of arbys.spotChecks) expect(sc.where).toMatch(/: a PARSE check, not a second source$/);
   });
-  it('the committed menu: 218 items, 32 regional, 82 variants, 19 kids, no Mello Yello medium, sourceDate 2026-10-01', () => {
-    const snap = JSON.parse(readFileSync(join(__dirname, '..', '..', '..', 'chains', 'menus', 'arbys-us.json'), 'utf8')) as ChainSnapshot;
+  itRealMenus('the committed menu: 218 items, 32 regional, 82 variants, 19 kids, no Mello Yello medium, sourceDate 2026-10-01', () => {
+    const snap = committedMenu('arbys-us');
     expect(snap.items).toHaveLength(218);
     expect(snap.components).toHaveLength(0);
     expect(snap.items.filter((i) => i.availability === 'regional')).toHaveLength(32);

@@ -1,8 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import type { ChainSnapshot } from '../../../src/lib/chains/snapshot';
 import epl, { ATWATER_EXEMPT, HEADER, SOURCE_ERRORS, readGuide } from '../adapters/el-pollo-loco-us';
 import { CHAIN_FETCH_MAX_SOURCES } from '../lib/polite-fetch';
+import { committedMenu, itRealMenus } from './committed-menu';
 
 // A small synthetic guide in the shape of pdf-text.ts's TSV of the El Pollo Loco PDF (never a copy of the real one): one
 // page, two label blocks. Cells: ounces, kcal, kcal from fat, fat, sat fat, trans fat, chol, sodium, carbs, fiber, sugar, protein.
@@ -124,8 +122,8 @@ describe('el-pollo-loco-us parse', () => {
     for (const sc of epl.spotChecks) expect(Object.values(sc.observed).filter((v) => v === null)).toEqual([null]);
     for (const sc of epl.spotChecks) expect(sc.where).toMatch(/: a PARSE check, not a second source$/);
   });
-  it('the committed menu: 118 items, 17 regional, 34 variants, 3 kids, 1 atwaterExempt, no Dr Pepper regular or large, sourceDate 2026-09-01', () => {
-    const snap = JSON.parse(readFileSync(join(__dirname, '..', '..', '..', 'chains', 'menus', 'el-pollo-loco-us.json'), 'utf8')) as ChainSnapshot;
+  itRealMenus('the committed menu: 118 items, 17 regional, 34 variants, 3 kids, 1 atwaterExempt, no Dr Pepper regular or large, sourceDate 2026-09-01', () => {
+    const snap = committedMenu('el-pollo-loco-us');
     expect(snap.items).toHaveLength(118);
     expect(snap.components).toHaveLength(0);
     expect(snap.items.filter((i) => i.availability === 'regional')).toHaveLength(17);

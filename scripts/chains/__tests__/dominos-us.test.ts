@@ -1,9 +1,8 @@
-import * as fs from 'fs';
-import * as path from 'path';
 import dominos, { HEADER, LEFT_OUT, PIZZA_PAGES, PIZZA_SECTIONS, SERVING, SIDES_SECTIONS, SPECIALTY_HEADING, readGuide, sideName } from '../adapters/dominos-us';
 import { CHAIN_FETCH_MAX_SOURCES } from '../lib/polite-fetch';
-import { spotCheckKcal, type ChainSnapshot } from '../../../src/lib/chains/snapshot';
+import { spotCheckKcal } from '../../../src/lib/chains/snapshot';
 import { chainLaneDecision, loadChainMenus } from '../../../src/lib/chains/reader';
+import { REAL_MENUS, committedMenu, itRealMenus } from './committed-menu';
 
 // A small synthetic guide in the shape of pdf-text.ts's TSV of Domino's 21-page Nutrition Guide (never a copy of the whole one).
 // Number columns: Weight, kcal, fat, sat fat, trans fat, chol, sodium, carbs, fiber, sugar, added sugar, protein; each number
@@ -202,21 +201,21 @@ describe('dominos-us parse', () => {
     expect(dominos.spotChecks).toHaveLength(7);
     for (const sc of dominos.spotChecks) expect([sc.removeComponentKeys, (sc.itemKey === null) === (sc.addParts.length > 0), /: a PARSE check, not a second source$/.test(sc.where)]).toEqual([[], true, true]);
   });
-  it('the committed menu: 94 items, 47 components, 553 portions, dated 2026-04-01, every spot check rebuilt to its observed kcal', () => {
-    const snap = JSON.parse(fs.readFileSync(path.join(__dirname, '../../../chains/menus/dominos-us.json'), 'utf8')) as ChainSnapshot;
+  itRealMenus('the committed menu: 94 items, 47 components, 553 portions, dated 2026-04-01, every spot check rebuilt to its observed kcal', () => {
+    const snap = committedMenu('dominos-us');
     expect([snap.items.length, snap.components.length, snap.components.reduce((n, c) => n + c.portions.length, 0)]).toEqual([94, 47, 553]);
     expect(snap.sources.map((s) => [s.sourceDate, s.generatedAt, s.fetchedAt])).toEqual([['2026-04-01', null, '2026-12-06']]);
     expect(snap.items.filter((i) => i.variant?.startsWith('crust=hand tossed;'))).toHaveLength(44);
     expect(snap.components.find((c) => c.key === 'dominos-pepperoni')?.portions.find((p) => p.label === '12" medium pan, 1/8 of pizza')).toMatchObject({ grams: 7, panel: { kcal: 30 } });
     for (const sc of snap.spotChecks) expect([sc.id, spotCheckKcal(snap, sc)]).toEqual([sc.id, sc.observed.kcal]);
   });
-  it('the committed menu, D11: 27 sides rows name the part of an order they are (4 pieces, 14 piece counts, 6 half sandwiches, 3 quarters of tots); a whole name never bills the part', () => {
-    const snap = JSON.parse(fs.readFileSync(path.join(__dirname, '../../../chains/menus/dominos-us.json'), 'utf8')) as ChainSnapshot;
+  itRealMenus('the committed menu, D11: 27 sides rows name the part of an order they are (4 pieces, 14 piece counts, 6 half sandwiches, 3 quarters of tots); a whole name never bills the part', () => {
+    const snap = committedMenu('dominos-us');
     const count = (re: RegExp) => snap.items.filter((i) => re.test(i.name)).length;
     expect([count(/ Piece$/), count(/ \([2-9] pieces\)$/), count(/ \(1\/2 sandwich\)$/), count(/ \(1\/4 of loaded tots\)$/)]).toEqual([4, 14, 6, 3]);
     expect(snap.items.filter((i) => i.key === 'dominos-marbled-cookie-brownie' || i.key === 'dominos-chocolate-lava-crunch-cake').map((i) => i.name))
       .toEqual(['Chocolate Lava Crunch Cake', 'Marbled Cookie Brownie']);
-    const menus = loadChainMenus(path.join(__dirname, '../../../chains/menus'));
+    const menus = loadChainMenus(REAL_MENUS);
     const fire = (line: string) => {
       const r = chainLaneDecision(line, menus);
       return r.wire ? `${r.wire.foodId} ${r.wire.nutrition.calories}` : `${r.decision.kind}${r.skip ? ':' + r.skip : ''}`;

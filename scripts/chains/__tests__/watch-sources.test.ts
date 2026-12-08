@@ -1,11 +1,11 @@
 import { readdirSync } from 'node:fs';
-import { join } from 'node:path';
 import type { ChainAdapter } from '../lib/adapter';
 import { sha256 } from '../lib/adapter';
 import { CHAIN_FETCH_GAP_MS, CHAIN_USER_AGENT } from '../lib/polite-fetch';
 import type { WatchDeps, WatchResponse } from '../lib/watch';
 import { WATCH_MAX_GETS_PER_CHAIN, fileOf, landingNames, planGets, watchAll, watchChain, watchTargets } from '../lib/watch';
 import { ADAPTERS } from '../adapters';
+import { HAVE_REAL_MENUS, REAL_MENUS } from './committed-menu';
 import type { ChainItem, ChainSnapshot, ChainSource } from '../../../src/lib/chains/snapshot';
 
 const NOW = new Date('2026-12-06T02:00:00.000Z');
@@ -59,8 +59,8 @@ const run = async (adapter: ChainAdapter | null, snap: ChainSnapshot | null, pag
 };
 
 describe('watchTargets: every adapter and every committed menu, no hand list', () => {
-  it('covers each key of ADAPTERS and each chains/menus/*.json, once, sorted', () => {
-    const menus = readdirSync(join(__dirname, '..', '..', '..', 'chains', 'menus')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
+  it('covers each key of ADAPTERS and each menu in CHAIN_MENUS_DIR (none in CI), once, sorted', () => {
+    const menus = HAVE_REAL_MENUS ? readdirSync(REAL_MENUS).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)) : [];
     const fake = Object.fromEntries(menus.map((m) => [m, snapOf()]));
     const slugs = watchTargets(ADAPTERS, fake).map((t) => t.chain);
     expect(slugs).toEqual([...new Set([...Object.keys(ADAPTERS), ...menus])].sort());

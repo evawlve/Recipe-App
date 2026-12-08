@@ -7,6 +7,7 @@
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { adapterFor, argValue } from './cli-io';
+import { assertOutsideRepo } from './lib/menus-dir';
 import { politeFetch } from './lib/polite-fetch';
 
 async function main(): Promise<void> {
@@ -14,6 +15,7 @@ async function main(): Promise<void> {
   const adapter = adapterFor(args[0]);
   const out = argValue(args, '--out');
   if (!out) { console.error('--out <dir> is required'); process.exit(2); }
+  try { assertOutsideRepo(out, '--out'); } catch (e) { console.error(e instanceof Error ? e.message : e); process.exit(2); }
   if (existsSync(out) && readdirSync(out).length > 0) { console.error(`${out} is not empty`); process.exit(2); }
   mkdirSync(out, { recursive: true });
   const manifest = await politeFetch(adapter.chain, adapter.sources, {

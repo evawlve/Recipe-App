@@ -1,9 +1,8 @@
-import * as fs from 'fs';
-import * as path from 'path';
 import pizzaHut, { CALC_FIELDS, PER_100G, PIECE_UNITS, PIZZA_CATEGORIES, PLACEHOLDER, SOURCE_ERRORS, WINGS, cleanName, limitedOf, nameAndVariant, pieceName, pizzaRow } from '../adapters/pizza-hut-us';
 import { CHAIN_FETCH_MAX_SOURCES } from '../lib/polite-fetch';
 import { slugify } from '../lib/text';
-import { checkSnapshot, newestFetchedAt, reportPasses, spotCheckKcal, type ChainSnapshot } from '../../../src/lib/chains/snapshot';
+import { checkSnapshot, newestFetchedAt, reportPasses, spotCheckKcal } from '../../../src/lib/chains/snapshot';
+import { committedMenu, itRealMenus } from './committed-menu';
 
 // A small synthetic file in the shape of the Nutritionix calculator file Pizza Hut's calculator page loads (never a copy of the real one).
 type N = Record<string, unknown>;
@@ -146,8 +145,8 @@ describe('pizza-hut-us parse', () => {
       expect(pieceName(n, q, u)).toBe(n);
     }
   });
-  it('the committed menu: 292 items (233 slices, 17 limited), 95 components, 1,720 parts, page date 2026-11-30, every gate green, every spot check rebuilt', () => {
-    const snap = JSON.parse(fs.readFileSync(path.join(__dirname, '../../../chains/menus/pizza-hut-us.json'), 'utf8')) as ChainSnapshot;
+  itRealMenus('the committed menu: 292 items (233 slices, 17 limited), 95 components, 1,720 parts, page date 2026-11-30, every gate green, every spot check rebuilt', () => {
+    const snap = committedMenu('pizza-hut-us');
     expect([snap.items.length, snap.components.length, snap.items.reduce((n, i) => n + i.parts.length, 0)]).toEqual([292, 95, 1720]);
     expect([snap.items.filter((i) => /serving=1 slice/.test(i.variant ?? '')).length, snap.items.filter((i) => i.availability === 'limited').length]).toEqual([233, 17]);
     expect(snap.sources.map((s) => [s.id, s.sourceDate])).toEqual([['calculator', null], ['page', '2026-11-30']]);
