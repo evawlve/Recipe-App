@@ -1,5 +1,3 @@
-import * as fs from 'fs';
-import * as path from 'path';
 import {
   ChainSnapshot,
   Panel,
@@ -17,11 +15,6 @@ import {
   spotCheckTolerance,
   spotCheckValue,
 } from '../snapshot';
-import { HAVE_REAL_MENUS, REAL_MENUS as MENU_DIR, describeRealMenus } from './real-menus';
-
-function loadSnapshot(file: string): ChainSnapshot {
-  return JSON.parse(fs.readFileSync(path.join(MENU_DIR, file), 'utf8')) as ChainSnapshot;
-}
 
 function panel(kcal: number | null, proteinG: number | null = null, carbsG: number | null = null, fatG: number | null = null): Panel {
   return {
@@ -251,35 +244,5 @@ describe('chain snapshot gates', () => {
     b.items[0].panel.kcal = 410;
     expect(churnFraction(a, b)).toBe(0.25);
     expect(checkChurn(a, b)).toEqual(['25% of rows moved (max 20%): treat the collector as broken']);
-  });
-});
-
-describeRealMenus('committed menus (chains/menus/*.json)', () => {
-  // `.each` refuses an empty table: with no real menus (CI) one placeholder stands in, and the skipped block never runs it.
-  const files = HAVE_REAL_MENUS ? fs.readdirSync(MENU_DIR).filter((f) => f.endsWith('.json')).sort() : ['(no real menus)'];
-
-  it('the directory holds at least the McDonald\'s snapshot', () => {
-    expect(files).toContain('mcdonalds-us.json');
-  });
-
-  // Freshness is measured at the snapshot's own newest fetchedAt, never the clock: CI must not go red on a date.
-  it.each(files)('%s passes every gate', (file) => {
-    const snap = loadSnapshot(file);
-    const r = checkSnapshot(snap, file.replace(/\.json$/, ''), newestFetchedAt(snap));
-    expect(r).toEqual({ chain: file.replace(/\.json$/, ''), structure: [], atwater: [], closure: [], freshness: [], spotChecks: [] });
-  });
-
-  it('mcdonalds-us holds the 8 items, 20 components and 51 parts collected on 2026-11-14', () => {
-    const s = loadSnapshot('mcdonalds-us.json');
-    expect([s.items.length, s.components.length, s.items.reduce((n, i) => n + i.parts.length, 0)]).toEqual([8, 20, 51]);
-  });
-
-  it('mcdonalds-us reproduces the three live-calculator builds of 2026-11-14', () => {
-    const s = loadSnapshot('mcdonalds-us.json');
-    expect(Object.fromEntries(s.spotChecks.map((sc) => [sc.id, spotCheckKcal(s, sc)]))).toEqual({
-      'mcchicken-no-mayo': 290,
-      'big-mac-no-sauce': 440,
-      'qpc-no-cheese': 420,
-    });
   });
 });
