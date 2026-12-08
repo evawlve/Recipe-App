@@ -285,6 +285,9 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['conchas', 'dos conchas de vainilla', 'concha'],
         ['oreja', 'una oreja grande', 'mexican sweet roll'],
         ['donas', 'dos donas glaseadas', 'donuts'],
+        // s485 DRY-FOR-PREPARED: the model's live answer (deploy 80) for a tablet line is the member (a disclosed move); a vessel it trims
+        ['chocolate abuelita', 'una tableta de chocolate abuelita', 'hot chocolate'],
+        ['capuchino', 'un jarro de capuchino', 'cappuccino coffee'],
     ])('answer %s for %s -> %s', (answer, line, english) => {
         expect(rewriteSpanishStapleAnswer(answer, line)).toBe(english);
     });
@@ -363,6 +366,12 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['atole', 'un atolito'],
         ['oreja', 'una orejita'],
         ['donas', 'una dona'],
+        // s485 DRY-FOR-PREPARED: the model's live answers (deploy 80) that are no member, the plural, a member the line never typed
+        ['capuchino grande', 'un capuchino grande'],
+        ['cappuccino', 'un capuchino sin azúcar'],
+        ['capuchinos', 'dos capuchinos'],
+        ['chocolate abuelita', 'una taza de chocolate'],
+        ['chocolate', 'una taza de chocolate abuelita'],
     ])('answer %s for %s is byte-identical', (answer, line) => {
         expect(rewriteSpanishStapleAnswer(answer, line)).toBe(answer);
     });
