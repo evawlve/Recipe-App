@@ -7,6 +7,7 @@
 import { parseIngredientLine } from '../ingredient-line';
 import { splitLeadingPour, resolveLoosePourMeasures, LOOSE_POUR_FLOZ, isPourOntoSecondFood, restoreLeadingPour } from '../loose-measures';
 import { canonicalizeSegLine } from '../../nlp/seg-line-key';
+import { amountAssumedFor } from '../../nlp/amount-assumed';
 
 describe('pour words parse as floz', () => {
   test.each([
@@ -134,5 +135,79 @@ describe('restoreLeadingPour', () => {
     const { r, items } = run(line, texts);
     expect(r.restored).toBe(0);
     expect(r.items).toBe(items);
+  });
+});
+
+describe('the Spanish pour (s483 CHORRITO)', () => {
+  // deploy 80, warm: `un chorrito de leche` 250 g, `dos chorritos de leche` 500 g, `un chorrito de café` 237 g; `a splash of milk` 15 g.
+  test.each([
+    ['un chorrito de leche', 0.5, 'leche'],
+    ['un chorrito de limón', 0.5, 'limón'],
+    ['un chorrito de aceite de oliva', 0.5, 'aceite de oliva'],
+    ['un chorrito de jugo de naranja', 0.5, 'jugo de naranja'],
+    ['una chorrito de leche', 0.5, 'leche'],
+    ['Un Chorrito De Leche', 0.5, 'Leche'],
+    ['dos chorritos de leche', 1, 'leche'],
+    ['2 chorritos de leche', 1, 'leche'],
+    ['tres chorritos de salsa', 1.5, 'salsa'],
+    ['cinco chorritos de leche', 2.5, 'leche'],
+    ['1/2 chorrito de leche', 0.25, 'leche'],
+    ['un chorro de leche', 1, 'leche'],
+    ['dos chorros de agua', 2, 'agua'],
+    ['un splash de leche', 0.5, 'leche'],
+    ['un chorrito of leche', 0.5, 'leche'],
+  ])('%s', (line, qty, name) => {
+    const p = parseIngredientLine(line);
+    expect(p).not.toBeNull();
+    expect(p!.qty).toBe(qty);
+    expect(p!.unit).toBe('floz');
+    expect(p!.name).toBe(name);
+  });
+
+  // No count, no `de`, an article, an unlisted count, or a rest that goes on past the food: the base parse, recorded at c57f4b11.
+  const BASE: Record<string, unknown> = {
+    "un chorrito": {"qty": 1, "multiplier": 1, "unit": null, "rawUnit": null, "name": "un chorrito", "notes": null, "unitHint": null},
+    "chorrito de leche": {"qty": 1, "multiplier": 1, "unit": null, "rawUnit": null, "name": "chorrito de leche", "notes": null, "unitHint": null},
+    "un chorrito leche": {"qty": 1, "multiplier": 1, "unit": null, "rawUnit": null, "name": "un chorrito leche", "notes": null, "unitHint": null},
+    "el chorrito de leche": {"qty": 1, "multiplier": 1, "unit": null, "rawUnit": null, "name": "el chorrito de leche", "notes": null, "unitHint": null},
+    "un chorrito de miel en los hotcakes": {"qty": 1, "multiplier": 1, "unit": null, "rawUnit": null, "name": "un chorrito de miel en los hotcakes", "notes": null, "unitHint": null},
+    "un chorrito de leche con azucar": {"qty": 1, "multiplier": 1, "unit": null, "rawUnit": null, "name": "un chorrito de leche con azucar", "notes": null, "unitHint": null},
+    "un chorrito de leche y pan": {"qty": 1, "multiplier": 1, "unit": null, "rawUnit": null, "name": "un chorrito de leche y pan", "notes": null, "unitHint": null},
+    "un chorrito de leche, about 2 tbsp": {"qty": 1, "multiplier": 1, "unit": null, "rawUnit": null, "name": "un chorrito de leche about 2 tbsp", "notes": null, "unitHint": null},
+    "seis chorritos de leche": {"qty": 6, "multiplier": 1, "unit": null, "rawUnit": null, "name": "chorritos de leche", "notes": null, "unitHint": null},
+    "un chorrito de leche sobre la avena": {"qty": 1, "multiplier": 1, "unit": null, "rawUnit": null, "name": "un chorrito de leche sobre la avena", "notes": null, "unitHint": null},
+  };
+  test.each(Object.keys(BASE))('keeps %s', line => {
+    expect(parseIngredientLine(line)).toEqual(BASE[line]);
+  });
+
+  test('splitLeadingPour reads it for the trailing-quantity fold, and declines a clause', () => {
+    expect(splitLeadingPour('dos chorritos de leche')).toEqual({ count: 2, word: 'chorrito', rest: 'leche' });
+    expect(splitLeadingPour('un chorro de leche')).toEqual({ count: 1, word: 'chorro', rest: 'leche' });
+    expect(splitLeadingPour('un chorrito de miel en los hotcakes')).toBeNull();
+    expect(resolveLoosePourMeasures('  un chorrito de leche')).toBe('  0.5 floz of leche');
+  });
+
+  test('the English five and the routing class are unchanged', () => {
+    expect(LOOSE_POUR_FLOZ).toEqual({ swig: 1.5, gulp: 1, sip: 0.5, splash: 0.5, drizzle: 0.5 });
+    expect(isPourOntoSecondFood('un chorrito de miel en los hotcakes')).toBe(false);
+    expect(isPourOntoSecondFood('un chorrito de leche')).toBe(false);
+  });
+
+  test('the wire flag stays what the words gave before the rewrite (refute-es8); the English splash is unchanged', () => {
+    expect(amountAssumedFor('a splash of milk', parseIngredientLine('a splash of milk'))).toBe(false);
+    expect(amountAssumedFor('un chorrito de leche', parseIngredientLine('un chorrito de leche'))).toBe(true);
+    expect(amountAssumedFor('dos chorritos de leche', parseIngredientLine('dos chorritos de leche'))).toBe(false);
+  });
+
+  // refute-es8: a dry food is not poured (deploy 80 warm: `un chorrito de sal` 1.3 g; 0.5 fl oz would bill 15 g of salt)
+  test.each(['un chorrito de sal', 'un chorrito de azúcar', 'un chorrito de tajín', 'un chorro de canela', 'dos chorritos de chile en polvo'])(
+    'keeps today\'s parse for a dry food: %s', (line) => {
+      expect(parseIngredientLine(line)?.unit ?? null).toBeNull();
+      expect(splitLeadingPour(line)).toBeNull();
+    },
+  );
+  test('`salsa` is not `sal`', () => {
+    expect(parseIngredientLine('un chorrito de salsa')?.unit).toBe('floz');
   });
 });

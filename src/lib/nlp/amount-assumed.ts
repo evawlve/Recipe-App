@@ -11,6 +11,7 @@
  */
 import type { ParsedIngredient } from '@/lib/parse/ingredient-line';
 import { normalizeUnitToken } from '@/lib/parse/unit';
+import { splitLeadingPour } from '@/lib/parse/loose-measures';
 
 /**
  * Words that STATE an amount wherever they sit in the line (`dunkin medium iced coffee`, `raising canes 3
@@ -49,8 +50,15 @@ const VAGUE_AFTER_ARTICLE = new Set([
 export function amountAssumedFor(rawText: string, parsed: ParsedIngredient | null): boolean {
   if (!parsed) return false;
   if (parsed.isEstimatedQuantity) return true;
-  if (parsed.qty !== 1 || (parsed.multiplier ?? 1) !== 1) return false;
-  if (parsed.unit && normalizeUnitToken(parsed.unit).kind !== 'count') return false;
+  // s483 CHORRITO: a Spanish pour (`un chorrito de leche`) arrives rewritten to fl oz (qty 0.5, unit floz: resolveLoosePourMeasures()
+  // in loose-measures.ts). That qty is a conversion, not an amount the words stated, so its words are judged as before the rewrite.
+  // English pours (`a splash of milk`) keep today's reading.
+  const pour = splitLeadingPour(rawText);
+  const spanishPour = pour != null && /\sde\s+$/i.test(rawText.slice(0, rawText.length - pour.rest.length));
+  if (!spanishPour) {
+    if (parsed.qty !== 1 || (parsed.multiplier ?? 1) !== 1) return false;
+    if (parsed.unit && normalizeUnitToken(parsed.unit).kind !== 'count') return false;
+  }
   const tokens = rawText.toLowerCase().replace(/\d+(?:\.\d+)?\s*%/g, ' ').split(/[^a-z0-9áéíóúüñ]+/).filter(Boolean);
   for (let i = 0; i < tokens.length; i++) {
     const t = tokens[i];
