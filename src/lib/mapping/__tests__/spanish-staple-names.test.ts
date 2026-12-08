@@ -313,6 +313,46 @@ const TARGETS: Array<[string, string]> = [
     ['el espagueti blanco', 'spaghetti alfredo'],
     ['ensalada de manzana', 'apple salad'],
     ['una ensalada de manzana', 'apple salad'],
+    // s483 ES-DISH-6: 126 home lines; each member's line serves another food, a dry product or a floor today (the module header)
+    ['caldo de gallina', 'chicken soup'],
+    ['un caldo de gallina', 'chicken soup'],
+    ['caldos de gallina', 'chicken soup'],
+    ['unos caldos de gallina', 'chicken soup'],
+    ['carne en su jugo', 'mexican beef soup'],
+    ['la carne en su jugo', 'mexican beef soup'],
+    ['sopa de coditos', 'mexican noodle soup'],
+    ['una sopa de coditos', 'mexican noodle soup'],
+    ['sopa de estrellitas', 'mexican noodle soup'],
+    ['sopa de conchitas', 'mexican noodle soup'],
+    ['Sopa de Municiones', 'mexican noodle soup'],
+    ['pescado a la plancha', 'grilled fish'],
+    ['un pescado a la plancha', 'grilled fish'],
+    ['pescados a la plancha', 'grilled fish'],
+    ['unos pescados a la plancha', 'grilled fish'],
+    ['quesadilla de queso oaxaca', 'quesadilla'],
+    ['una Quesadilla de Queso Oaxaca', 'quesadilla'],
+    ['quesadillas de queso oaxaca', 'quesadillas'],
+    ['unas quesadillas de queso oaxaca', 'quesadillas'],
+    ['empanada de calabaza', 'pumpkin empanada'],
+    ['una empanada de calabaza', 'pumpkin empanada'],
+    ['empanadas de calabaza', 'pumpkin empanadas'],
+    ['torta ahogada', 'carnitas sandwich'],
+    ['una torta ahogada', 'carnitas sandwich'],
+    ['budín de pan', 'bread pudding'],
+    ['un budin de pan', 'bread pudding'],
+    ['licuado de chocolate', 'chocolate milk'],
+    ['un licuado de chocolate', 'chocolate milk'],
+    ['licuados de chocolate', 'chocolate milk'],
+    ['crema de calabaza', 'squash soup'],
+    ['una crema de calabaza', 'squash soup'],
+    ['puntas a la mexicana', 'beef tips'],
+    ['unas puntas a la mexicana', 'beef tips'],
+    ['ejotes a la mexicana', 'sauteed green beans'],
+    ['unos ejotes a la mexicana', 'sauteed green beans'],
+    ['tortitas de atún', 'tuna patties'],
+    ['unas tortitas de atun', 'tuna patties'],
+    ['natilla', 'custard'],
+    ['una natilla', 'custard'],
 ];
 
 // Byte-identical: every one is a real English or Spanish line whose longer name must survive, or a
@@ -403,10 +443,26 @@ const CONTROLS: string[] = [
     'caldo de queso sonorense', 'espagueti blanco con pollo', 'espagueti verde', 'ensalada de manzana con nuez', 'ensaladas de manzana',
     'tamales de frijol', 'tacos de frijol', 'tacos de huevo', 'cocteles de camaron', 'chocolates calientes', 'sopa de letras', 'sopa de garbanzo',
     'tortitas de papa', 'tortitas de carne', 'una tortita de carne', 'lengua en salsa', 'conchas', 'dos conchas', 'pollo en mole', 'mole de pollo',
-    'natilla', 'una natilla', 'jugos verdes', 'crema de elote', 'hamburguesa', 'una hamburguesa', 'bistec de res', 'chocolate de agua',
+    'jugos verdes', 'crema de elote', 'hamburguesa', 'una hamburguesa', 'bistec de res', 'chocolate de agua',
     'banana bread', 'cheese omelet', 'ham omelet', 'roast pork sandwich', 'chorizo sandwich', 'cuban sandwich', 'a cuban sandwich', 'corn on the cob',
     'limeade', 'lime sorbets', 'croissants', 'papaya smoothie', 'apple smoothie', 'beef liver', 'potato cheese soup', 'spaghetti alfredo',
     'apple salad', 'chorizo', 'papaya', 'omelette with ham', 'pan', 'cheese', 'lime',
+    // s483 ES-DISH-6: whole names only; a longer dish, another filling, the other number left out, the cut names and the English twins keep theirs.
+    'gallina', 'caldo de gallina con arroz', 'caldo de gallina de rancho', 'carne asada', 'carne en su jugo con frijoles', 'carne',
+    'sopa de coditos con verduras', 'ensalada de coditos', 'coditos', 'estrellitas', 'conchitas', 'sopa de municiones con pollo',
+    'pescado', 'pescado empanizado', 'pollo a la plancha', 'pechuga a la plancha', 'pescado a la plancha con ensalada', 'queso oaxaca',
+    'quesadilla de queso oaxaca con chorizo', 'empanada', 'empanadas', 'empanada de queso', 'calabaza', 'flor de calabaza',
+    'sopa de flor de calabaza', 'tortas ahogadas', 'dos tortas ahogadas', 'torta ahogada de carnitas', 'budin', 'pan de leche',
+    'licuado de chocolate con platano', 'licuados de fresa con chocolate', 'crema de calabaza con elote', 'puntas de res',
+    'puntas a la mexicana con arroz', 'ejotes', 'ejotes con huevo', 'tortita de atun', 'una tortita de atun', 'atun a la mexicana',
+    'atun', 'tacos de canasta', 'tacos de papa', 'costillas en salsa verde', 'costillas en salsa roja', 'chicharron en salsa verde',
+    'huevos en salsa verde', 'pollo entomatado', 'pollo encacahuatado', 'agua de pina', 'mollete', 'molletes', 'mixiotes',
+    'natillas', 'unas natillas', 'nata', 'natilla de chocolate', 'pollo a la crema con champiñones', 'crema', 'oreja',
+    'grilled fish', 'pumpkin empanada', 'carnitas sandwich', 'chocolate milk', 'squash soup', 'beef tips', 'sauteed green beans',
+    'tuna patties', 'custard', 'chicken in cream sauce', 'cream of squash soup', 'grilled fish tacos',
+    // r2 (refute-esdish6): `pollo a la crema` is cut (two twin records; a piece bills 22 g); the cold coditos salad keeps its name.
+    'pollo a la crema', 'el pollo a la crema', 'una pieza de pollo a la crema', 'sopa fria de coditos', 'sopa de coditos fria',
+    'una sopa fría de coditos', 'mexican noodle soup', 'dos pescados', 'caldos de pollo y gallina',
 ];
 
 describe('rewriteSpanishStapleNames()', () => {
@@ -474,6 +530,13 @@ describe('detectBrandInQuery(): `luna` inside a staple phrase is not the Luna Ba
         'un cuerno', 'dos cuernos', 'un licuado de papaya', 'dos licuados de manzana', 'hígado encebollado', 'caldo de queso', 'espagueti blanco',
         'ensalada de manzana',
     ])('s483 ES-DISH-5 %s: no brand, so no mask', (line) => {
+        expect(detectBrandInQuery(line)).toEqual({ isBranded: false, matchedBrand: null });
+    });
+    it.each(['caldo de gallina', 'un plato de carne en su jugo', 'una sopa de coditos', 'sopa de estrellitas', 'sopa de conchitas',
+        'sopa de municiones', 'un pescado a la plancha', 'dos quesadillas de queso oaxaca', 'una empanada de calabaza', 'dos empanadas de calabaza',
+        'una torta ahogada', 'un budín de pan', 'dos licuados de chocolate', 'crema de calabaza', 'puntas a la mexicana', 'ejotes a la mexicana',
+        'dos tortitas de atún', 'una natilla', 'dos caldos de gallina', 'dos pescados a la plancha',
+    ])('s483 ES-DISH-6 %s: no brand, so no mask', (line) => {
         expect(detectBrandInQuery(line)).toEqual({ isBranded: false, matchedBrand: null });
     });
     it.each(['luna', 'luna bar', '1 luna bar chocolate', 'luna protein bar'])('%s: still the luna brand', (line) => {
@@ -632,6 +695,28 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['caldo de queso', 'potato cheese soup'],
         ['espagueti blanco', 'spaghetti alfredo'],
         ['ensalada de manzana', 'apple salad'],
+        // s483 ES-DISH-6: one counted or bare line per member
+        ['caldo de gallina', 'chicken soup'],
+        ['carne en su jugo', 'mexican beef soup'],
+        ['sopa de coditos', 'mexican noodle soup'],
+        ['sopa de estrellitas', 'mexican noodle soup'],
+        ['sopa de conchitas', 'mexican noodle soup'],
+        ['sopa de municiones', 'mexican noodle soup'],
+        ['un pescado a la plancha', 'grilled fish'],
+        ['dos pescados a la plancha', 'grilled fish'],
+        ['dos caldos de gallina', 'chicken soup'],
+        ['una quesadilla de queso oaxaca', 'quesadilla'],
+        ['dos quesadillas de queso oaxaca', 'quesadillas'],
+        ['una empanada de calabaza', 'pumpkin empanada'],
+        ['dos empanadas de calabaza', 'pumpkin empanadas'],
+        ['una torta ahogada', 'carnitas sandwich'],
+        ['un budín de pan', 'bread pudding'],
+        ['un licuado de chocolate', 'chocolate milk'],
+        ['dos licuados de chocolate', 'chocolate milk'],
+        ['crema de calabaza', 'squash soup'],
+        ['puntas a la mexicana', 'beef tips'],
+        ['dos tortitas de atún', 'tuna patties'],
+        ['una natilla', 'custard'],
     ])('solo line %s: every retrieval query, parsed.name and the normalize input read %s', async (line, english) => {
         await mapIngredientWithFallback(line);
         expect(queries().length).toBeGreaterThan(0);
@@ -679,6 +764,7 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['una taza de puré de papa', 'mashed potatoes'],
         ['una taza de caldo de albondigas', 'meatball soup'],
         ['una taza de ensalada de manzana', 'apple salad'],
+        ['una taza de natilla', 'custard'],
     ])('%s keeps the cup and retrieves %s', async (line, english) => {
         await mapIngredientWithFallback(line);
         const parsed = mockGatherCandidates.mock.calls.map((c) => c[1] as { name?: string; unit?: string } | null);
@@ -742,13 +828,42 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['dos tortas de chorizo', 'tortas de chorizo'],
         ['dos licuados de papaya', 'licuados de papaya'],
         ['pollo en mole', 'pollo en mole'],
-        ['natilla', 'natilla'],
+        ['gelatina de leche', 'gelatina de leche'],
         ['dos cocteles de camaron', 'cocteles de camaron'],
         ['torta de pierna adobada', 'torta de pierna adobada'],
     ])('ES-DISH-5 control %s keeps %s in retrieval', async (line, name) => {
         await mapIngredientWithFallback(line);
         expect(queries().length).toBeGreaterThan(0);
         expect(queries().every((q) => q === name)).toBe(true);
+    });
+
+    // s483 ES-DISH-6: the cut names, the other number left out and a longer dish keep their own name in retrieval.
+    it.each([
+        ['tres tacos de canasta', 'tacos de canasta'],
+        ['dos tacos de papa', 'tacos de papa'],
+        ['una tortita de atun', 'una tortita de atun'],
+        ['dos tortas ahogadas', 'tortas ahogadas'],
+        ['sopa de flor de calabaza', 'sopa de flor de calabaza'],
+        ['costillas en salsa verde', 'costillas en salsa verde'],
+        ['huevos en salsa verde', 'huevos en salsa verde'],
+        ['pollo entomatado', 'pollo entomatado'],
+        ['mixiotes', 'mixiotes'],
+        ['natillas', 'natillas'],
+        ['pollo a la crema', 'pollo a la crema'],
+        ['sopa fria de coditos', 'sopa fria de coditos'],
+    ])('ES-DISH-6 control %s keeps %s in retrieval', async (line, name) => {
+        await mapIngredientWithFallback(line);
+        expect(queries().length).toBeGreaterThan(0);
+        expect(queries().every((q) => q === name)).toBe(true);
+    });
+
+    // s483 ES-DISH-6: the query builder spells `green beans` as `green string beans`, as it does for the English line itself.
+    it('ejotes a la mexicana: parsed.name and the normalize input read sauteed green beans, retrieval sauteed green string beans', async () => {
+        await mapIngredientWithFallback('ejotes a la mexicana');
+        expect(queries().length).toBeGreaterThan(0);
+        expect(queries().every((q) => q === 'sauteed green string beans')).toBe(true);
+        expect(parsedNames().every((n) => n === 'sauteed green beans')).toBe(true);
+        expect(mockAiNormalize.mock.calls[0][0]).toBe('sauteed green beans');
     });
 
     it.each([
@@ -797,6 +912,12 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['un plato de espagueti blanco', 'plate', 'spaghetti alfredo'],
         ['un vaso de licuado de papaya', 'glass', 'papaya smoothie'],
         ['un plato de higado encebollado', 'plate', 'beef liver'],
+        ['un plato de caldo de gallina', 'plate', 'chicken soup'],
+        ['un plato de carne en su jugo', 'plate', 'mexican beef soup'],
+        ['un plato de sopa de coditos', 'plate', 'mexican noodle soup'],
+        ['un plato de crema de calabaza', 'plate', 'squash soup'],
+        ['un vaso de licuado de chocolate', 'glass', 'chocolate milk'],
+        ['un plato de puntas a la mexicana', 'plate', 'beef tips'],
     ])('%s keeps the %s and retrieves %s', async (line, unit, english) => {
         await mapIngredientWithFallback(line);
         const parsed = mockGatherCandidates.mock.calls.map((c) => c[1] as { name?: string; unit?: string } | null);
