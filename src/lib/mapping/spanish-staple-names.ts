@@ -242,6 +242,46 @@
  * leche` and `nescafe con leche` (splitSpanishCon() splits both before this table, and `nescafe` is a detected brand that
  * mapIngredientWithFallback() re-reads from the raw line: the kept-whole row owns them), `avena` (weighed and packet oat lines
  * share the bare name: a vessel row) and `mexican hot chocolate` (a dry mix).
+ * s485 ES-DISH-8: 17 more whole names, the same two seats: the wrong-name dishes of the 2026-12-08 home-week audit and two
+ * Spanish food words that retrieval reads as other products. Each one's served record, live on deploy 80 (warm, 2026-12-08),
+ * is another food or a floor; its English twin, probed live, bills the food. `dona` (`una dona`: a taco-shop salsa, 34 g, in 2
+ * of 7 sends since 2026-12-07, another record in 1, else a donut 57 g) -> `donut`: 57 g bare and for `1`; this lifts the `una
+ * dona` refusal above (right in most sends, not all). `dona(s) de chocolate` (OFF "Bombom de Chocolate", a 12.5 g candy whose brand field holds `dona`) ->
+ * `chocolate glazed donut`: 45 g bare, 90 g for two (2 of 2); the plural takes the singular twin (`2 chocolate glazed donuts`
+ * draws a 33 g mini donut), as `conchas` -> `concha`. `pastel` (OFF "Pastel azteca", a tortilla casserole, 230 g; OFF "Pastel
+ * dough" 10 g for `un pedazo de pastel`, where the model answers the member) and `pasteles` (OFF "Pastel sequins", a cake
+ * decoration, 8 g for two) -> `cake(s)`: the FoodMapping row at `cake`, 113 g bare, 226 g for two. `torta(s) de milanesa`
+ * (OFF "Breaded toasted meat ravioli" 85 g; for two the cutlet alone, 224 g) -> `steak sandwich`: 319.5 g bare (2 of 2),
+ * 639 g for two; this lifts the ES-DISH-3 refusal above (its twin then billed 83 g); `2 steak sandwiches` draws biscuit
+ * sandwiches, so the plural takes the singular. `carne de puerco en salsa verde` (another meat dish, 222 g) -> `pork chile
+ * verde`, the target its two siblings already have (130 g or 200 g: two records, both a pork chile verde). `ensalada verde`
+ * (a salsa, 30 g, 3 of 3) -> `garden salad`: the FoodMapping row at `garden salad`, 171 g (`green salad` draws a seaweed
+ * salad). `cebollita(s)` (OFF "Cebollitas", a packaged product, on the 100 g floor) -> `green onion(s)`: the FoodMapping row
+ * at `green onion`, 30 g. `papa al horno` (another record on a 100 g rung, 4 sends since 2026-11-09) -> `baked potato`: 173 g
+ * bare, 213 g for `1`, 426 g for two. `carne de res guisada` (OFF "Carne Seca De Res", a jerky, 90 g) -> `beef stew`: 236 g
+ * (2 of 2). `gelatina de fresa` (OFF "Fresa", a strawberry drink, 240 g, 3 of 3) -> `strawberry gelatin`, the record `una
+ * gelatina de fresa` already reaches: a prepared gelatin on the 100 g floor (2 of 2). `elote en vaso` (another record 30 g, or
+ * OFF "Elote Style Corn" 110 g when the model answers `elote`) -> `elote style corn`: 110 g (2 of 2). `elote asado` (OFF Lay's
+ * "Asado", a potato chip, 30 g: no brand is detected, the record's name matches) -> `corn on the cob`, the target `elote
+ * cocido` already has: the FoodMapping row, 103 g an ear, 206 g for two; `elotes asados` (a snack today: OFF "Grilled corn
+ * almond" 28 g bare, 100 g for two, or a bagged roasted-corn snack, 283 g for two) takes the singular twin, as `conchas`.
+ * The cake and baked potato twins are packaged records denser than a homemade slice or a plain potato (REASONING from their
+ * panels), so those lines log high. Rough portions: a torta de milanesa bills a steak
+ * sandwich (the cutlet is breaded: REASONING), a cebollita 30 g, a gelatin cup 100 g, an elote en vaso 110 g (a street cup is
+ * about 150-250 g, and the record is a lightly seasoned corn, so a cup with mayonnaise and cheese logs low: REASONING). A bare
+ * plural bills one (`pasteles` 113 g, `tortas de milanesa` 319.5 g, `donas de chocolate` 45 g, `cebollitas` 30 g): the
+ * plural-with-no-number default is Diego's open call, not this row. One line moves with the name (disclosed): `un sobre de
+ * gelatina de fresa` (240 g of the strawberry drink, a packet unit) reads 10 g of the prepared gelatin (the twin `1 packet
+ * strawberry gelatin`, measured): both wrong, a unit row. NOT here, each measured:
+ * `torta de huevo` (`fried egg sandwich` bills 96 g, under half a torta; `1 egg sandwich` reads `egg` as the unit), `torta
+ * de tamal` (`tamale sandwich` bills a bare tamale, 113 g: no record holds the bread), `bistec a la mexicana` (`mexican
+ * style steak` bills a packaged marinated steak on the 100 g floor), `tacos de pescado` (`fish tacos` bills 85 g a taco only
+ * because a three-piece label is billed as one taco: the ES-DISH-3 reason stands), `tacos de pastor` (the FoodMapping row at
+ * `al pastor taco` is a 240 g container: 720 g for three), `chilaquiles rojos` (`red chilaquiles` bills the chip-dense panel
+ * ES-DISH-3 refused, 234 g), `pambazos` (no English name is the dish; `un pambazo` bills an estimate of the dish, 200 g),
+ * `sincronizadas`, `enchiladas verdes` and `tacos de papa` (refused above, not re-probed), `carne guisada` (right today: OFF
+ * "Carne guisada" 113 g), `papas al horno` (right today: 170 g, 340 g for two), `ensaladas verdes` and `gelatinas de
+ * fresa` (not measured).
  * Pure and idempotent (the one output that is also an input, `cafe con leche`, maps to itself). Text with no match is returned byte-identical.
  * Deliberately NOT here, each measured cold on deploy 44 (s459 pd-luna): `pan` / `un pan` (a "Pan"
  * bread record, 375 kcal/100 g: the right food), `te` / `un te` (a Tea record), `cuernito` (also a
@@ -510,6 +550,34 @@ export const SPANISH_STAPLE_WHOLE_NAMES: Readonly<Record<string, string>> = {
     'chocolate abuelita': 'hot chocolate',         // a dry tablet record 24 g bare, 240 g of it for a cup; twin OFF 9421901557270 100 g bare and counted, a cup 240 g
     //   today fs_2379902.
     'chocolate caliente abuelita': 'hot chocolate', // OFF "Chocolate Caliente Mexicano" (a coffee creamer) 15 g
+    // s485 ES-DISH-8: the served record today (live, deploy 80, warm); the twin probed live (2 of 2 or a FoodMapping row).
+    'dona': 'donut',                               // a salsa 34 g in 2 of 7 sends, else OFF "Donut" 57 g; twin OFF 0072220220346 57 g bare and for `1`
+    //   today fs_53628972.
+    'dona de chocolate': 'chocolate glazed donut', // OFF "Bombom de Chocolate" (a candy) 12.5 g; twin 45 g bare, 90 g for two
+    //   twin fs_85424687.
+    'donas de chocolate': 'chocolate glazed donut', // the same candy 12.5 g; the singular twin, 90 g for two (the plural twin is a 33 g mini donut)
+    'pastel': 'cake',                              // OFF "Pastel azteca" 230 g, OFF "Pastel dough" 10 g; twin OFF 0818703012462 113 g (FoodMapping `cake`)
+    'pasteles': 'cakes',                           // OFF "Pastel sequins" 8 g for two; twin 226 g for two, 113 g bare
+    'torta de milanesa': 'steak sandwich',         // OFF "Breaded toasted meat ravioli" 85 g; twin 319.5 g bare (2 of 2), 639 g for two
+    //   twin fs_141842985.
+    'tortas de milanesa': 'steak sandwich',        // OFF "Milanesa" (the cutlet alone) 224 g for two; the singular twin (the plural twin is a biscuit)
+    'carne de puerco en salsa verde': 'pork chile verde', // another meat dish 222 g; twin 130 g or 200 g (two records)
+    //   today fs_2302.
+    //   twin fs_10118919 or fs_82262228.
+    'ensalada verde': 'garden salad',              // a salsa 30 g (3 of 3); twin OFF 5060314520002 171 g (FoodMapping `garden salad`)
+    //   today fs_88045.
+    'cebollita': 'green onion',                    // OFF "Cebollitas" on the 100 g floor; twin 30 g (FoodMapping `green onion`)
+    //   twin fs_13304016.
+    'cebollitas': 'green onions',                  // OFF "Cebollitas" on the 100 g floor; twin 30 g bare
+    'papa al horno': 'baked potato',               // another record 100 g; twin OFF 0826088530501 173 g bare, 213 g for `1`, 426 g for two
+    //   today fs_82961421.
+    'carne de res guisada': 'beef stew',           // OFF "Carne Seca De Res" (a jerky) 90 g; twin OFF 0852023020158 236 g (2 of 2)
+    'gelatina de fresa': 'strawberry gelatin',     // OFF "Fresa" (a strawberry drink) 240 g (3 of 3); twin OFF 0021722521444 100 g (2 of 2)
+    'elote en vaso': 'elote style corn',           // another record 30 g, or OFF "Elote Style Corn" 110 g; twin 110 g (2 of 2)
+    //   today fs_2668875.
+    //   twin fs_21117899.
+    'elote asado': 'corn on the cob',              // OFF Lay's "Asado" (a potato chip) 30 g; twin OFF 5036601191200 103 g an ear, 206 g for two
+    'elotes asados': 'corn on the cob',            // OFF 8801133007254 (a nut snack) 28 g, 100 g for two; the singular twin, 206 g for two
 };
 
 const ARTICLE = '(?:(?:un|una|unos|unas|el|la|los|las)\\s+)?';

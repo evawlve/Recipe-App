@@ -288,6 +288,19 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         // s485 DRY-FOR-PREPARED: the model's live answer (deploy 80) for a tablet line is the member (a disclosed move); a vessel it trims
         ['chocolate abuelita', 'una tableta de chocolate abuelita', 'hot chocolate'],
         ['capuchino', 'un jarro de capuchino', 'cappuccino coffee'],
+        // s485 ES-DISH-8: the model's live answer (deploy 80, MappingEventLog normalizedForm) is the member
+        ['pastel', 'un pedazo de pastel', 'cake'],
+        ['dona', 'una dona', 'donut'],
+        ['dona de chocolate', 'una dona de chocolate', 'chocolate glazed donut'],
+        ['torta de milanesa', 'a torta de milanesa', 'steak sandwich'],
+        ['elote en vaso', 'un elote en vaso', 'elote style corn'],
+        ['elote asado', 'elote asado', 'corn on the cob'],
+        ['ensalada verde', 'ensalada verde', 'garden salad'],
+        ['cebollitas', 'carne asada con nopales cebollitas y tortillas', 'green onions'],
+        ['papa al horno', 'una papa al horno', 'baked potato'],
+        ['carne de res guisada', 'carne de res guisada', 'beef stew'],
+        ['gelatina de fresa', 'gelatina de fresa', 'strawberry gelatin'],
+        ['carne de puerco en salsa verde', 'carne de puerco en salsa verde', 'pork chile verde'],
     ])('answer %s for %s -> %s', (answer, line, english) => {
         expect(rewriteSpanishStapleAnswer(answer, line)).toBe(english);
     });
@@ -372,6 +385,17 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['capuchinos', 'dos capuchinos'],
         ['chocolate abuelita', 'una taza de chocolate'],
         ['chocolate', 'una taza de chocolate abuelita'],
+        // s485 ES-DISH-8: the model's live answers (deploy 80) that are no member, a claim it keeps, a member the line never typed
+        ['Sugar Free Strawberry Gelatin', 'gelatina de fresa sin azúcar'],
+        ['light strawberry gelatin', 'gelatina de fresa light'],
+        ['pastel tres leches', 'una rebanada de pastel tres leches'],
+        ['pastel de nata', 'a pastel de nata'],
+        ['glazed doughnut', 'una dona glaseada de krispy kreme'],
+        ['carne guisada', 'carne guisada'],
+        ['elote', 'un elote en vaso'],
+        ['dona', 'una donita'],
+        ['pastel', 'un pastelito'],
+        ['cebollitas', 'una cebollita'],
     ])('answer %s for %s is byte-identical', (answer, line) => {
         expect(rewriteSpanishStapleAnswer(answer, line)).toBe(answer);
     });
@@ -389,6 +413,8 @@ describe('the mapper reads the model answer through seat 2', () => {
         // s483 ES-VESSELS: `plato` is a unit now (seat 1 reads `caldo de pollo`), so seat 2 is pinned on `platito`, still no unit.
         ['un platito de caldo de pollo', 'caldo de pollo', 'chicken soup', 'Chicken Soup', 'chicken soup'],
         ['una orden de enchiladas rojas', 'enchiladas rojas', 'red enchiladas', 'Red Chile Cheese Enchiladas', 'enchilada red'],
+        // s485 ES-DISH-8: the 2026-12-08 audit line; `pedazo` is no unit, so only seat 2 reaches the member
+        ['un pedazo de pastel', 'pastel', 'cake', 'Cake', 'cake'],
     ])('%s -> model %s: the last retrieval query, the rerank query and the saved canonicalBase read %s', async (line, answer, english, record, key) => {
         currentLine = line;
         stubPool(record);
