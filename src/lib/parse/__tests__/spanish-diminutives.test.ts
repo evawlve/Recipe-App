@@ -12,7 +12,7 @@ import { foldSpanishDiminutive, isSpanishLine } from '../../mapping/spanish-dete
 const FOLDS: Array<[string, string]> = [
   ['cafecito', 'cafe'], ['pancito', 'pan'], ['panecito', 'pan'], ['tecito', 'te'], ['tacita', 'taza'], ['tacitas', 'tazas'],
   ['cervecita', 'cerveza'], ['juguito', 'jugo'], ['agüita', 'agua'], ['tortillitas', 'tortillas'], ['frijolitos', 'frijoles'],
-  ['huevitos', 'huevos'], ['galletitas', 'galletas'], ['sopita', 'sopa'], ['caldito', 'caldo'], ['platanito', 'platano'],
+  ['huevitos', 'huevos'], ['sopita', 'sopa'], ['caldito', 'caldo'], ['platanito', 'platano'],
   ['manzanita', 'manzana'], ['bolillito', 'bolillo'], ['arrocito', 'arroz'], ['lechita', 'leche'], ['jamoncito', 'jamon'],
   ['puñito', 'puno'], ['cafecitos', 'cafe'], ['camaroncitos', 'camarones'], ['pechuguita', 'pechuga'], ['Cafecito', 'cafe'],
 ];
@@ -23,7 +23,7 @@ const NEVER = [
   'pollito', 'pollitos', 'gallito', 'donitas', 'pescaditos', 'latita', 'bizcochitos', 'pastelito', 'morita', 'platanitos',
   'taquito', 'taquitos', 'tostaditas', 'carnitas', 'calabacitas', 'cucharadita', 'cucharita', 'vasito', 'burrito', 'fajitas',
   'margarita', 'mojito', 'pita', 'papitas', 'tortitas', 'pancita', 'coquito', 'platito', 'tazoncito', 'doritos', 'tostitos',
-  'fritos', 'gordita', 'cochinita', 'palomitas', 'pepitas', 'poquito', 'pedacito', 'quesito', 'constructor', '__proto__',
+  'fritos', 'galletita', 'galletitas', 'gordita', 'cochinita', 'palomitas', 'pepitas', 'poquito', 'pedacito', 'quesito', 'constructor', '__proto__',
 ];
 
 // Each diminutive line parses exactly as its base-word twin.

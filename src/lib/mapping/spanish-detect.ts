@@ -122,7 +122,7 @@ const SPANISH_DIMINUTIVES: ReadonlyMap<string, string> = new Map([
   ['panecito', 'pan'], ['panecitos', 'pan'], ['bolillito', 'bolillo'], ['bolillitos', 'bolillo'], ['tacita', 'taza'],
   ['tacitas', 'tazas'], ['cervecita', 'cerveza'], ['cervecitas', 'cerveza'], ['juguito', 'jugo'], ['juguitos', 'jugo'],
   ['aguita', 'agua'], ['aguitas', 'agua'], ['tortillita', 'tortilla'], ['tortillitas', 'tortillas'], ['frijolito', 'frijol'],
-  ['frijolitos', 'frijoles'], ['huevito', 'huevo'], ['huevitos', 'huevos'], ['galletita', 'galleta'], ['galletitas', 'galletas'],
+  ['frijolitos', 'frijoles'], ['huevito', 'huevo'], ['huevitos', 'huevos'],
   ['sopita', 'sopa'], ['sopitas', 'sopa'], ['caldito', 'caldo'], ['calditos', 'caldo'], ['platanito', 'platano'],
   ['manzanita', 'manzana'], ['manzanitas', 'manzanas'], ['lechita', 'leche'], ['arrocito', 'arroz'], ['jamoncito', 'jamon'],
   ['fresita', 'fresa'], ['fresitas', 'fresas'], ['uvita', 'uva'], ['uvitas', 'uvas'], ['licuadito', 'licuado'],
