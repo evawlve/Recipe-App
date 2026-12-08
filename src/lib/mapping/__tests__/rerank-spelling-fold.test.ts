@@ -10,10 +10,10 @@ const n = (k: number, p: number, c: number, f: number) => ({ kcal: k, protein: p
 
 function pool(): RerankCandidate[] {
     return [
-        { id: 'fs_76054370', name: 'Fritos', brandName: 'Port of Subs', source: 'fatsecret', score: 0.9 },
-        { id: 'fs_71870258', name: 'Fritos', brandName: "Jersey Mike's", source: 'fatsecret', score: 0.9 },
-        { id: 'fs_394171', name: 'Flavor Twists Honey BBQ', brandName: 'Fritos', source: 'fatsecret', score: 0.9, nutrition: n(571, 7.14, 57.14, 32.14), servingLabelMatch: true },
-        { id: 'fs_3613451', name: 'Flavor Twists Honey BBQ (Package)', brandName: 'Fritos', source: 'fatsecret', score: 0.9, nutrition: n(547, 5.29, 58.2, 33.51), servingLabelMatch: true },
+        { id: 'fs_9000002102', name: 'Fritos', brandName: 'Test Sub Shop', source: 'fatsecret', score: 0.9 },
+        { id: 'fs_9000002101', name: 'Fritos', brandName: "Jersey Mike's", source: 'fatsecret', score: 0.9 },
+        { id: 'fs_9000002103', name: 'Twists Honey BBQ', brandName: 'Fritos', source: 'fatsecret', score: 0.9, nutrition: n(520, 8.2, 53.4, 30.4), servingLabelMatch: true },
+        { id: 'fs_9000002104', name: 'Twists Honey BBQ (Bag)', brandName: 'Fritos', source: 'fatsecret', score: 0.9, nutrition: n(590, 4.6, 76.3, 29.6), servingLabelMatch: true },
         { id: 'off_0060410078426', name: 'Honey BBQ Twists', brandName: 'Fritos', source: 'openfoodfacts', score: 0.9, nutrition: n(540, 6, 56, 32), servingLabelMatch: true },
         { id: 'off_0028400766371', name: 'Flavor Twists Honey BBQ', brandName: 'Fritos', source: 'openfoodfacts', score: 0.9, nutrition: n(571, 7.14, 57.1, 32.1), servingLabelMatch: true },
         { id: 'off_0028400060226', name: 'Fritos Flavor Twists Honey BBQ', brandName: 'Fritos', source: 'openfoodfacts', score: 0.9, nutrition: n(565, 7.07, 56.5, 31.8) },
@@ -32,23 +32,23 @@ describe('tokensMatch spelling fold (bbq <-> barbecue)', () => {
         expect(winner('fritos honey bbq', 'One serving of Fritos honey bbq')).toBe('off_0028400060226');
     });
     it('NEG: bare `fritos` is unchanged', () => {
-        expect(winner('fritos', 'One serving of Fritos')).toBe('fs_71870258');
+        expect(winner('fritos', 'One serving of Fritos')).toBe('fs_9000002101');
     });
 });
 
-// Lay's: the 10-row rerank window of `lays barbecue chips` (s456 snap-fold.json), retrieval score capped at 1 by the reranker.
+// Lay's: the 10-row rerank window of `lays barbecue chips` (s456 snap-fold.json; its FatSecret-lane rows invented), retrieval score capped at 1 by the reranker.
 function laysPool(): RerankCandidate[] {
     return [
         { id: 'off_0028400690638', name: 'Barbecue chips', brandName: "Lay's", source: 'openfoodfacts', score: 2.9, nutrition: n(535.71, 7.14, 57.14, 32.14) },
-        { id: 'fs_1928539', name: 'Honey Barbecue Potato Chips', brandName: "Lay's", source: 'fatsecret', score: 1.395, nutrition: n(536, 7.14, 57.14, 32.14) },
+        { id: 'fs_9000002111', name: 'Test Honey Barbecue Chips', brandName: "Lay's", source: 'fatsecret', score: 1.395, nutrition: n(495, 8.4, 64.5, 22.6) },
         { id: 'off_0060410080115', name: 'Lay’s Barbecue Chips', brandName: 'Fritolay', source: 'openfoodfacts', score: 2.85, nutrition: n(540, 6, 56, 34) },
-        { id: 'fs_70124870', name: 'Barbecue Potato Chips (74.5g)', brandName: "Lay's", source: 'fatsecret', score: 1.365, nutrition: n(538, 5.38, 55.11, 33.6) },
+        { id: 'fs_9000002112', name: 'Test Barbecue Chips (Bag)', brandName: "Lay's", source: 'fatsecret', score: 1.365, nutrition: n(580, 4.6, 111.6, 12.8) },
         { id: 'off_0094006434303', name: 'Baked Lay’s Barbecue Chips', brandName: 'Lay’s', source: 'openfoodfacts', score: 2.8, nutrition: n(458.33, 8.33, 79.17, 12.5) },
-        { id: 'fs_138734129', name: 'Barbecue Brisket Potato Chips', brandName: "Lay's", source: 'fatsecret', score: 1.335, nutrition: n(536, 7.14, 57.14, 35.71) },
+        { id: 'fs_9000002113', name: 'Test Barbecue Brisket Chips', brandName: "Lay's", source: 'fatsecret', score: 1.335, nutrition: n(560, 8.3, 72.1, 26.5) },
         { id: 'off_0028400421713', name: 'Potato Chips, Barbecue', brandName: "LAY'S", source: 'openfoodfacts', score: 2.85, nutrition: n(571, 7.14, 53.6, 35.7) },
-        { id: 'fs_4383158', name: 'Barbecue Potato Chips (53.1g)', brandName: "Lay's", source: 'fatsecret', score: 1.305, nutrition: n(546, 5.65, 54.61, 33.9) },
+        { id: 'fs_9000002114', name: 'Test Barbecue Chips (Small Bag)', brandName: "Lay's", source: 'fatsecret', score: 1.305, nutrition: n(470, 9.3, 83.7, 10.9) },
         { id: 'off_0028400355599', name: 'Lays bbq chips', brandName: "Lay's", source: 'openfoodfacts', score: 2.85, nutrition: n(533.75, 6.28, 54.95, 32.97) },
-        { id: 'fs_12973012', name: 'Oven Baked Barbecue Chips', brandName: "Lay's", source: 'fatsecret', score: 1.275, nutrition: n(459, 7.06, 70.55, 17.64) },
+        { id: 'fs_9000002115', name: 'Test Baked Barbecue Chips', brandName: "Lay's", source: 'fatsecret', score: 1.275, nutrition: n(420, 8.2, 75, 9.7) },
     ];
 }
 const est = { caloriesPer100g: 536, proteinPer100g: 6, carbsPer100g: 58, fatPer100g: 34, confidence: 0.9 };

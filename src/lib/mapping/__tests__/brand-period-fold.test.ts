@@ -13,22 +13,22 @@ import {
  * The tokenizer splits on `[\s,()[\]{}]+`, so a record branded "Dr. Pepper"
  * yields the token `dr.` while the line and the detected brand say `dr pepper`.
  * Two costs, measured on the winner-gate snapshot with DEBUG_RERANK_SCORES:
- *   1. candidateMatchesTargetBrand() missed, so fs_51053 lost DECISIVE_BRAND_BOOST
- *      (0.35) and sorted below every `dr` candidate in the decisive partition —
- *      Arby's fs_127590169 "Diet Dr Pepper" qualifies through its NAME token `dr`;
+ *   1. candidateMatchesTargetBrand() missed, so the dotted-brand record lost
+ *      DECISIVE_BRAND_BOOST (0.35) and sorted below every `dr` candidate in the
+ *      decisive partition — a chain's undotted record qualifies through its NAME token `dr`;
  *   2. computeSimpleScore()'s brand-containment test failed ("dr. pepper" is not a
  *      substring of "diet dr pepper"), so the record took the non-matching branch:
  *      no +0.25 branded bonus and a -0.10 extra-token penalty for `dr.`.
  * Base: `1. Diet Dr Pepper total=1.445 base=1.095 … dbrand=0.35` vs
  *       `4. Diet Dr. Pepper total=1.045 base=0.995 … dbrand=0.00`.
  *
- * The two-candidate fixture below is the two records verbatim from the s368
- * winner-gate snapshot (`snap-two.json`, entry `diet dr pepper`, the fields
- * toRerankCandidate() reads), so the panels are real.
+ * The two-candidate fixture below has the shape of the s368 winner-gate
+ * snapshot entry `diet dr pepper` (`snap-two.json`, the fields toRerankCandidate()
+ * reads): invented 10-digit ids, names from the line's own words, a zero panel.
  */
 
-const FS_51053 = toRerankCandidate({
-    id: 'fs_51053',
+const FS_DOTTED = toRerankCandidate({
+    id: 'fs_9000002201',
     source: 'fatsecret',
     name: 'Diet Dr. Pepper',
     brandName: 'Dr. Pepper',
@@ -37,8 +37,8 @@ const FS_51053 = toRerankCandidate({
     nutrition: { kcal: 0, protein: 0, carbs: 0, fat: 0, per100g: true },
 });
 
-const FS_127590169 = toRerankCandidate({
-    id: 'fs_127590169',
+const FS_UNDOTTED = toRerankCandidate({
+    id: 'fs_9000002202',
     source: 'fatsecret',
     name: 'Diet Dr Pepper',
     brandName: "Arby's",
@@ -46,12 +46,12 @@ const FS_127590169 = toRerankCandidate({
     foodType: 'Brand',
 });
 
-/** fs_51053's computeSimpleScore() on the BASE tree (origin/master a213eff4),
+/** The dotted record's computeSimpleScore() on the BASE tree (origin/master a213eff4),
  *  read from rerankPool by running this suite there on 2026-10-25. */
-const BASE_FS_51053_BASE_SCORE = 0.995;
+const BASE_DOTTED_BASE_SCORE = 0.995;
 
 function rerankDietDrPepper() {
-    return simpleRerank('diet dr pepper', [FS_51053, FS_127590169], undefined, 'diet dr pepper', true, 'dr pepper');
+    return simpleRerank('diet dr pepper', [FS_DOTTED, FS_UNDOTTED], undefined, 'diet dr pepper', true, 'dr pepper');
 }
 
 describe('foldBrandPunct', () => {
@@ -88,19 +88,19 @@ describe('candidateMatchesTargetBrand — period folding', () => {
 describe('simpleRerank — diet dr pepper (s368 snapshot fixture)', () => {
     it('ranks the Dr. Pepper-brand 0 kcal record over the Arby\'s record', () => {
         const result = rerankDietDrPepper();
-        expect(result.winner?.id).toBe('fs_51053');
+        expect(result.winner?.id).toBe('fs_9000002201');
     });
 
-    it('raises fs_51053\'s base score by exactly the brand bonus plus the lifted penalty (0.25 + 0.10)', () => {
+    it('raises the dotted record\'s base score by exactly the brand bonus plus the lifted penalty (0.25 + 0.10)', () => {
         const pool = rerankDietDrPepper().rerankPool;
-        const row = pool.find(p => p.foodId === 'fs_51053');
+        const row = pool.find(p => p.foodId === 'fs_9000002201');
         expect(row).toBeDefined();
-        expect(Math.abs(row!.baseScore - BASE_FS_51053_BASE_SCORE - 0.35)).toBeLessThan(0.001);
+        expect(Math.abs(row!.baseScore - BASE_DOTTED_BASE_SCORE - 0.35)).toBeLessThan(0.001);
     });
 
-    it('gives fs_51053 the decisive-brand partition', () => {
+    it('gives the dotted record the decisive-brand partition', () => {
         const top = rerankDietDrPepper().sortedCandidates[0];
-        expect(top?.id).toBe('fs_51053');
+        expect(top?.id).toBe('fs_9000002201');
     });
 });
 
