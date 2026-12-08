@@ -9,7 +9,7 @@ import { resolveSizedPackage } from './sized-package';
 import { isDigitBrandToken, matchDigitBrandTokens } from '../mapping/digit-brands';
 import { detectBrandInQuery } from '../mapping/brand-detector';
 import { isIdentityWholePhrase } from '../mapping/normalization-rules';
-import { foldSpanishDiminutives, isSpanishLine, SPANISH_EXCLUDED_WORDS, SPANISH_MARKER_WORDS, SPANISH_STRONG_NOUNS } from '../mapping/spanish-detect';
+import { foldSpanishDiminutive, foldSpanishDiminutives, isSpanishLine, SPANISH_EXCLUDED_WORDS, SPANISH_MARKER_WORDS, SPANISH_STRONG_NOUNS } from '../mapping/spanish-detect';
 
 /**
  * Flavor/product words that mark "rocket" as part of a branded product name
@@ -447,10 +447,35 @@ const SPANISH_COUNT_STOP_PAIRS: ReadonlySet<string> = new Set([
 // diminutives (`unos huevitos kinder`). Runs first, so the numeral, count and unit readers below see the base word. The
 // wire's rawText keeps the user's words.
 function rewriteSpanishDiminutives(mergedTokens: string[], line: string, detectedBrand: string | null): void {
-  if (detectedBrand) return;
-  const folded = foldSpanishDiminutives(mergedTokens);
-  if (folded.every((t, i) => t === mergedTokens[i]) || !isSpanishLine(line)) return;
-  folded.forEach((t, i) => { mergedTokens[i] = t; });
+  const folded = spanishDiminutiveFold(mergedTokens, line, detectedBrand);
+  if (folded) folded.forEach((t, i) => { mergedTokens[i] = t; });
+}
+/** The fold rewriteSpanishDiminutives() makes: `tokens` with each listed diminutive folded, or null when it does not apply. */
+function spanishDiminutiveFold(tokens: readonly string[], line: string, detectedBrand: string | null): string[] | null {
+  if (detectedBrand) return null;
+  const folded = foldSpanishDiminutives(tokens);
+  if (folded.every((t, i) => t === tokens[i]) || !isSpanishLine(line)) return null;
+  return folded;
+}
+/**
+ * s483 DIM-HINT: true when this parser folds a listed diminutive of a FOOD word on `line` (spanishDiminutiveFold(), the rule
+ * above, read on the line's own words). The parse route reads it on each segmented item: the segmenter's normalizedForm hint
+ * keeps the diminutive (`sopita de fideo`, `frijolitos`) or mistranslates it (`pancito` -> pancake), and the mapper builds its
+ * retrieval query and cache key from the hint before this parser's name, so the fold never reached a `y` or comma line.
+ * A fold that changes a MEASURE word (SPANISH_UNIT_TOKENS: `una tacita de chocolate`, `un sobrecito de cafecito`) is false
+ * even when a food word folds too: the parser reads that word into the unit on both paths, and what the measure makes of
+ * the food is the hint's to give (measured: the hint bills `una tacita de chocolate` as hot chocolate and `un sobrecito de
+ * cafecito` as instant coffee; the folded names `chocolate` / `cafe` bill a chocolate bar and brewed coffee).
+ * The words are the parser's own: whitespace-split after `(`, `)` and `,` are set apart. A word with `.`, `!` or a quote
+ * attached (`un pancito.`) is not folded by the parser, so the line is false whenever such a word is a listed diminutive:
+ * the hint would go and the unfolded diminutive would become the mapper's query and cache key (refute-dimhint).
+ */
+export function foldsSpanishFoodDiminutive(line: string): boolean {
+  const words = line.trim().replace(/[(),]/g, ' ').split(/\s+/).filter(Boolean);
+  const folded = spanishDiminutiveFold(words, line, detectBrandInQuery(line).matchedBrand);
+  return folded !== null
+    && folded.every((t, i) => t === words[i] || !SPANISH_UNIT_TOKENS.has(t))
+    && folded.every((t) => foldSpanishDiminutive(t.replace(/[^\p{L}]/gu, '')) === null);
 }
 /** The count at mergedTokens[0..consumed), or null. Reads 1-999 plus `N y medio/media`. */
 function readSpanishCount(t: string[]): { qty: number; consumed: number } | null {
