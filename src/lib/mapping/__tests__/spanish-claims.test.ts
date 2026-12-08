@@ -20,7 +20,8 @@ describe('restoreSpanishClaims(): a dropped Spanish product claim comes back', (
         ['leche de soya sin azúcar', 'soy milk', 'unsweetened soy milk'],
         // generic products: the English claim before the name
         ['refresco sin azúcar', 'soda', 'sugar free soda'],
-        ['gelatina sin azúcar', 'gelatin', 'sugar free gelatin'],
+        ['gelatina sin azúcar', 'gelatin', 'sugar free gelatin snack'],
+        ['gelatina sin azúcar', 'gelatin dessert', 'sugar free gelatin dessert'],
         ['yogur sin azúcar', 'yogurt', 'sugar free yogurt'],
         ['un yogur griego sin azúcar', 'greek yogurt', 'sugar free greek yogurt'],
         ['yogur natural sin azúcar', 'natural yogurt', 'sugar free natural yogurt'],
@@ -127,7 +128,6 @@ describe('restoreSpanishClaims(): byte-identical controls', () => {
         ['cerveza sin alcohol', 'zero alcohol beer'],
         // r2: an answer still in Spanish is left as answered (`gelatina sin azucar` won an unflavoured gelatin powder)
         ['galletas marías sin azúcar', 'galletas marías'],
-        ['gelatina sin azúcar', 'gelatina'],
         ['jugo del valle sin azúcar', 'jugo del valle'],
         ['yogur lala sin azúcar', 'yogur lala'],
         // empty inputs
@@ -142,5 +142,85 @@ describe('restoreSpanishClaims(): byte-identical controls', () => {
     it('no head is both a product and an add-in', () => {
         const addin = new Set(SPANISH_CLAIM_ADDIN_HEADS);
         expect(SPANISH_CLAIM_PRODUCT_HEADS.filter((w) => addin.has(w))).toEqual([]);
+    });
+});
+
+/**
+ * s483 ES-CLAIM-2: a bare Spanish answer with a measured English spelling (live, build MbNMJR9DE3zJWm5ytRYgQ,
+ * 2026-12-08: `gelatina` won a one-word gelatin powder at 10 g; `sugar free gelatin` drew sugar-free gelatins;
+ * `paleta` won a plain ice pop; `sugar free popsicle` and `sugar free flan` honoured the claim).
+ */
+describe('restoreSpanishClaims(): ES-CLAIM-2, the Spanish answer with an English spelling', () => {
+    it.each([
+        ['gelatina sin azúcar', 'gelatina', 'sugar free gelatin snack'],
+        ['una gelatina sin azucar', 'gelatina', 'sugar free gelatin snack'],
+        ['una gelatina sin azúcar', 'una gelatina', 'sugar free gelatin snack'],
+        ['gelatina de fresa sin azúcar', 'gelatina de fresa', 'sugar free strawberry gelatin'],
+        ['gelatina de limón sin azúcar', 'gelatina de limon', 'sugar free lime gelatin'],
+        ['una gelatina d\'gari sin azúcar', 'gelatina', 'sugar free gelatin snack'],
+        ['gelatina de dieta', 'gelatina', 'sugar free gelatin snack'],
+        ['helado sin azúcar', 'helado', 'sugar free ice cream'],
+        ['helado de vainilla sin azúcar', 'helado de vainilla', 'sugar free vanilla ice cream'],
+        ['paleta sin azúcar', 'paleta', 'sugar free popsicle'],
+        ['paletas de mango sin azúcar', 'paletas de mango', 'sugar free mango popsicle'],
+        ['flan sin azúcar', 'flan', 'sugar free flan'],
+        ['flan de vainilla sin azúcar', 'flan de vainilla', 'sugar free vanilla flan'],
+        // the new product head on an English answer: the general spelling
+        ['paleta sin azúcar', 'popsicle', 'sugar free popsicle'],
+        // refute-esclaim2: the model echoes the Spanish claim, or answers `sugar free gelatin` itself
+        ['gelatina sin azucar', 'gelatina sin azucar', 'sugar free gelatin snack'],
+        ['gelatina sin azúcar', 'gelatina sin azúcar', 'sugar free gelatin snack'],
+        ['flan sin azucar', 'flan sin azucar', 'sugar free flan'],
+        ['una gelatina sin azúcar', 'sugar free gelatin', 'sugar free gelatin snack'],
+        ['una paleta sin azúcar', 'sugar free paleta', 'sugar free popsicle'],
+        ['helado sin azúcar', 'sugar free helado', 'sugar free ice cream'],
+        // refute-esclaim2: `grenetina` (unflavoured gelatin powder) answered `gelatin` keeps #868's spelling
+        ['grenetina sin azúcar', 'gelatin', 'sugar free gelatin'],
+        ['una cucharada de grenetina sin azúcar', 'gelatin', 'sugar free gelatin'],
+    ])('%s -> model %s -> %s', (line, answer, repaired) => {
+        const r = restoreSpanishClaims(line, answer);
+        expect(r.restored).toBe(repaired);
+        expect(r.added).toEqual(['sugar free']);
+    });
+
+    it.each([
+        // a branded or longer Spanish answer is left as answered (its English spelling lost the record)
+        ['una gelatina d\'gari sin azúcar', "gelatina d'gari"],
+        ['gelatina jell-o sin azúcar', 'gelatina jell-o'],
+        ['gelatina de leche sin azúcar', 'gelatina de leche'],
+        ['gelatina de fresa con crema sin azúcar', 'gelatina de fresa con crema'],
+        ['galletas marías sin azúcar', 'galletas marías'],
+        ['jugo del valle sin azúcar', 'jugo del valle'],
+        ['jugo jumex sin azúcar', 'jugo jumex'],
+        ['yogur lala sin azúcar', 'yogur lala'],
+        ['helado sin azúcar', 'nieve'],
+        // a claim that is not the sugar claim keeps today's answer
+        ['helado sin azúcar añadida', 'helado'],
+        ['helado bajo en grasa', 'helado'],
+        ['gelatina light', 'gelatina'],
+        // the claim already there, in any spelling
+        ['gelatina light', 'gelatina light'],
+        ['gelatina sin azúcar con crema', 'gelatina sin azúcar con crema'],
+        ['gelatina de mosaico sin azúcar', 'gelatina de mosaico sin azúcar'],
+        ['gelatina sin azúcar de fresa', 'gelatina sin azúcar de fresa'],
+        ['gelatina de dieta', 'sugar free gelatin'],
+        ['gelatina con fruta sin azúcar', 'sugar free gelatin'],
+        ['sugar free gelatin', 'sugar free gelatin'],
+        // refute-esclaim2: plural `popsicles` is not a product head (`sugar free mango popsicles` won a 2-pop regular pack)
+        ['paletas de mango sin azúcar', 'mango popsicles'],
+        // no claim on the line: never fires
+        ['una gelatina', 'gelatina'],
+        ['gelatina de fresa', 'gelatina de fresa'],
+        ['un helado', 'helado'],
+        ['una paleta de hielo', 'paleta'],
+        ['flan', 'flan'],
+        // a longer flan answer is left as answered (`sugar free flan napolitano` admitted no record in the replay)
+        ['flan napolitano sin azúcar', 'flan napolitano'],
+        // a claim after the joiner belongs to the second food
+        ['flan con café sin azúcar', 'flan'],
+    ])('%s -> model %s is kept', (line, answer) => {
+        const r = restoreSpanishClaims(line, answer);
+        expect(r.restored).toBe(answer.trim());
+        expect(r.added).toEqual([]);
     });
 });
