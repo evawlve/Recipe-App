@@ -135,6 +135,26 @@
  * mole` (today's record is the dish), `pollo rostizado`, `caldo tlalpeno` and `licuado de fresa` (right today, warm), `galleta de avena`
  * (the singular is right today; the twin is an 85 g bakery cookie), `hotcakes`, `enchiladas verdes`, `sope de chorizo`,
  * `sincronizada`, `atole de elote` and `champurrado` (no record bills the dish: a record row each).
+ * s483 ES-DISH-4: 12 more whole names and one re-pointed member, the same two seats, from 190 lines (the other-number form of
+ * every member that lacks one, and 168 new everyday Mexican home names). Each one's served record, live on deploy 80 (warm,
+ * 2026-12-08, sent twice), is another food or a floor; its English twin, probed live three times, bills the dish bare, counted
+ * and in its vessel. Plurals stay entries, never a rule: of 22 other-number forms, 6 are right today through the model
+ * (`un huevo revuelto`, `dos aguas de sandia`), and a rule would also reach the forms measured out (`coronas`, `galleta de
+ * avena`, `huevos fritos`) and the plural twins that bill another portion (`2 ham sandwiches` 33 g, `mango smoothies` 55 g).
+ * Members: `quesadillas de queso` and the re-pointed `quesadilla de queso` -> `quesadilla(s)` (a white cheese 226 g for two
+ * today; `cheese quesadilla` is a restaurant record at 156 g a quesadilla, the home twin bills 113 g / 270 kcal),
+ * `enchilada de pollo` (a consomme), `milanesas de res` (another beef dish), `ensaladas de pollo` (chicken sausages),
+ * `licuados de platano` (banana sticks or the refused smoothie panel), `caldo de verduras` (a broth, 23 kcal), `caldo de
+ * albondigas` (the meatballs, 491 kcal), `puerco en salsa verde` (the sauce alone), `mole de olla` (a mole paste, 482 kcal),
+ * `ensalada de atun` (a tuna empanada), `pure de papa` (potato bread), `quesadilla de pollo` (plain chicken, 200 g), and
+ * `quesadillas de pollo` (refute-esdish4: a 240 g record a quesadilla, so one and two chicken quesadillas agree at 113 g).
+ * NOT here, each measured: `taco de bistec` (`steak taco` draws a 280 g record in 2 of 3), `taco de barbacoa` (`barbacoa
+ * taco` draws a taco kit in 2 of 3), `tortas de jamon` (`2 ham sandwiches` bills 33 g), `licuados de mango` (right in 1 of 2
+ * today; `mango smoothies` bills 55-70 g a smoothie), `aguas de horchata` (the counted twin bills the 490 ml bottle each),
+ * `ensalada de papa` (`potato salad` bills 80 g bare), `higado encebollado` and `bistec encebollado` (each English twin holds
+ * `and` / `with` and splits into two foods, so the one-item twin is unmeasured), `tacos de chorizo` (`1 chorizo taco` is a
+ * seasoning mix), `torta de huevo` (`1 egg sandwich` reads `egg` as the unit), `tuna` (the prickly pear: an English word,
+ * the fish), `durazno` (its twin `peach` bills the same 1,000 g label).
  * Pure and idempotent (the one output that is also an input, `cafe con leche`, maps to itself). Text with no match is returned byte-identical.
  * Deliberately NOT here, each measured cold on deploy 44 (s459 pd-luna): `pan` / `un pan` (a "Pan"
  * bread record, 375 kcal/100 g: the right food), `te` / `un te` (a Tea record), `cuernito` (also a
@@ -188,7 +208,7 @@ export const SPANISH_STAPLE_WHOLE_NAMES: Readonly<Record<string, string>> = {
     'caldo de pollo': 'chicken soup', // OFF Campbell's "Caldo De Pollo" (a broth) 240 g / 8 kcal
     'sopa de pollo': 'chicken soup',  // OFF Maggi "Sopa sabor pollo fideos" (a dry pack) 120 g / 420 kcal
     // s481 ES-ANSWER: deploy 67 (2026-12-05), the served record today; English twin probed cold the same day.
-    'quesadilla de queso': 'cheese quesadilla', // OFF "Queso Quesadilla" (a cheese) 28 g / 100 kcal; twin 167 g / 540 kcal
+    'quesadilla de queso': 'quesadilla',        // OFF "Queso Quesadilla" (a cheese) 28 g / 100 kcal; s483 ES-DISH-4 twin OFF "Quesadilla" 113 g / 270 kcal (was `cheese quesadilla`, a restaurant record, 156 g)
     'enchiladas rojas': 'red enchiladas',       // StarLite plant-based "Enchiladas Chick'n Rojas" 55.5 g / 79 kcal; twin 128 g / 230 kcal
     // s483 ES-DISH: deploy 76 (2026-12-07), the served record today; English twin from the offline frozen-pool replay (Mac, 9562780e).
     'frijoles': 'pinto beans',            // `beans` (the model's answer): OFF "Beans" on the 100 g floor; twin OFF pinto beans 126 g, warm key `bean pinto` = FDC 175200 cooked
@@ -277,6 +297,22 @@ export const SPANISH_STAPLE_WHOLE_NAMES: Readonly<Record<string, string>> = {
     //   twin fs_5205.
     'espagueti rojo': 'spaghetti marinara',        // a 30 g record (cold); twin 193 g bare, a plate 280 g
     //   today fs_66314378; twin fs_118443302.
+    // s483 ES-DISH-4: the served record today (live, deploy 80, warm, two sends); the twin probed live three times.
+    'quesadillas de queso': 'quesadillas',         // FDC queso blanco (a cheese) 226 g / 701 kcal for two, or another cheese 57 g; twin OFF "Quesadilla" 226 g / 540 kcal for two
+    'enchilada de pollo': 'chicken enchilada',     // OFF "Consome de Pollo" 100 g / 25 kcal; twin OFF "Chicken Enchiladas" 80 g bare, 170 g counted (warm key `chicken enchilada`)
+    'milanesas de res': 'breaded steaks',          // another beef dish 170 g, or OFF "Milanesa" (a raw cut) 224 g / 360 kcal, for two; twin as `milanesa de res`, 340 g for two
+    'ensaladas de pollo': 'chicken salads',        // OFF "Salchichas de pollo" (sausages) 100 g / 200 kcal; twin as `ensalada de pollo`, 480 g for two
+    'licuados de platano': 'banana milk',          // OFF "Palitos de platano" 100 g, or OFF "Banana Smoothie" (the refused panel) 400 g; twin OFF "banana milk" 480 g for two
+    'caldo de verduras': 'vegetable soup',         // OFF "Caldo pollo/verduras" (a broth) 100 g / 23 kcal; twin as `sopa de verduras`, 200 g bare, a bowl 250 g
+    'caldo de albondigas': 'meatball soup',        // OFF "Albondigas de Pollo" (meatballs) 210 g / 491 kcal; twin as `sopa de albondigas`, 245 g / 150 kcal
+    'puerco en salsa verde': 'pork chile verde',   // OFF "Pork green chili sauce" 113 g / 60 kcal, or OFF "Salsa Verde" 33 g; twin as `carne de puerco en chile verde`, 200 g, a plate 250 g
+    'mole de olla': 'mexican beef soup',           // OFF "Mole" (a paste, 482 kcal/100 g) 100 g; twin as `caldo de res`, 239 g, a bowl 300 g
+    'ensalada de atun': 'tuna salad',              // OFF "Empanada de atun" 100 g / 240 kcal; twin OFF "Tuna Salad" 259 g bare, a cup 120 g (warm key `salad tuna`)
+    'pure de papa': 'mashed potatoes',             // OFF "Pan de papa" (potato bread) 100 g / 286 kcal; twin OFF "Mashed Potatoes" 200 g bare, a cup 120 g (warm key `mashed potato`)
+    'quesadilla de pollo': 'chicken quesadilla',   // OFF "Pollo" (plain chicken) 200 g / 176 kcal; twin OFF "Chicken quesadilla" 113 g a quesadilla (warm key `chicken quesadilla`)
+    // refute-esdish4 (live, deploy 80, warm): the plural bills a 240 g record a quesadilla (3 of 3) while the singular above bills 113 g;
+    //   twin `2 chicken quesadillas` OFF "Chicken quesadilla" 226 g for two (3 of 3), so one and two chicken quesadillas agree.
+    'quesadillas de pollo': 'chicken quesadillas',
 };
 
 const ARTICLE = '(?:(?:un|una|unos|unas|el|la|los|las)\\s+)?';
