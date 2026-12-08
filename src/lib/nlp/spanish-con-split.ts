@@ -8,7 +8,8 @@
  * Diego's ruling (2026-12-01, "yes on con"): split into two foods, keeping real dish names whole.
  *
  * RULE. For each item with no brand, every standalone `con` OUTSIDE a kept name is a split point:
- * - Kept names: KEPT_DISH_NAMES (the fast-path list, kept-dish-names.ts) plus CON_KEEP_WHOLE below.
+ * - Kept names: KEPT_DISH_NAMES (the fast-path list, kept-dish-names.ts) plus CON_KEEP_WHOLE below, read with each
+ *   listed Spanish diminutive as its base word (`una lechita con chocolate` is kept as `leche con chocolate` is).
  * - A `con` right after a `made with` word (hecho, preparado, relleno, bañado, cubierto, hice, preparé, cociné, ...)
  *   keeps the whole item (a dish named with its parts or its filling).
  * - A `con` whose next part is a zero-calorie seasoning or garnish (sal, pimienta, hielo, canela, cilantro, `todo` as in
@@ -26,7 +27,7 @@
  * Pure; never mutates its input; untouched items are returned as the same objects.
  */
 
-import { maskKeptDishNames } from './kept-dish-names';
+import { maskKeptDishNames, maskPhrases } from './kept-dish-names';
 
 /**
  * Phrases kept whole beyond KEPT_DISH_NAMES: each names ONE food with its own record and portion. DRAFT (s476), for
@@ -70,10 +71,12 @@ const KEEP_RE = new RegExp('(^|[^\\p{L}\\p{N}_])(' + CON_KEEP_WHOLE.map(p => p.s
   .map(w => [...w].map(c => ACCENTS[c] ?? c).join('')).join(' ')).join('|') + ')(?![\\p{L}\\p{N}_])', 'giu');
 const CON_RE = /(^|[^\p{L}\p{N}_])con(?![\p{L}\p{N}_])/giu;
 
-/** Single-spaced text with every kept name's spaces turned to `_` (same length, so offsets map back). */
+/**
+ * Single-spaced text with every kept name's spaces turned to `_` (same length, so offsets map back). A listed Spanish
+ * diminutive counts as its base word (s483 CON-DIM, maskPhrases()): `un arrocito con frijolitos` is `arroz con frijoles`.
+ */
 function mask(text: string): string {
-  const kept = maskKeptDishNames(text);
-  return kept.replace(KEEP_RE, (_m: string, pre: string, dish: string) => pre + dish.replace(/ /g, '_'));
+  return maskPhrases(maskKeptDishNames(text), KEEP_RE);
 }
 
 function splitParts(rawText: string): string[] | null {
