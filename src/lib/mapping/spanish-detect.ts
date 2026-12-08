@@ -91,6 +91,13 @@ const EXCLUDED: ReadonlySet<string> = new Set(SPANISH_EXCLUDED_WORDS);
 const STRONG: ReadonlySet<string> = new Set(SPANISH_STRONG_NOUNS);
 const SHARED: ReadonlySet<string> = new Set(SPANISH_SHARED_NOUNS);
 const ANCHORS: ReadonlySet<string> = new Set(SPANISH_ENGLISH_ANCHORS);
+/** s483 TORTILLITA: the words that may sit right before `tortillita(s)` for it to count (isSpanishLine()). */
+const MENU_DIMINUTIVE_LEADS: ReadonlySet<string> = new Set(['una', 'unas', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'de']);
+/**
+ * s483 TORTILLITA: the EXCLUDED menu words whose listed diminutive may count. Not `agua`: `una aguita fresca` would read as
+ * plain water instead of the agua fresca it bills today, and `una aguita (de jamaica)` already bills the right drink (refute-es12).
+ */
+const MENU_DIMINUTIVE_BASES: ReadonlySet<string> = new Set(['tortilla', 'tortillas']);
 
 function fold(s: string): string {
   return s.normalize('NFD').replace(/\p{Mn}/gu, '');
@@ -164,6 +171,12 @@ export function isSpanishLine(line: string, alsoStrong?: string): boolean {
   // cafecito`, `unos frijolitos`): alone it never makes a line Spanish (`manzanita soda`, `platanitos` stay English).
   const dims = foldSpanishDiminutives(t);
   if (strongMarker && dims.some((x, i) => x !== t[i] && (STRONG.has(x) || SHARED.has(x)))) return true;
+  // s483 TORTILLITA: `tortillita(s)` (its base `tortilla` is an EXCLUDED menu word) counts only right after a Spanish count,
+  // `una(s)` or `de` (`tres tortillitas`, `una bolsa de tortillitas`) on a line with no English anchor; `30 gr tortillitas`,
+  // `dos equis tortillitas` and `tres tortillitas with butter` stay English. A non-anchor English word does not block it
+  // (`tres tortillitas chips` reads Spanish). Measure diminutives (`tacita`) never count.
+  if (strongMarker && !t.some((x) => ANCHORS.has(x))
+    && dims.some((x, i) => x !== t[i] && MENU_DIMINUTIVE_BASES.has(x) && i > 0 && MENU_DIMINUTIVE_LEADS.has(t[i - 1]))) return true;
   if (markers.size > 0 && strong.size > 0) return true;
   if (strongMarker && hasShared) return true;
   if (strong.size >= 2) return true;

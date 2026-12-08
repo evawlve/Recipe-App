@@ -515,6 +515,10 @@ export const BORROWED_OR_DEFAULTED_SERVING_TIERS: readonly string[] = Object.fre
         // label median for that condiment or chips) for a condiment or chips left on the 100 g floor. A table
         // number, not this record's weight.
         'floor_spoon_seed',
+        // packageOneItemSeedGrams() in serving/package-one-item.ts (s483 ES14): qty x a SEEDED whole item (the count-seed
+        // table by the record's whole name, or that file's own table) for a count on a package-scale label. A table
+        // number, not this record's weight.
+        'package_label_whole_item',
         // The density lexicon. Both buildOffResult() and buildFdcResult() stamp this
         // name on their `!volumeResolved` fallback: grams = qty x a per-unit ml
         // constant x a NAME-inferred category density (resolveVolumeGrams() in
