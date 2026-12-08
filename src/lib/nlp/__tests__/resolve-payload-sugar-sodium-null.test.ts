@@ -61,9 +61,9 @@ const BLUEBERRY_PANEL = {
     sugars: 7.199999809265137, protein: 0.800000011920929, calories: 72,
 };
 
-/** FatSecretFood 113183876 "7Up Shirley Temple": a full panel, no `fiber` key. */
-const SHIRLEY_TEMPLE_PANEL = {
-    fat: 0, carbs: 13.52, sodium: 0.012, sugars: 13.23, protein: 0, calories: 50,
+/** An INVENTED drink record (fs_9000000201) in the stored FatSecretFood shape: a full panel, no `fiber` key. */
+const DRINK_PANEL = {
+    fat: 0, carbs: 11.84, sodium: 0.017, sugars: 11.4, protein: 0, calories: 47,
 };
 
 function offRow(nutrientsPer100g: Record<string, unknown>) {
@@ -79,10 +79,10 @@ function fdcRow(nutrientsPer100g: Record<string, unknown>) {
 
 function fsRow(nutrientsPer100g: Record<string, unknown>) {
     return {
-        fsId: '113183876', name: '7Up Shirley Temple', brandName: null, defaultServingId: null,
+        fsId: '9000000201', name: 'Test Cherry Soda', brandName: null, defaultServingId: null,
         fetchedAt: new Date(), nutrientsPer100g,
         // A weighed serving, so the macro-only recovery does NOT fire here.
-        servings: [{ servingId: 's', description: '1 can', measurementDescription: null, grams: 355, volumeMl: null, numberOfUnits: 1, nutrients: {} }],
+        servings: [{ servingId: 's', description: '1 can', measurementDescription: null, grams: 330, volumeMl: null, numberOfUnits: 1, nutrients: {} }],
     };
 }
 
@@ -95,13 +95,13 @@ function aiRow(sugarPer100g: number | null, sodiumMgPer100g: number | null) {
     };
 }
 
-/** fs_68444899 "Whopper Jr." — empty panel, one gram-less serving: the macro-only lane. */
+/** The invented macro-only record fs_9000000101 — empty panel, one gram-less serving: the macro-only lane. */
 function fsMacroOnlyRow(servingNutrients: Record<string, number>) {
     return {
-        fsId: '68444899', name: 'Whopper Jr.', brandName: 'Burger King',
-        nutrientsPer100g: {}, defaultServingId: '56035832', fetchedAt: new Date(),
+        fsId: '9000000101', name: 'Test Stack Burger', brandName: 'Test Grill',
+        nutrientsPer100g: {}, defaultServingId: '9000000102', fetchedAt: new Date(),
         servings: [{
-            servingId: '56035832', description: '1 serving', measurementDescription: null,
+            servingId: '9000000102', description: '1 serving', measurementDescription: null,
             grams: null, volumeMl: null, numberOfUnits: 1, nutrients: servingNutrients,
         }],
     };
@@ -149,13 +149,13 @@ describe('off_: the store spells an undeclared value as present-and-null', () =>
 
 describe('fs_: FatSecret OMITS the key instead of nulling it — same rule', () => {
     it('a full panel with no `sugars` key resolves sugar100: null', async () => {
-        const { sugars, ...noSugar } = SHIRLEY_TEMPLE_PANEL;
+        const { sugars, ...noSugar } = DRINK_PANEL;
         void sugars;
         mockFsFindUnique.mockResolvedValue(fsRow(noSugar));
-        const d = await resolveFoodDetails('fs_113183876');
+        const d = await resolveFoodDetails('fs_9000000201');
         expect(d.source).toBe('fatsecret');
         expect(d.nutritionPer100g.sugar100).toBeNull();
-        expect(d.nutritionPer100g.kcal100).toBe(50);
+        expect(d.nutritionPer100g.kcal100).toBe(47);
     });
 
     /**
@@ -164,34 +164,34 @@ describe('fs_: FatSecret OMITS the key instead of nulling it — same rule', () 
      * though the null question had already been considered there. It had not.
      */
     it('a full panel with no `sodium` key resolves sodium100: null', async () => {
-        const { sodium, ...noSodium } = SHIRLEY_TEMPLE_PANEL;
+        const { sodium, ...noSodium } = DRINK_PANEL;
         void sodium;
         mockFsFindUnique.mockResolvedValue(fsRow(noSodium));
-        const d = await resolveFoodDetails('fs_113183876');
+        const d = await resolveFoodDetails('fs_9000000201');
         expect(d.nutritionPer100g.sodium100).toBeNull();
     });
 
     it('declared zeros stay 0', async () => {
-        mockFsFindUnique.mockResolvedValue(fsRow({ ...SHIRLEY_TEMPLE_PANEL, sugars: 0, sodium: 0 }));
-        const d = await resolveFoodDetails('fs_113183876');
+        mockFsFindUnique.mockResolvedValue(fsRow({ ...DRINK_PANEL, sugars: 0, sodium: 0 }));
+        const d = await resolveFoodDetails('fs_9000000201');
         expect(d.nutritionPer100g.sugar100).toBe(0);
         expect(d.nutritionPer100g.sodium100).toBe(0);
     });
 
-    it('the measured row passes its declared values through unchanged', async () => {
-        mockFsFindUnique.mockResolvedValue(fsRow(SHIRLEY_TEMPLE_PANEL));
-        const d = await resolveFoodDetails('fs_113183876');
-        expect(d.nutritionPer100g.sugar100).toBe(13.23);
-        expect(d.nutritionPer100g.sodium100).toBe(0.012);
+    it('the drink row passes its declared values through unchanged', async () => {
+        mockFsFindUnique.mockResolvedValue(fsRow(DRINK_PANEL));
+        const d = await resolveFoodDetails('fs_9000000201');
+        expect(d.nutritionPer100g.sugar100).toBe(11.4);
+        expect(d.nutritionPer100g.sodium100).toBe(0.017);
     });
 });
 
 describe('fs_ macro-only recovery: the serving row is the panel', () => {
     it('a serving row silent about sugar and sodium leaves both null', async () => {
         mockFsFindUnique.mockResolvedValue(fsMacroOnlyRow({
-            calories: 340, protein: 15, carbohydrate: 30, fat: 18,
+            calories: 460, protein: 21, carbohydrate: 44, fat: 22,
         }));
-        const d = await resolveFoodDetails('fs_68444899');
+        const d = await resolveFoodDetails('fs_9000000101');
         // The recovery ran (kcal100 is the invented-weight self-consistency term)…
         expect(d.nutritionPer100g.kcal100).toBe(200);
         expect(d.portionEstimated).toBe(true);
@@ -202,10 +202,10 @@ describe('fs_ macro-only recovery: the serving row is the panel', () => {
 
     it('a serving row declaring them still recovers the numbers', async () => {
         mockFsFindUnique.mockResolvedValue(fsMacroOnlyRow({
-            calories: 340, protein: 15, carbohydrate: 30, fat: 18, sugar: 7, sodium: 560,
+            calories: 460, protein: 21, carbohydrate: 44, fat: 22, sugar: 9, sodium: 713,
         }));
-        const d = await resolveFoodDetails('fs_68444899');
-        expect(d.nutritionPer100g.sugar100).toBeCloseTo(4.12, 5);
+        const d = await resolveFoodDetails('fs_9000000101');
+        expect(d.nutritionPer100g.sugar100).toBeCloseTo(3.91, 5);
         // mg -> g happens inside the recovery, matching the panel branches.
         expect(d.nutritionPer100g.sodium100).toBeGreaterThan(0);
     });
