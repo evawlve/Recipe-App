@@ -57,6 +57,7 @@ import {
     BARE_MIN_PIECE_SERVING_GRAMS,
 } from '../../servings/bare-query-guard';
 import { floorPieceGrams } from '../../servings/floor-piece-seed';
+import { floorSpoonGrams } from '../../servings/floor-spoon-seed';
 import { floorPieceSiblingGrams } from '../../servings/floor-piece-sibling';
 import { buildFatSecretResult } from '../build-fatsecret-result';
 import { normalizeUnitToken } from '../../parse/unit';
@@ -4368,6 +4369,22 @@ export async function buildOffResult(
         grams = floorPiece.grams;
         servingDescription = `${qty} ${floorPiece.key} (~${(floorPiece.grams / qty).toFixed(0)}g each, piece default)`;
         servingTier = 'floor_piece_seed';
+    }
+
+    // A spooned condiment or a bag of chips still on the 100 g floor is that many spoons or bags (s483 FLOOR-SPOON; the
+    // rows and their guards: floorSpoonGrams() in floor-spoon-seed.ts). Floor tier only, after the piece table.
+    const floorSpoon = floorSpoonGrams({
+        servingTier,
+        qty,
+        rawLine,
+        foodName: hydrated.foodName,
+        kcalPer100g: hydrated.nutrientsPer100g?.['calories'] ?? null,
+    });
+    if (floorSpoon != null) {
+        logger.info('off.build_result.floor_spoon_seed', { foodId: candidate.id, qty, key: floorSpoon.key, previousGrams: grams, grams: floorSpoon.grams });
+        grams = floorSpoon.grams;
+        servingDescription = `${qty} ${floorSpoon.key} serving (~${(floorSpoon.grams / qty).toFixed(0)}g each, spoon or bag default)`;
+        servingTier = 'floor_spoon_seed';
     }
 
     // A counted piece the table does not know borrows the piece weight its same-name OFF siblings' labels state

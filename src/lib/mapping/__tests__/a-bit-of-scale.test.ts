@@ -117,6 +117,8 @@ const HEDGE = 'a little bit of mystery platter';
 const HEDGE_DIETARY = 'a little bit of sugar free mystery platter';
 const HEDGE_DIETARY_STRIPPED = 'a little bit of mystery platter';
 const PLAIN = 'mystery platter';
+// s483 VAGUE-ES: the Spanish hedge goes through the same exit.
+const HEDGE_ES = 'un poquito de mystery platter';
 
 const cand = (
     id: string,
@@ -151,6 +153,7 @@ const POOLS: Record<string, () => UnifiedCandidate[]> = {
     [HEDGE]: () => mysteryPool('A Little Bit Of Mystery Platter', 'Platter Mystery Of Bit Little A'),
     [HEDGE_DIETARY_STRIPPED]: () => mysteryPool('A Little Bit Of Mystery Platter', 'Platter Mystery Of Bit Little A'),
     [PLAIN]: () => mysteryPool('Mystery Platter', 'Platter Mystery'),
+    [HEDGE_ES]: () => mysteryPool('A Little Bit Of Mystery Platter', 'Platter Mystery Of Bit Little A'),
 };
 
 const mkResult = (
@@ -281,5 +284,20 @@ describe('amount-hedge scale at the mapper export', () => {
         const res = await map(HEDGE);
 
         expect(res).toBeNull();
+    });
+
+    it('scales a Spanish hedge (s483 VAGUE-ES) to half, and leaves its count floor unscaled', async () => {
+        const core = mkResult(HEDGE_ES);
+        hydrateReturns(core);
+        const res = await map(HEDGE_ES);
+        expect(res).not.toBe(core);
+        expect(res!.grams).toBeCloseTo(55, 6);
+        expect(res!.kcal).toBeCloseTo(110, 6);
+
+        const floor = mkResult(HEDGE_ES, { servingTier: 'count_unresolved_floor', grams: 100, kcal: 200 });
+        hydrateReturns(floor);
+        const res2 = await map(HEDGE_ES);
+        expect(res2).toBe(floor);
+        expect(res2!.grams).toBe(100);
     });
 });

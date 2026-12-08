@@ -197,9 +197,9 @@ describe('restoreSpanishClaims(): ES-CLAIM-2, the Spanish answer with an English
         // a claim that is not the sugar claim keeps today's answer
         ['helado sin azúcar añadida', 'helado'],
         ['helado bajo en grasa', 'helado'],
-        ['gelatina light', 'gelatina'],
+        ['helado light', 'helado'],
         // the claim already there, in any spelling
-        ['gelatina light', 'gelatina light'],
+        ['helado light', 'light ice cream'],
         ['gelatina sin azúcar con crema', 'gelatina sin azúcar con crema'],
         ['gelatina de mosaico sin azúcar', 'gelatina de mosaico sin azúcar'],
         ['gelatina sin azúcar de fresa', 'gelatina sin azúcar de fresa'],
@@ -218,6 +218,105 @@ describe('restoreSpanishClaims(): ES-CLAIM-2, the Spanish answer with an English
         ['flan napolitano sin azúcar', 'flan napolitano'],
         // a claim after the joiner belongs to the second food
         ['flan con café sin azúcar', 'flan'],
+    ])('%s -> model %s is kept', (line, answer) => {
+        const r = restoreSpanishClaims(line, answer);
+        expect(r.restored).toBe(answer.trim());
+        expect(r.added).toEqual([]);
+    });
+});
+
+/**
+ * s483 ES-LIGHT: Mexican `light` on a soda or a gelatina is the sugar-free product (live, build MbNMJR9DE3zJWm5ytRYgQ,
+ * 2026-12-08: `pepsi light`, `refresco light`, `7up light` won a regular soda, `gelatina light` a regular gelatin powder;
+ * `diet pepsi`, `diet soda`, `diet 7up` won a 0-4 kcal diet record, `sugar free gelatin snack` the prepared cup).
+ */
+describe('restoreSpanishClaims(): ES-LIGHT, Mexican light on a soda or a gelatina', () => {
+    it.each([
+        ['pepsi light', 'pepsi light', 'diet pepsi', 'diet'],
+        ['una pepsi light', 'una pepsi light', 'diet pepsi', 'diet'],
+        ['pepsi lite', 'pepsi', 'diet pepsi', 'diet'],
+        ['refresco light', 'light soda', 'diet soda', 'diet'],
+        ['un refresco light', 'soda', 'diet soda', 'diet'],
+        ['refrescos light', 'refrescos light', 'diet soda', 'diet'],
+        ['gaseosa light', 'light soda', 'diet soda', 'diet'],
+        ['coke light', 'coke light', 'diet coke', 'diet'],
+        ['una coca light', 'coke light', 'diet coke', 'diet'],
+        ['light soda', 'light soda', 'diet soda', 'diet'],
+        ['gelatina light', 'gelatina light', 'sugar free gelatin snack', 'sugar free'],
+        ['gelatina light', 'gelatina', 'sugar free gelatin snack', 'sugar free'],
+        ['una gelatina light', 'light gelatina', 'sugar free gelatin snack', 'sugar free'],
+        ['gelatina light', 'light gelatin', 'sugar free gelatin snack', 'sugar free'],
+        ['dos gelatinas light', 'gelatinas light', 'sugar free gelatin snack', 'sugar free'],
+        ['gelatina ligera', 'gelatina', 'sugar free gelatin snack', 'sugar free'],
+        ['gelatina de fresa light', 'gelatina de fresa light', 'sugar free strawberry gelatin', 'sugar free'],
+        ['gelatina de fresa light', 'light strawberry gelatin', 'sugar free strawberry gelatin', 'sugar free'],
+        // refute-eslight: `coca` is a key (the gate-skipped `una coca light` won a regular Coca-Cola on 2 of 3 runs)
+        ['coca light', 'coca light', 'diet coke', 'diet'],
+        ['una coca light', 'una coca light', 'diet coke', 'diet'],
+        // refute-eslight: the plurals, which share a cache key with the singular line (`gelatinas lights` saved a regular
+        // record under the key of `gelatina light`)
+        ['dos pepsis light', 'pepsis light', 'diet pepsi', 'diet'],
+        ['light pepsis', 'light pepsis', 'diet pepsi', 'diet'],
+        ['pepsi lights', 'pepsi lights', 'diet pepsi', 'diet'],
+        ['refrescos ligeros', 'refrescos ligeros', 'diet soda', 'diet'],
+        ['gelatinas lights', 'gelatinas lights', 'sugar free gelatin snack', 'sugar free'],
+        ['gelatinas ligeras', 'gelatinas ligeras', 'sugar free gelatin snack', 'sugar free'],
+    ])('%s -> model %s -> %s', (line, answer, repaired, added) => {
+        const r = restoreSpanishClaims(line, answer);
+        expect(r.restored).toBe(repaired);
+        expect(r.added).toEqual([added]);
+    });
+
+    it.each([
+        // a light cola the corpus already holds by its Spanish name, or the claim already translated
+        ['coca cola light', 'coca cola light'],
+        ['dos cocas light', 'cocas light'],
+        ['coca light con ron', 'coca light con ron'],
+        ['cola light', 'cola light'],
+        ['una coca light', 'diet coke'],
+        ['pepsi light', 'diet pepsi'],
+        // the answer names a different drink from the line: left as answered
+        ['una pepsi light', 'light cola'],
+        // the line-share check: the answer names another drink, or a generic soda the line never said
+        ['una pepsi light', 'light coke'],
+        ['sidral light', 'light soda'],
+        // no diet spelling that lands (replay: `diet 7up` / `diet sprite` won a regular 7up / Sprite; `diet manzanita sol` a regular 2 L bottle)
+        ['7up light', '7up light'],
+        ['sprite light', 'sprite light'],
+        ['manzanita light', 'manzanita light'],
+        ['sidral light', 'sidral light'],
+        ['fanta light', 'fanta light'],
+        ['fresca light', 'fresca light'],
+        ['7 up light', '7 up light'],
+        // light beer, brands and drink mixes named light
+        ['bud light', 'bud light'],
+        ['coors light', 'coors light'],
+        ['miller lite', 'miller lite'],
+        ['cerveza light', 'light beer'],
+        ['clight', 'clight'],
+        ['crystal light', 'crystal light'],
+        ['be light', 'be light'],
+        // reduced-fat light (a light record wins there today)
+        ['leche light', 'light milk'],
+        ['yogurt light', 'light yogurt'],
+        ['mayonesa light', 'light mayonnaise'],
+        ['jamón light', 'light ham'],
+        // gelatin that is not a gelatina, or a longer / branded gelatina answer
+        ['grenetina light', 'gelatin'],
+        ['jello light', 'jello light'],
+        ['gelatina de leche light', 'gelatina de leche light'],
+        ["gelatina d'gari light", "gelatina d'gari light"],
+        ['gelatina light con crema', 'gelatina light con crema'],
+        // light after the joiner belongs to the second food (r2); a mixed drink is not a soda
+        ['tacos con pepsi light', 'pepsi light'],
+        ['light rum and coke', 'light rum and coke'],
+        // no light word on the line
+        ['una pepsi', 'pepsi'],
+        ['dos pepsis', 'pepsis'],
+        ['hoja de coca', 'coca leaves'],
+        ['refresco', 'soda'],
+        ['gelatina', 'gelatin'],
+        ['una cena ligera', 'light dinner'],
     ])('%s -> model %s is kept', (line, answer) => {
         const r = restoreSpanishClaims(line, answer);
         expect(r.restored).toBe(answer.trim());
