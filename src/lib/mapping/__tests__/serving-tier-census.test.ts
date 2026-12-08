@@ -181,6 +181,7 @@ const EXPECTED_CLASS: Readonly<Record<string, TierClass>> = Object.freeze({
     bare_query_default: 'BORROWED_OR_DEFAULTED',
     bare_discrete_floor: 'BORROWED_OR_DEFAULTED',
     bare_prepared_drink_cup: 'BORROWED_OR_DEFAULTED',
+    floor_drink_cup: 'BORROWED_OR_DEFAULTED',
     volume_unit: 'BORROWED_OR_DEFAULTED',
     // buildOffResult()'s own-label volume read (punch #66). Classified here and
     // NOT as OWN: it bills `qty x unitMl x (servingGrams / declaredMl)`, and that
@@ -537,8 +538,9 @@ describe('the census — every live tier is explicitly accounted for', () => {
         // 58 -> 59 on 2026-11-12: buildOffResult() gained label_piece_estimate (s456 CXL-1)
         // 59 -> 60 on 2026-11-16: buildOffResult() gained package_dose_label (s459 PKT-DOSE)
         // 60 -> 61 on 2026-11-16: buildOffResult() gained fraction_whole_item (s461 WHOLE-ONE)
-        expect(LIVE_TIERS).toHaveLength(61);
-        expect(Object.keys(EXPECTED_CLASS)).toHaveLength(61);
+        // 61 -> 62 on 2026-12-07: buildOffResult() gained floor_drink_cup (s483 FLOOR-DRINK-CUP)
+        expect(LIVE_TIERS).toHaveLength(62);
+        expect(Object.keys(EXPECTED_CLASS)).toHaveLength(62);
     });
 });
 

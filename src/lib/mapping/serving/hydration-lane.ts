@@ -45,6 +45,7 @@ import { MAX_REAL_GTIN_LENGTH } from '../corrupt-mark';
 import {
     applyOffBareQueryGuard,
     bareDrinkCupOverride,
+    floorDrinkCupGrams,
     isBareUnitlessQty1,
     usableBareLabelServing,
     isBarePluralRequest,
@@ -4330,6 +4331,24 @@ export async function buildOffResult(
         // Literal, not `drinkCup.servingTier`: the tier census scan resolves literals and
         // would otherwise list a new indirect pass-through it has no allowlist entry for.
         servingTier = 'bare_prepared_drink_cup';
+    }
+
+    // A drink still on the 100 g floor is that many cups (s483 FLOOR-DRINK-CUP; the rule and its
+    // guards: floorDrinkCupGrams() in bare-query-guard.ts). Floor tier only, so it displaces nothing
+    // but the bare literal; the count is honoured because the unit (one cup) is known.
+    const floorCup = floorDrinkCupGrams({
+        servingTier,
+        qty,
+        rawLine,
+        queryName: parsed?.name || '',
+        foodName: hydrated.foodName,
+        kcalPer100g: hydrated.nutrientsPer100g?.['calories'] ?? null,
+    });
+    if (floorCup != null) {
+        logger.info('off.build_result.floor_drink_cup', { foodId: candidate.id, qty, previousGrams: grams, grams: floorCup });
+        grams = floorCup;
+        servingDescription = `${qty} serving (~${(floorCup / qty).toFixed(0)}g each, drink default)`;
+        servingTier = 'floor_drink_cup';
     }
 
     const factor = grams / 100;

@@ -699,3 +699,113 @@ export function drinkCupSizeRow(input: DrinkCupSizeRowInput): 'small' | 'medium'
     if (NON_DRINK_WORDS.test(`${rawLine} ${foodName}`)) return null;
     return row;
 }
+
+// A DRINK ON THE FLOOR IS THAT MANY CUPS (s483 FLOOR-DRINK-CUP).
+// `count_unresolved_floor` bills ONE flat 100 g whatever the count: the record has no label, no
+// package, no piece seed, no sibling and no lexicon answer. For a drink the unit the words name is
+// known: a cup, so `2% milk` bills 240 g and `two cafes de olla` 480 g instead of 100 g for both.
+// Placement: buildOffResult() calls this AFTER rung (E) and bareDrinkCupOverride(), on the floor tier
+// only, so it can displace nothing but the bare 100 g literal (raise-only for qty >= 1). OFF-only by
+// structure, like the bare cup. Guards, each measured on the floor census:
+// - the user's WORDS name a drink (FLOOR_DRINK_HEADS): the last word of the head clause (`mango lassi`,
+//   `a mug of hot apple cider`), or the FIRST word of a Spanish head-first name (`jugo de mango`,
+//   `agua de jamaica sin azucar`, `un cafe americano`); the record's name alone never qualifies;
+// - the record is drink-dense, 0..PREPARED_DRINK_MAX_KCAL kcal/100 g: a powder or mix panel
+//   (`masala chai` 375, `cafe con leche` 470, `champurrado` 278) keeps the floor;
+// - no amount-of-a-cup word (`splash of 2% milk`, `un poquito de leche`) and no creamer / yogurt /
+//   frozen / powder / mix / syrup name on the line or the record;
+// - `energy` and `shot` are not heads: an energy SHOT is ~57 g and `5 hour energy` reads qty 5.
+// r2 (refute-floor): the count is honoured only when it is a count. A digit before `%` / `percent`
+// is a fat percentage the parser can read as qty (`2 % milk` qty 2, `100 % orange juice` qty 100 =
+// 24 kg), and a count above FLOOR_DRINK_MAX_COUNT is more often a missed unit (`16 water`) than 16
+// cups: both keep the floor. A drink named as an ADD-IN (`leche para el cafe`), a cooking or
+// seasoning liquid (`vinagre de vino`, `cooking wine`, `jugo maggi`, `leche evaporada`, `agua de
+// rosas`) or a squeezed citrus juice (`lime juice`, `jugo de limon`) is not a cup either. And the
+// RECORD must name a drink as well, as bareDrinkCupOverride() requires: `un licuado de platano`
+// resolved to a plantain-stick record (the census's one wrong-food mover) keeps the floor.
+export const FLOOR_DRINK_CUP_GRAMS = 240;
+const FLOOR_DRINK_MAX_COUNT = 4;
+const FLOOR_PCT_DIGIT = /\d\s*(?:%|percent\b|pct\b|por\s*ciento\b)/;
+const FLOOR_ADD_IN = /\b(?:for|para|in|into|en)\s+(?:(?:my|mi|el|la|the|a|su)\s+)?(?:coffee|cafe|tea|te|cereal|latte|oatmeal|avena|smoothie|licuado|recipe|receta)s?\b/;
+const FLOOR_NOT_A_POUR = /\b(evaporated|evaporada|cooking|cocinar|vinegar|vinagre|maggi|sazonador|rose ?water|rosas|azahar|orange blossom|tea leaves|hojas de te|tres leches|pastel|pizza|rice wine|shaoxing|mirin)\b/;
+const FLOOR_JUICE_HEADS = new Set(['juice', 'jugo', 'zumo']);
+const FLOOR_SQUEEZED_FRUIT = /\b(lemons?|limes?|limon|lima)\b/;
+const FLOOR_DRINK_HEADS = new Set([
+    'milk', 'coffee', 'tea', 'latte', 'cappuccino', 'macchiato', 'americano', 'mocha', 'chai', 'matcha',
+    'lassi', 'shake', 'smoothie', 'juice', 'lemonade', 'limeade', 'soda', 'cola', 'coke', 'ale', 'beer',
+    'lager', 'cider', 'wine', 'margarita', 'mule', 'toddy', 'sangria', 'mimosa', 'kombucha', 'water',
+    'punch', 'drink', 'cocktail', 'eggnog', 'cocoa', 'brew', 'frappe', 'fresca', 'frescas',
+    'leche', 'cafe', 'te', 'jugo', 'zumo', 'agua', 'licuado', 'limonada', 'naranjada', 'refresco', 'cerveza',
+    'vino', 'atole', 'champurrado', 'horchata', 'michelada', 'tepache', 'malteada',
+]);
+// Spanish heads read first (`batido` only here: as a last word it is `huevos batidos`, beaten eggs): `jugo de mango`. Only these may answer from the first word.
+const FLOOR_DRINK_HEADS_FIRST = new Set([
+    'leche', 'cafe', 'te', 'jugo', 'zumo', 'agua', 'licuado', 'limonada', 'naranjada', 'refresco', 'cerveza',
+    'vino', 'atole', 'champurrado', 'horchata', 'michelada', 'tepache', 'malteada', 'batido',
+]);
+const FLOOR_DRINK_LEAD_WORDS = new Set(['a', 'an', 'the', 'one', 'two', 'three', 'un', 'una', 'uno', 'dos', 'tres',
+    'big', 'tall', 'small', 'large', 'hot', 'iced', 'cold', 'glass', 'mug', 'cup', 'of', 'vaso', 'taza', 'de', 'my', 'mi']);
+const FLOOR_NOT_A_CUP = /\b(splash|dash|drops?|drizzle|touch|bit|hint|sips?|swig|little|squeeze|taste|poco|poquito|poquitito|chorrito|gotas?|trago|gusto)\b/;
+const FLOOR_NOT_A_DRINK = /\b(yogh?urts?|creamers?|ice cream|gelato|frozen|half and half|powders?|mix|concentrate|syrup|polvo|baking)\b/;
+
+function floorFold(text: string): string {
+    return (text || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+}
+
+// A wine is poured by the glass: 5 fl oz (150 g), not a cup.
+const FLOOR_WINE_GLASS_GRAMS = 150;
+const FLOOR_WINE_HEADS = new Set(['wine', 'vino', 'sangria', 'mimosa']);
+
+/** The drink head the words name (`milk`, `jugo`, `wine`), or null. */
+function floorDrinkHead(text: string): string | null {
+    const clause = floorFold(text).split(/\s(?:with|and|plus|&|\+|y|con|in|en|on|over)\s|\sw\/|,/)[0];
+    const words = clause.split(/[^a-z]+/).filter(Boolean);
+    while (words.length > 1 && TRAILING_SIZE_WORDS.has(words[words.length - 1])) words.pop();
+    if (words.length === 0) return null;
+    const last = words[words.length - 1];
+    const lastOne = last.endsWith('s') && FLOOR_DRINK_HEADS.has(last.slice(0, -1)) ? last.slice(0, -1) : last;
+    if (FLOOR_DRINK_HEADS.has(lastOne)) return lastOne;
+    const first = words.find((w) => !FLOOR_DRINK_LEAD_WORDS.has(w));
+    if (!first) return null;
+    const firstOne = first.endsWith('s') && FLOOR_DRINK_HEADS_FIRST.has(first.slice(0, -1)) ? first.slice(0, -1) : first;
+    return FLOOR_DRINK_HEADS_FIRST.has(firstOne) ? firstOne : null;
+}
+/** True when any word of the record's name is a drink head (`Jamaica Aguas Frescas`, `Iced Matcha Citrus`). */
+function floorNamesADrink(name: string): boolean {
+    return floorFold(name).split(/[^a-z]+/).some((w) => {
+        const one = w.endsWith('s') ? w.slice(0, -1) : w;
+        return FLOOR_DRINK_HEADS.has(w) || FLOOR_DRINK_HEADS_FIRST.has(w) || FLOOR_DRINK_HEADS.has(one) || FLOOR_DRINK_HEADS_FIRST.has(one);
+    });
+}
+const TRAILING_SIZE_WORDS = new Set(['small', 'medium', 'large', 'tall', 'grande', 'venti', 'hot', 'iced', 'cold',
+    'sin', 'azucar', 'light', 'diet', 'zero', 'natural', 'please']);
+
+export interface FloorDrinkCupInput {
+    servingTier: string | undefined;
+    qty: number;
+    rawLine: string;
+    queryName: string;
+    foodName: string;
+    kcalPer100g: number | null;
+}
+
+/** qty x one 240 g cup (a 150 g glass for wine) for a drink the floor billed a flat 100 g, else null. */
+export function floorDrinkCupGrams(input: FloorDrinkCupInput): number | null {
+    if (process.env.OFF_BARE_SERVING_GUARD === '0') return null;
+    const { servingTier, qty, rawLine, queryName, foodName } = input;
+    if (servingTier !== 'count_unresolved_floor') return null;
+    if (!Number.isFinite(qty) || qty < 1) return null;
+    const kcal = input.kcalPer100g == null ? NaN : Number(input.kcalPer100g);
+    if (!Number.isFinite(kcal) || kcal < 0 || kcal > PREPARED_DRINK_MAX_KCAL) return null;
+    const line = floorFold(rawLine);
+    if (FLOOR_NOT_A_CUP.test(line) || FLOOR_ADD_IN.test(line)) return null;
+    if (qty > FLOOR_DRINK_MAX_COUNT) return null;
+    if (qty !== 1 && FLOOR_PCT_DIGIT.test(line)) return null;
+    if (FLOOR_NOT_A_DRINK.test(`${line} ${floorFold(foodName)}`)) return null;
+    if (FLOOR_NOT_A_POUR.test(`${line} ${floorFold(foodName)}`)) return null;
+    const head = floorDrinkHead(queryName) ?? floorDrinkHead(rawLine);
+    if (head == null) return null;
+    if (FLOOR_JUICE_HEADS.has(head) && FLOOR_SQUEEZED_FRUIT.test(line)) return null;
+    if (!floorNamesADrink(foodName)) return null;
+    return qty * (FLOOR_WINE_HEADS.has(head) ? FLOOR_WINE_GLASS_GRAMS : FLOOR_DRINK_CUP_GRAMS);
+}
