@@ -55,6 +55,26 @@ describe('floorPieceGrams', () => {
         ['tres tostadas horneadas', 'Tostadas Horneadas', 470, 42, 'tostada'],
         ['6 enchiladas', 'Chicken Enchiladas', 144, 789, 'enchilada'],
         ['12 tostadas', 'Corn Tostadas', 500, 168, 'tostada'],
+        // the galleta plural check reaches only a `galletas ...` phrase: another row's plural first word still fires
+        ['chiles relleno', 'Chile relleno', 235, 149, 'chile relleno'],
+        // s483 GALLETA-PIECE: a Maria biscuit and a saltine, named on the line and on the record (OFF floor records, 2026-12-08)
+        ['una galleta maria', 'Galletas Maria', 424, 5.4, 'galleta maria'],
+        ['galleta maria', 'Galletas Maria', 424, 5.4, 'galleta maria'],
+        ['cuatro galletas maria', 'Galletas Maria', 424, 21.6, 'galleta maria'],
+        ['dos galletas marías', 'Goya Maria Cookies', 433, 10.8, 'galleta maria'],
+        ['3 maria biscuits', 'Maria Biscuits', 433, 16.2, 'galleta maria'],
+        ['2 maria cookies', 'Biscuits Maria', 414, 10.8, 'galleta maria'],
+        ['12 galletas marias', 'Galletas Maria', 424, 64.8, 'galleta maria'],
+        ['dos galletas saladas', 'Galletas Saladas', 417, 6, 'galleta salada'],
+        ['5 galletas saladas', 'Galletas Saladas', 417, 15, 'galleta salada'],
+        ['una galleta salada', 'Galletas Saladas', 417, 3, 'galleta salada'],
+        ['2 saltines', 'Saltines', 429, 6, 'galleta salada'],
+        ['6 saltines', 'Saltine crackers', 467, 18, 'galleta salada'],
+        ['2 saltine crackers', 'Original Saltine Crackers', 438, 6, 'galleta salada'],
+        ['tres galletas saladas', 'Original Crackers / Galletas Saladas / Biscoito Salgado', 432, 9, 'galleta salada'],
+        // refute-es8: a galleta phrase is plural by its first word, so the brand's own spelling `marías` is one biscuit
+        ['una galleta marías', 'Galletas Maria', 424, 5.4, 'galleta maria'],
+        ['galleta marias', 'Galletas Maria', 424, 5.4, 'galleta maria'],
     ];
     it.each(FIRES)('bills %s on %s (%s kcal) as %s g', (line, food, kcal, grams, key) => {
         expect(run(line, food, kcal)).toEqual({ grams, key });
@@ -122,6 +142,32 @@ describe('floorPieceGrams', () => {
         // a count the parser did not read
         ['taco shells 3', 'Taco Shells', 432, FLOOR, 'trailing count parses qty 1'],
         ['chile relleno 2', 'Chile relleno', 235, FLOOR, 'trailing count parses qty 1'],
+        // s483 GALLETA-PIECE declines
+        ['galletas maria', 'Galletas Maria', 424, FLOOR, 'plural first word, no count'],
+        ['galletas marias', 'Galletas Maria', 424, FLOOR, 'bare plural'],
+        ['galletas saladas', 'Galletas Saladas', 417, FLOOR, 'bare plural'],
+        ['saltine crackers', 'Saltine crackers', 467, FLOOR, 'bare plural (the trailing crackers)'],
+        ['1 sleeve saltine crackers', 'Saltine crackers', 467, FLOOR, 'a sleeve is not one cracker'],
+        ['dos galletas', 'Galletas', 417, FLOOR, 'a generic galleta stays OUT (Diego)'],
+        ['dos marias', 'Galletas Maria', 424, FLOOR, 'marias alone is not a row phrase'],
+        ['dos galletas saladas', 'Galletas Maria', 424, FLOOR, 'another kind of galleta'],
+        ['dos galletas maria', 'Galletas Saladas', 417, FLOOR, 'another kind of galleta'],
+        ['dos galletas maria', 'Chocolate Maria Cookie', 62, FLOOR, 'a panel outside the Maria window'],
+        ['2 saltines', "Ranchin' Saltines", 190, FLOOR, 'a panel outside the saltine window'],
+        ['2 mini saltines', 'Saltines', 429, FLOOR, 'the line asks for minis'],
+        ['2 saltines', 'Mini Saltine Crackers', 433, FLOOR, 'a mini record'],
+        ['13 galletas marias', 'Galletas Maria', 424, FLOOR, 'above the cap of 12'],
+        ['2 galletas maria', 'Galletas Maria', 424, 'fs_label_count', 'not the floor'],
+        // refute-es8: a package, a dish made of the cookie, or chips on the line (deploy 80 warm drew Galletas Maria on the floor)
+        ['pay de galleta maria', 'Galletas Maria', 424, FLOOR, 'a pie'],
+        ['pastel de galleta maria', 'Galletas Maria', 424, FLOOR, 'a cake'],
+        ['carlota de galleta maria', 'Galletas Maria', 424, FLOOR, 'an icebox cake'],
+        ['helado de galleta maria', 'Galletas Maria', 424, FLOOR, 'an ice cream'],
+        ['1 paquete de galleta maria', 'Galletas Maria', 424, FLOOR, 'a package'],
+        ['2 paquetes de galletas saladas', 'Galletas Saladas', 417, FLOOR, 'two packages'],
+        ['2 cajas de galletas maria', 'Galletas Maria', 424, FLOOR, 'two boxes'],
+        ['2 saltine chips', 'Saltines', 429, FLOOR, 'chips'],
+        ['2 sopas de galletas saladas', 'Galletas Saladas', 417, FLOOR, 'a soup'],
     ];
     it.each(DECLINES)('declines %s on %s (%s kcal, %s): %s', (line, food, kcal, tier) => {
         expect(run(line, food, kcal, tier)).toBeNull();
@@ -136,7 +182,7 @@ describe('floorPieceGrams', () => {
     it('holds exactly the measured rows', () => {
         expect(FLOOR_PIECE_SEEDS.map((s) => `${s.key}=${s.grams}`)).toEqual([
             'tostada=14', 'taco shell=11.5', 'chile relleno=149', 'enchilada=131.5',
-            'quesadilla=113', 'empanada=71', 'flauta=74.5', 'sope=58',
+            'quesadilla=113', 'empanada=71', 'flauta=74.5', 'sope=58', 'galleta maria=5.4', 'galleta salada=3',
         ]);
     });
 
@@ -189,6 +235,21 @@ describe('buildOffResult on a serving-less OFF record', () => {
     });
     it('keeps the floor for a wrong-food record (`dos enchiladas de pollo` on a consomme)', async () => {
         const r = await bill('dos enchiladas de pollo', 'off_1000000000031', 'Consome de Pollo', 25);
+        expect(r?.servingTier).toBe('count_unresolved_floor');
+        expect(r?.grams).toBe(100);
+    });
+    it('bills `dos galletas saladas` two saltines (s483 GALLETA-PIECE)', async () => {
+        const r = await bill('dos galletas saladas', 'off_1000000000062', 'Galletas Saladas', 417);
+        expect(r?.servingTier).toBe('floor_piece_seed');
+        expect(r?.grams).toBe(6);
+    });
+    it('bills `una galleta maria` one Maria biscuit (s483 GALLETA-PIECE)', async () => {
+        const r = await bill('una galleta maria', 'off_1000000000079', 'Galletas Maria', 424);
+        expect(r?.servingTier).toBe('floor_piece_seed');
+        expect(r?.grams).toBe(5.4);
+    });
+    it('keeps the floor for a generic `dos galletas` (s483 GALLETA-PIECE: no generic weight)', async () => {
+        const r = await bill('dos galletas', 'off_1000000000086', 'Galletas', 417);
         expect(r?.servingTier).toBe('count_unresolved_floor');
         expect(r?.grams).toBe(100);
     });

@@ -6,7 +6,7 @@
  * for `una sopita de fideo`). refute-es3: a suffix rule also rewrote `coquita` (a Coke), `sopecitos`, `piquito`, `puerquitos`,
  * `churritos` and `pollitos`, so the list is explicit and those words are pinned NEVER.
  */
-import { parseIngredientLine } from '../ingredient-line';
+import { foldsSpanishFoodDiminutive, parseIngredientLine } from '../ingredient-line';
 import { foldSpanishDiminutive, isSpanishLine } from '../../mapping/spanish-detect';
 
 const FOLDS: Array<[string, string]> = [
@@ -86,5 +86,53 @@ describe('parseIngredientLine() folds a listed diminutive on a Spanish line', ()
   });
   it.each(KEPT_LINES)('%s keeps its word', (line, name) => {
     expect(parseIngredientLine(line)?.name).toBe(name);
+  });
+});
+
+// s483 DIM-HINT: the parse route drops a segmented item's normalizedForm when this predicate holds, so the item reads as
+// the same words typed alone. It is the parser's own fold rule (no brand, a listed diminutive changes, isSpanishLine()), on the
+// parser's own words, and on FOOD words only: a line where a measure word folds (tacita -> taza) leaves the name to the segmenter,
+// even when a food word folds too (r2: `un sobrecito de cafecito` is instant coffee only in the hint).
+const MEASURE_ONLY = ['una tacita de cafe', 'una tacita de chocolate', 'un puñito de nueces', 'un sobrecito de azucar', 'dos tacitas de te', 'una rebanadita de pan'];
+const MEASURE_AND_FOOD = ['un sobrecito de cafecito', 'una tacita de lechita', 'un puñito de frijolitos', 'dos tacitas de tecito', 'una rebanadita de jamoncito'];
+// The parser leaves a word with `.`, `!` or a quote attached unfolded, so the predicate does too (r2, refute-dimhint).
+const UNFOLDED_BY_PARSER = ['un pancito.', 'un pancito!', '"un pancito"', 'unos frijolitos.', 'una sopita de fideo y un pancito.'];
+const hasListedDiminutive = (name: string | undefined) => (name ?? '').toLowerCase().split(/[^\p{L}]+/u).some((w) => w !== '' && foldSpanishDiminutive(w) !== null);
+
+describe('foldsSpanishFoodDiminutive() is the parser fold of a food word, read on an item', () => {
+  it.each(TWINS.filter(([dim]) => !MEASURE_ONLY.includes(dim)))('%s folds; its twin %s does not', (dim, twin) => {
+    expect(foldsSpanishFoodDiminutive(dim)).toBe(true);
+    expect(foldsSpanishFoodDiminutive(twin)).toBe(false);
+  });
+  it.each([
+    'un pancito', 'un pancito,', 'una sopita de fideo.', 'desayune un cafecito', 'cene una sopita de fideo', 'unos frijolitos de la olla',
+    'un licuadito de fresa', 'una lechita', 'UN CAFECITO', '(un cafecito)', 'un platito de frijolitos', 'un pedacito de pancito',
+  ])('%s folds', (l) => {
+    expect(foldsSpanishFoodDiminutive(l)).toBe(true);
+  });
+  it.each(MEASURE_ONLY)('%s folds a measure word only: false', (l) => {
+    expect(parseIngredientLine(l)?.name).not.toMatch(/tacita|puñito|sobrecito|rebanadita/);
+    expect(foldsSpanishFoodDiminutive(l)).toBe(false);
+  });
+  it.each(MEASURE_AND_FOOD)('%s folds a measure word and a food word: false', (l) => {
+    expect(hasListedDiminutive(parseIngredientLine(l)?.name)).toBe(false);
+    expect(foldsSpanishFoodDiminutive(l)).toBe(false);
+  });
+  it.each(UNFOLDED_BY_PARSER)('%s: the parser keeps the diminutive, so false', (l) => {
+    expect(hasListedDiminutive(parseIngredientLine(l)?.name)).toBe(true);
+    expect(foldsSpanishFoodDiminutive(l)).toBe(false);
+  });
+  it.each([
+    ...TWINS.map(([dim]) => dim), ...MEASURE_ONLY, ...MEASURE_AND_FOOD, ...UNFOLDED_BY_PARSER, 'un pancito,', 'una sopita de fideo.',
+    '(un cafecito)', 'UN CAFECITO', 'un cafecito, sin azucar', 'una cervecita tecate', 'dos pancitos', 'medio pancito', 'un cafécito',
+  ])('%s: when the predicate holds, the parser name holds no listed diminutive', (l) => {
+    expect(foldsSpanishFoodDiminutive(l) && hasListedDiminutive(parseIngredientLine(l)?.name)).toBe(false);
+  });
+  it.each([
+    ...KEPT_LINES.map(([l]) => l),
+    'un cafecito nescafe', '3 tortillitas', 'tres tortillitas with butter', 'una aguita de jamaica', 'cafecito', 'frijolitos',
+    'a cafecito', 'coffee', 'chicken soup', '2 eggs', 'una sopa de fideo', '', '   ',
+  ])('%s does not fold', (l) => {
+    expect(foldsSpanishFoodDiminutive(l)).toBe(false);
   });
 });

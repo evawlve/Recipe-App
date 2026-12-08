@@ -33,9 +33,13 @@ import { hydrateOffCandidate } from '../../openfoodfacts/hydrate';
 import { getOrCreateAmbiguousServing } from '../ambiguous-unit-backfill';
 import { parseOffServingSize } from '../../openfoodfacts/serving-resolver';
 import { parseIngredientLine } from '../../parse/ingredient-line';
+import * as fs from 'fs';
+import * as path from 'path';
 import {
-    FRACTION_WHOLE_MAX_GRAMS, fractionOneShape, fractionSizeUnit, fractionWholeDecline, isFractionOfAnItem,
-    recordIsTheItem, wholeAccepted, wholeBeatsPortion,
+    FRACTION_ES_WHOLE_GRAMS, FRACTION_WHOLE_MAX_GRAMS, fractionOneShape, fractionSizeUnit, fractionWholeDecline,
+    isFractionOfAnItem, recordIsTheItem, spanishFractionHead, spanishHeadRecordIsTheItem, spanishHeadStyleTail,
+    spanishHeadWholeGrams, spanishStyleRecordIsTheBird,
+    wholeAccepted, wholeBeatsPortion,
 } from '../serving/fraction-whole-item';
 
 const amb = getOrCreateAmbiguousServing as jest.Mock;
@@ -297,5 +301,379 @@ describe('r2 (s461 pd-whole2) — the four held-out WORSE classes, each a class 
         expect(r?.servingTier).toBe('flat_100g_default');
         expect(r?.grams).toBeCloseTo(50, 0);
         expect(wholeAccepted(FRACTION_WHOLE_MAX_GRAMS, 100, null)).toBe(true);
+    });
+});
+
+// s483 FRACTION-ES-HEADS: `medio pollo` 50 g, `media pizza` 106 g and `media baguette` 37 g (MEASURED warm, deploy 80,
+// off_2272940004648, off_5099839669101 and off_6594780288443, whose labels are `100.0g`, `212.0g` and `74.0g`).
+// A listed Spanish head noun stands for the English article; its whole is a SEED, never a model draw.
+describe('spanishFractionHead — a Spanish fraction of a LISTED whole item (s483 FRACTION-ES-HEADS)', () => {
+    it('the heads and their seeded wholes are pollo 600 g, pizza 600 g and baguette 250 g', () => {
+        // MUTATION R1: add 'pastel'; R2: change a seed; E15: drop 'pollo'.
+        expect([...FRACTION_ES_WHOLE_GRAMS.entries()].sort()).toEqual([['baguette', 250], ['pizza', 600], ['pollo', 600]]);
+    });
+    it.each([
+        // MUTATION E14: a case-sensitive pattern -> `Medio Pollo`, `MEDIA PIZZA` red.
+        'medio pollo', 'media pollo', 'Medio Pollo', 'MEDIA PIZZA', '  medio pollo', 'medio pollo.', 'medio pollo rostizado',
+        'medio pollo en mole', 'media pizza', 'media pizza de pepperoni', 'media pizza hawaiana', 'media pizza grande',
+        'media pizza de pepperoni grande', 'un tercio de un pollo', 'un tercio de una pizza', 'dos tercios de una pizza',
+        'tres cuartos de una pizza', 'tres cuartos de un pollo', 'media baguette', 'medio baguette', 'medio pollo asado',
+        'media pizza de jamon', 'media pizza de chorizo',
+    ])('fires: %s', (line) => {
+        // MUTATION E2: make the function return null -> every row here red.
+        expect(spanishFractionHead(parseIngredientLine(line), line)).toBe(foldHead(line));
+        expect(isFractionOfAnItem(parseIngredientLine(line), line)).toBe(false);
+    });
+    it.each([
+        'medio litro de leche', 'medio kilo de pollo', 'media taza de pollo', 'medio vaso de leche', 'medio plato de pollo',
+        'media docena de huevos', 'media crema', 'media noche', 'medio dia',
+    ])('a measure, a count or a product keeps today: %s', (line) => {
+        expect(spanishFractionHead(parseIngredientLine(line), line)).toBeNull();
+    });
+    it.each([
+        'media pechuga de pollo', 'medio muslo de pollo', 'media pierna de pollo', 'medio caldo de pollo',
+        'media rebanada de pizza', 'medio pedazo de pizza', 'media orden de pizza', 'media caja de pizza', 'medio de pollo',
+    ])('a cut, a slice or a container of the head keeps today: %s', (line) => {
+        // MUTATION E4: read the head anywhere in the line instead of right after the fraction -> these fire.
+        expect(spanishFractionHead(parseIngredientLine(line), line)).toBeNull();
+    });
+    it.each([
+        'media pizza rolls', 'media pizza sauce', 'medio pollo nuggets', 'media baguette chips', 'medio pollo sabor bbq',
+        'media pizza snackers', 'medio pollo jamoncitos', 'media pizza slice',
+        'media pizza chica', 'media pizza personal', 'medio pollo chico', 'media pizza individual', 'media pizza small',
+        // MUTATION R10: drop the accent fold -> `pequeño` / `pequeña` split into pieces and these fire.
+        'medio pollo pequeño', 'media pizza pequeña',
+    ])('a product made from the head, or a smaller item, keeps today: %s', (line) => {
+        // MUTATION R3: drop the NOT-THE-ITEM / SMALL check on the line -> these fire. R9: drop the size-word and unitHint check.
+        expect(spanishFractionHead(parseIngredientLine(line), line)).toBeNull();
+    });
+    it.each([
+        'medio pollito', 'media pizzita', 'media pizzas', 'media sandia', 'medio melon', 'media piña', 'medio pastel', 'medio pay',
+        'media torta', 'media rosca', 'medio aguacate', 'medio flan', 'medio salmon', 'media milanesa',
+    ])('an unlisted head keeps today: %s', (line) => {
+        expect(spanishFractionHead(parseIngredientLine(line), line)).toBeNull();
+    });
+    it.each(['1/2 pollo', '½ pollo', '1/2 pizza', '½ pizza', '0.5 pollo', 'half pizza'])(
+        'a numeral or an English word before the head keeps today: %s', (line) => {
+            // MUTATION E5: accept a numeral before the head -> `1/2 pollo` fires. E8: accept `half` -> `half pizza` fires.
+            expect(spanishFractionHead(parseIngredientLine(line), line)).toBeNull();
+        });
+    it.each(['un tercio de pizza', 'dos tercios de pizza', 'tres cuartos de pollo'])(
+        'a fraction with a numerator needs `de un|una`, as English needs `of a|an`: %s', (line) => {
+            // MUTATION E13: make `un|una` after `tercio de` optional -> `un tercio de pizza` fires.
+            expect(spanishFractionHead(parseIngredientLine(line), line)).toBeNull();
+        });
+    it.each(['un cuarto de pollo', 'la mitad de un pollo', 'una pizza', 'un pollo', 'pollo entero', 'dos medios pollos'])(
+        'qty 1 or more never qualifies: %s', (line) => {
+            expect(spanishFractionHead(parseIngredientLine(line), line)).toBeNull();
+        });
+    it('a unit or a quantity of one or more on the parse declines, whatever the raw line says', () => {
+        const half = parseIngredientLine('medio pollo')!;
+        // MUTATION E3: drop the `parsed.unit` check -> 'pollo'.
+        expect(spanishFractionHead({ ...half, unit: 'kg' }, 'medio pollo')).toBeNull();
+        // MUTATION E6: drop the `q < 1` bound -> 'pollo'.
+        expect(spanishFractionHead({ ...half, qty: 1 }, 'medio pollo')).toBeNull();
+        expect(spanishFractionHead(half, 'medio pollo')).toBe('pollo');
+    });
+    it('the parser\'s item must start on the head the raw line names', () => {
+        // MUTATION E7: drop the parsed-name check -> 'pollo'.
+        expect(spanishFractionHead(parseIngredientLine('media pechuga de pollo'), 'medio pollo')).toBeNull();
+        expect(spanishFractionHead(parseIngredientLine('1/2 pollo'), 'medio pollo')).toBe('pollo');
+    });
+    it.each([
+        'half a chicken', 'half a pizza', 'half a rotisserie chicken', 'a quarter of a pizza', 'half a pollo', '1/2 a pizza',
+    ])('an English line is the English rule\'s alone: %s', (line) => {
+        expect(spanishFractionHead(parseIngredientLine(line), line)).toBeNull();
+        expect(isFractionOfAnItem(parseIngredientLine(line), line)).toBe(true);
+    });
+});
+
+function foldHead(line: string): string {
+    return /pollo/i.test(line) ? 'pollo' : /pizza/i.test(line) ? 'pizza' : 'baguette';
+}
+
+describe('spanishHeadRecordIsTheItem / spanishHeadWholeGrams (s483 FRACTION-ES-HEADS)', () => {
+    it.each([
+        ['pollo', 'Pollo'], ['pollo', 'Pollo con Mole'], ['pollo', 'Pollo Asado'], ['pizza', 'Pizza'], ['pizza', 'PIZZA DE QUESO'],
+        ['pizza', 'Pizza Salami'], ['pizza', 'pizza pepperoni'], ['pizza', 'Mushroom Pizza'], ['pizza', 'Thin Crust Pizza'],
+        ['pizza', 'Cheese Pizza'], ['baguette', 'Baguette'], ['baguette', 'Baguette Francaise'],
+    ])('the record is the head: %s on %s', (head, record) => {
+        expect(spanishHeadRecordIsTheItem(head, record)).toBe(true);
+    });
+    it.each([
+        ['pollo', 'Arroz con pollo'], ['pollo', 'Caldo De Pollo'], ['pollo', 'Pechuga de pollo'], ['pollo', 'Nuggets de Pollo'],
+        ['pollo', 'Pollo Jamoncitos'], ['pollo', 'Pollo rebozado'], ['pollo', 'El Pollo Loco, Horchata, Small'],
+        ['pizza', 'Pizza Rolls'], ['pizza', 'Pizza Sauce'], ['pizza', 'Pizza cheese'], ['pizza', 'Pizza crust mix'],
+        ['pizza', 'Salsa para pizza'], ['pizza', 'Rebanada de pizza'], ['pizza', 'Cheese Pizza Bites'],
+        ['pizza', 'Pizza Snackers'], ['pizza', 'Pizza Roll-Ups'], ['pizza', 'Masa para Pizza'],
+        ['baguette', 'Baguette Chips'], ['baguette', 'Baguette Rolls'], ['pizza', ''], ['pizza', null],
+    ])('a product, a cut or a dish made from the head is not: %s on %s', (head, record) => {
+        // MUTATION R4: drop the NOT-THE-ITEM check on the record; R5: drop the Spanish link words (`Arroz con pollo`).
+        expect(spanishHeadRecordIsTheItem(head as string, record as string | null)).toBe(false);
+    });
+    it('the seed is capped at the record\'s own gram package, never raised, and a ml package is ignored', () => {
+        // MUTATION R6: drop the package cap -> 600.
+        expect(spanishHeadWholeGrams('pizza', 350, 'g')).toBe(350);
+        expect(spanishHeadWholeGrams('pizza', 2000, 'g')).toBe(600);
+        expect(spanishHeadWholeGrams('pizza', 350, 'ml')).toBe(600);
+        expect(spanishHeadWholeGrams('pollo', null, null)).toBe(600);
+        expect(spanishHeadWholeGrams('baguette', 0, 'g')).toBe(250);
+        expect(spanishHeadWholeGrams('pastel', null, null)).toBeNull();
+    });
+});
+
+describe('buildOffResult — a Spanish fraction of a listed head bills the SEEDED whole (s483 FRACTION-ES-HEADS)', () => {
+    it('`medio pollo` on a `100.0g` label bills half the seeded bird, asks no model and saves nothing', async () => {
+        // MUTATION E9: drop `|| spanishFractionHead(...) != null` from the caller -> label_serving_default 50 g.
+        // MUTATION R7: ask getOrCreateAmbiguousServing() for a Spanish head too -> the model's 1200 g, amb called.
+        const r = await offRun('medio pollo', 'Pollo', '100.0g', 100, 'off_2272940004648');
+        expect(r?.servingTier).toBe('fraction_whole_item');
+        expect(r?.grams).toBeCloseTo(300, 0);
+        expect(amb).not.toHaveBeenCalled();
+    });
+    it('`media pizza` on a `212.0g` label bills 300 g; `tres cuartos de una pizza` 450 g', async () => {
+        const r = await offRun('media pizza', 'Pizza', '212.0g', 212, 'off_5099839669101');
+        expect(r?.servingTier).toBe('fraction_whole_item');
+        expect(r?.grams).toBeCloseTo(300, 0);
+        const t = await offRun('tres cuartos de una pizza', 'Pizza', '212.0g', 212, 'off_5099839669101');
+        expect(t?.grams).toBeCloseTo(450, 0);
+        expect(amb).not.toHaveBeenCalled();
+    });
+    it('`media baguette` on a `74.0g` label bills half the seeded baguette', async () => {
+        const r = await offRun('media baguette', 'Baguette', '74.0g', 74, 'off_6594780288443');
+        expect(r?.servingTier).toBe('fraction_whole_item');
+        expect(r?.grams).toBeCloseTo(125, 0);
+    });
+    it('a gram package below the seed is the item: `media pizza` on a 350 g package bills 175 g', async () => {
+        // offRun()'s own record, with a 350 g gram package on it (the once-implementation wraps offRun()'s default).
+        const h = hydrateOffCandidate as jest.Mock;
+        h.mockImplementationOnce(async (...a: unknown[]) => ({
+            ...(await h.getMockImplementation()!(...a)), packageQuantity: 350, packageQuantityUnit: 'g',
+        }));
+        const r = await offRun('media pizza', 'Pizza', null, null, 'off_1000000000017');
+        expect(r?.servingTier).toBe('fraction_whole_item');
+        expect(r?.grams).toBeCloseTo(175, 0);
+    });
+    it('the margin still holds: a bare-mass label of 420 g keeps today (a frozen pizza labelled by its own weight)', async () => {
+        // MUTATION E10: skip wholeAccepted() for a Spanish line -> fraction_whole_item 300 g.
+        const r = await offRun('media pizza', 'Pizza', '420.0g', 420, 'off_1000000000024');
+        expect(r?.servingTier).toBe('label_serving_default');
+        expect(r?.grams).toBeCloseTo(210, 0);
+    });
+    it('the record must be the item: `medio pollo en mole` on `Pollo`, `medio pollo` on `Arroz con pollo`', async () => {
+        // MUTATION E11: skip recordIsTheItem() for a Spanish line -> fraction_whole_item. R8: skip spanishHeadRecordIsTheItem().
+        // s483 FRACTION-ES-STYLE moved this pin off `medio pollo rostizado`, which now bills the bird (below).
+        const r = await offRun('medio pollo en mole', 'Pollo', '100.0g', 100, 'off_2272940004648');
+        expect(r?.servingTier).toBe('label_serving_default');
+        expect(r?.grams).toBeCloseTo(50, 0);
+        const a = await offRun('medio pollo', 'Arroz con pollo', null, null, 'off_0774756209450');
+        expect(a?.servingTier).toBe('flat_100g_default');
+        expect(a?.grams).toBeCloseTo(50, 0);
+        expect(amb).not.toHaveBeenCalled();
+    });
+    it('a cut and a numeral keep today: `media pechuga de pollo`, `1/2 pollo`', async () => {
+        const c = await offRun('media pechuga de pollo', 'Pollo', '100.0g', 100, 'off_2272940004648');
+        expect(c?.servingTier).toBe('label_serving_default');
+        const n = await offRun('1/2 pollo', 'Pollo', '100.0g', 100, 'off_2272940004648');
+        expect(n?.servingTier).toBe('label_serving_default');
+        expect(n?.grams).toBeCloseTo(50, 0);
+        expect(amb).not.toHaveBeenCalled();
+    });
+    it('English is untouched: `half a pizza` on the same record still asks the `whole` rung', async () => {
+        amb.mockResolvedValue({ status: 'success', grams: 800 });
+        const en = await offRun('half a pizza', 'Pizza', '212.0g', 212, 'off_5099839669101');
+        expect(en?.servingTier).toBe('fraction_whole_item');
+        expect(en?.grams).toBeCloseTo(400, 0);
+        expect(amb).toHaveBeenCalledWith('off_5099839669101', 'Pizza', 'whole', expect.anything());
+    });
+    it('kill switch SERVING_FRACTION_WHOLE=0 restores today for a Spanish line too', async () => {
+        process.env.SERVING_FRACTION_WHOLE = '0';
+        const r = await offRun('medio pollo', 'Pollo', '100.0g', 100, 'off_2272940004648');
+        expect(r?.servingTier).toBe('label_serving_default');
+        expect(amb).not.toHaveBeenCalled();
+    });
+    it('only buildOffResult() asks it: the FatSecret caller never names it (source wiring pin)', () => {
+        // MUTATION E12: wire it into buildFatSecretResult() -> red.
+        const src = (f: string) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+        expect(src('serving/hydration-lane.ts')).toContain('|| spanishFractionHead(parsed, rawLine) != null)) {');
+        expect(src('build-fatsecret-result.ts')).not.toContain('spanishFractionHead');
+    });
+});
+
+// s483 FRACTION-ES-STYLE: `medio pollo rostizado` 50 g on off_5000129373936 (`Rotisserie Chicken`, no label), `medio pollo
+// a la leña` 100 g on off_2200308004160 (`Pollo`, `200.0g`), `medio pollo al horno` 20 g on off_5022977009225 (`Roast
+// chicken`, `40.0g`): MEASURED warm, deploy 80. A whole-bird style after `pollo` reads predicate 4 on the head.
+describe('spanishHeadStyleTail — a whole-bird style after the head (s483 FRACTION-ES-STYLE)', () => {
+    it.each([
+        'medio pollo rostizado', 'medio pollo rostisado', 'Medio Pollo Rostizado', 'MEDIO POLLO ASADO', 'medio pollo asado',
+        'medio pollo a la leña', 'medio pollo al carbón', 'medio pollo a la brasa', 'medio pollo al horno', 'medio pollo horneado',
+        'medio pollo frito', 'medio pollo entero', 'medio pollo adobado', 'medio pollo ahumado', 'medio pollo a la parrilla',
+        'un tercio de un pollo rostizado', 'tres cuartos de un pollo asado', 'medio pollo rostizado.',
+    ])('a style: %s', (line) => {
+        // MUTATION S1: the function returns false -> every row here red.
+        expect(spanishHeadStyleTail('pollo', parseIngredientLine(line))).toBe(true);
+    });
+    it.each([
+        'medio pollo', 'medio pollo rostizado de costco', 'medio pollo rostizado del walmart', 'medio pollo asado entero',
+        'medio pollo frito y asado', 'medio pollo en mole', 'medio pollo en salsa verde', 'medio pollo asado al limon',
+        'medio pollo a la naranja', 'medio pollo al pastor', 'medio pollo deshebrado', 'medio pollo cocido',
+        'medio pollo rostizado sin piel', 'medio pollo frito empanizado', 'medio pollo rostizado congelado',
+        'media pechuga de pollo asado', 'medio pollito rostizado', 'medio pollo a la', 'medio pollo horno',
+    ])('no style, or more than one word group after it: %s', (line) => {
+        // MUTATION S2: any tail that STARTS with a style -> `de costco`, `asado entero`, `al limon` red. S3: no tail at all
+        // qualifies -> `medio pollo` red. S4: read the head anywhere -> `media pechuga de pollo asado` red.
+        // MUTATION S15: add `cocido` to the styles -> red.
+        expect(spanishHeadStyleTail('pollo', parseIngredientLine(line))).toBe(false);
+    });
+    it('pollo only: a pizza or a baguette style is not read, and a null parse is not', () => {
+        // MUTATION S5: give `pizza` a style -> red.
+        expect(spanishHeadStyleTail('pizza', parseIngredientLine('media pizza asado'))).toBe(false);
+        expect(spanishHeadStyleTail('baguette', parseIngredientLine('media baguette horneado'))).toBe(false);
+        expect(spanishHeadStyleTail('pollo', null)).toBe(false);
+    });
+});
+
+// Panels below carry protein, fat and carbs only (per 100 g). BIRD: a roast bird with its skin (off_5000129373936).
+const BIRD = { protein: 19, fat: 9.1, carbs: 0.8 };
+describe('spanishStyleRecordIsTheBird — the record is the whole bird, never a dish, a product, a cut or a slice (s483 FRACTION-ES-STYLE)', () => {
+    it.each([
+        ['Pollo', null], ['Pollo asado', null], ['Pollo Asada', null], ['Pollo bio', null], ['Pollo frito día', 'Día'],
+        ['Rotisserie Chicken', 'Coop'], ['Rotisserie chicken', null], ['Roasted Chicken', 'Sprouts Farmers Market'],
+        ['Roast chicken', 'Organic pantry'], ['Baked chicken', null], ['fried chicken', null], ['Chicken', 'Chicken'],
+        ['Whole Fryer Chicken', null], ['Organic Chicken', null], ['Big Cs Smoked Whole Chicken', 'Big Cs'],
+        ['Kirkland Organic Chicken', 'Kirkland'], ['Trader Joe\'s Organic Free Range Chicken', 'Trader Joe\'s'],
+    ])('the bird: %s (brand %s)', (record, brand) => {
+        // MUTATION S6: the function returns false -> every row here red. S7: no trailing strip -> `Pollo frito día` red.
+        // MUTATION S8: the leading strip runs through the head -> `Chicken` by `Chicken` red.
+        expect(spanishStyleRecordIsTheBird('pollo', record, brand, BIRD, null)).toBe(true);
+    });
+    it.each([
+        ['Pollo curry'], ['Pollo con Mole'], ['Pollo BBQ'], ['Pollo veracruz'], ['Pollo Empanada'], ['Pollo Jamoncitos'],
+        ['Pollo frito día'], ['Caldo De Pollo'], ['Pechuga de pollo'], ['Orange Chicken'], ['Popcorn Chicken'],
+        ['Butter Chicken'], ['Cup A Soup Chicken'], ['Mexican Style Rice, Chicken'], ['Chicken salad made with rotisserie chicken'],
+        ['Chicken Breast'], ['Chicken Quarters'], ['Pulled Chicken'], ['Shredded Chicken'], ['Buffalo chicken'], [''], [null],
+        ['80% Chicken'], ['Rotisserie Chicken 2 lb'], ['Caldo pollo asado'], ['Chicken Whole Roasted'],
+    ])('a dish, a product or a cut: %s', (record) => {
+        // MUTATION S18: drop the digit check -> `80% Chicken`, `Rotisserie Chicken 2 lb` red.
+        // MUTATION S9: drop the Spanish word list (any word after `pollo`) -> `Pollo curry`, `Pollo con Mole` red.
+        // MUTATION S10: drop the English word list (any `X Chicken`) -> `Orange Chicken`, `Popcorn Chicken` red.
+        // MUTATION S16: add `curry` to the Spanish list; S17: add `orange` to the English list -> red.
+        // MUTATION R7: read the Spanish head anywhere -> `Caldo pollo asado` red. R8: the twin anywhere -> `Chicken Whole Roasted` red.
+        expect(spanishStyleRecordIsTheBird('pollo', record as string | null, null, BIRD, null)).toBe(false);
+    });
+    it.each([
+        ['Chicken', 'Aldi Chicken Breast'], ['Chicken', 'Discover-in Smoky Bourbon Chicken Wings'], ['Chicken', 'Smart Chicken'],
+        ['Orange Chicken', 'Hart Orange Chicken'], ['Ground Chicken', 'JRs Ground Chick'], ['Big soup roast chicken', 'Heinz big soup'],
+        ['Like Chicken', 'Like Meat'], ['Dawg Food - Chicken', 'Dawg Food'], ['Tyson Chicken', 'Tyson'],
+        ['Vegan fried chicken', 'The vegan butcher'],
+    ])('the brand is read, never trusted to delete words: %s by %s', (record, brand) => {
+        // MUTATION R4: a brand that names the bird is not read -> `Chicken` by `Aldi Chicken Breast` red.
+        // MUTATION R5: the brand's words are removed anywhere -> `Ground Chicken` by `JRs Ground Chick`, `Big soup roast chicken` red.
+        // MUTATION R6: a maker's name over the bare head is the bird -> `Like Chicken`, `Dawg Food - Chicken` red.
+        expect(spanishStyleRecordIsTheBird('pollo', record, brand, BIRD, null)).toBe(false);
+    });
+    it.each([
+        ['Rotisserie Chicken', 'Coop', { protein: 19.4, fat: 0.9, carbs: 3.5 }, null],
+        ['Pollo', null, { protein: 19.6, fat: 0.6, carbs: 1.1 }, 200],
+        ['Pollo', 'Yatekomo', { protein: 2.3, fat: 4.2, carbs: 13.1 }, null],
+        ['Roast Chicken', null, { protein: 11.6, fat: 2.9, carbs: 9.6 }, 450],
+        ['Chicken', 'Chicken', { protein: 24, fat: 10, carbs: 9.2 }, 100],
+        ['Rotisserie Chicken', 'Wegmans', BIRD, 56.699],
+        ['Roast chicken', 'Organic pantry', BIRD, 40],
+        ['Rotisserie Chicken', null, null, null],
+    ])('not a bird with its skin, or a slice of a package: %s by %s', (record, brand, per100, label) => {
+        // MUTATION R1: no fat floor -> the deli panel (`Rotisserie Chicken`, fat 0.9) red. R2: no carbs ceiling -> the
+        // sauced `Chicken` (carbs 9.2) red. R3: no 2 oz label line -> `Rotisserie Chicken` by `Wegmans` (56.699 g) red.
+        expect(spanishStyleRecordIsTheBird('pollo', record, brand, per100 as Record<string, number> | null, label)).toBe(false);
+    });
+    it('pollo only', () => {
+        expect(spanishStyleRecordIsTheBird('pizza', 'Pizza', null, BIRD, null)).toBe(false);
+        expect(spanishStyleRecordIsTheBird('pastel', 'Pastel', null, BIRD, null)).toBe(false);
+    });
+});
+
+/** The next hydrate returns offRun()'s own record with these panel fields (and brand) changed: no panel is restated here. */
+function withPanel(fields: Record<string, number>, brandName?: string) {
+    const hy = hydrateOffCandidate as jest.Mock;
+    hy.mockImplementationOnce(async (...a: unknown[]) => {
+        const v = await hy.getMockImplementation()!(...a);
+        return { ...v, ...(brandName ? { brandName } : {}), nutrientsPer100g: { ...v.nutrientsPer100g, ...fields } };
+    });
+}
+
+describe('buildOffResult — a styled `pollo` line bills half the SEEDED bird (s483 FRACTION-ES-STYLE)', () => {
+    it('`medio pollo rostizado` on `Rotisserie Chicken` (no label, a bird panel: fat 8, carbs 0) bills 300 g, asks no model', async () => {
+        // MUTATION S11: the caller never asks the style path -> flat_100g_default 50 g.
+        const r = await offRun('medio pollo rostizado', 'Rotisserie Chicken', null, null, 'off_5000129373936');
+        expect(r?.servingTier).toBe('fraction_whole_item');
+        expect(r?.grams).toBeCloseTo(300, 0);
+        expect(amb).not.toHaveBeenCalled();
+    });
+    it('`un tercio de un pollo rostizado` 200 g and `tres cuartos de un pollo asado` 450 g', async () => {
+        const t = await offRun('un tercio de un pollo rostizado', 'Rotisserie Chicken', null, null, 'off_5000129373936');
+        expect(t?.grams).toBeCloseTo(200, 0);
+        const q = await offRun('tres cuartos de un pollo asado', 'Rotisserie Chicken', null, null, 'off_5000129373936');
+        expect(q?.grams).toBeCloseTo(450, 0);
+    });
+    it('the brand ends the record: `medio pollo frito` on `Pollo frito día` by `Día` bills 300 g', async () => {
+        withPanel({ fat: 7.2, carbs: 0.5 }, 'Día');
+        const r = await offRun('medio pollo frito', 'Pollo frito día', '100.0g', 100, 'off_2500328002703');
+        expect(r?.servingTier).toBe('fraction_whole_item');
+        expect(r?.grams).toBeCloseTo(300, 0);
+    });
+    it('a slice of a package, a skinless pack or a slice-labelled roast keeps today', async () => {
+        // MUTATION R9: the caller passes no label -> the 56.699 g `Rotisserie Chicken` bills 300 g.
+        const d = await offRun('medio pollo rostizado', 'Rotisserie Chicken', '1 portion (56.699 g)', 56.699, 'off_0227421203043');
+        expect(d?.servingTier).not.toBe('fraction_whole_item');
+        expect(d?.grams).toBeCloseTo(28.3, 1);
+        // MUTATION R10: the caller passes a fixed bird panel -> `Pollo` (`200.0g`, fat 0.6) bills 300 g.
+        withPanel({ fat: 0.6, carbs: 1.1 });
+        const p = await offRun('medio pollo a la leña', 'Pollo', '200.0g', 200, 'off_2200308004160');
+        expect(p?.servingTier).toBe('label_serving_default');
+        expect(p?.grams).toBeCloseTo(100, 0);
+        withPanel({ fat: 2.5, carbs: 0.4 });
+        const h = await offRun('medio pollo al horno', 'Roast chicken', '40.0g', 40, 'off_5022977009225');
+        expect(h?.grams).toBeCloseTo(20, 0);
+        expect(amb).not.toHaveBeenCalled();
+    });
+    it('a dish, a product, a store tail or a whole-item label keeps today', async () => {
+        // MUTATION S12: the caller drops spanishStyleRecordIsTheBird() -> `Orange Chicken` 300 g.
+        const o = await offRun('medio pollo frito', 'Orange Chicken', null, null, 'off_1000000000031');
+        expect(o?.servingTier).toBe('flat_100g_default');
+        expect(o?.grams).toBeCloseTo(50, 0);
+        const c = await offRun('medio pollo asado', 'Pollo curry', '100.0g', 100, 'off_4460692698125');
+        expect(c?.servingTier).toBe('label_serving_default');
+        const s = await offRun('medio pollo rostizado de costco', 'Rotisserie Chicken', null, null, 'off_5000129373936');
+        expect(s?.grams).toBeCloseTo(50, 0);
+        // `1 TRAY (255 g)` names the item: predicate 2 keeps the tray's half (127.5 g).
+        const t = await offRun('medio pollo horneado', 'Baked chicken', '1 TRAY (255 g)', 255, 'off_0021130104154');
+        expect(t?.servingTier).not.toBe('fraction_whole_item');
+        expect(t?.grams).toBeCloseTo(127.5, 1);
+        expect(amb).not.toHaveBeenCalled();
+    });
+    it('a styled line asks only the bird test: a 388 g `Pollo a la Parrilla` meal (carbs 7.2) keeps half its label', async () => {
+        // MUTATION R11: a styled line also takes predicate 4 (the record's last word is the style) -> 300 g.
+        withPanel({ fat: 6.4, carbs: 7.2 });
+        const r = await offRun('medio pollo a la parrilla', 'Pollo a la Parrilla', '1 serving (388 g)', 388, 'off_0828212007996');
+        expect(r?.servingTier).toBe('label_serving_default');
+        expect(r?.grams).toBeCloseTo(194, 0);
+    });
+    it('the margin and the cap still hold for a style: a `450.0g` bare-mass `Pollo asado` keeps its label', async () => {
+        // MUTATION S13: the style path skips wholeAccepted() -> 300 g.
+        const r = await offRun('medio pollo asado', 'Pollo asado', '450.0g', 450, 'off_1000000000048');
+        expect(r?.servingTier).toBe('label_serving_default');
+        expect(r?.grams).toBeCloseTo(225, 0);
+    });
+    it('English is untouched: `half a rotisserie chicken` still asks the `whole` rung', async () => {
+        amb.mockResolvedValue({ status: 'success', grams: 720 });
+        const en = await offRun('half a rotisserie chicken', 'Rotisserie Chicken', null, null, 'off_5000129373936');
+        expect(en?.grams).toBeCloseTo(360, 0);
+        expect(amb).toHaveBeenCalledWith('off_5000129373936', 'Rotisserie Chicken', 'whole', expect.anything());
+    });
+    it('only buildOffResult() asks the style path (source wiring pin)', () => {
+        // MUTATION S14: import spanishHeadStyleTail into buildFatSecretResult() -> red.
+        const src = (f: string) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+        expect(src('serving/hydration-lane.ts')).toContain('(esHead != null && spanishHeadStyleTail(esHead, parsed)');
+        expect(src('build-fatsecret-result.ts')).not.toContain('spanishHeadStyleTail');
     });
 });

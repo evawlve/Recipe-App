@@ -285,6 +285,7 @@ export async function POST(req: NextRequest) {
     const { applyComponentSubtraction } = await import('@/lib/nlp/component-subtraction');
     const { isSyntheticGramsTier, portionProvenanceForTier } = await import('@/lib/mapping/serving-ai-tiers');
     const { logger } = await import('@/lib/logger');
+    const { foldsSpanishFoodDiminutive } = await import('@/lib/parse/ingredient-line');   // s483 DIM-HINT
 
     // Cold-run flag for cache audits (Phase 0 flywheel): bypasses BOTH
     // FoodMapping cache layers so cold-vs-warm parity runs measure the full
@@ -688,7 +689,15 @@ export async function POST(req: NextRequest) {
         // MappingEventLog.rawLine and every billing pass below keep the typed line. Owner: src/lib/nlp/absent-addin.ts.
         const absent = stripAbsentAddin(rawText);
         const mapLine = absent ? absent.head : rawText;
-        const mapForm = normalizedForm ? (stripAbsentAddin(normalizedForm)?.head ?? normalizedForm) : normalizedForm;
+        // s483 DIM-HINT: an item whose own food word the parser's Spanish diminutive fold rewrites (`una sopita de fideo`, `un
+        // pancito`) reaches the mapper with no segmenter form, exactly as the same words typed alone do (the fast path sends
+        // ''). The mapper prefers the form to the parser's name, and the form keeps the diminutive (dry noodles for `sopita de
+        // fideo`) or mistranslates it (pancake for `pancito`). Not on a brand line, an English line, a bare `tortillitas` (the
+        // parser does not fold it) or a measure-only fold (`una tacita de chocolate`). Owner: foldsSpanishFoodDiminutive() in
+        // src/lib/parse/ingredient-line.ts.
+        const hint = normalizedForm && foldsSpanishFoodDiminutive(mapLine) ? '' : normalizedForm;
+        if (hint !== normalizedForm) logger.info('nlp_parse.diminutive_hint_dropped', { rawText, normalizedForm });
+        const mapForm = hint ? (stripAbsentAddin(hint)?.head ?? hint) : hint;
         if (absent) logger.info('nlp_parse.absent_addin', { head: absent.head, clause: absent.clause });
 
         const telemetry: import('@/lib/mapping/map-ingredient-with-fallback').MappingTelemetry = {};
