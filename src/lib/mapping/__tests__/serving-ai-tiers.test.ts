@@ -395,8 +395,9 @@ describe('isBorrowedOrDefaultedTier — weights that are not this food\'s', () =
         // 19 -> 20 on 2026-11-16: package_dose_label (s459 PKT-DOSE), another product's label serving billed for a dose word.
         // 20 -> 21 on 2026-12-07: floor_drink_cup (s483 FLOOR-DRINK-CUP), qty x a 240 g cup for a drink left on the 100 g floor.
         // 21 -> 22 on 2026-12-07: floor_piece_seed (s483 FLOOR-PIECE-ES), qty x a table piece weight for a counted Mexican piece left on the 100 g floor.
-        expect(BORROWED_OR_DEFAULTED_SERVING_TIERS.length).toBe(22);
-        expect(new Set(BORROWED_OR_DEFAULTED_SERVING_TIERS).size).toBe(22);
+        // 22 -> 23 on 2026-12-08: floor_piece_sibling (s483 NAME-PIECE-SIB), qty x the piece weight same-name OFF labels state, for a counted piece left on the 100 g floor.
+        expect(BORROWED_OR_DEFAULTED_SERVING_TIERS.length).toBe(23);
+        expect(new Set(BORROWED_OR_DEFAULTED_SERVING_TIERS).size).toBe(23);
     });
 });
 
