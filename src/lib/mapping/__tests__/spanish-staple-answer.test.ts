@@ -235,6 +235,12 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['arroz con gandules', 'un plato de arroz con gandules', 'puerto rican rice and pigeon peas'],
         ['una corona', 'una corona', 'corona extra'],
         ['corona', 'un vaso de corona', 'corona extra'],
+        // s483 ES-DISH-3: answers the model gave on order and wrapper lines (offline replay, pin 4929a1ae)
+        ['tacos de bistec', 'una orden de tacos de bistec', 'steak tacos'],
+        ['huevo a la mexicana', 'un plato de huevo a la mexicana', 'scrambled eggs'],
+        ['sopa de verduras', 'un platito de sopa de verduras', 'vegetable soup'],
+        ['huevos estrellados', 'una orden de huevos estrellados', 'fried eggs'],
+        ['caldo de pescado', 'un platito de caldo de pescado', 'fish soup'],
     ])('answer %s for %s -> %s', (answer, line, english) => {
         expect(rewriteSpanishStapleAnswer(answer, line)).toBe(english);
     });
@@ -269,6 +275,15 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['albóndigas en chipotle', 'un plato de albóndigas en chipotle'],
         ['onion', 'una corona'],
         ['arroz con gandules', 'arroz con frijoles'],
+        // s483 ES-DISH-3: the cut names stay out, and an answer that is no member keeps its name
+        ['tamales de pollo', 'dos tamales de pollo'],
+        ['carne molida', 'una taza de carne molida'],
+        ['te de canela', 'un te de canela'],
+        ['pollo rostizado', 'medio pollo rostizado'],
+        ['papaya', 'una taza de papaya picada'],
+        ['horchata', 'un vaso de agua de horchata'],
+        ['red rice', 'una taza de arroz rojo'],
+        ['arroz rojo', 'una taza de arroz blanco'],
     ])('answer %s for %s is byte-identical', (answer, line) => {
         expect(rewriteSpanishStapleAnswer(answer, line)).toBe(answer);
     });

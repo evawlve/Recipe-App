@@ -49,10 +49,10 @@
  * "Huevos Revueltos" 300 g / 456 kcal. English, live: FoodMapping `chicken enchilada` -> OFF Morrisons "Chicken Enchiladas"
  * (152 kcal/100 g), `egg scrambled` -> a whole scrambled egg, 122 g / 202 kcal for two.
  * s476 S2 USAGE: Diego's usage calls (2026-12-01): bare `platano` is a banana (not a plantain), `sopa de arroz` is Mexican
- * rice (the side dish, not a rice soup). Deploy 62 served each another food: `platano` -> FS "Plantains" 148 g / 181 kcal,
+ * rice (the side dish, not a rice soup). Deploy 62 served each another food: `platano` -> a FatSecret plantain record, 148 g,
  * `sopa de arroz` -> OFF "Arroz sopa mani" (a canned peanut-rice drink) 360 g / 230 kcal. English, live: FoodMapping `banana`
- * -> FDC "Bananas, raw" (89 kcal/100 g, 118 g / 105 kcal), `mexican rice` -> FS "Mexican Rice" (82 kcal/100 g, a cup 243 g /
- * 199 kcal). Whole names only, so `platano macho`, `platanos fritos` and `sopa de fideo` keep theirs (`licuado de platano` is its
+ * -> FDC "Bananas, raw" (89 kcal/100 g, 118 g / 105 kcal), `mexican rice` -> a FatSecret Mexican rice
+ * record (a cup 243 g). Whole names only, so `platano macho`, `platanos fritos` and `sopa de fideo` keep theirs (`licuado de platano` is its
  * own member since s483).
  * s479 CALDO-CUP: `caldo de pollo` -> `chicken soup` (Diego 2026-12-01: the soup dish, a cup about 75 kcal), with its plain twin
  * `sopa de pollo`. Live before (deploy 64, 2026-12-02, cold): `una taza de caldo de pollo` -> OFF Campbell's "Caldo De Pollo" (a
@@ -80,7 +80,7 @@
  * 9562780e, read-only): `frijoles` -> `pinto beans` (the model's `beans` is OFF "Beans" on the 100 g floor; `pinto beans`
  * bills a real serving, and its warm key `bean pinto` is FDC 175200, cooked), `pozole rojo` -> `pozole` (La Costena "Pozole
  * Rojo" bills its 100 g label serving; `pozole` is a bowl, 245 g), `caldo de res` -> `mexican beef soup` (a Knorr bouillon,
- * 60 g / 9 kcal; the twin is a served-soup record, fs_2987), `licuado de platano` -> `banana milk` (a plantain product on the floor;
+ * 60 g / 9 kcal; the twin is a served-soup record, id in the table), `licuado de platano` -> `banana milk` (a plantain product on the floor;
  * the twin is a banana milk drink, 240 g / 137 kcal; `banana smoothie` stays refused, above). Through seat 2 they also catch
  * `un plato de pozole rojo` and `una taza de frijoles de la olla` (the model answers `frijoles`). Three more from a 40-line
  * sweep of everyday Mexican home lines, each served another food today: `tostada(s) de pollo` -> `chicken tostada(s)` (OFF
@@ -99,7 +99,7 @@
  * `huevos divorciados` (two fried eggs), `fruta picada` (ground beef), `licuado de mango` (a whole mango),
  * `tinga de pollo` (the floor), `sopa de albondigas` (the meatballs, no soup), `sopa de lentejas` (the floor), `calabacitas a la
  * mexicana` (a tortilla, 28 g), `picadillo de res` (beef fajitas), `flauta(s) de pollo` (a pack of chicken wings, up to 695 g),
- * `tostada(s) de ceviche`, `coctel de camaron` (nothing), `agua de sandia`, `nopales asados` (nothing), `pollo en salsa verde` (a tamale), `arroz con gandules` (fs_3568115, a dry mix: 45 g bare, a
+ * `tostada(s) de ceviche`, `coctel de camaron` (nothing), `agua de sandia`, `nopales asados` (nothing), `pollo en salsa verde` (a tamale), `arroz con gandules` (a dry mix, id in the table: 45 g bare, a
  * plate 250 g of it; the twin is OFF "Puerto Rican Rice and Gandules", as eaten: `rice and pigeon peas` wins a 27 kcal/100 g
  * panel instead), `corona` -> `corona extra` (the
  * model answers `onion` for `una corona`, `corn tortilla` or `lime` for `la corona`, and `lime` or `beer` for a bare `corona` input in
@@ -112,6 +112,29 @@
  * draws, a 255 g package or the floor in the others), `hotcakes` (`pancakes` bills a 30-38 g pancake; also an English menu word), `albondigas en
  * chipotle` (`chipotle` is a brand to detectBrandInQuery(), on the line and on the twin), `sope(s) de chorizo` (no twin is the
  * dish: `chorizo sope` wins a chain sope with another filling, `chorizo sopes` a plain masa base billed per sope; today's sausage stays).
+ * s483 ES-DISH-3: 27 more whole names, the same two seats, from 211 candidate lines (the two one-liners ES-DISH-2 queued, the
+ * Spanish names an unbiased day of logging kept, the 22 no-path lines of ES-DISH-2 and about 120 new everyday Mexican names). Each
+ * one's served record, live on deploy 78 (warm, 2026-12-07) and replayed offline on frozen pools (pin 4929a1ae, read-only), is a dry
+ * mix, another food, a 100 g floor or nothing; its English twin, probed live cold and warm, bills the dish bare, counted and in its
+ * vessel: `cafes de olla` (the dry product, 2,000 g / 6,000 kcal for two), `huevo a la mexicana` (OFF "Mexicanas"; the
+ * `huevos a la mexicana` twin), `pechuga(s) asada(s)` (a chicken breast on the floor, turkey deli or nothing), `sopa de verduras` (a dry
+ * soup mix), `huevo frito` and `huevo(s) estrellado(s)` (nothing cold, or the floor; the `huevos divorciados` twin),
+ * `galletas de avena` (the floor for three), `arroz rojo` (red rice, the grain; the `sopa de arroz` twin), `agua de horchata` (a
+ * 30 kcal/100 g drink), `papaya picada` (another food), `sopa de frijol` (a 7 kcal/100 g record), `carne de puerco en chile verde` (the
+ * floor), `tostada(s) de frijoles` (a bean burrito), `ensalada de pollo` (plain chicken), `capirotada` (a dry mix, 28 g), `caldo de
+ * pescado` (a ceviche), `camote(s)` (nothing, or chips), `nieve de limon` (a snow cone), `jugo verde` (a guava juice), `tacos de
+ * bistec` (a ground-beef taco, or nothing), `milanesa de res` (another beef dish), `sopa de pasta` (dry instant noodles), `espagueti
+ * rojo` (a 30 g record). NOT here, each measured: `huevos fritos` (`fritos` is a brand to detectBrandInQuery() on the line,
+ * and the rewrite would drop the detected brand word: the `media luna` trap), `tamal(es) de pollo` (golden case n-s429-03 bills
+ * `dos tamales de pollo` inside its band today; every twin bills a tamal at 170-250 g, above it), `quesadillas de queso` (the warm
+ * twin is a restaurant quesadilla, over twice a home one),
+ * `carne molida` (the twin bills 28 g bare), `chilaquiles rojos` (the twin is a 443 kcal/100 g panel), `tacos al
+ * pastor`, `tacos dorados` and `tacos de pescado` (each twin's label is several tacos, billed as one), `tacos de pollo` (counted lines
+ * fall to the 100 g floor), `caldo de camaron` (a dry noodle pack, or 5 g), `te de canela` (the bare line bills 2 g), `esquites` and
+ * `elote preparado` (a 571 kcal/100 g snack), `quesadilla de papa` (potato chips), `torta de milanesa` (an 83 g sandwich), `pollo con
+ * mole` (today's record is the dish), `pollo rostizado`, `caldo tlalpeno` and `licuado de fresa` (right today, warm), `galleta de avena`
+ * (the singular is right today; the twin is an 85 g bakery cookie), `hotcakes`, `enchiladas verdes`, `sope de chorizo`,
+ * `sincronizada`, `atole de elote` and `champurrado` (no record bills the dish: a record row each).
  * Pure and idempotent (the one output that is also an input, `cafe con leche`, maps to itself). Text with no match is returned byte-identical.
  * Deliberately NOT here, each measured cold on deploy 44 (s459 pd-luna): `pan` / `un pan` (a "Pan"
  * bread record, 375 kcal/100 g: the right food), `te` / `un te` (a Tea record), `cuernito` (also a
@@ -141,7 +164,7 @@ export const SPANISH_STAPLE_WHOLE_NAMES: Readonly<Record<string, string>> = {
     'vino rosado': 'rose wine',
     // s459 rf-staple: the same mechanism, measured on a 102-word staple vocabulary (Mac full-mapper
     // replay, cold, stack 8426e9d9): each one's same-named US record is a DIFFERENT food today.
-    'pina': 'pineapple',     // FS "Pina Colada" 133 g / 230 kcal
+    'pina': 'pineapple',     // a FatSecret pina colada, 133 g
     'papa': 'potato',        // OFF "Papas" chips, 100 g / 606 kcal
     'te verde': 'green tea', // OFF "VERDE" 100 g / 21 kcal
     // s462 STAPLE2 (Diego 2026-11-17: bare `dulce` = candy). Deploy 49 cold, each one's same-named record is another food.
@@ -153,12 +176,12 @@ export const SPANISH_STAPLE_WHOLE_NAMES: Readonly<Record<string, string>> = {
     'arroz con frijoles': 'rice and beans',  // OFF "Arroz con leche" (rice pudding) 85 g / 143 kcal
     'pan de elote': 'cornbread',             // OFF "Salsa De Elote" (a sauce), flat 100 g default
     'torta de jamon': 'ham sandwich',        // nf `torta` (jamon dropped) -> OFF "Torta (Roll)" 135 g / 360 kcal
-    'cafe con leche': 'cafe con leche',      // fold only: `un café con leche` keyed `ES:un cafe con leche` -> FS Cheesecake Factory 50 g
+    'cafe con leche': 'cafe con leche',      // fold only: `un café con leche` keyed `ES:un cafe con leche` -> a FatSecret restaurant record, 50 g
     // s475 S2f DISH NAMES: deploy 61 (2026-11-30), the served record today.
     'enchiladas de pollo': 'chicken enchiladas', // OFF "Consome de Pollo" 100 g / 25 kcal
     'huevos revueltos': 'scrambled eggs',        // AiGeneratedFood "Huevos Revueltos" 300 g / 456 kcal for two eggs
     // s476 S2 USAGE (Diego 2026-12-01): deploy 62, the served record today.
-    'platano': 'banana',              // FS "Plantains" 148 g / 181 kcal
+    'platano': 'banana',              // a FatSecret plantain record, 148 g
     'platanos': 'bananas',            // the plural: `ES:platano` reads plantain, and no row holds the plural
     'sopa de arroz': 'mexican rice',  // OFF "Arroz sopa mani" (a canned drink) 360 g / 230 kcal
     // s479 CALDO-CUP (Diego 2026-12-01): deploy 64, a cup today.
@@ -170,41 +193,90 @@ export const SPANISH_STAPLE_WHOLE_NAMES: Readonly<Record<string, string>> = {
     // s483 ES-DISH: deploy 76 (2026-12-07), the served record today; English twin from the offline frozen-pool replay (Mac, 9562780e).
     'frijoles': 'pinto beans',            // `beans` (the model's answer): OFF "Beans" on the 100 g floor; twin OFF pinto beans 126 g, warm key `bean pinto` = FDC 175200 cooked
     'pozole rojo': 'pozole',              // OFF La Costena "Pozole Rojo" 100 g / 87 kcal; twin OFF Juanita's "Pozole" 245 g / 331 kcal (FoodMapping `pozole`)
-    'caldo de res': 'mexican beef soup',  // OFF Knorr "Caldo con sabor a res" (a bouillon) 60 g / 9 kcal; twin fs_2987 (a served soup)
+    'caldo de res': 'mexican beef soup',  // OFF Knorr "Caldo con sabor a res" (a bouillon) 60 g / 9 kcal; twin a served soup
+    //   twin fs_2987.
     'licuado de platano': 'banana milk',  // OFF "Platano del Campo" (a plantain) on the 100 g floor; twin OFF "banana milk" 240 g / 137 kcal
     // s483 ES-DISH, the next batch (`more-lines`): each one's served record today is another food; twin replayed the same way.
     'tostada de pollo': 'chicken tostada',    // OFF "Pollo" (plain chicken) 200 g; twin fs_2246149 (a tostada)
     'tostadas de pollo': 'chicken tostadas',  // the same OFF "Pollo"; twin fs_2246149, billed per tostada
     'tacos de barbacoa': 'barbacoa tacos',    // OFF "Barbacoa" (the meat) on the 100 g floor for three; twin fs_55157298, billed per taco
     // s483 ES-DISH-2: the served record today (offline replay, pin db9c5e93); twin from the same replay, ids only for fs.
-    'cafe de olla': 'mexican coffee',              // OFF "Cafe de Olla" (a dry product) 120 g / 429 kcal a cup; twin fs_7334 or an OFF coffee
-    'tostada de tinga': 'chicken tostada',         // OFF "Tostada" (the shell) 47 g / 22 kcal; twin fs_2246149, as `tostada de pollo`
+    'cafe de olla': 'mexican coffee',              // OFF "Cafe de Olla" (a dry product) 120 g / 429 kcal a cup; twin a FatSecret coffee or an OFF coffee
+    //   twin fs_7334.
+    'tostada de tinga': 'chicken tostada',         // OFF "Tostada" (the shell) 47 g / 22 kcal; twin as `tostada de pollo`
     'tostadas de tinga': 'chicken tostadas',       // nothing; twin fs_2246149, billed per tostada
-    'tamal de rajas': 'rajas tamale',              // fs_4929 (another tamal) or nothing; twin OFF "Authentic Rajas Tamales" 99 g / 270 kcal
+    'tamal de rajas': 'rajas tamale',              // another tamal or nothing; twin OFF "Authentic Rajas Tamales" 99 g / 270 kcal
+    //   today fs_4929.
     'tamales de rajas': 'rajas tamales',           // the same twin, billed per tamale
-    'huevos a la mexicana': 'scrambled eggs',      // OFF "Mexicanas" 100 g / 387 kcal on the floor; warm key `egg scrambled` = fs_33801
+    'huevos a la mexicana': 'scrambled eggs',      // OFF "Mexicanas" 100 g / 387 kcal on the floor; twin the warm key `egg scrambled`
+    //   twin fs_33801.
     'huevos divorciados': 'fried eggs',            // nothing; twin fs_3096, two eggs (warm key `egg fried`)
     'tamal de dulce': 'sweet tamale',              // OFF "Casa De Dulce" on the floor in 1 of 2 draws; twin OFF "Sweet tamale" 110 g / 260 kcal
     'tamales de dulce': 'sweet tamales',           // fs_97304421 per tamale; twin OFF "Sweet corn tamales" 142 g a tamale
     'fruta picada': 'fruit salad',                 // fs_21654275 (ground beef) or OFF "Fruta"; twin fs_4879970 (warm key `fruit salad`)
-    'licuado de mango': 'mango smoothie',          // fs_5436 (a whole mango); twin OFF "Mango smoothie" 68 kcal/100 g (warm key `mango smoothie`)
-    'tinga de pollo': 'chicken tinga',             // OFF "Tinga de Pollo" on the 100 g floor; twin fs_7077151
+    'licuado de mango': 'mango smoothie',          // a whole mango; twin OFF "Mango smoothie" 68 kcal/100 g (warm key `mango smoothie`)
+    //   today fs_5436.
+    'tinga de pollo': 'chicken tinga',             // OFF "Tinga de Pollo" on the 100 g floor; twin a FatSecret tinga
+    //   twin fs_7077151.
     'sopa de albondigas': 'meatball soup',         // OFF "Albondigas" (meatballs) 112-210 g; twin OFF "Albondigas meatball soup", a cup 245 g / 149 kcal
     'sopa de lentejas': 'lentil soup',             // OFF "Lentejas" on the 100 g floor; twin fs_3320 (warm key `lentil soup`)
     'calabacitas a la mexicana': 'sauteed zucchini', // OFF "Tortilla mexicana" 28 g; twin fs_117828780 or OFF Golden Corral sauteed zucchini 90 g
-    'picadillo de res': 'picadillo',               // fs_141128734 (beef fajitas); twin OFF "Picadillo" 112 g / 170 kcal
-    'flautas de pollo': 'chicken flautas',         // OFF "Alitas de pollo" (wings) up to 695 g / 1,077 kcal; twin fs_136822274, billed per flauta
+    'picadillo de res': 'picadillo',               // another beef dish; twin OFF "Picadillo" 112 g / 170 kcal
+    //   today fs_141128734.
+    'flautas de pollo': 'chicken flautas',         // OFF "Alitas de pollo" (wings) up to 695 g / 1,077 kcal; twin billed per flauta
+    //   twin fs_136822274.
     'flauta de pollo': 'chicken flauta',           // the same twin
-    'tostada de ceviche': 'ceviche tostada',       // OFF "Ceviche" 225 g (no tostada) in 1 of 2 draws; twin fs_130392174
+    'tostada de ceviche': 'ceviche tostada',       // OFF "Ceviche" 225 g (no tostada) in 1 of 2 draws; twin a FatSecret tostada
+    //   twin fs_130392174.
     'tostadas de ceviche': 'ceviche tostadas',     // the same twin, billed per tostada
     'coctel de camaron': 'mexican shrimp cocktail', // nothing; twin OFF "Mexican Style Shrimp Cocktail" 141 g / 190 kcal
-    'agua de sandia': 'watermelon juice',          // nothing in 1 of 2 draws; twin fs_5609 or OFF "Watermelon Juice", a glass 71-91 kcal
+    'agua de sandia': 'watermelon juice',          // nothing in 1 of 2 draws; twin a FatSecret juice or OFF "Watermelon Juice", a glass 71-91 kcal
+    //   twin fs_5609.
     'nopales asados': 'grilled nopales',           // nothing; twin fs_36982 (cactus pads)
-    'tamal verde': 'green chicken tamale',         // fs_112556 or an OFF tray, 291-292 g; twin OFF "Tamale Green Chile Chicken" 142 g / 270 kcal
+    'tamal verde': 'green chicken tamale',         // another tamal or an OFF tray, 291-292 g; twin OFF "Tamale Green Chile Chicken" 142 g / 270 kcal
+    //   today fs_112556.
     'tamales verdes': 'green chicken tamales',     // fs_5841 (not a tamale) 150 g each; twin OFF "Green chile chicken tamales" 150 g a tamale
-    'pollo en salsa verde': 'chicken chile verde', // OFF "Tamale Pollo en Salsa Verde" (a tamale) 142 g; twin fs_217881
+    'pollo en salsa verde': 'chicken chile verde', // OFF "Tamale Pollo en Salsa Verde" (a tamale) 142 g; twin a FatSecret chile verde
+    //   twin fs_217881.
     'arroz con gandules': 'puerto rican rice and pigeon peas', // fs_3568115 (a dry mix) 45 g bare, 250 g a plate; twin OFF 0852605008154
-    'corona': 'corona extra',                      // `una corona` fs_250863 (an onion), bare `corona` fs_5270 (a lime) in 1 of 2 draws; twin fs_551829, 340 g
+    'corona': 'corona extra',                      // `una corona` an onion, bare `corona` a lime in 1 of 2 draws; twin the beer, 340 g
+    //   today fs_250863 and fs_5270; twin fs_551829.
+    // s483 ES-DISH-3: the served record today (live, deploy 78, warm unless marked cold); the twin probed live, cold and warm.
+    'cafes de olla': 'mexican coffee',             // OFF "Café de Olla" (a dry product) 2,000 g / 6,000 kcal for two; twin as `cafe de olla`, 364 g for two
+    'huevo a la mexicana': 'scrambled eggs',       // OFF "Mexicanas" 100 g / 387 kcal on the floor; twin as `huevos a la mexicana`, 61 g an egg
+    'pechuga asada': 'grilled chicken breast',     // OFF "Chicken Breast" on the 100 g floor, or turkey deli; twin 170 g a breast (warm key `breast chicken grilled`)
+    //   twin fs_63791321.
+    'pechugas asadas': 'grilled chicken breasts',  // nothing (cold); twin OFF "Grilled chicken breasts" 348 g for two
+    'sopa de verduras': 'vegetable soup',          // OFF Knorr dry soup mix, a cup 120 g / 46 kcal; twin OFF "Vegetable Soup" 200 g bare, a cup 240 g / 79 kcal
+    'huevo frito': 'fried egg',                    // nothing (cold); twin as `huevos divorciados`, 46 g an egg
+    'huevo estrellado': 'fried egg',               // OFF "Huevo" on the 100 g floor (cold)
+    'huevos estrellados': 'fried eggs',            // nothing (cold); a warm cache row already serves the twin's record
+    'galletas de avena': 'oat cookies',            // OFF "Galletas de avena" on the 100 g floor for three; twin OFF "Oat cookies" 30 g a cookie (not `oatmeal`: normalization-rules.ts reads it as dry `rolled oats` when the model is skipped)
+    'arroz rojo': 'mexican rice',                  // OFF "Red Rice" (the grain) a cup 120 g / 214 kcal; twin as `sopa de arroz`
+    'agua de horchata': 'horchata',                // OFF "Agua De Horchata" a glass 240 g / 72 kcal; twin OFF "Horchata" a glass 240 g / 167 kcal
+    'papaya picada': 'papaya',                     // OFF "Vedella picada" (another food) 100 g; twin OFF "Papaya" 90 g
+    'sopa de frijol': 'bean soup',                 // OFF "Frijol" 7 kcal/100 g, a cup 120 g; twin a cup 253 g
+    //   twin fs_3295.
+    'carne de puerco en chile verde': 'pork chile verde', // OFF "Pork Green Chile" on the 100 g floor; twin OFF "Pork chile verde" a plate 300 g / 469 kcal
+    'tostada de frijoles': 'bean tostada',         // a bean burrito 167 g; twin 144 g a tostada (warm key `bean tostada`)
+    'tostadas de frijoles': 'bean tostadas',       // the same burrito, 334 g for two; twin 288 g for two
+    //   today fs_39914; twin fs_39922.
+    'ensalada de pollo': 'chicken salad',          // OFF "Pechuga de pollo" (plain chicken) 100 g; twin a cup 240 g (warm key `chicken salad`)
+    'capirotada': 'bread pudding',                 // OFF "Capirotada Mix" (a dry mix) 28 g; twin a cup 200 g
+    //   twin fs_1188.
+    'caldo de pescado': 'fish soup',               // OFF "Ceviche de pescado", a plate 200 g; twin FDC fish soup, a plate 300 g / 216 kcal
+    'camote': 'sweet potato',                      // nothing (cold); twin OFF "Sweet potato" 150 g (warm key `potato sweet`)
+    'camotes': 'sweet potatoes',                   // OFF "Camotes Peruanos" (chips, 550 kcal/100 g) 80 g for two (cold)
+    'nieve de limon': 'lime sorbet',               // OFF snow cone 200 g / 36 kcal; twin OFF "Lemon Lime Sorbet" 188 g / 160 kcal
+    'jugo verde': 'green juice',                   // OFF "Jugo de GUAYABA VERDE" (guava) a glass; twin OFF "Green juice" a glass 240 g / 126 kcal
+    'tacos de bistec': 'steak tacos',              // FDC ground-beef soft taco 450 g / 1,031 kcal for three, or nothing (cold); twin 158 g a taco
+    //   twin fs_2681605.
+    'milanesa de res': 'breaded steak',            // another beef dish 85 g; twin OFF "Breaded Steaks" 80 g, a plate 250 g
+    //   today fs_141128734.
+    'sopa de pasta': 'noodle soup',                // OFF dry instant noodles, a plate 70 g / 85 kcal; twin a cup 241 g
+    //   twin fs_5205.
+    'espagueti rojo': 'spaghetti marinara',        // a 30 g record (cold); twin 193 g bare, a plate 280 g
+    //   today fs_66314378; twin fs_118443302.
 };
 
 const ARTICLE = '(?:(?:un|una|unos|unas|el|la|los|las)\\s+)?';
