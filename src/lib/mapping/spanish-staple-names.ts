@@ -238,10 +238,10 @@
  * (`dos capuchinos` is wrong today too, the model answers `coffee`: 474 g of plain coffee; the twin's count of two bills
  * 19.7 g, so an entry would not fix it), `chocolate` (`una taza de chocolate` bills
  * 120 g of a solid chocolate, but the parser strips the cup and bare `chocolate` is the candy in both languages: a vessel row),
- * `chocolate con leche` (a milk-chocolate candy or the drink; `un chocolate con leche` bills a 33 g candy today), `avena con
- * leche` and `nescafe con leche` (splitSpanishCon() splits both before this table, and `nescafe` is a detected brand that
- * mapIngredientWithFallback() re-reads from the raw line: the kept-whole row owns them), `avena` (weighed and packet oat lines
- * share the bare name: a vessel row) and `mexican hot chocolate` (a dry mix).
+ * `chocolate con leche` (a milk-chocolate candy or the drink; `un chocolate con leche` bills a 33 g candy today), `nescafe
+ * con leche` (`nescafe` is a detected brand that mapIngredientWithFallback() re-reads from the raw line), `avena` (weighed and
+ * packet oat lines share the bare name: a vessel row) and `mexican hot chocolate` (a dry mix). `avena con leche` is an
+ * s485 SPLIT-EXTRA entry below, reached only through CON_KEEP_WHOLE.
  * s485 ES-DISH-8: 17 more whole names, the same two seats: the wrong-name dishes of the 2026-12-08 home-week audit and two
  * Spanish food words that retrieval reads as other products. Each one's served record, live on deploy 80 (warm, 2026-12-08),
  * is another food or a floor; its English twin, probed live, bills the food. `dona` (`una dona`: a taco-shop salsa, 34 g, in 2
@@ -282,6 +282,29 @@
  * `sincronizadas`, `enchiladas verdes` and `tacos de papa` (refused above, not re-probed), `carne guisada` (right today: OFF
  * "Carne guisada" 113 g), `papas al horno` (right today: 170 g, 340 g for two), `ensaladas verdes` and `gelatinas de
  * fresa` (not measured).
+ * s485 SPLIT-EXTRA: 8 more whole names, each a line CON_KEEP_WHOLE in src/lib/nlp/spanish-con-split.ts now keeps whole (a
+ * `con` part inside the dish; Diego's daily list 85c). Today splitSpanishCon() cuts each in two before this table (live,
+ * deploy 80, warm, 2026-12-08): `una taza de avena con leche` and bare `avena con leche` bill dry oats 156 g plus a 250 g milk,
+ * `atole con leche` the atole plus the same 250 g milk, `un burrito de frijoles con queso` a bean burrito 167 g plus a 30 g
+ * cheese (`un burrito de frijol con queso` refried beans 100 g plus the cheese). Kept whole with no entry here the line
+ * still lands wrong (measured as an item, the segmenter's Spanish form): a cup of `avena con leche` an oat cookie 120 g, bare
+ * `avena con leche` an oat milk 946 g, `atole con leche` and the burrito a model estimate. So `avena con leche` -> `cooked
+ * oatmeal`: 240 g a cup, a plate 150 g, 480 g for two cups; `atole(s) con leche` and `atole con leche de almendra` (kept whole
+ * inside `atole con leche`; with no entry it bills an almond-chia product) -> `atole corn meal beverage` (the `atole` member's
+ * twin): 249 g, 498 g for two; `burrito(s) de frijol(es) con queso` -> `bean and cheese burrito`, the FoodMapping
+ * row at that name: 227 g, 454 g for two (the plural takes the singular twin, as `conchas`). Bare `avena con leche` stays
+ * split (the CON_KEEP_WHOLE comment: `galletas de avena con leche` holds it), so only its cup, bowl, plate or `una` forms
+ * reach this entry. The segmenter answered the Spanish name for all three dishes (4 of 4 live sends, read from the
+ * normalize key of a line whose echoed head keeps the item whole). Known residuals: the oatmeal
+ * record is cooked in water, so a milk avena logs a little low (REASONING); if the segmenter ever answers an English form
+ * (`oatmeal with milk`) the door is not reached and the line bills a 240 g oat waffle (measured as an item): the LP watches
+ * it; a milk word after the name (`una taza de avena con leche deslactosada`) is kept whole but misses this entry: one
+ * oatmeal record at 33 g a cup (measured; today dry oats 156 g plus a 240 g milk). NOT here, each measured: the
+ * cheese quesadillas (`dos quesadillas de harina con queso` bills a quesadilla today, 480 g or 226 g for two as the model's
+ * answer rotates, plus a 30 g cheese; kept whole, the segmenter's own form, 226 g or 312 g and no cheese, but `una
+ * quesadilla con queso` is cut by the segmenter itself, which no list reaches: one part-drop row fixes both), `nescafe con leche` (the detected brand
+ * holds a dry powder record: 15 g bare, but 120 g of it for a cup, kept whole or not), `gelatina de
+ * fresa con leche` (kept whole it bills a 36 g gelatin; the `strawberry gelatin` twin rotates between 35 g and 100 g).
  * Pure and idempotent (the one output that is also an input, `cafe con leche`, maps to itself). Text with no match is returned byte-identical.
  * Deliberately NOT here, each measured cold on deploy 44 (s459 pd-luna): `pan` / `un pan` (a "Pan"
  * bread record, 375 kcal/100 g: the right food), `te` / `un te` (a Tea record), `cuernito` (also a
@@ -578,6 +601,19 @@ export const SPANISH_STAPLE_WHOLE_NAMES: Readonly<Record<string, string>> = {
     //   twin fs_21117899.
     'elote asado': 'corn on the cob',              // OFF Lay's "Asado" (a potato chip) 30 g; twin OFF 5036601191200 103 g an ear, 206 g for two
     'elotes asados': 'corn on the cob',            // OFF 8801133007254 (a nut snack) 28 g, 100 g for two; the singular twin, 206 g for two
+    // s485 SPLIT-EXTRA: reached only when CON_KEEP_WHOLE keeps the line whole (today it is split); the twin probed live as an item.
+    'avena con leche': 'cooked oatmeal',           // dry oats 156 g plus milk 250 g today; kept whole, an oat cookie 120 g a cup; twin 240 g a cup
+    //   today fs_39715.
+    //   twin fs_112745332.
+    'atole con leche': 'atole corn meal beverage', // the atole plus milk 250 g today; kept whole, a model estimate 240 g; twin 249 g
+    //   twin fs_7640.
+    'atoles con leche': 'atole corn meal beverage', // the singular twin, 498 g for two
+    'atole con leche de almendra': 'atole corn meal beverage', // kept whole by `atole con leche`; with no entry an almond-chia product 100 g
+    'burrito de frijoles con queso': 'bean and cheese burrito', // a bean burrito 167 g plus cheese 30 g today; twin OFF 0096636545459 227 g
+    //   today fs_39914.
+    'burritos de frijoles con queso': 'bean and cheese burrito', // 334 g plus cheese 30 g for two today; the singular twin, 454 g for two
+    'burrito de frijol con queso': 'bean and cheese burrito', // OFF "Refried beans" 100 g plus cheese 30 g today
+    'burritos de frijol con queso': 'bean and cheese burrito',
 };
 
 const ARTICLE = '(?:(?:un|una|unos|unas|el|la|los|las)\\s+)?';

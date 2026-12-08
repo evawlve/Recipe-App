@@ -448,6 +448,20 @@ const TARGETS: Array<[string, string]> = [
     ['Elote Asado', 'corn on the cob'],
     ['elotes asados', 'corn on the cob'],
     ['unos elotes asados', 'corn on the cob'],
+    // s485 SPLIT-EXTRA: reached once CON_KEEP_WHOLE keeps the line whole (src/lib/nlp/spanish-con-split.ts)
+    ['avena con leche', 'cooked oatmeal'],
+    ['una avena con leche', 'cooked oatmeal'],
+    ['Avena con Leche', 'cooked oatmeal'],
+    ['atole con leche', 'atole corn meal beverage'],
+    ['un atole con leche', 'atole corn meal beverage'],
+    ['atoles con leche', 'atole corn meal beverage'],
+    ['un atole con leche de almendra', 'atole corn meal beverage'],
+    ['burrito de frijoles con queso', 'bean and cheese burrito'],
+    ['un burrito de frijoles con queso', 'bean and cheese burrito'],
+    ['burritos de frijoles con queso', 'bean and cheese burrito'],
+    ['burrito de frijol con queso', 'bean and cheese burrito'],
+    ['un burrito de frijol con queso', 'bean and cheese burrito'],
+    ['burritos de frijol con queso', 'bean and cheese burrito'],
 ];
 
 // Byte-identical: every one is a real English or Spanish line whose longer name must survive, or a
@@ -571,7 +585,7 @@ const CONTROLS: string[] = [
     'capuchinos', 'dos capuchinos', 'unos capuchinos', 'un capuchino grande', 'capuchino con canela', 'cafe capuchino', 'capuccino',
     'cappuccino', 'a cappuccino', 'cappuccino coffee', 'una taza de chocolate', 'un chocolate', 'chocolate con leche', 'un chocolate con leche',
     'una taza de chocolate con leche', 'abuelita', 'chocolate abuelita con leche', 'una tableta de chocolate abuelita', 'chocolates abuelita',
-    'avena con leche', 'una taza de avena con leche', 'una taza de avena', 'nescafe con leche', 'nescafé con leche', 'un nescafe',
+    'una taza de avena con leche', 'una taza de avena', 'nescafe con leche', 'nescafé con leche', 'un nescafe',
     'mexican hot chocolate', 'chocolate caliente mexicano', 'a cup of hot chocolate',
     // s485 ES-DISH-8: the refused and right-today names, longer names, claims, diminutives, a vessel or piece word and the English twins keep theirs.
     'torta de huevo', 'una torta de huevo', 'torta de tamal', 'una torta de tamal', 'bistec a la mexicana', 'tacos de pescado', 'dos tacos de pescado',
@@ -584,6 +598,11 @@ const CONTROLS: string[] = [
     'cebollitas cambray', 'papa al horno con queso', 'carne de res', 'elote en vaso con mayonesa', 'elote', 'un elote',
     'donut', 'chocolate glazed donut', 'cake', 'cakes', 'steak sandwich', 'garden salad', 'green onion', 'green onions', 'baked potato',
     'beef stew', 'strawberry gelatin', 'elote style corn', 'grilled corn',
+    // s485 SPLIT-EXTRA: the cut names, longer names and the English twins keep theirs (`avena con leche` itself moved to TARGETS).
+    'galletas de avena con leche', 'licuado de avena con leche', 'avena con leche y platano', 'avena con leche de almendra', 'avena con platano',
+    'quesadillas de harina con queso', 'quesadilla con queso', 'una quesadilla con queso', 'gelatina de fresa con leche', 'atole de avena con leche',
+    'burrito de pollo con queso', 'burrito de frijoles', 'un burrito de frijoles', 'burritos de frijoles con queso y arroz', 'frijoles con queso',
+    'cooked oatmeal', 'oatmeal with milk', 'bean and cheese burrito', 'a bean and cheese burrito', 'atole with milk',
 ];
 
 describe('rewriteSpanishStapleNames()', () => {
@@ -676,6 +695,11 @@ describe('detectBrandInQuery(): `luna` inside a staple phrase is not the Luna Ba
         'una torta de milanesa', 'dos tortas de milanesa', 'carne de puerco en salsa verde', 'ensalada verde', 'cebollitas', 'una cebollita',
         'una papa al horno', 'carne de res guisada', 'gelatina de fresa', 'un elote en vaso', 'elote asado', 'un elote asado', 'dos elotes asados',
     ])('s485 ES-DISH-8 %s: no brand, so no mask', (line) => {
+        expect(detectBrandInQuery(line)).toEqual({ isBranded: false, matchedBrand: null });
+    });
+    it.each(['una taza de avena con leche', 'una avena con leche', 'atole con leche', 'dos atoles con leche', 'un burrito de frijoles con queso',
+        'dos burritos de frijol con queso',
+    ])('s485 SPLIT-EXTRA %s: no brand, so no mask', (line) => {
         expect(detectBrandInQuery(line)).toEqual({ isBranded: false, matchedBrand: null });
     });
     it.each(['luna', 'luna bar', '1 luna bar chocolate', 'luna protein bar'])('%s: still the luna brand', (line) => {
@@ -925,6 +949,10 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['2 huevos revueltos con una tortilla de maiz', 'huevos revueltos', 'scrambled eggs'],
         ['una manzana y un platano', 'platano', 'banana'],
         ['carne asada con nopales cebollitas y tortillas', 'cebollitas', 'green onions'],
+        // s485 SPLIT-EXTRA: a kept-whole line with the segmenter's Spanish form (the avena lines: the next test)
+        ['atole con leche', 'atole con leche', 'atole corn meal beverage'],
+        ['un burrito de frijoles con queso', 'burrito de frijoles con queso', 'bean and cheese burrito'],
+        ['dos burritos de frijoles con queso', 'burritos de frijoles con queso', 'bean and cheese burrito'],
     ])('segmenter item %s (normalizedForm %s): the retrieval query is %s', async (line, nf, english) => {
         await mapIngredientWithFallback(line, { normalizedForm: nf });
         expect(queries().length).toBeGreaterThan(0);
@@ -1053,6 +1081,19 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
     });
 
     // s483 ES-DISH-6: the query builder spells `green beans` as `green string beans`, as it does for the English line itself.
+    // s485 SPLIT-EXTRA: normalization-rules.json reads `oatmeal` as `rolled oats` in retrieval and keeps `cooked` (live: the
+    // MappingEventLog normalizedForm of the twin is `cooked rolled oats`); the normalize input reads the door's name.
+    it.each([
+        ['una taza de avena con leche', 'avena con leche'],
+        ['un plato de avena con leche', 'avena con leche'],
+        ['una avena con leche', 'avena con leche'],
+    ])('segmenter item %s (normalizedForm %s): the normalize input reads cooked oatmeal, retrieval cooked rolled oats', async (line, nf) => {
+        await mapIngredientWithFallback(line, { normalizedForm: nf });
+        expect(queries().length).toBeGreaterThan(0);
+        expect(queries().every((q) => q === 'cooked rolled oats')).toBe(true);
+        expect(mockAiNormalize.mock.calls[0][0]).toBe('cooked oatmeal');
+    });
+
     it('ejotes a la mexicana: parsed.name and the normalize input read sauteed green beans, retrieval sauteed green string beans', async () => {
         await mapIngredientWithFallback('ejotes a la mexicana');
         expect(queries().length).toBeGreaterThan(0);

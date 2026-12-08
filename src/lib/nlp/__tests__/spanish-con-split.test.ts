@@ -54,6 +54,11 @@ describe('splitSpanishCon: kept whole', () => {
     'un licuado hecho con platano', 'tacos preparados con carne', 'con refresco', 'pan con', 'conchas', 'pan concha', 'chili con carne',
     'tacos con todo', 'dos tacos de pollo con cebolla y cilantro', 'chiles rellenos con queso', 'mona de pascua bañada con huevo sorpresa',
     'pan cubierto con chocolate', 'un burrito que hice con arroz', 'un vaso de agua con azúcar', 'pollo con mole',
+    // s485 SPLIT-EXTRA: the con part is inside the dish (the 2026-12-08 home-week audit lines first)
+    'una taza de avena con leche', 'media taza de avena con leche', 'dos tazas de avena con leche', 'un tazón de avena con leche',
+    'un plato de avena con leche', 'una avena con leche', 'una avena con leche y una manzana', 'atole con leche', 'un atole con leche',
+    'un vaso de atole con leche', 'dos atoles con leche', 'un burrito de frijoles con queso', 'dos burritos de frijoles con queso',
+    'un burrito de frijol con queso', 'dos burritos de frijol con queso', 'Un Burrito De Frijoles Con Queso', 'un atole con leche de almendra',
   ])('%s', (raw) => {
     const items = [it_(raw)];
     const out = splitSpanishCon(items);
@@ -80,6 +85,23 @@ describe('splitSpanishCon: kept whole', () => {
     // the fast-path list is masked FIRST: an overlap with CON_KEEP_WHOLE (`chocolate con leche`) keeps the fast-path name
     ['una lechita con chocolate con lechita', ['una lechita con chocolate', 'lechita']],
   ])('diminutive still split: %s -> %j', (raw, parts) => {
+    expect(texts([it_(raw)])).toEqual(parts);
+  });
+
+  // s485 SPLIT-EXTRA: still two foods, each measured or a longer name the list must not reach (the module comment)
+  it.each([
+    ['avena con leche', ['avena', 'leche']],
+    ['dos galletas de avena con leche', ['dos galletas de avena', 'leche']],
+    ['un licuado de avena con leche', ['un licuado de avena', 'leche']],
+    ['avena con platano', ['avena', 'platano']],
+    ['dos quesadillas de harina con queso', ['dos quesadillas de harina', 'queso']],
+    ['quesadillas con queso', ['quesadillas', 'queso']],
+    ['una taza de nescafe con leche', ['una taza de nescafe', 'leche']],
+    ['gelatina de fresa con leche', ['gelatina de fresa', 'leche']],
+    ['un burrito de pollo con queso', ['un burrito de pollo', 'queso']],
+    ['frijoles con queso', ['frijoles', 'queso']],
+    ['un tamal con atole', ['un tamal', 'atole']],
+  ])('s485 SPLIT-EXTRA still split: %s -> %j', (raw, parts) => {
     expect(texts([it_(raw)])).toEqual(parts);
   });
 
