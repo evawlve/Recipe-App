@@ -24,7 +24,7 @@
  * query — it replaces the food. MEASURED 2026-08-03 against the live box, cold
  * and deterministic over repeated probes:
  *
- *     vanilla yogurt        -> "Vanilla Extract"  fs_33911      288 kcal/100g, 4.2 g
+ *     vanilla yogurt        -> the flavouring record    fs_33911      billed 4.2 g
  *     vanilla protein shake -> "Vanilla extract"  off_15283979  286 kcal/100g, 150 g = 429 kcal
  *
  * THE ROOT CAUSE WAS NOT THE MODEL, and this guard is not the primary fix.
@@ -259,9 +259,9 @@ export function resolveIsBrandedQuery(
  *     the exclusion is pinned by this module's own test. It is NOT declined for
  *     want of a case: the rules fix repairs the SOLO path completely and the
  *     COMPOSITE path only partly, and the residue is measured. Cold, x4 each, on
- *     the fixed tree: `rice with low sodium soy sauce` resolves to fs_1146892
- *     "Low Sodium Soy Sauce" 4/4, while `a bowl with low sodium soy sauce` stays
- *     on plain fs_3272 4/4 and `a plate with ...` splits 3/4. So a sodium
+ *     the fixed tree: `rice with low sodium soy sauce` resolves to fs_1146892,
+ *     a low-sodium record, 4/4, while `a bowl with low sodium soy sauce` stays
+ *     on the regular record fs_3272 4/4 and `a plate with ...` splits 3/4. So a sodium
  *     modifier CAN still be lost on the composite path after the rules fix.
  *     What is NOT distinguished is the mechanism — whether the segmenter strips
  *     the modifier out of the per-item `normalizedForm`, which is what this guard

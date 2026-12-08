@@ -6,8 +6,8 @@
  * `unitHint: "white"`. `baseName` — the primary search term — became bare `egg`.
  *
  * Measured cold on the box 2026-08-02: `MappingEventLog.normalizedForm` was
- * `egg` for BOTH `egg whites` and `egg yolk`, and both resolved to `fs_3092`
- * "Egg" (147 kcal, 9.9 g fat) — one record answering two opposite halves of a
+ * `egg` for BOTH `egg whites` and `egg yolk`, and both resolved to `fs_3092`,
+ * the whole-food record — one record answering two opposite halves of a
  * food. Golden n-mq-31 wants fat100 in [0,1]; n-mq-32 wants [20,40]; a single
  * record cannot satisfy both.
  *

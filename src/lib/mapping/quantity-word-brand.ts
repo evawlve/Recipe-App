@@ -145,7 +145,7 @@ export function brandAlreadyPresent(text: string | undefined, brand: string): bo
  * 'rxbar')` is true. On guard 1 that drops a prepend retrieval needed. The golden
  * line `2 rx bars` (n-supp-22; items-form brand `rxbar`, normalizedForm `protein
  * bar`) recorded MEL `normalizedForm` `rxbar rx bars` -> RXBAR `off_0193908001672`
- * in the 2026-09-12 PDT cold runs and `rx bars` -> "Fig Bars" `fs_38893` after
+ * in the 2026-09-12 PDT cold runs and `rx bars` -> an unrelated record `fs_38893` after
  * #167's deploy (2026-09-14 PDT), and failed all three restarted cold golden runs
  * there. The line carries `rx` and `bars` but never the token `rxbar`, so the
  * prepend is the only brand token retrieval gets [reasoning]: a doubled-looking

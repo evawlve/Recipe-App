@@ -322,9 +322,9 @@ export function labelLeadingCount(servingSize: string): number | null {
  * harmless while `extractLabelServingUnit()` returned null on a fraction-led
  * label — the word never matched, so the predicate was false for a reason that
  * had nothing to do with the count. Making the word readable removed that
- * accident and left the misread count deciding: `fs_22330689` "2/3 spear"
- * (grams 28, numberOfUnits 1) went from 28 g per spear to 14 g, against a label
- * that says a whole spear is 42 g. 14 g is the only one of those three numbers
+ * accident and left the misread count deciding: `fs_22330689`, a fraction-led
+ * label (numberOfUnits 1), went from one row's grams per piece to half of them, against a label
+ * that says a whole piece is one and a half rows. Half a row is the only one of those three figures
  * no reading of the label supports.
  *
  * Declining here is what lets `labelFractionQuantity()` answer instead, which
@@ -340,8 +340,8 @@ export function labelLeadingCount(servingSize: string): number | null {
  * or generic piece noun and not one of those 3,381 labels carries such a word.
  * On the fs side 400 of the 403 carry a volume word (cup 396, tbsp 2, oz 1,
  * tsp 1) and are intercepted by the volume branch; the reachable three are
- * fs_4655924 / fs_22330689 ("2/3 spear", 28 g) and fs_34355793 ("3/4 serving",
- * 5 g).
+ * fs_4655924 / fs_22330689 and fs_34355793, each with a fraction-led
+ * label.
  *
  * IT WIDENS THE DIVISOR RULE RATHER THAN NARROWING IT, and that is the honest
  * accounting: the 401 disagreeing rows this predicate used to pre-empt now
