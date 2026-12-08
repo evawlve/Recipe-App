@@ -262,6 +262,18 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['elote cocido', 'un elote cocido con mantequilla', 'corn on the cob'],
         ['omelettes de queso', 'dos omelettes de queso con jamon', 'cheese omelet'],
         ['higado encebollado', 'un platito de hígado encebollado', 'beef liver'],
+        // s483 ES-DISH-6: a wrapper or a trailing word the model trims
+        ['caldo de gallina', 'un plato hondo de caldo de gallina', 'chicken soup'],
+        ['carne en su jugo', 'un platito de carne en su jugo', 'mexican beef soup'],
+        ['sopa de coditos', 'un poco de sopa de coditos', 'mexican noodle soup'],
+        ['pescados a la plancha', 'dos pescados a la plancha', 'grilled fish'],
+        ['caldos de gallina', 'dos caldos de gallina', 'chicken soup'],
+        ['torta ahogada', 'una torta ahogada grande', 'carnitas sandwich'],
+        ['natilla', 'un vasito de natilla', 'custard'],
+        ['natilla', 'una natilla', 'custard'],
+        ['pescado a la plancha', 'un filete de pescado a la plancha', 'grilled fish'],
+        ['budin de pan', 'una rebanada de budín de pan', 'bread pudding'],
+        ['licuado de chocolate', 'un licuado de chocolate bien frio', 'chocolate milk'],
     ])('answer %s for %s -> %s', (answer, line, english) => {
         expect(rewriteSpanishStapleAnswer(answer, line)).toBe(english);
     });
@@ -320,8 +332,17 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['agua de limon', 'una limonada'],
         ['agua de limon', 'un vaso de agua con limón'],
         ['caldo de queso', 'una quesadilla'],
-        ['natilla', 'una natilla'],
         ['elote cocido', 'un elotito cocido'],
+        // s483 ES-DISH-6: the other number left out, a member the line never typed, or a longer name, keeps its name
+        ['natilla', 'unas natillas'],
+        ['torta ahogada', 'dos tortas ahogadas'],
+        ['tortitas de atun', 'una tortita de atun'],
+        ['sopa de coditos', 'una ensalada de coditos'],
+        ['quesadilla de queso oaxaca', 'una quesadilla de queso'],
+        ['crema de calabaza', 'una sopa de flor de calabaza'],
+        ['custard', 'una natilla'],
+        ['pollo a la crema', 'una pieza de pollo a la crema'],
+        ['sopa de coditos', 'una sopa fría de coditos'],
     ])('answer %s for %s is byte-identical', (answer, line) => {
         expect(rewriteSpanishStapleAnswer(answer, line)).toBe(answer);
     });

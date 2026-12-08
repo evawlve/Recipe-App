@@ -173,8 +173,32 @@
  * papa` (the twin on the 100 g floor), `lengua en salsa` (`beef tongue` 28 g), `licuado de mamey` (the twin is another smoothie),
  * `conchas` (`2 mexican sweet breads` a seasoning, 20 g), `pollo en mole` and `mole de pollo` (today's record is the dish; the twin
  * is a lighter canned mole, so a plate would bill less), `agua de jamaica` (the twin is a zero-sugar tea), `bistec encebollado`
- * (`beef steak` bills 28 g), `natilla` (the twin bills a 244 g cup), `tortitas de carne` (the singular is right today), `jugos verdes`, `crema de elote` and `caldo tlalpeno` (near or right today), `hamburguesa`
+ * (`beef steak` bills 28 g), `tortitas de carne` (the singular is right today), `jugos verdes`, `crema de elote` and `caldo tlalpeno` (near or right today), `hamburguesa`
  * (English `hamburger` itself bills 4,009 g: a record row).
+ * s483 ES-DISH-6: 22 more whole names, the same two seats, from 126 everyday Mexican home lines (the ES-DISH-5 queue and about 110
+ * new breakfast, comida, cena, pan dulce and drink names; one was a member already, about 60 right or near today). Each one's served
+ * record, live on deploy 80 (warm, 2026-12-08), is another food, a dry product or a floor in two sends or more; its English twin,
+ * probed live three times or more, bills the dish bare, counted and in its vessel. Members: `caldo(s) de gallina` (a bouillon, 100 g;
+ * 20 g for two; a plate is a chicken stock), `carne en su jugo` (a beef lasagna), `sopa de coditos`, `de estrellitas`, `de conchitas` and `de
+ * municiones` (dry pasta, 3-108 g, in 2 of 3 sends or more; the twin is the `sopa de fideo` record, a Mexican noodle soup: one pasta
+ * soup, another shape; `sopa fria de coditos` and `sopa de coditos fria`, the cold salad, keep their name), `pescado(s) a la plancha`
+ * (a 100 g record named for the griddle, 67 g for two; `un pescado a la plancha` a 10 g fish; a piece bills 57 g), `quesadilla(s) de queso oaxaca` (the cheese alone, 28 g; the
+ * `quesadilla(s) de queso` twins), `empanada(s) de calabaza` (cooked squash, 28 g), `torta ahogada` (a pound cake, a plain roll or a
+ * 150 g estimate), `budin de pan` (a milk bread, 57 g, in 3 of 4 sends), `licuado(s) de chocolate` (another food, 180 g),
+ * `crema de calabaza` (cooked squash, 28 g), `puntas a la mexicana` (a tortilla, 28 g), `ejotes a la mexicana` (another food on the
+ * 100 g floor), `tortitas de atun` (a tuna empanada in 3 of 4 sends), `natilla` (Diego's usage call: the Mexican custard; today the
+ * Central American sour cream, 30 g). `licuados de chocolate`, `caldos de gallina` and `pescados a la plancha` target the singular
+ * English, as `vinos`. Rough portions: a torta ahogada bills a 403 g sandwich, natilla a 244 g cup (`natillas` keeps a 125 g
+ * cup); `puntas` and `ejotes` lose their tomato and onion. Left out, right today: `una tortita de atun` (a tuna cake),
+ * `dos tortas ahogadas` (an estimate of the dish). NOT here, each measured: `tacos de canasta` (`steamed tacos` wins a birria
+ * taco), `tacos de papa` (`potato tacos` bills 169-295 g a taco), `sopa de flor de calabaza` (`squash blossom soup` lands the
+ * blossoms on the 100 g floor in 1 of 3 bare sends and in a bowl), `costillas en salsa roja` / `verde` (`pork ribs in red sauce`
+ * wins a teriyaki rib), `chicharron en salsa verde` / `roja` (`pork rinds in green sauce` 14 g), `huevos en salsa verde` / `roja`
+ * (`eggs in salsa verde` is the salsa, 28 g), `pollo a la crema` (`chicken in cream sauce` draws two records, and the model answers
+ * the member for `una pieza de pollo a la crema`, which bills 22 g a piece), `pollo entomatado` (`chicken in tomato sauce` 14 g), `pollo encacahuatado` (the
+ * model's own English bills the sauce, 14 g), `agua de pina` (`pineapple agua fresca` bills a 473 g bottle), `oreja` (`palmier`
+ * bills the 100 g floor), `mollete(s)`, `mixiotes`, `guajolota`, `chicharron prensado`, `bigote`, `cocol`, `besos`, `atun a la
+ * mexicana` and the atoles (no English twin is the dish: a record row each).
  * Pure and idempotent (the one output that is also an input, `cafe con leche`, maps to itself). Text with no match is returned byte-identical.
  * Deliberately NOT here, each measured cold on deploy 44 (s459 pd-luna): `pan` / `un pan` (a "Pan"
  * bread record, 375 kcal/100 g: the right food), `te` / `un te` (a Tea record), `cuernito` (also a
@@ -371,6 +395,39 @@ export const SPANISH_STAPLE_WHOLE_NAMES: Readonly<Record<string, string>> = {
     //   twin fs_118444403.
     'ensalada de manzana': 'apple salad',          // OFF "Jugo de manzana" (apple juice) 240 g; twin 130 g bare, a cup 120 g
     //   twin fs_74857648.
+    // s483 ES-DISH-6: the served record today (live, deploy 80, warm, two sends or more); the twin probed live three times or more.
+    'caldo de gallina': 'chicken soup',            // a bouillon, 100 g (2 of 2); a plate is a chicken stock, 240 g; twin 241 g, 482 g for two, a bowl 300 g
+    //   twin fs_3013.
+    'caldos de gallina': 'chicken soup',           // the same bouillon, 100 g bare and 20 g for two (2 sends); the singular twin bills 482 g for two
+    'carne en su jugo': 'mexican beef soup',       // a beef lasagna, 100 g (2 of 2), a plate 300 g; twin 239 g bare and `1`, 478 g for two, a plate 300 g
+    //   twin fs_2987.
+    'sopa de coditos': 'mexican noodle soup',      // dry elbow macaroni 65 g in 2 of 3 sends (a canned macaroni soup 130 g in 1); twin 242 g, 484 g for two, a bowl 250 g
+    //   twin fs_5243.
+    'sopa de estrellitas': 'mexican noodle soup',  // an estimate of 3 g, then dry star pasta 55 g
+    'sopa de conchitas': 'mexican noodle soup',    // OFF "Conchitas" 108 g (2 of 2)
+    'sopa de municiones': 'mexican noodle soup',   // dry pasta 106 g in 2 of 3 sends (a plain soup 241 g in 1)
+    'pescado a la plancha': 'grilled fish',        // OFF "Plancha" 100 g (2 of 2); `un pescado a la plancha` a fish record, 10 g; twin 113 g, 226 g for two
+    //   twin fs_450773.
+    'pescados a la plancha': 'grilled fish',       // the same "Plancha", 100 g bare and 67 g for two; the singular twin bills 226 g for two
+    'quesadilla de queso oaxaca': 'quesadilla',    // OFF "Queso Oaxaca" (the cheese) 28 g (2 of 2); twin OFF "Quesadilla" 113 g
+    'quesadillas de queso oaxaca': 'quesadillas',  // the same cheese, 28 g (2 of 2); twin 113 g bare, 226 g for two
+    'empanada de calabaza': 'pumpkin empanada',    // cooked squash 28 g (2 of 2); twin 153 g an empanada
+    'empanadas de calabaza': 'pumpkin empanadas',  // the same squash, 57 g for two, 28 g bare; twin 306 g for two, 153 g bare
+    //   today fs_6098; twin fs_24062995.
+    'torta ahogada': 'carnitas sandwich',          // a pound cake 91 g, a plain roll 135 g, or an estimate 150 g; twin 403 g a sandwich (3 of 3)
+    //   twin fs_75118706.
+    'budin de pan': 'bread pudding',               // OFF "Pan de leche" (a milk bread) 57 g in 3 of 4 sends; twin 200 g, 400 g for two
+    //   twin fs_1188.
+    'licuado de chocolate': 'chocolate milk',      // OFF "Flautas de chocolate" 180 g (4 of 5 sends); twin OFF "Chocolate Milk" 240 g a glass, 480 g for two
+    'licuados de chocolate': 'chocolate milk',     // the same record, 180 g bare and 90 g for two; the singular twin bills 480 g for two
+    'crema de calabaza': 'squash soup',            // cooked squash 28 g (2 of 2), a plate 180 g; twin OFF "Autumn squash soup" 245 g, 490 g for two, a bowl 300 g
+    'puntas a la mexicana': 'beef tips',           // OFF "Tortilla mexicana" 28 g (2 of 2), a plate 100 g; twin OFF "Beef Tips" 113 g, a plate 150 g
+    'ejotes a la mexicana': 'sauteed green beans', // OFF "Mexicanas" on the 100 g floor (2 of 2); twin 140 g bare, a plate 150 g
+    //   twin fs_6313.
+    'tortitas de atun': 'tuna patties',            // OFF "Empanada de atun" 100 g in 3 of 4 sends, 200 g for two; twin 123 g bare, 246 g for two
+    //   twin fs_80393890.
+    'natilla': 'custard',                          // OFF "Natilla" (a sour cream) 30 g (4 of 4); twin 244 g a cup, 488 g for two
+    //   twin fs_1199.
 };
 
 const ARTICLE = '(?:(?:un|una|unos|unas|el|la|los|las)\\s+)?';
