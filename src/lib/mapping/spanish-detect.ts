@@ -22,7 +22,8 @@ import { SPANISH_UNIT_TOKENS } from '../parse/unit';
  * census at 0 English TRUE (gate c0 of the PR that introduced this file).
  */
 
-/** Quantity/measure/function words. SPANISH_UNIT_TOKENS (parse/unit.ts) is unioned in below. */
+/** Quantity/measure/function words. SPANISH_UNIT_TOKENS (parse/unit.ts) is unioned in below. A listed diminutive of a
+ * STRONG or SHARED noun counts as that noun beside a non-weak marker (s483 ES-DIMINUTIVE, SPANISH_DIMINUTIVES). */
 export const SPANISH_MARKER_WORDS: readonly string[] = [
   'un', 'una', 'unos', 'unas', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'media', 'medio', 'mitad',
   'sin', 'con', 'del', 'tazon', 'vaso', 'vasos', 'vasito', 'pieza', 'piezas', 'orden', 'plato',
@@ -103,6 +104,52 @@ function tokens(line: string): string[] {
 }
 
 /**
+ * s483 ES-DIMINUTIVE: Mexican Spanish names a food by its diminutive (`un cafecito`, `tres tortillitas`, `una sopita de
+ * fideo`, `un caldito de pollo`), and every Spanish word list here is written in the base form. So the line read as no
+ * Spanish at all (`un tecito de manzanilla`), or the diminutive itself went to retrieval and won a different product
+ * (`Tortillitas` chips, `Manzanita Sol`, plantain chips for `un platanito`, dry noodles for `una sopita de fideo`).
+ *
+ * An explicit list, never a suffix rule (refute-es3): the `-ito/-ita` rule its seat sketched also rewrote `coquita` (a
+ * Coke) to coconut, `sopecitos` (sopes) to soup, `piquito` (a little bit) to `pico`, `puerquitos` (the piloncillo cookie) to
+ * pork, `churritos` (the snack) to churros and `quince pollitos` (chicks) to 1.7 kg of chicken. A word joins only when its
+ * diminutive names the same food or unit as its base. Left out on purpose: `taquito(s)` (also the rolled fried food),
+ * `platanitos` (the plantain-chip snack; `un platanito` is a banana), `pollito(s)`, `papitas` (chips), `pancita` (tripe soup),
+ * `tortitas` (patties), `platito`/`tazoncito` (sizes ES-VESSELS left out), `quesito`, `cucharita`, `poquito`, `pedacito`.
+ * Keys are accent-folded; the value is the base word the lists hold.
+ */
+const SPANISH_DIMINUTIVES: ReadonlyMap<string, string> = new Map([
+  ['cafecito', 'cafe'], ['cafecitos', 'cafe'], ['tecito', 'te'], ['tecitos', 'te'], ['pancito', 'pan'], ['pancitos', 'pan'],
+  ['panecito', 'pan'], ['panecitos', 'pan'], ['bolillito', 'bolillo'], ['bolillitos', 'bolillo'], ['tacita', 'taza'],
+  ['tacitas', 'tazas'], ['cervecita', 'cerveza'], ['cervecitas', 'cerveza'], ['juguito', 'jugo'], ['juguitos', 'jugo'],
+  ['aguita', 'agua'], ['aguitas', 'agua'], ['tortillita', 'tortilla'], ['tortillitas', 'tortillas'], ['frijolito', 'frijol'],
+  ['frijolitos', 'frijoles'], ['huevito', 'huevo'], ['huevitos', 'huevos'], ['galletita', 'galleta'], ['galletitas', 'galletas'],
+  ['sopita', 'sopa'], ['sopitas', 'sopa'], ['caldito', 'caldo'], ['calditos', 'caldo'], ['platanito', 'platano'],
+  ['manzanita', 'manzana'], ['manzanitas', 'manzanas'], ['lechita', 'leche'], ['arrocito', 'arroz'], ['jamoncito', 'jamon'],
+  ['fresita', 'fresa'], ['fresitas', 'fresas'], ['uvita', 'uva'], ['uvitas', 'uvas'], ['licuadito', 'licuado'],
+  ['heladito', 'helado'], ['nievecita', 'nieve'], ['punito', 'puno'], ['punitos', 'punos'], ['punadito', 'punado'],
+  ['rebanadita', 'rebanada'], ['rebanaditas', 'rebanadas'], ['sobrecito', 'sobre'], ['sobrecitos', 'sobres'],
+  ['pechuguita', 'pechuga'], ['pechuguitas', 'pechuga'], ['camaroncito', 'camaron'], ['camaroncitos', 'camarones'],
+  ['lentejitas', 'lentejas'], ['ensaladita', 'ensalada'],
+]);
+
+/** The base word of a listed diminutive (SPANISH_DIMINUTIVES), else null. */
+export function foldSpanishDiminutive(word: string): string | null {
+  return SPANISH_DIMINUTIVES.get(fold(word.toLowerCase())) ?? null;
+}
+
+/** Product names that start with a listed diminutive the brand detector does not know: never folded. */
+const DIMINUTIVE_BRAND_PHRASES: ReadonlySet<string> = new Set(['manzanita sol']);
+
+/** `words` with each listed diminutive folded (foldSpanishDiminutive()), same length; a word starting a brand phrase is kept. */
+export function foldSpanishDiminutives(words: readonly string[]): string[] {
+  return words.map((t, i) => {
+    const next = words[i + 1];
+    if (next !== undefined && DIMINUTIVE_BRAND_PHRASES.has(fold(`${t} ${next}`.toLowerCase()))) return t;
+    return foldSpanishDiminutive(t) ?? t;
+  });
+}
+
+/**
  * `alsoStrong` (folded lowercase, one word): counted as a STRONG noun for this call only. The parser passes the plural
  * Spanish-only noun after `once`/`quince` (s481 ES-PLURALS: `once naranjas`). Absent (every mapper caller), the rule is unchanged.
  */
@@ -113,6 +160,10 @@ export function isSpanishLine(line: string, alsoStrong?: string): boolean {
   const strong = new Set(t.filter((x) => STRONG.has(x) || (alsoStrong !== undefined && x === alsoStrong)));
   const hasShared = t.some((x) => SHARED.has(x));
   const strongMarker = Array.from(markers).some((m) => !WEAK.has(m));
+  // s483 ES-DIMINUTIVE: a listed diminutive of a STRONG or SHARED noun counts, but ONLY beside a non-weak marker (`un
+  // cafecito`, `unos frijolitos`): alone it never makes a line Spanish (`manzanita soda`, `platanitos` stay English).
+  const dims = foldSpanishDiminutives(t);
+  if (strongMarker && dims.some((x, i) => x !== t[i] && (STRONG.has(x) || SHARED.has(x)))) return true;
   if (markers.size > 0 && strong.size > 0) return true;
   if (strongMarker && hasShared) return true;
   if (strong.size >= 2) return true;
