@@ -169,9 +169,9 @@ describe('buildOffResult on a serving-less OFF record', () => {
         expect(r?.servingTier).toBe('count_unresolved_floor');
         expect(r?.grams).toBe(100);
     });
-    it('keeps the floor for a counted non-drink (`dos tostadas`)', async () => {
+    it('is no cup for a counted non-drink (`dos tostadas`: two shells, s483 FLOOR-PIECE-ES)', async () => {
         const r = await bill('dos tostadas', 'off_7503002143049', 'Tostadas', 464);
-        expect(r?.servingTier).toBe('count_unresolved_floor');
-        expect(r?.grams).toBe(100);
+        expect(r?.servingTier).toBe('floor_piece_seed');
+        expect(r?.grams).toBe(28);
     });
 });
