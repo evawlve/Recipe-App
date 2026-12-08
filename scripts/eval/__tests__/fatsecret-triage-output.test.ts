@@ -5,7 +5,7 @@
  * brand, grams or calories. What triage-drops DECIDES is unchanged: every verdict reads
  * the whole in-memory dossier before anything is redacted.
  *
- * Every record here is INVENTED (fs_900001 "Zesty Test Bar" / "Zest Co"). Never put a
+ * Every record here is INVENTED (fs_1000900001 "Zesty Test Bar" / "Zest Co"). Never put a
  * real FatSecret name or number in this file.
  */
 import { makeFunnelRow, type FunnelRowInput } from '../failure-classes';
@@ -37,7 +37,7 @@ const FS_ROW: FunnelRowInput = {
     funnelStage: 'under_gate',
     dropReason: 'under_gate:simple_rerank',
     source: 'fatsecret',
-    foodId: 'fs_900001',
+    foodId: 'fs_1000900001',
     foodName: NAME,
     brandName: BRAND,
     grams: GRAMS,
@@ -72,7 +72,7 @@ function report(inputs: FunnelRowInput[]): TriageReport {
 const rowsOf = (r: TriageReport): VerdictRow[] => [...r.confirmed, ...r.dismissed];
 const rowFor = (r: TriageReport, seed: string): VerdictRow => rowsOf(r).find(x => x.seed === seed)!;
 
-const FS_CANDIDATE = { id: 'fs_900002', source: 'fatsecret', name: `Crunchy ${NAME}`, brand: BRAND, score: 7 };
+const FS_CANDIDATE = { id: 'fs_1000900002', source: 'fatsecret', name: `Crunchy ${NAME}`, brand: BRAND, score: 7 };
 const OFF_CANDIDATE = { id: 'off_800009', source: 'openfoodfacts', name: 'Test Bar', brand: null, score: 3 };
 const PROBES: ProbeSet = {
     retrieval: async (q: string): Promise<RetrievalProbe> => ({
@@ -92,7 +92,7 @@ describe('triage-drops writes FatSecret records as ids only', () => {
         const written = redactTriageReport(report([FS_ROW]));
         const served = rowFor(written, FS_ROW.rawLine).dossier.served;
         expect(served).toMatchObject({
-            foodId: 'fs_900001', source: 'fatsecret', confidence: 0.73,
+            foodId: 'fs_1000900001', source: 'fatsecret', confidence: 0.73,
             foodName: null, brandName: null, grams: null, totalKcal: null, kcalPer100g: null,
         });
         expect(written.fatSecretIdsOnly).toBe(true);
@@ -117,7 +117,7 @@ describe('triage-drops writes FatSecret records as ids only', () => {
 
     it('names an fs_ served pick by its id in the verdict note', () => {
         const note = rowFor(report([FS_ROW]), FS_ROW.rawLine).note;
-        expect(note).toContain('served fs_900001 (fs_ ids only) conf=0.73');
+        expect(note).toContain('served fs_1000900001 (fs_ ids only) conf=0.73');
         expect(leaks(note)).toEqual([]);
     });
 
@@ -126,14 +126,14 @@ describe('triage-drops writes FatSecret records as ids only', () => {
         await runProbes(sel.selected, PROBES, { concurrency: 1 });
         const r = buildReport(sel, { inputLabel: 'fixture', mode: 'probes', concurrency: 1, perClassCap: 25 });
         const row = rowFor(r, FS_ROW.rawLine);
-        expect(row).toMatchObject({ action: 'repoint', targetId: 'fs_900002' });
-        expect(row.note).toContain('fs_900002 (fatsecret, score 7, survived the filters)');
-        expect(row.note).toContain('the served pick (fs_900001 (fs_ ids only)) misses');
+        expect(row).toMatchObject({ action: 'repoint', targetId: 'fs_1000900002' });
+        expect(row.note).toContain('fs_1000900002 (fatsecret, score 7, survived the filters)');
+        expect(row.note).toContain('the served pick (fs_1000900001 (fs_ ids only)) misses');
         expect(leaks(row.note)).toEqual([]);
 
         const written = redactTriageReport(r);
         const d = rowFor(written, FS_ROW.rawLine).dossier;
-        expect(d.evidence.betterCandidate).toMatchObject({ id: 'fs_900002', name: null, brand: null, score: 7 });
+        expect(d.evidence.betterCandidate).toMatchObject({ id: 'fs_1000900002', name: null, brand: null, score: 7 });
         const ret = d.probes!.retrieval as RetrievalProbe;
         const trace = d.probes!.filterTrace as FilterTrace;
         for (const list of [(ret.gather as { top: unknown[] }).top, (ret.fatsecret as { top: unknown[] }).top, trace.candidates]) {
@@ -160,7 +160,7 @@ describe('classify-drops writes FatSecret examples as ids only', () => {
         const rep = aggregate([FS_ROW, OFF_ROW].map(makeFunnelRow), { inputLabel: 'fixture' });
         const examples = [...rep.defects, ...rep.healthy, ...rep.frontier, ...(rep.unclassified ? [rep.unclassified] : [])]
             .flatMap(c => c.examples);
-        expect(examples.find(e => e.foodId === 'fs_900001')).toMatchObject({ foodName: null, brandName: null, grams: null, totalKcal: null });
+        expect(examples.find(e => e.foodId === 'fs_1000900001')).toMatchObject({ foodName: null, brandName: null, grams: null, totalKcal: null });
         expect(examples.find(e => e.foodId === 'off_800001')).toMatchObject({ foodName: 'Plain Test Oat', grams: 100, totalKcal: 380 });
         expect(leaks(JSON.stringify(rep))).toEqual([]);
     });

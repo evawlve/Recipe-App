@@ -7,7 +7,7 @@
  * that would read as "the bill moved". Old fs_ rows keep their numbers, so a pair
  * can mix the two. The stored bills that exist still decide; the nulls do not.
  *
- * Every record is INVENTED (fs_9100001 "Zylo Crunch Bar" lives only in fixtures).
+ * Every record is INVENTED (fs_1009100001 "Zylo Crunch Bar" lives only in fixtures).
  * NO NETWORK, NO DATABASE: only the pure functions run.
  */
 
@@ -30,7 +30,7 @@ function fsVerdict(over: Partial<VerdictRecord> = {}): VerdictRecord {
     seq++;
     return {
         normalizedForm: 'bar crunch zylo',
-        foodId: 'fs_9100001',
+        foodId: 'fs_1009100001',
         phrase: '1 zylo crunch bar',
         verdict: 'SUSPECT',
         axis: 'serving',
@@ -52,7 +52,7 @@ function fsMapping(): MappingPointer {
         source: 'fatsecret',
         offBarcode: null,
         fdcId: null,
-        fsId: '9100001',
+        fsId: '1009100001',
         foodName: null,
         brandName: null,
         validatedBy: 'ai',
