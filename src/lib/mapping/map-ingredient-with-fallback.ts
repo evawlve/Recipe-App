@@ -1915,6 +1915,11 @@ async function mapIngredientWithFallbackCore(
         if (aiCanonicalBase) {
             const baseClaims = restoreSpanishClaims(trimmed, aiCanonicalBase);
             if (baseClaims.added.length > 0) aiCanonicalBase = baseClaims.restored;
+        } else if (spanishClaims.added.length > 0) {
+            // s483 ES-LIGHT: no model base (the normalize gate skipped an English-detected `pepsi light` / `gelatina light`), so the
+            // rerank query fell back to the parser's name: `gelatina light` declined every sugar-free gelatin (no winner) and
+            // `coke light` took a 42 kcal/100 g `Diet Coke` (s483 seat-eslight replay). The repaired name is the rerank query too.
+            aiCanonicalBase = spanishClaims.restored;
         }
 
         // Step 1-WATER, seat 2: the same whole-name zero-calorie identity, read on the NORMALIZED name.
