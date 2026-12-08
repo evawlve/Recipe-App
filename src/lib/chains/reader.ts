@@ -69,7 +69,7 @@
  *
  * PIECES AND PACKS (s483 PIECE-VS-PACK). A PACK row prints a count and names what it counts in the plural (`8 ct Chick-fil-A
  * Nuggets`, `Classic Bone-In Wings (6 pcs)`, `packCount()`). A typed count of 2 or more (no unit, or `piece`; no number in the
- * words) that a pack of the line's dish prints is that pack, billed once (`8 chick fil a nuggets` -> the 8-ct, 250). Otherwise a
+ * words) that a pack of the line's dish prints is that pack, billed once (`8 chick fil a nuggets` -> the 8-ct pack). Otherwise a
  * count of ONE piece the chain also sells in packs falls through (`6 popeyes wings`: `Wing` x 6 or the 6-piece? `pack-printed`),
  * and so does one piece of a pack (`chick fil a nugget` is not the 8-ct `Chick-fil-A Nuggets`: `one-of-pack`). Pieces no pack
  * is printed for still bill per piece (`6 slim chickens buffalo wings`).
