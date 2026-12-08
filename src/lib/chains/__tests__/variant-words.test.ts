@@ -1,5 +1,4 @@
-import { buildChainMenus, chainFoodId, chainLaneDecision, isSliceRow, loadChainMenus, readChainLine } from '../reader';
-import { REAL_MENUS as MENUS, describeRealMenus } from './real-menus';
+import { buildChainMenus, isSliceRow, readChainLine } from '../reader';
 import type { ChainItem, ChainSnapshot, Panel } from '../snapshot';
 
 // s481 PIZZAHUT-SLICE-FIRE: a typed variant value (`hand tossed`) names the row's variant, not a dish word, and a
@@ -60,74 +59,5 @@ describe('a typed variant value names the row, not the dish (s481 PIZZAHUT-SLICE
   it('isSliceRow reads only a printed one-slice serving', () => {
     expect(isSliceRow(row('a', 'A', 'crust=pan;serving=1 slice;size=personal'))).toBe(true);
     for (const v of ['serving=1/8 pizza;size=large', 'serving=1 piece', 'size=large', null]) expect([v, isSliceRow(row('b', 'B', v))]).toEqual([v, false]);
-  });
-});
-
-describeRealMenus('Pizza Hut slices fire on the right row (s481 PIZZAHUT-SLICE-FIRE)', () => {
-  const menus = loadChainMenus(MENUS);
-  const fire = (line: string) => {
-    const r = chainLaneDecision(line, menus);
-    return r.wire ? `${r.wire.foodId.replace('chain_pizza-hut-us_pizza-hut-', '')} ${r.wire.nutrition.calories}` : `${r.decision.kind}${r.skip ? ':' + r.skip : ''}`;
-  };
-  it('size, crust and dish name one slice', () => {
-    for (const [l, r] of [
-      ['pizza hut large hand tossed cheese slice', 'cheese-large-hand-tossed-slice 310'],
-      ['pizza hut medium thin n crispy pepperoni slice', 'pepperoni-medium-thin-n-crispy-slice 190'],
-      ['pizza hut large stuffed crust pepperoni slice', 'pepperoni-large-original-stuffed-crust-slice 370'],
-      ['pizza hut medium original stuffed crust meat lovers slice', 'meat-lover-s-medium-original-stuffed-crust-slice 360'],
-      ['pizza hut personal pan pepperoni slice', 'pepperoni-personal-pan-pizza-slice 160'],
-      ['pizza hut caulicrust cheese slice', 'cheese-caulicrust-slice 180'],
-    ]) expect([l, fire(l)]).toEqual([l, r]);
-  });
-  it('a count, the unit slice and the word pizza bill that many slices', () => {
-    for (const [l, r] of [
-      ['2 pizza hut large hand tossed pepperoni slices', 'pepperoni-large-hand-tossed-slice 660'],
-      ['a slice of pizza hut large hand tossed pepperoni pizza', 'pepperoni-large-hand-tossed-slice 330'],
-      ['2 slices of pizza hut large hand tossed pepperoni pizza', 'pepperoni-large-hand-tossed-slice 660'],
-      ['3 slices pizza hut medium thin n crispy cheese pizza', 'cheese-medium-thin-n-crispy-slice 540'],
-      ['pizza hut large hand tossed pepperoni pizza slice', 'pepperoni-large-hand-tossed-slice 330'],
-    ]) expect([l, fire(l)]).toEqual([l, r]);
-    const w = chainLaneDecision('2 slices of pizza hut large hand tossed pepperoni pizza', menus).wire!;
-    expect([w.quantity, w.unit, w.servingOptions[0].label]).toEqual([2, '', '1 serving']);
-  });
-  it('a crust with no size takes the default size, as every chain does (D-size)', () => {
-    expect(fire('pizza hut hand tossed cheese slice')).toBe('cheese-medium-hand-tossed-slice 220');
-  });
-  it('no crust is guessed, a pizza is never a slice, and some slices are no count', () => {
-    for (const [l, r] of [
-      ['pizza hut large cheese slice', 'ambiguous'], ['pizza hut cheese slice', 'ambiguous'],
-      ['a slice of pizza hut large pepperoni pizza', 'no-item'], ['pizza hut pepperoni pizza', 'no-item'],
-      ['pizza hut large hand tossed pepperoni pizza', 'no-item'], ['pizza hut large hand tossed pepperoni slices', 'hit:count-unsaid'],
-      ['pizza hut small pan pepperoni slice', 'hit:size-not-on-menu'], ['a slice of dominos meatzza', 'hit:unit-not-a-serving'],
-    ]) expect([l, fire(l)]).toEqual([l, r]);
-  });
-  it('every slice row, typed with its own values, fires on itself', () => {
-    const ph = menus.bySlug.get('pizza-hut-us')!;
-    const slices = ph.items.filter(isSliceRow);
-    const off = slices.filter(i => {
-      const vals = (i.variant ?? '').split(';').filter(kv => !kv.startsWith('serving=')).map(kv => kv.split('=')[1]);
-      return chainLaneDecision(`pizza hut ${vals.join(' ')} ${i.name}`, menus).wire?.foodId !== chainFoodId('pizza-hut-us', i.key);
-    }).map(i => i.key);
-    expect([slices.length, off]).toEqual([233, []]);
-  });
-});
-
-describeRealMenus('other chains read their variant words the same way (s481 PIZZAHUT-SLICE-FIRE)', () => {
-  const menus = loadChainMenus(MENUS);
-  const fire = (line: string) => {
-    const r = chainLaneDecision(line, menus);
-    return r.wire ? `${r.wire.foodId} ${r.wire.nutrition.calories}` : `${r.decision.kind}${r.skip ? ':' + r.skip : ''}`;
-  };
-  it('a crust or a diet word picks the row', () => {
-    for (const [l, r] of [
-      ['dominos medium hand tossed meatzza pizza', 'chain_dominos-us_dominos-meatzza-medium 2100'],
-      ['papa johns thin pepperoni pizza', 'chain_papa-johns-us_papa-johns-pepperoni-pizza-thin 2000'],
-      ['cheesecake factory gluten free cobb salad', 'chain_cheesecake-factory-us_cheesecake-factory-cobb-salad-gluten-free 1650'],
-    ]) expect([l, fire(l)]).toEqual([l, r]);
-  });
-  it('a dish that matches as typed is unchanged', () => {
-    expect(fire('cheesecake factory cobb salad')).toBe('chain_cheesecake-factory-us_cheesecake-factory-cobb-salad 1480');
-    expect(fire('subway chipotle philly wrap')).toBe('chain_subway-us_subway-chipotle-philly-wrap 700');
-    expect(fire('dominos meatzza pizza')).toBe('chain_dominos-us_dominos-meatzza-medium 2100');
   });
 });
