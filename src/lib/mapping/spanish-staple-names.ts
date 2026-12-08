@@ -221,6 +221,27 @@
  * a coin flip of two right records), `mollete(s)` (a dish), `dos teleras` (6 g on a label-piece rung: not a name) and
  * `empanada(s) dulce(s)` (a 22 g packaged one: a weight row). The concha piece seed (FLOOR_PIECE_SEEDS) stays out too: the
  * record `dos conchas` draws sits above any bread window.
+ * s485 DRY-FOR-PREPARED: three more whole names, the same two seats: a drink name whose line bills the dry or solid form.
+ * Live on deploy 80 (warm, 2026-12-08): `capuchino` (OFF Costa capsules, 150 g for `un capuchino`, 120 g for `1 capuchino`)
+ * -> `cappuccino coffee`, an OFF bottled cappuccino: 295 g bare and for `1`, a cup 240 g (3 of 3 sends; `cappuccino`
+ * alone bills 240 g bare but 15 g when counted, its sachet label). `chocolate abuelita` (a dry tablet record, 24 g bare and
+ * 240 g of it for a cup) and `chocolate caliente abuelita` (OFF "Chocolate Caliente Mexicano", a coffee creamer, 15 g) -> `hot
+ * chocolate`, the record the member `chocolate caliente` already serves: 100 g bare and for `1`, a cup 240 g (the only record
+ * that name drew since 2026-11-09). `abuelita` is no brand to detectBrandInQuery(), so no detected brand word is dropped.
+ * Rough portion: a bare hot chocolate bills 100 g (a mug holds about 240 g). Two lines move with the name (disclosed): `un sobre
+ * de chocolate abuelita` (24 g of the tablet record today) reads the drink with a packet unit, and `una tableta de chocolate
+ * abuelita` (the model answers the member, so seat 2 rewrites it) the drink, 100 g, for 24 g of the tablet; `tableta` and `barra`
+ * stay in the parsed name, so the door itself leaves them. Known residuals (measured on the twins, 2026-12-08): the cappuccino
+ * record is unsweetened (almost no sugar, more fat than a milk cappuccino); a count above one bills a piece estimate, 19.7 g
+ * for `2 cappuccino coffee` and 40 g for the member line `dos chocolate caliente`, so `2 chocolate abuelita` (48 g of the
+ * tablet today) bills less, and `2 capuchino` (30 g of a sachet record today) no better. NOT here, each measured: `capuchinos`
+ * (`dos capuchinos` is wrong today too, the model answers `coffee`: 474 g of plain coffee; the twin's count of two bills
+ * 19.7 g, so an entry would not fix it), `chocolate` (`una taza de chocolate` bills
+ * 120 g of a solid chocolate, but the parser strips the cup and bare `chocolate` is the candy in both languages: a vessel row),
+ * `chocolate con leche` (a milk-chocolate candy or the drink; `un chocolate con leche` bills a 33 g candy today), `avena con
+ * leche` and `nescafe con leche` (splitSpanishCon() splits both before this table, and `nescafe` is a detected brand that
+ * mapIngredientWithFallback() re-reads from the raw line: the kept-whole row owns them), `avena` (weighed and packet oat lines
+ * share the bare name: a vessel row) and `mexican hot chocolate` (a dry mix).
  * Pure and idempotent (the one output that is also an input, `cafe con leche`, maps to itself). Text with no match is returned byte-identical.
  * Deliberately NOT here, each measured cold on deploy 44 (s459 pd-luna): `pan` / `un pan` (a "Pan"
  * bread record, 375 kcal/100 g: the right food), `te` / `un te` (a Tea record), `cuernito` (also a
@@ -484,6 +505,11 @@ export const SPANISH_STAPLE_WHOLE_NAMES: Readonly<Record<string, string>> = {
     //   twin fs_2326549.
     'donas': 'donuts',                             // a salsa 34 g, 68 g for two (2 of 2); twin OFF 0859594006314 50 g bare, 100 g for two
     //   today fs_53628972.
+    // s485 DRY-FOR-PREPARED: the served record today (live, deploy 80, warm); the twin probed live three times or more.
+    'capuchino': 'cappuccino coffee',              // OFF "Costa capuchino capsules" 150 g (2 of 2), 120 g for `1 capuchino`; twin OFF 0856241006024 295 g bare and counted, a cup 240 g
+    'chocolate abuelita': 'hot chocolate',         // a dry tablet record 24 g bare, 240 g of it for a cup; twin OFF 9421901557270 100 g bare and counted, a cup 240 g
+    //   today fs_2379902.
+    'chocolate caliente abuelita': 'hot chocolate', // OFF "Chocolate Caliente Mexicano" (a coffee creamer) 15 g
 };
 
 const ARTICLE = '(?:(?:un|una|unos|unas|el|la|los|las)\\s+)?';

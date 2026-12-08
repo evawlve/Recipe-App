@@ -403,6 +403,15 @@ const TARGETS: Array<[string, string]> = [
     ['Conchas', 'concha'],
     ['donas', 'donuts'],
     ['unas donas', 'donuts'],
+    // s485 DRY-FOR-PREPARED: each member's line bills a dry or solid form today (the module header)
+    ['capuchino', 'cappuccino coffee'],
+    ['un capuchino', 'cappuccino coffee'],
+    ['Capuchino', 'cappuccino coffee'],
+    ['chocolate abuelita', 'hot chocolate'],
+    ['un chocolate abuelita', 'hot chocolate'],
+    ['Chocolate Abuelita', 'hot chocolate'],
+    ['chocolate caliente abuelita', 'hot chocolate'],
+    ['un chocolate caliente abuelita', 'hot chocolate'],
 ];
 
 // Byte-identical: every one is a real English or Spanish line whose longer name must survive, or a
@@ -522,6 +531,12 @@ const CONTROLS: string[] = [
     'besos de moza', 'un beso de nuez', 'besitos de coco', 'un besito', 'un cocol de anis', 'ojo', 'buey', 'un bigotito', 'panques', 'mollete',
     'pan dulce', 'un pan dulce', 'polvoron', 'mantecada', 'telera', 'empanada dulce', 'pan de muerto', 'mexican sweet roll', 'mexican sweet rolls',
     'donuts', 'a donut', 'atole corn meal beverage', 'champurrado corn beverage', 'a palmier', 'pig ear', 'hot chocolate', 'champorado',
+    // s485 DRY-FOR-PREPARED: the plural (no entry fixes it: the module header), the cut names, a longer name and the English twins keep theirs.
+    'capuchinos', 'dos capuchinos', 'unos capuchinos', 'un capuchino grande', 'capuchino con canela', 'cafe capuchino', 'capuccino',
+    'cappuccino', 'a cappuccino', 'cappuccino coffee', 'una taza de chocolate', 'un chocolate', 'chocolate con leche', 'un chocolate con leche',
+    'una taza de chocolate con leche', 'abuelita', 'chocolate abuelita con leche', 'una tableta de chocolate abuelita', 'chocolates abuelita',
+    'avena con leche', 'una taza de avena con leche', 'una taza de avena', 'nescafe con leche', 'nescafé con leche', 'un nescafe',
+    'mexican hot chocolate', 'chocolate caliente mexicano', 'a cup of hot chocolate',
 ];
 
 describe('rewriteSpanishStapleNames()', () => {
@@ -603,6 +618,11 @@ describe('detectBrandInQuery(): `luna` inside a staple phrase is not the Luna Ba
         'dos champurrados', 'atole de chocolate', 'un bigote', 'dos bigotes', 'un cocol', 'cocoles', 'un ojo de buey', 'dos ojos de buey', 'una oreja',
         'dos orejas', 'un beso', 'dos besos', 'dos conchas', 'conchas', 'donas', 'dos donas',
     ])('s483 PAN-DULCE-ATOLE %s: no brand, so no mask', (line) => {
+        expect(detectBrandInQuery(line)).toEqual({ isBranded: false, matchedBrand: null });
+    });
+    it.each(['un capuchino', '1 capuchino', 'una taza de capuchino', 'chocolate abuelita', 'una taza de chocolate abuelita',
+        'chocolate caliente abuelita',
+    ])('s485 DRY-FOR-PREPARED %s: no brand, so no mask', (line) => {
         expect(detectBrandInQuery(line)).toEqual({ isBranded: false, matchedBrand: null });
     });
     it.each(['luna', 'luna bar', '1 luna bar chocolate', 'luna protein bar'])('%s: still the luna brand', (line) => {
@@ -808,6 +828,13 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['dos conchas', 'concha'],
         ['conchas', 'concha'],
         ['dos donas', 'donuts'],
+        // s485 DRY-FOR-PREPARED: bare, counted and cup lines per member
+        ['un capuchino', 'cappuccino coffee'],
+        ['1 capuchino', 'cappuccino coffee'],
+        ['una taza de capuchino', 'cappuccino coffee'],
+        ['chocolate abuelita', 'hot chocolate'],
+        ['una taza de chocolate abuelita', 'hot chocolate'],
+        ['chocolate caliente abuelita', 'hot chocolate'],
     ])('solo line %s: every retrieval query, parsed.name and the normalize input read %s', async (line, english) => {
         await mapIngredientWithFallback(line);
         expect(queries().length).toBeGreaterThan(0);
