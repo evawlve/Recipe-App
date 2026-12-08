@@ -235,3 +235,38 @@ describe('the mapper reads the repaired answer', () => {
         expect(restoreSpanishClaims(line, answer).added).toEqual([]);
     });
 });
+
+/**
+ * s483 ES-LIGHT: an English-detected `pepsi light` / `gelatina light` skips the normalize call, so there is no model base and
+ * the rerank query fell back to the parser's name (seat-eslight replay: `gelatina light` declined every sugar-free gelatin).
+ * The repaired name is the rerank query too; a gate-skipped line the repair does not touch keeps the parser's name.
+ */
+describe('a gate-skipped line reranks on the repaired name', () => {
+    const skip = { shouldCallLlm: false, reason: 'test_gate_skip', confidence: 0.9 };
+    it.each([
+        ['pepsi light', 'diet pepsi'],
+        ['gelatina light', 'sugar free gelatin snack'],
+        ['coke light', 'diet coke'],
+        ['una coca light', 'diet coke'],
+    ])('%s: retrieval and rerank read %s', async (line, repaired) => {
+        currentLine = line;
+        stubPool(repaired);
+        (shouldNormalizeLlm as jest.Mock).mockReturnValue(skip);
+        await mapIngredientWithFallback(line);
+        expect(aiNormalizeIngredient).not.toHaveBeenCalled();
+        const names = gatherNames();
+        expect(names[names.length - 1]).toBe(repaired);
+        expect(rerankQueries().length).toBeGreaterThan(0);
+        expect(rerankQueries().every(q => q === repaired)).toBe(true);
+    });
+
+    it.each([['bud light'], ['coca cola light'], ['yoplait light']])('control: %s keeps the parser name as the rerank query', async (line) => {
+        currentLine = line;
+        stubPool(line);
+        (shouldNormalizeLlm as jest.Mock).mockReturnValue(skip);
+        await mapIngredientWithFallback(line);
+        expect(aiNormalizeIngredient).not.toHaveBeenCalled();
+        expect(rerankQueries().length).toBeGreaterThan(0);
+        expect(rerankQueries().every(q => q === line)).toBe(true);
+    });
+});

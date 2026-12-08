@@ -33,7 +33,8 @@
  * is in ADDIN_HEADS by default: today's reading; see the s483 seat-esclaim digest §6.
  *
  * Deliberately NOT in the table: `light` / `ligero` (the model keeps `light` in 104 of 105 draws
- * that had it, and restoreNutritionModifiers() excludes `light` for a synonym_rewrites collision);
+ * that had it, and restoreNutritionModifiers() excludes `light` for a synonym_rewrites collision; s483 ES-LIGHT
+ * re-spells it on a soda or a gelatina only, lightSugarAnswer() below);
  * `semidescremada` (the model answers `skim milk`, a WRONG claim, not a dropped one: a replacement,
  * not an add-only repair, queued); `integral`, `en agua`, `sin gluten` (types and preferences, not
  * nutrition claims, and kept or translated by the model); `cero` (an English-detected line; the
@@ -107,6 +108,8 @@ const PLANT_MILK: ReadonlySet<string> = new Set([
 export const SPANISH_CLAIM_PRODUCT_HEADS: readonly string[] = [
     // sodas
     'coca', 'cola', 'coke', 'pepsi', 'sprite', 'fanta', 'squirt', '7up', 'manzanita', 'soda', 'sodas', 'refresco', 'refrescos', 'gaseosa',
+    // s483 ES-LIGHT (refute-eslight): the plural a counted line keeps (`dos pepsis light` -> name `pepsis light`)
+    'pepsis', 'cokes',
     // gelatin, yogurt, dairy
     'gelatina', 'gelatinas', 'gelatin', 'jello', 'jell', 'yogur', 'yogurt', 'yogurts', 'yoghurt', 'leche', 'milk', 'queso', 'cheese',
     'crema', 'cream', 'helado', 'helados', 'nieve', 'sorbet',
@@ -176,7 +179,50 @@ function englishSpanishAnswer(cand: readonly string[]): string | null {
     if (t.length === 3 && t[1] === 'de' && SPANISH_FLAVOUR_EN[t[2]]) return `${SPANISH_FLAVOUR_EN[t[2]]} ${head}`;
     return null;
 }
-const SODA: ReadonlySet<string> = new Set(['coca', 'cola', 'coke', 'pepsi', 'sprite', 'fanta', 'squirt', '7up', 'manzanita']);
+/**
+ * s483 ES-LIGHT: in Mexico `light` on a soda is the diet / zero-sugar soda (`pepsi light`, `refresco light`), and `gelatina
+ * light` is the sugar-free gelatin (D'Gari light is sugar-free). The model keeps `light`, and retrieval reads it as a fat
+ * word: live on build MbNMJR9DE3zJWm5ytRYgQ (2026-12-08, seat-eslight) `pepsi light` / `una pepsi light` won a regular
+ * Pepsi on 6 of 6 probes (no diet record in the pool), `refresco light` a regular soda 6 of 6, `coke light` a regular Coke,
+ * `gelatina light` a regular gelatin powder (10 g) 3 of 3; the paired replay of the line with the spellings below won a
+ * 0-4 kcal diet record (`diet pepsi`, `diet soda`, `diet coke`) and the prepared sugar-free cup (`sugar free gelatin snack`).
+ * CLOSED map, measured per word: `cola light` already wins a light cola and is not a key; `coca` is (refute-eslight: the
+ * gate-skipped `una coca light` won a regular Coca-Cola, 330 g / 132 kcal, on 2 of 3 runs and live; `diet coke` won a Diet Coke
+ * 3 of 3); `7up light` -> `diet 7up` won a
+ * regular 7up in the replay (the brand-named records outrank the diet ones) and `sprite light` -> `diet sprite` a regular
+ * Sprite, so both are left out; `diet manzanita sol` won a regular 2 L bottle; `squirt` is a unit word to the parser;
+ * `fresca` is also an adjective.
+ * Beer, dairy, meat, mayonnaise and ice cream keep `light` (a light / reduced-fat record wins there today).
+ * Fires only when the LINE's head says light AND the answer, less one leading article and its light word, is exactly a
+ * key (or a bare gelatina / gelatin answer); a soda key must name the same drink as a word on the line's head
+ * (`una pepsi light` answered `light cola` is left as answered).
+ */
+// The plurals too (refute-eslight): `gelatinas lights` shares the cache key of `gelatina light` and, left as answered,
+// saved a regular record under it.
+const LIGHT_WORDS: ReadonlySet<string> = new Set(['light', 'lights', 'lite', 'ligero', 'ligera', 'ligeros', 'ligeras']);
+const LIGHT_SODA_EN: Readonly<Record<string, string>> = {
+    pepsi: 'diet pepsi', pepsis: 'diet pepsi', coke: 'diet coke', cokes: 'diet coke', coca: 'diet coke', soda: 'diet soda',
+    sodas: 'diet soda', refresco: 'diet soda', refrescos: 'diet soda', gaseosa: 'diet soda',
+};
+const LIGHT_ARTICLES: ReadonlySet<string> = new Set(['un', 'una', 'el', 'la', 'a', 'an', 'the']);
+const FLAVOUR_EN: ReadonlySet<string> = new Set(Object.values(SPANISH_FLAVOUR_EN));
+
+/** The sugar-free spelling for a `light` soda / gelatina answer (see LIGHT_SODA_EN), else null. `head` = the line's head words. */
+function lightSugarAnswer(head: readonly string[], cand: readonly string[]): string | null {
+    if (!head.some((w) => LIGHT_WORDS.has(w))) return null;
+    const t = cand.filter((w, i) => !(i === 0 && LIGHT_ARTICLES.has(w)));
+    const rest = t.filter((w) => !LIGHT_WORDS.has(w));
+    if (rest.length === 0 || t.length - rest.length > 1) return null;
+    const soda = rest.length === 1 ? LIGHT_SODA_EN[rest[0]] : undefined;
+    if (soda) return head.some((w) => LIGHT_SODA_EN[w] === soda) ? soda : null;
+    if (!head.some((w) => w === 'gelatina' || w === 'gelatinas')) return null;
+    if (rest.length === 1 && rest[0] === 'gelatin') return `sugar free ${BARE_GELATIN}`;
+    // The model's English flavour answer (`gelatina de fresa light` -> `light strawberry gelatin`, 4 of 4 draws): the ES-CLAIM-2 spelling.
+    if (rest.length === 2 && rest[1] === 'gelatin' && FLAVOUR_EN.has(rest[0])) return `sugar free ${rest[0]} gelatin`;
+    const en = rest[0].startsWith('gelatina') ? englishSpanishAnswer(rest) : null;
+    return en ? `sugar free ${en}` : null;
+}
+const SODA: ReadonlySet<string> = new Set(['coca', 'cola', 'coke', 'pepsi', 'pepsis', 'cokes', 'sprite', 'fanta', 'squirt', '7up', 'manzanita']);
 const JUICE: ReadonlySet<string> = new Set(['jugo', 'jugos', 'juice', 'nectar']);
 const PRODUCT: ReadonlySet<string> = new Set(SPANISH_CLAIM_PRODUCT_HEADS);
 const ADDIN: ReadonlySet<string> = new Set(SPANISH_CLAIM_ADDIN_HEADS);
@@ -214,6 +260,9 @@ export function restoreSpanishClaims(evidence: string, candidate: string | null 
     const headEnd = joinAt < 0 ? ev.length : joinAt;
     // r2: cow milk (the answer's last word is milk/leche and no plant word) has no sugar claim to restore.
     const cowMilk = ['milk', 'leche'].includes(cand[cand.length - 1]) && !cand.some((w) => PLANT_MILK.has(w));
+    // s483 ES-LIGHT: Mexican `light` on a soda or a gelatina is the sugar-free product (lightSugarAnswer()).
+    const light = lightSugarAnswer(ev.slice(0, headEnd), cand);
+    if (light) return { restored: light, added: [light.startsWith('diet') ? 'diet' : 'sugar free'] };
     // s483 ES-CLAIM-2 (refute-esclaim2): the model echoes the claim in Spanish (`gelatina sin azucar` -> `gelatina sin
     // azucar` on 5 of 8 draws, which won an unflavoured gelatin powder, 23 g); same measured spelling as below, only when
     // the line's head says `sin azúcar`.
