@@ -65,7 +65,7 @@ jest.mock('@/lib/nlp/resolve-payload', () => ({
 
 // INVENTED record: a test fixture is stored content too, so it never copies a real FatSecret food.
 const FS_MAPPED = {
-  foodId: 'fs_900001',
+  foodId: 'fs_9000001301',
   foodName: 'Zesty Test Bar',
   brandName: 'Acme Test Foods',
   source: 'fatsecret',
@@ -177,7 +177,7 @@ describe('/api/nlp/parse MappingEventLog: FatSecret ids only', () => {
     expect(rows()).toHaveLength(2);
     expect(rowFor('one zesty bar')).toMatchObject({
       rawLine: 'one zesty bar',
-      foodId: 'fs_900001',
+      foodId: 'fs_9000001301',
       source: 'fatsecret',
       confidence: 0.91,
       servingTier: 'label_count_derived',
@@ -204,7 +204,7 @@ describe('/api/nlp/parse MappingEventLog: FatSecret ids only', () => {
 
   test('f3: the response still carries the FatSecret food whole (the phone needs it now)', async () => {
     const body = await (await POST(devRequest({ items: LINES }))).json();
-    const fsItem = body.find((i: any) => i.foodId === 'fs_900001');
+    const fsItem = body.find((i: any) => i.foodId === 'fs_9000001301');
     expect(fsItem.foodName).toBe('Zesty Test Bar');
     expect(fsItem.brandName).toBe('Acme Test Foods');
     expect(fsItem.grams).toBe(41);
@@ -217,7 +217,7 @@ describe('/api/nlp/parse MappingEventLog: FatSecret ids only', () => {
     expect(res.status).toBe(200);
     await readFrames(res);
     expect(rows()).toHaveLength(2);
-    expect(rowFor('one zesty bar')).toMatchObject({ foodId: 'fs_900001', foodName: null, brandName: null, grams: null, totalKcal: null });
+    expect(rowFor('one zesty bar')).toMatchObject({ foodId: 'fs_9000001301', foodName: null, brandName: null, grams: null, totalKcal: null });
     expect(rowFor('a bowl of cereal')).toMatchObject({ foodName: 'Cereal', grams: 26, totalKcal: 100.1 });
   });
 });

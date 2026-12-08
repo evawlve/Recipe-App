@@ -273,6 +273,7 @@ export async function POST(req: NextRequest) {
     const { rewriteExtraPortions } = await import('@/lib/nlp/extra-portion');
     const { fillRestaurantBrand } = await import('@/lib/nlp/restaurant-brand-fill');
     const { splitSpanishCon } = await import('@/lib/nlp/spanish-con-split');
+    const { dropSeasoningParts } = await import('@/lib/nlp/seasoning-part-drop');
     const { splitAmountOfBoundaries } = await import('@/lib/nlp/amount-of-split');
     const { stripAbsentAddin } = await import('@/lib/nlp/absent-addin');
     const { parseIngredientLine } = await import('@/lib/parse/ingredient-line');
@@ -284,6 +285,7 @@ export async function POST(req: NextRequest) {
     const { applyComponentSubtraction } = await import('@/lib/nlp/component-subtraction');
     const { isSyntheticGramsTier, portionProvenanceForTier } = await import('@/lib/mapping/serving-ai-tiers');
     const { logger } = await import('@/lib/logger');
+    const { foldsSpanishFoodDiminutive } = await import('@/lib/parse/ingredient-line');   // s483 DIM-HINT
 
     // Cold-run flag for cache audits (Phase 0 flywheel): bypasses BOTH
     // FoodMapping cache layers so cold-vs-warm parity runs measure the full
@@ -470,6 +472,11 @@ export async function POST(req: NextRequest) {
         const cs = splitSpanishCon(items);
         items = capSplit(cs.items, 'spanish-con-split');
         if (cs.splits.length > 0) logger.info('nlp_parse.spanish_con_split', { count: cs.splits.length });
+        // s483 SEASON-DROP-ES: a Spanish seasoning part (`chile y limon`, `con tajin`, `y sal`) cut off by the segmenter or by
+        // the con split is no food: dropped before any later pass reads it. The cache keeps the undropped answer.
+        const sd = dropSeasoningParts(lineKey, items);
+        items = sd.items;
+        if (sd.drops.length > 0) logger.info('nlp_parse.seasoning_part_drop', { count: sd.drops.length });
         // s481 SPLIT-AMOUNT: `<food> 250 g of <food>` with no separator - the segmenter can merge the two foods or give the
         // measure to the first one. `<measure> of` starts the next food. Right after the con split; the cache keeps its answer.
         const ao = splitAmountOfBoundaries(lineKey, items);
@@ -682,7 +689,15 @@ export async function POST(req: NextRequest) {
         // MappingEventLog.rawLine and every billing pass below keep the typed line. Owner: src/lib/nlp/absent-addin.ts.
         const absent = stripAbsentAddin(rawText);
         const mapLine = absent ? absent.head : rawText;
-        const mapForm = normalizedForm ? (stripAbsentAddin(normalizedForm)?.head ?? normalizedForm) : normalizedForm;
+        // s483 DIM-HINT: an item whose own food word the parser's Spanish diminutive fold rewrites (`una sopita de fideo`, `un
+        // pancito`) reaches the mapper with no segmenter form, exactly as the same words typed alone do (the fast path sends
+        // ''). The mapper prefers the form to the parser's name, and the form keeps the diminutive (dry noodles for `sopita de
+        // fideo`) or mistranslates it (pancake for `pancito`). Not on a brand line, an English line, `tortillitas` (the parser
+        // does not fold those) or a measure-only fold (`una tacita de chocolate`). Owner: foldsSpanishFoodDiminutive() in
+        // src/lib/parse/ingredient-line.ts.
+        const hint = normalizedForm && foldsSpanishFoodDiminutive(mapLine) ? '' : normalizedForm;
+        if (hint !== normalizedForm) logger.info('nlp_parse.diminutive_hint_dropped', { rawText, normalizedForm });
+        const mapForm = hint ? (stripAbsentAddin(hint)?.head ?? hint) : hint;
         if (absent) logger.info('nlp_parse.absent_addin', { head: absent.head, clause: absent.clause });
 
         const telemetry: import('@/lib/mapping/map-ingredient-with-fallback').MappingTelemetry = {};

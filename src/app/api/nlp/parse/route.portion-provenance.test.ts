@@ -187,25 +187,25 @@ describe('/api/nlp/parse portionProvenance', () => {
   // ---- portionEstimated (#314) is unchanged ---------------------------------------
 
   test("the #314 fixture still ships portionEstimated: true, and now 'borrowed' beside it", async () => {
-    // fs_serving_macros_only_est: a FatSecret "1 serving" record with per-serving
+    // fs_serving_macros_only_est: a FatSecret-shaped "1 serving" record (invented) with per-serving
     // macros, no weight and no panel; grams = kcal / 2.0. It is the sole
     // SYNTHETIC_GRAMS member AND a BORROWED_OR_DEFAULTED member (the overlap
     // serving-ai-tiers.ts calls deliberate), so it is the one row that carries
     // both fields. `portionEstimated` here is derived exactly as before — by
     // `isSyntheticGramsTier()` — and the new field does not touch it.
     mapIngredientWithFallback.mockResolvedValue(mappedLine('fs_serving_macros_only_est', {
-      foodId: 'fs_68444899',
-      foodName: 'Whopper Jr.',
-      brandName: 'Burger King',
+      foodId: 'fs_9000000101',
+      foodName: 'Test Stack Burger',
+      brandName: 'Test Grill',
       source: 'fatsecret',
-      grams: 170,
-      kcal: 340, protein: 15, carbs: 30, fat: 18,
+      grams: 230,
+      kcal: 460, protein: 21, carbs: 44, fat: 22,
     }));
     // The #314 shape: a degenerate panel from the resolver, so the route
     // re-derives per-100g from the billed macros — the path #314 shipped on.
     resolveFoodDetails.mockResolvedValue({
       ...honestDetails,
-      name: 'Whopper Jr.', brandName: 'Burger King', source: 'fatsecret',
+      id: 'fs_9000000101', name: 'Test Stack Burger', brandName: 'Test Grill', source: 'fatsecret',
       nutritionPer100g: { kcal100: 0, protein100: 0, carbs100: 0, fat100: 0, fiber100: 0, sugar100: 0, sodium100: 0 },
     });
 

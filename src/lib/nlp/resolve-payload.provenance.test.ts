@@ -74,13 +74,13 @@ describe('resolveFoodDetails provenance', () => {
 
   test('a genuine FatSecret record still reports fatsecret — the badge must not be lost', async () => {
     db.fatSecretFood.findUnique.mockResolvedValue({
-      fsId: '12345',
-      name: 'Chicken Breast, Grilled',
+      fsId: '9000000901',
+      name: 'Test Grilled Chicken',
       brandName: null,
-      nutrientsPer100g: { calories: 165, protein: 31, carbs: 0, fat: 3.6 },
-      servings: [{ description: '1 breast', grams: 172 }],
+      nutrientsPer100g: { calories: 192, protein: 26, carbs: 0, fat: 9.7 },
+      servings: [{ description: '1 piece', grams: 140 }],
     });
-    const details = await resolveFoodDetails('fs_12345');
+    const details = await resolveFoodDetails('fs_9000000901');
     expect(details.source).toBe('fatsecret');
   });
 
@@ -132,18 +132,18 @@ describe('resolveFoodDetails provenance', () => {
  */
 describe('resolveFoodDetails — an fs_ record the lane holds but never persisted', () => {
   const HIT = {
-    id: '71193430',
-    name: 'Galletas Marias',
-    brandName: 'Gamesa',
+    id: '9000001101',
+    name: 'Test Tea Biscuits',
+    brandName: 'Test Bakery',
     foodType: 'Brand',
     servings: [],
   };
 
   test('claims fatsecret when the lane still holds the hit — the badge is not withheld', async () => {
     peek.mockReturnValue(HIT);
-    const details = await resolveFoodDetails('fs_71193430');
+    const details = await resolveFoodDetails('fs_9000001101');
     expect(details.source).toBe('fatsecret');
-    expect(peek).toHaveBeenCalledWith('71193430');
+    expect(peek).toHaveBeenCalledWith('9000001101');
   });
 
   test('takes NOTHING but the source — the barcode route\'s `if (resolved.name)` gate stays shut', async () => {
@@ -154,7 +154,7 @@ describe('resolveFoodDetails — an fs_ record the lane holds but never persiste
     // that route's own anti-shadow test was written to close. Provenance was the defect;
     // identity was not.
     peek.mockReturnValue(HIT);
-    const details = await resolveFoodDetails('fs_71193430');
+    const details = await resolveFoodDetails('fs_9000001101');
     expect(details.name).toBe('');
     expect(details.brandName).toBeNull();
     expect(details.servingOptions).toEqual([]);
@@ -170,22 +170,22 @@ describe('resolveFoodDetails — an fs_ record the lane holds but never persiste
 
   test('a persisted record never consults the lane — the DB stays the first answer', async () => {
     db.fatSecretFood.findUnique.mockResolvedValue({
-      fsId: '4554283',
-      name: 'Premium Chunk Chicken Breast',
-      brandName: 'Swanson',
-      nutrientsPer100g: { calories: 110, protein: 23, carbs: 0, fat: 2 },
+      fsId: '9000001001',
+      name: 'Test Canned Chicken',
+      brandName: 'Test Pantry Co',
+      nutrientsPer100g: { calories: 141, protein: 19.5, carbs: 1.2, fat: 6.9 },
       defaultServingId: null,
       servings: [],
     });
-    const details = await resolveFoodDetails('fs_4554283');
+    const details = await resolveFoodDetails('fs_9000001001');
     expect(details.source).toBe('fatsecret');
-    expect(details.name).toBe('Premium Chunk Chicken Breast');
+    expect(details.name).toBe('Test Canned Chicken');
     expect(peek).not.toHaveBeenCalled();
   });
 
   test('a hit with no brand still claims fatsecret — the claim is about the SOURCE, not the name', async () => {
     peek.mockReturnValue({ ...HIT, brandName: undefined });
-    const details = await resolveFoodDetails('fs_71193430');
+    const details = await resolveFoodDetails('fs_9000001101');
     expect(details.source).toBe('fatsecret');
     expect(details.brandName).toBeNull();
   });
