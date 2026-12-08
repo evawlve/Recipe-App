@@ -57,6 +57,7 @@ import {
     BARE_MIN_PIECE_SERVING_GRAMS,
 } from '../../servings/bare-query-guard';
 import { floorPieceGrams } from '../../servings/floor-piece-seed';
+import { floorPieceSiblingGrams } from '../../servings/floor-piece-sibling';
 import { buildFatSecretResult } from '../build-fatsecret-result';
 import { normalizeUnitToken } from '../../parse/unit';
 import { expandUnitAbbreviation } from '../../parse/unit-abbreviations';
@@ -4367,6 +4368,24 @@ export async function buildOffResult(
         grams = floorPiece.grams;
         servingDescription = `${qty} ${floorPiece.key} (~${(floorPiece.grams / qty).toFixed(0)}g each, piece default)`;
         servingTier = 'floor_piece_seed';
+    }
+
+    // A counted piece the table does not know borrows the piece weight its same-name OFF siblings' labels state
+    // (s483 NAME-PIECE-SIB; the admission rule: floor-piece-sibling.ts). Floor tier only, after the table.
+    const floorSib = await floorPieceSiblingGrams({
+        servingTier,
+        qty,
+        rawLine,
+        queryName: parsed?.name || '',
+        foodName: hydrated.foodName,
+        kcalPer100g: hydrated.nutrientsPer100g?.['calories'] ?? null,
+        selfBarcode: candidate.id.replace(/^off_/, ''),
+    });
+    if (floorSib != null) {
+        logger.info('off.build_result.floor_piece_sibling', { foodId: candidate.id, qty, head: floorSib.head, perPiece: floorSib.perPiece, samples: floorSib.samples, p25: floorSib.p25, p75: floorSib.p75, previousGrams: grams, grams: floorSib.grams });
+        grams = floorSib.grams;
+        servingDescription = `${qty} ${floorSib.head} (~${floorSib.perPiece.toFixed(0)}g each, from ${floorSib.samples} same-name labels)`;
+        servingTier = 'floor_piece_sibling';
     }
 
     const factor = grams / 100;

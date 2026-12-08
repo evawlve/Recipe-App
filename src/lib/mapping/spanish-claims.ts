@@ -113,6 +113,9 @@ export const SPANISH_CLAIM_PRODUCT_HEADS: readonly string[] = [
     // spreads, sweets, bakery products
     'mermelada', 'jam', 'jelly', 'preserves', 'marmalade', 'chicle', 'chicles', 'gum', 'galleta', 'galletas', 'cookie', 'cookies', 'chocolate',
     'chocolates', 'dulce', 'dulces', 'candy', 'candies', 'caramelos', 'jarabe', 'syrup', 'cajeta', 'cereal', 'mayonesa', 'mayo', 'mayonnaise',
+    // s483 ES-CLAIM-2: the custard and the ice pop (`flan sin azúcar` -> answer `flan`, `paleta sin azúcar` -> `paleta`)
+    // (not `popsicles`: `sugar free mango popsicles` won a 2-pop regular pack, 136 g, where `mango popsicles` won one pop, 88 g)
+    'flan', 'flanes', 'paleta', 'paletas', 'popsicle',
     // packaged drinks, meats, tortillas
     'jugo', 'jugos', 'juice', 'nectar', 'cerveza', 'cervezas', 'beer', 'beers', 'vino', 'wine', 'bebida', 'drink', 'drinks', 'beverage', 'jamon', 'ham',
     'salchicha', 'salchichas', 'sausage', 'sausages', 'franks', 'tortilla', 'tortillas',
@@ -134,8 +137,45 @@ export const SPANISH_CLAIM_ADDIN_HEADS: readonly string[] = [
 const SPANISH_ANSWER: ReadonlySet<string> = new Set([
     'gelatina', 'gelatinas', 'galleta', 'galletas', 'jugo', 'jugos', 'yogur', 'refresco', 'refrescos', 'cerveza', 'cervezas',
     'mermelada', 'chicle', 'chicles', 'helado', 'helados', 'leche', 'queso', 'crema', 'jamon', 'salchicha', 'salchichas',
-    'mayonesa', 'dulce', 'dulces', 'cajeta', 'nieve', 'gaseosa', 'bebida',
+    'mayonesa', 'dulce', 'dulces', 'cajeta', 'nieve', 'gaseosa', 'bebida', 'paleta', 'paletas', 'flan', 'flanes',
 ]);
+/**
+ * s483 ES-CLAIM-2: the Spanish answers that DO have an English spelling retrieval honours. When the model answers
+ * the bare head (`gelatina`, `helado`, `paleta`), optionally `de <flavour>`, and the line states a SUGAR claim,
+ * the answer becomes the English claim + flavour + head. Measured live on build MbNMJR9DE3zJWm5ytRYgQ
+ * (2026-12-08): the answer `gelatina` won a one-word `Gelatina` powder at 10 g on 3 of 3 such probes while
+ * `sugar free gelatin` drew 5 of 5 sugar-free gelatins in the pool; `helado` won a plain `Helado` while
+ * `sugar free ice cream` won a sugar-free one; `paleta` won a plain `Paleta` on 3 of 3 while the twin
+ * `sugar free popsicle` honoured the claim. Closed on purpose: a branded or longer Spanish answer
+ * (`galletas marías`, `gelatina d'gari`, `jugo del valle`, `gelatina de leche`) is still left as answered,
+ * because its English spelling lost the record the plain answer held (s483 refute-esclaim, r2b arm).
+ */
+const SPANISH_ANSWER_EN: Readonly<Record<string, string>> = {
+    gelatina: 'gelatin', gelatinas: 'gelatin', helado: 'ice cream', helados: 'ice cream', paleta: 'popsicle', paletas: 'popsicle',
+    flan: 'flan', flanes: 'flan',
+};
+const SPANISH_FLAVOUR_EN: Readonly<Record<string, string>> = {
+    fresa: 'strawberry', limon: 'lime', uva: 'grape', naranja: 'orange', pina: 'pineapple', cereza: 'cherry', frambuesa: 'raspberry',
+    durazno: 'peach', mango: 'mango', vainilla: 'vanilla', chocolate: 'chocolate', sandia: 'watermelon', mora: 'blackberry', coco: 'coconut',
+};
+/**
+ * A bare gelatin takes `gelatin snack`: live on MbNMJR9DE3zJWm5ytRYgQ (2026-12-08) `sugar free gelatin` won a 333 kcal/100 g
+ * sugar-free gelatin POWDER at a 64 g sibling serving (213 kcal) on 2 of 3 probes, while `sugar free gelatin snack` won a
+ * prepared sugar-free cup (92 g, 5 kcal) on 2 of 2 and in the replay. A flavoured gelatin keeps `<flavour> gelatin`
+ * (`sugar free strawberry gelatin` won a prepared 99 g record).
+ */
+const BARE_GELATIN = 'gelatin snack';
+const ANSWER_ARTICLES: ReadonlySet<string> = new Set(['un', 'una', 'el', 'la', 'los', 'las']);
+
+/** `gelatina` / `una gelatina de fresa` -> `gelatin` / `strawberry gelatin`; null for any other answer shape. */
+function englishSpanishAnswer(cand: readonly string[]): string | null {
+    const t = cand.filter((w, i) => !(i === 0 && ANSWER_ARTICLES.has(w)));
+    const head = SPANISH_ANSWER_EN[t[0] ?? ''];
+    if (!head) return null;
+    if (t.length === 1) return head === 'gelatin' ? BARE_GELATIN : head;
+    if (t.length === 3 && t[1] === 'de' && SPANISH_FLAVOUR_EN[t[2]]) return `${SPANISH_FLAVOUR_EN[t[2]]} ${head}`;
+    return null;
+}
 const SODA: ReadonlySet<string> = new Set(['coca', 'cola', 'coke', 'pepsi', 'sprite', 'fanta', 'squirt', '7up', 'manzanita']);
 const JUICE: ReadonlySet<string> = new Set(['jugo', 'jugos', 'juice', 'nectar']);
 const PRODUCT: ReadonlySet<string> = new Set(SPANISH_CLAIM_PRODUCT_HEADS);
@@ -174,6 +214,20 @@ export function restoreSpanishClaims(evidence: string, candidate: string | null 
     const headEnd = joinAt < 0 ? ev.length : joinAt;
     // r2: cow milk (the answer's last word is milk/leche and no plant word) has no sugar claim to restore.
     const cowMilk = ['milk', 'leche'].includes(cand[cand.length - 1]) && !cand.some((w) => PLANT_MILK.has(w));
+    // s483 ES-CLAIM-2 (refute-esclaim2): the model echoes the claim in Spanish (`gelatina sin azucar` -> `gelatina sin
+    // azucar` on 5 of 8 draws, which won an unflavoured gelatin powder, 23 g); same measured spelling as below, only when
+    // the line's head says `sin azúcar`.
+    const sinAzucar = phraseAt(ev.slice(0, headEnd), ['sin', 'azucar']) >= 0;
+    if (sinAzucar && cand.length > 2 && cand[cand.length - 2] === 'sin' && cand[cand.length - 1] === 'azucar') {
+        const echo = englishSpanishAnswer(cand.slice(0, -2));
+        if (echo) return { restored: `sugar free ${echo}`, added: ['sugar free'] };
+    }
+    // ... or answers the English claim on the bare head (`sugar free gelatin`, `sugar free paleta`: NO winner in the replay).
+    if (sinAzucar && cand.length > 2 && cand[0] === 'sugar' && cand[1] === 'free') {
+        const tail = cand.slice(2);
+        const sf = tail.length === 1 && tail[0] === 'gelatin' && ev.some((w) => w.startsWith('gelatin')) ? BARE_GELATIN : englishSpanishAnswer(tail);
+        if (sf && sf !== tail.join(' ')) return { restored: `sugar free ${sf}`, added: ['sugar free'] };
+    }
 
     const hits: { en: string; at: number; len: number; cls: ClaimClass }[] = [];
     for (const c of SPANISH_CLAIMS) {
@@ -199,7 +253,12 @@ export function restoreSpanishClaims(evidence: string, candidate: string | null 
     // s483 refute-esclaim paired replay: the typed Spanish phrase put back (`gelatina sin azucar`) won an unflavoured
     // gelatin powder (`sin sabor`) on 7 of 7 such draws, and the English claim (`sugar free galletas marías`) lost a
     // record the plain answer already held on 7; leaving the answer alone moved nothing.
-    if (cand.some((w) => SPANISH_ANSWER.has(w))) return { restored: base, added: [] };
+    if (cand.some((w) => SPANISH_ANSWER.has(w))) {
+        // s483 ES-CLAIM-2: a bare head (+ `de <flavour>`) with a measured English spelling, sugar claims only.
+        const en = englishSpanishAnswer(cand);
+        if (!en || !hits.every((h) => h.cls === 'sugar')) return { restored: base, added: [] };
+        return { restored: `sugar free ${en}`, added: ['sugar free'] };
+    }
     const soda = words.some((w) => SODA.has(w));
     const juice = words.some((w) => JUICE.has(w));
     // r2: a plant milk (`almond milk`), never a food that merely names milk (`milk chocolate`: unsweetened = baking chocolate).
@@ -212,6 +271,12 @@ export function restoreSpanishClaims(evidence: string, candidate: string | null 
         else if (sugar && juice) after.push('no sugar added');
         else if (h.en === 'sugar free' && milk) before.push('unsweetened');
         else before.push(h.en);
+    }
+    // s483 ES-CLAIM-2: the model's own bare `gelatin` with the sugar claim takes the measured prepared-cup spelling too.
+    // refute-esclaim2: only when the LINE names gelatina (`grenetina` = unflavoured gelatin powder: `una cucharada de
+    // grenetina sin azúcar` billed 13 g / 43 kcal as `sugar free gelatin`, 13 g / 1 kcal as `sugar free gelatin snack`).
+    if (cand.length === 1 && cand[0] === 'gelatin' && ev.some((w) => w.startsWith('gelatin')) && before.length === 1 && before[0] === 'sugar free' && after.length === 0) {
+        return { restored: `sugar free ${BARE_GELATIN}`, added: ['sugar free'] };
     }
     const added = [...before, ...after];
     return { restored: [...before, base, ...after].join(' ').trim(), added };
