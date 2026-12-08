@@ -1,0 +1,177 @@
+/**
+ * floorSpoonGrams() (s483 FLOOR-SPOON): a condiment or chips that buildOffResult() still billed at the
+ * `count_unresolved_floor` flat 100 g bills qty x the row's measured spoon or bag weight. Record names and
+ * kcal/100 g below are the measured OFF floor-census rows (seat-floor fixture, 2026-12-07), the s483 unbiased
+ * day (2026-12-08) or invented OFF-shaped rows.
+ */
+
+import { floorSpoonGrams, FLOOR_SPOON_SEEDS, FLOOR_SPOON_MAX_COUNT } from '../floor-spoon-seed';
+import { parseIngredientLine } from '../../parse/ingredient-line';
+import { isBorrowedOrDefaultedTier, isFloorTier, portionProvenanceForTier } from '../../mapping/serving-ai-tiers';
+import { buildOffResult } from '../../mapping/map-ingredient-with-fallback';
+import { hydrateOffCandidate } from '../../openfoodfacts/hydrate';
+import { getOrCreateAmbiguousServing } from '../../mapping/ambiguous-unit-backfill';
+
+jest.mock('../../db', () => ({
+    prisma: {
+        $queryRaw: jest.fn().mockResolvedValue([]),
+        fdcFood: { findMany: jest.fn().mockResolvedValue([]), findUnique: jest.fn().mockResolvedValue(null) },
+        offFood: { findMany: jest.fn().mockResolvedValue([]), findUnique: jest.fn().mockResolvedValue(null) },
+        aiGeneratedFood: { findMany: jest.fn().mockResolvedValue([]), findFirst: jest.fn().mockResolvedValue(null), findUnique: jest.fn().mockResolvedValue(null) },
+        foodMapping: { findUnique: jest.fn().mockResolvedValue(null), findMany: jest.fn().mockResolvedValue([]) },
+    },
+}));
+jest.mock('../../openfoodfacts/hydrate', () => ({ hydrateOffCandidate: jest.fn() }));
+jest.mock('../../mapping/ambiguous-unit-backfill', () => {
+    const actual = jest.requireActual('../../mapping/ambiguous-unit-backfill');
+    return { ...actual, getOrCreateAmbiguousServing: jest.fn() };
+});
+
+const FLOOR = 'count_unresolved_floor';
+
+function run(line: string, foodName: string, kcal: number | null, tier: string = FLOOR) {
+    const parsed = parseIngredientLine(line);
+    const qty = parsed ? parsed.qty * parsed.multiplier : 1;
+    return floorSpoonGrams({ servingTier: tier, qty, rawLine: line, foodName, kcalPer100g: kcal });
+}
+
+describe('floorSpoonGrams', () => {
+    const FIRES: Array<[string, string, number, number, string]> = [
+        ['crema', 'Crema', 260, 30, 'crema'],
+        ['un poquito de crema', 'Crema', 260, 30, 'crema'],
+        ['crema mexicana', 'Crema Mexicana', 200, 30, 'crema'],
+        ['sour cream', 'Sour Cream', 200, 30, 'crema'],
+        ['clotted cream', 'clotted cream', 399, 30, 'crema'],
+        ['1 mayo', 'Mayo', 649, 15, 'mayonesa'],
+        ['2 mayo', 'Mayo', 649, 30, 'mayonesa'],
+        ['mayonesa', 'Mayonesa', 714, 15, 'mayonesa'],
+        ['mantequilla', 'Mantequilla', 714, 14, 'mantequilla'],
+        ['sweet cream butter', 'Sweet Cream Butter', 717, 14, 'mantequilla'],
+        ['aceite de oliva', 'Aceite de oliva', 884, 15, 'aceite'],
+        ['mermelada de fresa', 'Mermelada de fresa', 250, 20, 'mermelada'],
+        ['miel', 'Miel', 304, 21, 'miel'],
+        ['salsa verde', 'Salsa verde', 35, 30, 'salsa'],
+        ['mild salsa', 'Garlic chipotle mild Salsa', 32, 30, 'salsa'],
+        ['una bolsita de papitas', 'Papitas', 464, 28, 'papitas'],
+        ['unas papitas', 'Papitas', 464, 28, 'papitas'],
+        ['una bolsa de papitas', 'Papitas', 464, 28, 'papitas'],
+        ['tortilla chips', 'Tortilla chips', 498, 28, 'papitas'],
+        ['dos bolsitas de papitas', 'Papitas', 464, 56, 'papitas'],
+        ['natural sour cream', 'Natural sour cream', 200, 30, 'crema'],
+    ];
+    it.each(FIRES)('bills %s on %s (%s kcal) as %s g', (line, food, kcal, grams, key) => {
+        expect(run(line, food, kcal)).toEqual({ grams, key });
+    });
+
+    const DECLINES: Array<[string, string, number, string, string]> = [
+        ['fresas con crema', 'Fresas con Crema', 183, FLOOR, 'a dish that holds the word'],
+        ['mochi ice cream', 'Mochi ice cream', 225, FLOOR, 'ice cream'],
+        ['coffee mate creamer', 'Coffee mate creamer', 500, FLOOR, 'a creamer is not cream'],
+        ['1 sm coffee w/ cream', 'coffee cream', 200, FLOOR, 'a coffee line'],
+        ['peanut butter', 'Peanut butter', 588, FLOOR, 'peanut butter'],
+        ['pan tostado con mantequilla', 'Pan tostado', 333, FLOOR, 'the record is bread'],
+        ['pollo en salsa verde', 'Salsa verde', 35, FLOOR, 'a dish in the sauce'],
+        ['unas papitas', 'Papas', 153, FLOOR, 'a potato panel, not chips'],
+        ['papas fritas', 'Papas fritas', 129, FLOOR, 'fries, not chips'],
+        ['papas', 'Papitas', 464, FLOOR, 'the line says potatoes'],
+        ['pita chips 10', 'Pita chips', 500, FLOOR, 'a count the parser did not read'],
+        ['papas con huevo', 'Papas fritas con sabor', 529, FLOOR, 'a second food'],
+        ['brown sugar', 'brown sugar', 397, FLOOR, 'sugar is OUT'],
+        ['cajeta', 'Cajeta', 313, FLOOR, 'cajeta is OUT'],
+        ['crema', 'Crema', 260, 'bare_name_sibling_serving', 'not the floor tier'],
+        ['sour cream', 'Sour Cream', 6, FLOOR, 'a panel below the window'],
+        ['salsa', 'Salsa', 400, FLOOR, 'a panel above the window'],
+        ['crema de elote', 'Crema de elote', 80, FLOOR, 'a soup'],
+        ['miel de maple', 'Miel de maple', 260, FLOOR, 'maple is not honey'],
+        ['honeydew', 'Honeydew Melon drink', 30, FLOOR, 'honeydew is not honey'],
+        ['crema', 'Crema', null as unknown as number, FLOOR, 'no panel'],
+        ['crema', 'Crema de champiñones', 150, FLOOR, 'a cream soup record'],
+        ['salsa', 'Salsa de tomate', 40, FLOOR, 'a tomato sauce record'],
+        ['una bolsa de crema', 'Crema', 260, FLOOR, 'a pouch of crema is not one spoon'],
+        ['una bolsita de salsa', 'Salsa', 50, FLOOR, 'a to-go bag of salsa is not one spoon'],
+        ['heavy cream', 'Heavy cream', 400, FLOOR, 'heavy cream labels say 15 g, not 30'],
+        ['whipping cream', 'Heavy Whipping Cream', 333, FLOOR, 'whipping cream labels say 15 g'],
+        ['cream', 'Cream', 193, FLOOR, 'bare English cream is a 15 g coffee cream group'],
+        ['light cream', 'Light cream', 200, FLOOR, 'light cream labels say 15 g'],
+        ['2 totopos', 'Totopos', 500, FLOOR, 'a count of chips, not of bags'],
+        ['dos papitas', 'Papitas', 464, FLOOR, 'a count of chips, not of bags'],
+        ['3 crisps', 'crisps', 444, FLOOR, 'a count of crisps, not of bags'],
+        ['crema', 'Heavy cream', 400, FLOOR, 'a heavy-cream record is a 15 g label group'],
+        ['un frasco de mermelada', 'Mermelada de fresa', 250, FLOOR, 'a jar is an amount, not one spoon'],
+    ];
+    it.each(DECLINES)('declines %s on %s (%s kcal, %s): %s', (line, food, kcal, tier) => {
+        expect(run(line, food, kcal, tier)).toBeNull();
+    });
+
+    it('keeps the floor for a fraction, a percent or a count above the cap', () => {
+        expect(floorSpoonGrams({ servingTier: FLOOR, qty: 0.5, rawLine: 'media crema', foodName: 'Crema', kcalPer100g: 260 })).toBeNull();
+        expect(floorSpoonGrams({ servingTier: FLOOR, qty: 0.5, rawLine: '1/2 crema', foodName: 'Crema', kcalPer100g: 260 })).toBeNull();
+        expect(floorSpoonGrams({ servingTier: FLOOR, qty: 2, rawLine: '2% sour cream', foodName: 'Sour Cream', kcalPer100g: 200 })).toBeNull();
+        expect(floorSpoonGrams({ servingTier: FLOOR, qty: FLOOR_SPOON_MAX_COUNT + 1, rawLine: '5 mayo', foodName: 'Mayo', kcalPer100g: 649 })).toBeNull();
+        expect(floorSpoonGrams({ servingTier: FLOOR, qty: FLOOR_SPOON_MAX_COUNT, rawLine: '4 mayo', foodName: 'Mayo', kcalPer100g: 649 })).toEqual({ grams: 60, key: 'mayonesa' });
+    });
+
+    it('keeps the floor for a digit the parser did not read as the count', () => {
+        expect(floorSpoonGrams({ servingTier: FLOOR, qty: 1, rawLine: 'crema 3', foodName: 'Crema', kcalPer100g: 260 })).toBeNull();
+        expect(floorSpoonGrams({ servingTier: FLOOR, qty: 1, rawLine: '1 crema', foodName: 'Crema', kcalPer100g: 260 })).toEqual({ grams: 30, key: 'crema' });
+    });
+
+    it('holds exactly the measured rows', () => {
+        expect(FLOOR_SPOON_SEEDS.map((s) => `${s.key}=${s.grams}`)).toEqual([
+            'crema=30', 'mayonesa=15', 'mantequilla=14', 'aceite=15', 'mermelada=20', 'miel=21', 'salsa=30', 'papitas=28',
+        ]);
+    });
+
+    it('is off under the bare-guard kill switch', () => {
+        const prev = process.env.OFF_BARE_SERVING_GUARD;
+        process.env.OFF_BARE_SERVING_GUARD = '0';
+        try {
+            expect(run('crema', 'Crema', 260)).toBeNull();
+        } finally {
+            if (prev === undefined) delete process.env.OFF_BARE_SERVING_GUARD; else process.env.OFF_BARE_SERVING_GUARD = prev;
+        }
+    });
+
+    it('is a defaulted tier on the wire, not a floor', () => {
+        expect(isBorrowedOrDefaultedTier('floor_spoon_seed')).toBe(true);
+        expect(isFloorTier('floor_spoon_seed')).toBe(false);
+        expect(portionProvenanceForTier('floor_spoon_seed')).toBe('borrowed');
+    });
+});
+
+describe('buildOffResult on a serving-less OFF record', () => {
+    beforeEach(() => {
+        (getOrCreateAmbiguousServing as jest.Mock).mockResolvedValue({ status: 'error', error: 'declined' });
+    });
+    async function bill(line: string, id: string, name: string, kcal: number) {
+        (hydrateOffCandidate as jest.Mock).mockResolvedValue({
+            foodId: id, foodName: name, brandName: null,
+            nutrientsPer100g: { calories: kcal, protein: 3, carbs: 10, fat: 20 },
+            servingGrams: null, servingDescription: null, servingUnitCount: 1,
+            packageQuantity: null, packageQuantityUnit: null,
+        });
+        const parsed = parseIngredientLine(line);
+        const cand = { id, source: 'openfoodfacts', name, score: 1, foodType: 'generic', rawData: {} } as any;
+        return buildOffResult(cand, parsed, 0.9, line);
+    }
+    it('bills `crema` one serving of crema', async () => {
+        const r = await bill('crema', 'off_1000000000062', 'Crema', 260);
+        expect(r?.servingTier).toBe('floor_spoon_seed');
+        expect(r?.grams).toBe(30);
+    });
+    it('bills `una bolsita de papitas` one bag', async () => {
+        const r = await bill('una bolsita de papitas', 'off_1000000000079', 'Papitas', 464);
+        expect(r?.servingTier).toBe('floor_spoon_seed');
+        expect(r?.grams).toBe(28);
+    });
+    it('keeps the floor for a dish that holds the word (`fresas con crema`)', async () => {
+        const r = await bill('fresas con crema', 'off_1000000000086', 'Fresas con Crema', 183);
+        expect(r?.servingTier).toBe('count_unresolved_floor');
+        expect(r?.grams).toBe(100);
+    });
+    it('leaves a counted Mexican piece to the piece table (`dos chiles rellenos`)', async () => {
+        const r = await bill('dos chiles rellenos', 'off_1000000000093', 'Chile relleno', 235);
+        expect(r?.servingTier).toBe('floor_piece_seed');
+        expect(r?.grams).toBe(298);
+    });
+});
