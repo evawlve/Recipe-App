@@ -507,6 +507,10 @@ export const BORROWED_OR_DEFAULTED_SERVING_TIERS: readonly string[] = Object.fre
         // (the OFF label median for that piece) for a counted Mexican piece left on the 100 g floor. A
         // table number, not this record's weight.
         'floor_piece_seed',
+        // floorPieceSiblingGrams() in floor-piece-sibling.ts (s483 NAME-PIECE-SIB): qty x the median piece weight
+        // OTHER same-name OFF records state on their labels, for a counted piece left on the 100 g floor. Another
+        // record's weight, not this record's.
+        'floor_piece_sibling',
         // The density lexicon. Both buildOffResult() and buildFdcResult() stamp this
         // name on their `!volumeResolved` fallback: grams = qty x a per-unit ml
         // constant x a NAME-inferred category density (resolveVolumeGrams() in
