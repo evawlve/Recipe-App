@@ -9,7 +9,7 @@ import { resolveSizedPackage } from './sized-package';
 import { isDigitBrandToken, matchDigitBrandTokens } from '../mapping/digit-brands';
 import { detectBrandInQuery } from '../mapping/brand-detector';
 import { isIdentityWholePhrase } from '../mapping/normalization-rules';
-import { isSpanishLine, SPANISH_EXCLUDED_WORDS, SPANISH_MARKER_WORDS, SPANISH_STRONG_NOUNS } from '../mapping/spanish-detect';
+import { foldSpanishDiminutives, isSpanishLine, SPANISH_EXCLUDED_WORDS, SPANISH_MARKER_WORDS, SPANISH_STRONG_NOUNS } from '../mapping/spanish-detect';
 
 /**
  * Flavor/product words that mark "rocket" as part of a branded product name
@@ -439,6 +439,19 @@ const SPANISH_COUNT_STOP_PAIRS: ReadonlySet<string> = new Set([
   'tres agaves', 'tres generaciones', 'tres hermanas', 'tres picosos', 'tres mentes', 'tres karkade', 'tres lecheria', 'tres latin',
   'tres pontas', 'ocho candy', 'ocho organic', 'ocho coconut', 'ocho caramel', 'ocho peanut',
 ]);
+// s483 ES-DIMINUTIVE: on a Spanish line, a LISTED diminutive becomes its base word IN PLACE (SPANISH_DIMINUTIVES in
+// spanish-detect.ts owns the list), so `tres tortillitas de harina` parses exactly as `tres tortillas de harina`, `una tacita
+// de cafe` as `una taza de cafe` (the unit), and `un caldito de pollo` reaches the staple table as `caldo de pollo`. The
+// line gate is isSpanishLine(), where a listed diminutive counts only beside a Spanish marker, so `manzanita soda` and
+// `platanitos` (not Spanish) keep their word. A line with a detected brand is never folded: product names keep their
+// diminutives (`unos huevitos kinder`). Runs first, so the numeral, count and unit readers below see the base word. The
+// wire's rawText keeps the user's words.
+function rewriteSpanishDiminutives(mergedTokens: string[], line: string, detectedBrand: string | null): void {
+  if (detectedBrand) return;
+  const folded = foldSpanishDiminutives(mergedTokens);
+  if (folded.every((t, i) => t === mergedTokens[i]) || !isSpanishLine(line)) return;
+  folded.forEach((t, i) => { mergedTokens[i] = t; });
+}
 /** The count at mergedTokens[0..consumed), or null. Reads 1-999 plus `N y medio/media`. */
 function readSpanishCount(t: string[]): { qty: number; consumed: number } | null {
   const f = t.map(foldEs);
@@ -1222,6 +1235,7 @@ export function parseIngredientLine(line: string): ParsedIngredient | null {
   // Spoken fraction of a measure (see normalizeFractionalMeasure above). Runs
   // first so the article strip and the decide-once reads below see "half cup".
   const brandDetection = detectBrandInQuery(normalizedLine); // hoisted (s457 P4): a pure read of normalizedLine
+  rewriteSpanishDiminutives(mergedTokens, normalizedLine, brandDetection.matchedBrand);   // s483 ES-DIMINUTIVE; first
   rewriteDozenCount(mergedTokens);   // s461 DOZEN; before rewriteSpanishNumeral() (`dos docenas de huevos`)
   rewriteWordFractionOfMeasure(mergedTokens);   // s459 QTY-34; before rewriteSpanishNumeral() (`tres cuartos`)
   rewriteSpanishNumeral(mergedTokens, brandDetection.matchedBrand);
