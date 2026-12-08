@@ -137,8 +137,8 @@ describe('filterCandidatesByTokens — the relaxed pass keeps the calorie class'
         // `xyzbrand` empties the strict pass; relaxed admits every cheddar. No calorie class on
         // the query, so the narrowing step is inert and the pool is master's.
         const pool = [
-            cand({ name: 'Cheddar Cheese', source: 'fatsecret' }),
-            cand({ name: 'Sharp Cheddar', source: 'fatsecret' }),
+            cand({ id: 'fs_9000003201', name: 'Cheddar Cheese', source: 'fatsecret' }),
+            cand({ id: 'fs_9000003202', name: 'Sharp Cheddar', source: 'fatsecret' }),
         ];
         const relaxed = filterCandidatesByTokens(pool, 'xyzbrand cheddar', { rawLine: 'xyzbrand cheddar', relaxed: true });
         expect(relaxed.filtered).toHaveLength(2);
@@ -149,7 +149,7 @@ describe('filterCandidatesByTokens — the relaxed pass keeps the calorie class'
         // FatSecret cheddar (which the STRICT pass rejects for a `reduced fat` query) is admitted.
         // That is the leniency the narrowing must not touch — and does not.
         const raw = 'xyzbrand reduced fat cheddar';
-        const pool = [cand({ name: 'Cheddar Cheese', source: 'fatsecret' })];
+        const pool = [cand({ id: 'fs_9000003201', name: 'Cheddar Cheese', source: 'fatsecret' })];
         expect(hasCriticalModifierMismatch(raw, 'Cheddar Cheese', 'fatsecret')).toBe(true);
         const relaxed = filterCandidatesByTokens(pool, raw, { rawLine: raw, relaxed: true });
         expect(relaxed.filtered.map(c => c.name)).toEqual(['Cheddar Cheese']);

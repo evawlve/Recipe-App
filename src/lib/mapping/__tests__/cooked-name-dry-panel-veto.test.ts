@@ -47,17 +47,17 @@ describe('cooked-named record with a dry panel does not count as cooked', () => 
         expect(r.winner!.nutrition!.kcal).toBeLessThanOrEqual(170);
     });
 
-    it('(ii) pin: Steel Cut Oats (Cooked) at 73 kcal still counts as cooked', () => {
+    it('(ii) pin: Steel Cut Oats (Cooked) at 64 kcal still counts as cooked', () => {
         const oats = cand({
-            id: 'fs_oats', name: 'Steel Cut Oats (Cooked)', source: 'fatsecret', score: 0.6,
-            nutrition: { kcal: 73, protein: 3, carbs: 12.5, fat: 1.4, per100g: true },
+            id: 'fs_9000002401', name: 'Steel Cut Oats (Cooked)', source: 'fatsecret', score: 0.6,
+            nutrition: { kcal: 64, protein: 2.4, carbs: 11, fat: 1.1, per100g: true },
         });
         const dry = cand({
             id: 'off_dry_oats', name: 'Rolled Oats', score: 0.9,
             nutrition: { kcal: 379, protein: 13, carbs: 68, fat: 6.5, per100g: true },
         });
         const r = simpleRerank('oats', [dry, oats], undefined, '1 cup cooked oats', false, undefined, false);
-        expect(r.winner?.id).toBe('fs_oats');
+        expect(r.winner?.id).toBe('fs_9000002401');
         expect(r.reason).toBe('cooked_grain_preference');
     });
 

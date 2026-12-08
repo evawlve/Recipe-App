@@ -3,7 +3,8 @@ import { nonAlcoholicDrinkReason } from '../macro-plausibility';
 
 /**
  * s459 AL-a — a non-alcoholic record must not win a plain alcoholic-drink query.
- * Panels are the real per-100g rows from the s459 pd-al pools (OffFood / FatSecretFood mirror, read 2026-11-15).
+ * OFF panels are the real per-100g rows from the s459 pd-al pools (OffFood, read 2026-11-15); the FatSecret-lane
+ * records are INVENTED (10-digit ids, invented panels on the same side of NA_PANEL_MAX_KCAL and the residual bound).
  */
 function cand(partial: Partial<RerankCandidate> & { id: string; name: string }): RerankCandidate {
     return { score: 0.5, source: 'openfoodfacts', ...partial };
@@ -12,20 +13,20 @@ const nonny = cand({ id: 'off_0628942740244', name: 'IPA', brandName: 'Nonny', s
     nutrition: { kcal: 11.83, protein: 0.28, carbs: 2.54, fat: 0, per100g: true } });
 const athletic = cand({ id: 'off_0855352008040', name: 'IPA', brandName: 'ATHLETIC BREWING CO', score: 0.95,
     nutrition: { kcal: 18.31, protein: 0.28, carbs: 3.94, fat: 0, per100g: true } });
-const gooseIsland = cand({ id: 'fs_500175', name: 'IPA Beer', brandName: 'Goose Island', score: 0.95, source: 'fatsecret',
-    nutrition: { kcal: 61, protein: 0, carbs: 6.32, fat: 0, per100g: true } });
+const alcoholicIpa = cand({ id: 'fs_9000003501', name: 'IPA Beer', brandName: 'Test Brewing', score: 0.95, source: 'fatsecret',
+    nutrition: { kcal: 54, protein: 0.4, carbs: 4.8, fat: 0, per100g: true } });
 const guinnessZero = cand({ id: 'off_6034000106701', name: 'Guinness Zero', brandName: 'Guinness', score: 0.95,
     nutrition: { kcal: 17, protein: 0.3, carbs: 3.8, fat: 0, per100g: true } });
-const originalStout = cand({ id: 'fs_89552', name: 'Original Stout', brandName: 'Guinness', score: 0.95, source: 'fatsecret',
-    nutrition: { kcal: 38, protein: 0.3, carbs: 3.2, fat: 0, per100g: true } });
+const stout = cand({ id: 'fs_9000003502', name: 'Stout', brandName: 'Guinness', score: 0.95, source: 'fatsecret',
+    nutrition: { kcal: 43, protein: 0.4, carbs: 3.6, fat: 0, per100g: true } });
 
 describe('nonAlcoholicDrinkReason', () => {
     it('flags a marker-less NA panel for an alcoholic query (Nonny "IPA", alcohol share 0.6 kcal)', () => {
         expect(nonAlcoholicDrinkReason('ipa', 'IPA', 'Nonny', nonny.nutrition, 'a pint of ipa')).toMatch(/^rank:non_alcoholic_for_alcohol_query_panel/);
     });
-    it('leaves an alcoholic panel alone (Goose Island IPA, alcohol share 35.7 kcal; FS Light Beer 21.5)', () => {
-        expect(nonAlcoholicDrinkReason('ipa', 'IPA Beer', 'Goose Island', gooseIsland.nutrition, 'a pint of ipa')).toBeNull();
-        expect(nonAlcoholicDrinkReason('beer', 'Light Beer', '', { kcal: 29, protein: 0.24, carbs: 1.64, fat: 0 }, 'a beer')).toBeNull();
+    it('leaves an alcoholic panel alone (an IPA, alcohol share 33.2 kcal; a light beer under the kcal ceiling, 20.4)', () => {
+        expect(nonAlcoholicDrinkReason('ipa', 'IPA Beer', 'Test Brewing', alcoholicIpa.nutrition, 'a pint of ipa')).toBeNull();
+        expect(nonAlcoholicDrinkReason('beer', 'Light Beer', '', { kcal: 26, protein: 0.2, carbs: 1.2, fat: 0 }, 'a beer')).toBeNull();
     });
     it('flags a name marker even without a panel', () => {
         expect(nonAlcoholicDrinkReason('beer', 'Non-Alcoholic Beer', 'Strange Fellows', null, 'a beer')).toMatch(/_name$/);
@@ -82,17 +83,17 @@ describe('simpleRerank with the NA partition', () => {
     // Confidence is NOT asserted: this synthetic pool's top reads 0.697 vs MIN_RERANK_CONFIDENCE 0.70 (the live
     // s459 pool read 0.417 -> 0.7085). Whether the demoted pool clears the floor is the replay's question, not this test's.
     it('a pint of ipa: two NA exact-name "IPA" records sort below an alcoholic IPA', () => {
-        const r = simpleRerank('ipa', [nonny, athletic, gooseIsland], undefined, 'a pint of ipa');
-        expect(r.sortedCandidates[0].id).toBe('fs_500175');
+        const r = simpleRerank('ipa', [nonny, athletic, alcoholicIpa], undefined, 'a pint of ipa');
+        expect(r.sortedCandidates[0].id).toBe('fs_9000003501');
         expect(r.rerankPool.filter((p) => p.plausibilityFloorHit).map((p) => p.foodId).sort()).toEqual(['off_0628942740244', 'off_0855352008040']);
     });
-    it('guinness stout: Guinness Zero sorts below Original Stout', () => {
-        const r = simpleRerank('guinness stout', [guinnessZero, originalStout], undefined, 'guinness stout');
-        expect(r.winner?.id).toBe('fs_89552');
+    it('guinness stout: Guinness Zero sorts below the alcoholic stout', () => {
+        const r = simpleRerank('guinness stout', [guinnessZero, stout], undefined, 'guinness stout');
+        expect(r.winner?.id).toBe('fs_9000003502');
     });
     it('control: a non alcoholic beer keeps its NA winner', () => {
         const na = cand({ id: 'off_na', name: 'Non Alcoholic Beer', score: 0.95, nutrition: { kcal: 31, protein: 0.56, carbs: 6.76, fat: 0, per100g: true } });
-        const r = simpleRerank('non alcoholic beer', [na, gooseIsland], undefined, 'a non alcoholic beer');
+        const r = simpleRerank('non alcoholic beer', [na, alcoholicIpa], undefined, 'a non alcoholic beer');
         expect(r.winner?.id).toBe('off_na');
     });
     it('all-NA pool is a no-op (floor-hits are sorted, never dropped)', () => {

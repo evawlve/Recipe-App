@@ -10,15 +10,17 @@ import type { UnifiedCandidate } from '../gather-candidates';
  * full-coverage preference can narrow the admitted pool (never empty it).
  */
 
+// An invented FatSecret-lane record (10-digit id, round panel); cand() re-keys it per name.
+const RECORD = {
+    id: 'fs_9000003300',
+    source: 'fatsecret',
+    score: 0.5,
+    nutrition: { kcal: 120, protein: 6, carbs: 14, fat: 3.5, per100g: true },
+    rawData: {},
+};
+
 function cand(name: string, id = name): UnifiedCandidate {
-    return {
-        id,
-        source: 'fatsecret',
-        name,
-        score: 0.5,
-        nutrition: { kcal: 100, protein: 5, carbs: 10, fat: 3, per100g: true },
-        rawData: {},
-    } as UnifiedCandidate;
+    return { ...RECORD, id, name } as UnifiedCandidate;
 }
 
 const names = (r: { filtered: UnifiedCandidate[] }) => r.filtered.map(c => c.name);

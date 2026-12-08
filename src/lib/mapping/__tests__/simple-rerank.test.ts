@@ -113,7 +113,7 @@ describe('nutrition tiebreaker', () => {
             name,
             brandName: `Brand${i}`,
             score: 1.0,
-            source: 'fatsecret' as const,
+            source: 'openfoodfacts' as const,
             nutrition: {
                 kcal: kcals[i],
                 protein: 0,
@@ -128,7 +128,7 @@ describe('nutrition tiebreaker', () => {
         // Simulate rice vinegar: all named "Rice Vinegar", different brands/calories
         const candidates = makeTiedCandidates(
             ['Rice Vinegar', 'Rice Vinegar', 'Rice Vinegar'],
-            [0, 167, 300]  // Kikkoman (plain), Marukan (light seasoned), Mizkan (seasoned)
+            [0, 140, 260]  // invented: plain, light seasoned, seasoned
         );
         const aiEstimate: AiNutritionEstimate = {
             caloriesPer100g: 18,
@@ -141,7 +141,7 @@ describe('nutrition tiebreaker', () => {
         const result = simpleRerank('rice vinegar', candidates, aiEstimate);
         expect(result).not.toBeNull();
         // food_0 (0 kcal) is closest to 18 kcal estimate (deviation=18)
-        // food_1 (167 kcal) deviation=149, food_2 (300 kcal) deviation=282
+        // food_1 (140 kcal) deviation=122, food_2 (260 kcal) deviation=242
         expect(result!.winner.id).toBe('food_0');
     });
 
@@ -409,7 +409,7 @@ describe('simpleRerank sole-survivor guard', () => {
             name,
             brandName: null,
             score,
-            source: 'fatsecret',
+            source: 'openfoodfacts',
             nutrition: { kcal: 30, protein: 1, carbs: 3, fat: 1, per100g: true },
         } as unknown as RerankCandidate;
     }

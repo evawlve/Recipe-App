@@ -1,32 +1,28 @@
 /**
  * The spirit-panel waiver in hasNullOrInvalidMacros() (s461 pd-ident, SPIRIT-PANEL).
  *
- * THE DEFECT (measured cold on deploy 46, 2026-11-16). FatSecret's generic Rum (fs_7582), Vodka (fs_7731), Gin (fs_7581)
- * and Tequila (fs_305929) come back from the FatSecret lane at API rank #1 for `rum` / `vodka` / `gin` / `tequila`, and
- * their stored panels are 231-263 kcal/100 g with protein = carbs = fat = 0: the energy is ethanol, which is not a macro.
+ * THE DEFECT (measured cold on deploy 46, 2026-11-16). The FatSecret lane's generic rum, vodka, gin and tequila records
+ * come back at API rank #1 for `rum` / `vodka` / `gin` / `tequila`, and their panels carry an ethanol-level kcal with
+ * protein = carbs = fat = 0: the energy is ethanol, which is not a macro.
  * The caloric branch ("P = 0, C = 0, fat explains < 50 %") deleted all four at the token filter, so `rum` and `shot of rum`
- * billed OFF "Rum ckae" (398 kcal/100 g). Whiskey (fs_7693) survived only because its panel carries carbs 0.1.
+ * billed OFF "Rum ckae" (398 kcal/100 g). The whiskey record survived only because its panel carries a trace of carbs.
  * The waiver needs the LINE and the candidate NAME to both name a spirit, and fat = 0.
+ * The records below are INVENTED (10-digit ids, invented ethanol-only panels).
  */
 import { hasNullOrInvalidMacros, filterCandidatesByTokens, isSpiritPanelForSpiritLine, SPIRIT_WORD_RE } from '../filter-candidates';
 import type { UnifiedCandidate } from '../gather-candidates';
 import { logger } from '../../logger';
 
-// The stored FatSecretFood panels (read-only SELECT, 2026-11-16).
-const RUM = { calories: 231, protein: 0, carbs: 0, fat: 0 };
-const GIN = { calories: 263, protein: 0, carbs: 0, fat: 0 };
+// Invented ethanol-only panels (kcal above the caloric branch's 50 kcal floor, no macro at all).
+const RUM = { calories: 205, protein: 0, carbs: 0, fat: 0 };
+const GIN = { calories: 300, protein: 0, carbs: 0, fat: 0 };
+
+// An invented generic FatSecret-lane record; cand() re-keys it per test.
+const SPIRIT_RECORD = { id: 'fs_9000003000', source: 'fatsecret', score: 1, foodType: 'generic' };
 
 function cand(id: string, name: string, panel: { calories: number; protein: number; carbs: number; fat: number }, brandName?: string): UnifiedCandidate {
-    return {
-        id,
-        source: 'fatsecret',
-        name,
-        brandName,
-        score: 1,
-        foodType: 'generic',
-        nutrition: { per100g: true, kcal: panel.calories, protein: panel.protein, carbs: panel.carbs, fat: panel.fat } as any,
-        rawData: { nutrientsPer100g: { ...panel } },
-    } as unknown as UnifiedCandidate;
+    const nutrition = { per100g: true, kcal: panel.calories, protein: panel.protein, carbs: panel.carbs, fat: panel.fat };
+    return { ...SPIRIT_RECORD, id, name, brandName, nutrition, rawData: { nutrientsPer100g: { ...panel } } } as unknown as UnifiedCandidate;
 }
 
 describe('SPIRIT_WORD_RE', () => {
@@ -40,10 +36,10 @@ describe('hasNullOrInvalidMacros — the spirit-panel waiver needs the line, the
     it.each([
         ['Rum', 'rum'], ['Rum', 'shot of rum'], ['Rum', '1.5 oz rum'], ['Vodka', 'a vodka soda'],
         ['Tequila', '2 shots of tequila'], ['Superior Rum', 'white rum'], ['Rum', 'un ron'],
-    ])('(1) admits a 231/0/0/0 "%s" for `%s`', (name, line) => {
+    ])('(1) admits a 205/0/0/0 "%s" for `%s`', (name, line) => {
         expect(hasNullOrInvalidMacros(RUM, name, line)).toBe(false);
     });
-    it('(2) admits the 263/0/0/0 "Gin" for `gin and tonic`', () => {
+    it('(2) admits the 300/0/0/0 "Gin" for `gin and tonic`', () => {
         expect(hasNullOrInvalidMacros(GIN, 'Gin', 'gin and tonic')).toBe(false);
     });
     it('(3) a caller with no line keeps today\'s rejection', () => {
@@ -81,10 +77,10 @@ describe('(9) through filterCandidatesByTokens(): the token filter passes the li
         ([msg, meta]) => msg === 'filter.candidates.null_or_invalid_macros' && meta?.candidate === candidateName);
 
     it.each([
-        ['fs_7582', 'Rum', 'rum', RUM],
-        ['fs_7731', 'Vodka', 'vodka', RUM],
-        ['fs_7581', 'Gin', 'gin', GIN],
-        ['fs_305929', 'Tequila', 'tequila', RUM],
+        ['fs_9000003001', 'Rum', 'rum', RUM],
+        ['fs_9000003002', 'Vodka', 'vodka', RUM],
+        ['fs_9000003003', 'Gin', 'gin', GIN],
+        ['fs_9000003004', 'Tequila', 'tequila', RUM],
     ])('%s "%s" is not dropped by the macro rule for `%s`', (id, name, line, panel) => {
         const { filtered } = filterCandidatesByTokens([cand(id, name, panel)], line, { rawLine: line, debug: true });
         expect(macroDrops(name)).toHaveLength(0);
@@ -92,7 +88,7 @@ describe('(9) through filterCandidatesByTokens(): the token filter passes the li
     });
 
     it('the same Rum IS dropped by the macro rule when the line names no spirit (the spy can see a drop)', () => {
-        filterCandidatesByTokens([cand('fs_7582', 'Rum', RUM)], 'rum', { rawLine: 'a pirate drink', debug: true });
+        filterCandidatesByTokens([cand('fs_9000003001', 'Rum', RUM)], 'rum', { rawLine: 'a pirate drink', debug: true });
         expect(macroDrops('Rum')).toHaveLength(1);
     });
 });
