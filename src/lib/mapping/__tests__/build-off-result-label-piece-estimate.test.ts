@@ -193,3 +193,83 @@ describe('label_piece_estimate — every measure and container word still splits
         expect(r?.grams).toBeCloseTo(60, 1);
     });
 });
+
+// s483 ES14 — package_label_whole_item: a count on a real-GTIN mass label of 1,000 g or more bills qty x a SEEDED
+// whole item when the record's whole name is a seed and the label holds at least 5 of it (serving/package-one-item.ts).
+// Measured: OFF 9120018531462 (`4009.0g`, FoodMapping key `hamburger`) billed 4,009 g for `una hamburguesa`.
+// The model is never asked: every case below mocks a model answer of 120 g that must NOT be billed.
+const asked = () => (getOrCreateAmbiguousServing as jest.Mock).mock.calls.length;
+
+describe('package_label_whole_item — FIRES (qty x the seeded whole item, no model)', () => {
+    const fires: Array<[string, string, string, number, number]> = [
+        ['una hamburguesa', 'Hamburger', '4009.0g', 4009, 113],
+        ['un hamburguesa', 'Hamburger', '4009.0g', 4009, 113],
+        ['1 hamburguesa', 'Hamburger', '4009.0g', 4009, 113],
+        ['hamburguesa', 'Hamburger', '4009.0g', 4009, 113],
+        ['a hamburger', 'Hamburger', '4009.0g', 4009, 113],
+        ['1 hamburger', 'Hamburger', '4009.0g', 4009, 113],
+        ['hamburger', 'Hamburger', '4009.0g', 4009, 113],
+        ['1.5 hamburgers', 'Hamburger', '4009.0g', 4009, 169.5],
+        ['2 hamburgers', 'Hamburger', '4009.0g', 4009, 226],
+        ['dos hamburguesas', 'Hamburger', '4009.0g', 4009, 226],
+        ['una hamburguesa', 'Hamburguesa', '1 portion (1000 g)', 1000, 113],
+        ['un durazno', 'Peach', '1000.0g', 1000, 150],
+        ['tres duraznos', 'Peach', '1000.0g', 1000, 450],
+        ['un mango ataulfo', 'Mango', '1680.0g', 1680, 336],
+    ];
+    it.each(fires)('%s on "%s" %s', async (line, name, size, g, want) => {
+        const r = await runP(line, name, size, g, 120);
+        expect(r?.servingTier).toBe('package_label_whole_item');
+        expect(r?.grams).toBeCloseTo(want, 1);
+        expect(asked()).toBe(0);
+    });
+});
+
+describe('package_label_whole_item — HOLDS (no seed for the whole name: the label stays, no model)', () => {
+    const holds: Array<[string, string, string, number]> = [
+        ['una sandia', 'Watermelon', '4500.0g', 4500],
+        ['1 cake', 'Cake', '1 serving (3770 g)', 3770],
+        ['un widget', 'Widgets', '3000.0g', 3000],
+        ['1 helado', 'Sweet Action, Ice Cream, Vegan Colorado Peach', '2091 g (4 OUNCES)', 2091],
+        ['un pavo', 'Turkey', '5000.0g', 5000],
+        ['una lechuga', 'Lettuce', '1000.0g', 1000],
+        ['un mango ataulfo', 'Mango', '1679.0g', 1679],
+        ['una lechuga', 'Lettuce Head', '2000.0g', 2000],
+        ['1 cheeseburger', 'Cheeseburger', '2000.0g', 2000],
+    ];
+    it.each(holds)('%s on "%s" %s', async (line, name, size, g) => {
+        const r = await runP(line, name, size, g, 120);
+        expect(r?.servingTier).toBe('label_serving_default');
+        expect(r?.grams).toBeCloseTo(g, 0);
+        expect(asked()).toBe(0);
+    });
+});
+
+describe('package_label_whole_item — CONTROLS (the rule never fires)', () => {
+    const controls: Array<[string, string, string, number, string]> = [
+        ['un durazno', 'Peach', '999.0g', 999, 'a label under 1,000 g'],
+        ['a powerade', 'Powerade', '1182.94mL', 1182.94, 'a volume label'],
+        ['a powerade', 'Powerade', '1 serving (1000 ml)', 1000, 'a volume label'],
+        ['a cheeseburger', 'Hamburger', '1 burger (2271 g)', 2271, 'a label that states one burger'],
+        ['peaches', 'Peach', '1000.0g', 1000, 'a bare plural'],
+        ['1 package hamburger', 'Hamburger', '4009.0g', 4009, 'a unit line'],
+        ['un pollo', 'Chicken Breast', '1 portion (3175.144 g)', 3175.144, 'a part the line does not name'],
+        ['una pechuga de pavo', 'Turkey Breast', '1500.0g', 1500, 'a part the line does not name in English'],
+        ['half a peach', 'Peach', '1000.0g', 1000, 'a fraction (fraction-whole-item.ts owns it)'],
+    ];
+    it.each(controls)('%s on "%s" %s: %s', async (line, name, size, g) => {
+        const r = await runP(line, name, size, g, 150);
+        expect(r?.servingTier).not.toBe('package_label_whole_item');
+    });
+    it('a synthetic-barcode chain record keeps its label', async () => {
+        (getOrCreateAmbiguousServing as jest.Mock).mockResolvedValue({ status: 'success', grams: 120 });
+        const r = await run('una hamburguesa', 'Hamburger', '4009.0g', 4009, 'off_12345678901234567890');
+        expect(r?.servingTier).toBe('label_serving_default');
+        expect(r?.grams).toBeCloseTo(4009, 0);
+    });
+    it('2 widgets on a seedless package keeps rung (E): the piece estimate', async () => {
+        const r = await runP('2 widgets', 'Widgets', '3000.0g', 3000, 100);
+        expect(r?.servingTier).toBe('label_piece_estimate');
+        expect(r?.grams).toBeCloseTo(200, 0);
+    });
+});

@@ -397,8 +397,9 @@ describe('isBorrowedOrDefaultedTier — weights that are not this food\'s', () =
         // 21 -> 22 on 2026-12-07: floor_piece_seed (s483 FLOOR-PIECE-ES), qty x a table piece weight for a counted Mexican piece left on the 100 g floor.
         // 22 -> 23 on 2026-12-08: floor_piece_sibling (s483 NAME-PIECE-SIB), qty x the piece weight same-name OFF labels state, for a counted piece left on the 100 g floor.
         // 23 -> 24 on 2026-12-08: floor_spoon_seed (s483 FLOOR-SPOON), qty x a table spoon or bag weight for a condiment or chips left on the 100 g floor.
-        expect(BORROWED_OR_DEFAULTED_SERVING_TIERS.length).toBe(24);
-        expect(new Set(BORROWED_OR_DEFAULTED_SERVING_TIERS).size).toBe(24);
+        // 24 -> 25 on 2026-12-08: package_label_whole_item (s483 ES14), qty x a seeded whole item for a count on a package-scale label.
+        expect(BORROWED_OR_DEFAULTED_SERVING_TIERS.length).toBe(25);
+        expect(new Set(BORROWED_OR_DEFAULTED_SERVING_TIERS).size).toBe(25);
     });
 });
 
