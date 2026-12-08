@@ -28,7 +28,8 @@
 // The grams are the median per-piece weight of the OFF records whose own label counts that piece
 // (`servingSize` `2 tostadas (28 g)` -> 14 g), measured 2026-12-07 by read-only SQL; n is that record count.
 // OUT on purpose: `taco` (labels mix shells and filled tacos: 17-99 g), `churro` (mini and street sizes),
-// `galleta(s)` (a cookie, a cracker or a Maria biscuit), `concha` (also a pasta shape), `burrito`,
+// a bare `galleta(s)` (a cookie, a cracker or a Maria biscuit: only the two NAMED kinds below are rows, s483
+// GALLETA-PIECE), `concha` (also a pasta shape), `burrito`,
 // `tamal` (a golden band already prices a tamale at 70 g, and `Hot tamales` is a candy), `gordita` (its
 // labels are a sweet griddle cake and two tortillas).
 export interface FloorPieceSeed {
@@ -42,7 +43,14 @@ export interface FloorPieceSeed {
     maxCount: number;
     /** A shell or a base: fires only when the line names nothing but it (FLOOR_PIECE_SHELL_WORDS). */
     shell: boolean;
+    /** A line naming one of these is not a count of the piece: the row keeps the floor. */
+    lineNot?: RegExp;
 }
+
+// s483 GALLETA-PIECE: a package, a dish made of the cookie, or chips named on the line is not that many biscuits
+// (`1 paquete de galleta maria`, `pay de galleta maria`, `helado de galleta maria` drew the serving-less Galletas Maria
+// record off_0052738002443 on the 100 g floor, deploy 80 warm, 2026-12-08: one biscuit would bill 5.4 g for a package or a pie).
+const GALLETA_LINE_NOT = /\b(paquet(?:e|es|ito|itos)|cajas?|cajitas?|rollos?|tubos?|sobres?|bolsas?|bolsitas?|packs?|packages?|packets?|sleeves?|box(?:es)?|pays?|pies?|pastel(?:es)?|pastelitos?|tartas?|carlotas?|postres?|cheesecakes?|flan(?:es)?|helados?|nieves?|paletas?|licuados?|malteadas?|atoles?|frappes?|smoothies?|shakes?|costras?|crusts?|bases?|sopas?|caldos?|chips?)\b/;
 
 export const FLOOR_PIECE_SEEDS: readonly FloorPieceSeed[] = Object.freeze([
     // a fried corn shell, n=71 (p25 11, p75 16.5)
@@ -62,6 +70,12 @@ export const FLOOR_PIECE_SEEDS: readonly FloorPieceSeed[] = Object.freeze([
     // n=6, every one an uncooked masa base (p25 57, p75 59): the serving-less `Sopes` records are bases too, so a
     // dressed `sope de chorizo` keeps the floor like a dressed tostada
     { key: 'sope', re: /\bsopes?\b/, grams: 58, minKcal: 80, maxKcal: 400, maxCount: 6, shell: true },
+    // s483 GALLETA-PIECE: a Maria biscuit, named on the line and on the record (`una galleta maria`, `Maria Cookies`).
+    // n=19 OFF Maria / Marie piece labels without the mini ones (p25 4.8, p75 6.0; median 5.4; read-only SQL 2026-12-08, refute-es8)
+    { key: 'galleta maria', re: /\b(?:galletas? marias?|marias? (?:cookies?|biscuits?)|biscuits? marias?)\b/, grams: 5.4, minKcal: 380, maxKcal: 520, maxCount: 12, shell: false, lineNot: GALLETA_LINE_NOT },
+    // s483 GALLETA-PIECE: a saltine (`dos galletas saladas`, `2 saltines`); the trailing `crackers` makes `saltine crackers` a plural.
+    // n=115 OFF saltine / galletas saladas piece labels (p25 3.0, p75 3.2; median 3.0; read-only SQL 2026-12-08, refute-es8)
+    { key: 'galleta salada', re: /\b(?:galletas? saladas?|saltines?(?: crackers?)?)\b/, grams: 3, minKcal: 350, maxKcal: 520, maxCount: 12, shell: false, lineNot: GALLETA_LINE_NOT },
 ]);
 
 /** The largest maxCount of any row. */
@@ -116,8 +130,11 @@ export function floorPieceGrams(input: FloorPieceInput): { grams: number; key: s
     for (const seed of FLOOR_PIECE_SEEDS) {
         const said = words.match(seed.re);
         if (!said || !seed.re.test(record)) continue;
-        // A plural piece word with no count (`tostadas`, `enchiladas de pollo`) asks for a serving, not one piece.
-        if (qty === 1 && /s$/.test(said[0])) return null;
+        if (seed.lineNot && seed.lineNot.test(line)) return null;
+        // A plural piece word with no count (`tostadas`, `enchiladas de pollo`) asks for a serving, not one piece. A galleta
+        // phrase is plural by its FIRST word: `galletas maria` is a plural, `una galleta marías` (the brand's own spelling) is one.
+        const galleta = /^galletas?\b/.test(said[0]);
+        if (qty === 1 && (galleta ? /^galletas\b/.test(said[0]) : /s$/.test(said[0]))) return null;
         if (qty > seed.maxCount) return null;
         // A shell is a tostada or a taco shell; `Enchilada shells` or `tamal shells` are not one piece.
         if (!seed.shell && /\bshells?\b/.test(record)) return null;
