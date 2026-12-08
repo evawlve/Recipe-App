@@ -207,7 +207,7 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
     it.each([
         ['caldo de pollo', 'un plato de caldo de pollo', 'chicken soup'],
         ['enchiladas rojas', 'una orden de enchiladas rojas', 'red enchiladas'],
-        ['quesadilla de queso', 'una quesadilla de queso', 'cheese quesadilla'],
+        ['quesadilla de queso', 'una quesadilla de queso', 'quesadilla'],
         ['cerveza', 'una lata de 473 ml de cerveza', 'beer'],
         ['chocolate caliente', 'una taza grande de chocolate caliente', 'hot chocolate'],
         ['chocolate caliente', '12 oz de chocolate caliente', 'hot chocolate'],
@@ -241,6 +241,27 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['sopa de verduras', 'un platito de sopa de verduras', 'vegetable soup'],
         ['huevos estrellados', 'una orden de huevos estrellados', 'fried eggs'],
         ['caldo de pescado', 'un platito de caldo de pescado', 'fish soup'],
+        // s483 ES-DISH-4: a wrapper or a trailing word the model trims (the Taco Bell line is AiNormalizeCache `ES:`, 2026-12-08)
+        ['quesadillas de queso', 'dos quesadillas de queso', 'quesadillas'],
+        ['quesadilla de pollo', 'una quesadilla de pollo de taco bell', 'chicken quesadilla'],
+        ['caldo de verduras', 'un plato de caldo de verduras', 'vegetable soup'],
+        ['mole de olla', 'un platito de mole de olla', 'mexican beef soup'],
+        ['puerco en salsa verde', 'carne de puerco en salsa verde', 'pork chile verde'],
+        ['enchilada de pollo', 'una enchilada de pollo verde', 'chicken enchilada'],
+        ['ensalada de atun', 'una porción de ensalada de atún', 'tuna salad'],
+        ['pure de papa', 'una porción de puré de papa', 'mashed potatoes'],
+        ['quesadillas de pollo', 'dos quesadillas de pollo', 'chicken quesadillas'],
+        // s483 ES-DISH-5: a wrapper or a trailing word the model trims
+        ['caldo de queso', 'un plato hondo de caldo de queso', 'potato cheese soup'],
+        ['cuerno', 'un cuerno de mantequilla', 'croissant'],
+        ['agua de limon', 'una jarra de agua de limón', 'limeade'],
+        ['espagueti blanco', 'un poco de espagueti blanco', 'spaghetti alfredo'],
+        ['torta cubana', 'una torta cubana grande', 'cuban sandwich'],
+        ['licuado de manzana', 'un licuado de manzana con miel', 'apple smoothie'],
+        ['elotes cocidos', 'dos elotes cocidos con limon', 'corn on the cob'],
+        ['elote cocido', 'un elote cocido con mantequilla', 'corn on the cob'],
+        ['omelettes de queso', 'dos omelettes de queso con jamon', 'cheese omelet'],
+        ['higado encebollado', 'un platito de hígado encebollado', 'beef liver'],
     ])('answer %s for %s -> %s', (answer, line, english) => {
         expect(rewriteSpanishStapleAnswer(answer, line)).toBe(english);
     });
@@ -261,7 +282,6 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['licuado de platano', 'un licuado de banana'],
         ['knorr caldo de pollo', 'un sobre de caldo de pollo knorr'],
         ['caldo de pollo con arroz', 'caldo de pollo con arroz'],
-        ['quesadillas de queso', 'dos quesadillas de queso'],
         ['chicken soup', 'un plato de caldo de pollo'],
         ['', 'un plato de caldo de pollo'],
         // s483 ES-DISH-2: the cut names stay out; an answer that is no member, or a member the line never typed, is kept
@@ -284,12 +304,30 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['horchata', 'un vaso de agua de horchata'],
         ['red rice', 'una taza de arroz rojo'],
         ['arroz rojo', 'una taza de arroz blanco'],
+        // s483 ES-DISH-4: the cut names stay out; a member the line never typed, or no member, keeps its name
+        ['taco de bistec', 'un taco de bistec'],
+        ['tortas de jamon', 'dos tortas de jamon'],
+        ['licuados de mango', 'dos licuados de mango'],
+        ['aguas de horchata', 'dos aguas de horchata'],
+        ['ensalada de papa', 'una ensalada de papa'],
+        ['pure de papa', 'pure de manzana'],
+        ['caldo de verduras', 'un cubito de caldo de res'],
+        ['mashed potatoes', 'una taza de pure de papa'],
+        // s483 ES-DISH-5: the other number left out, a member the line never typed, or no member, keeps its name
+        ['cuerno', 'un cuernito'],
+        ['torta de chorizo', 'dos tortas de chorizo'],
+        ['licuado de papaya', 'dos licuados de papaya'],
+        ['agua de limon', 'una limonada'],
+        ['agua de limon', 'un vaso de agua con limón'],
+        ['caldo de queso', 'una quesadilla'],
+        ['natilla', 'una natilla'],
+        ['elote cocido', 'un elotito cocido'],
     ])('answer %s for %s is byte-identical', (answer, line) => {
         expect(rewriteSpanishStapleAnswer(answer, line)).toBe(answer);
     });
 
     it('the two new members ride the input door too (seat 1)', () => {
-        expect(rewriteSpanishStapleNames('una quesadilla de queso')).toBe('cheese quesadilla');
+        expect(rewriteSpanishStapleNames('una quesadilla de queso')).toBe('quesadilla');
         expect(rewriteSpanishStapleNames('enchiladas rojas')).toBe('red enchiladas');
         expect(rewriteSpanishStapleNames('una orden de enchiladas rojas')).toBe('una orden de enchiladas rojas');
     });

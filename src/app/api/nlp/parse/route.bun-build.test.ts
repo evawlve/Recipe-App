@@ -39,7 +39,7 @@ const MAPPED = {
 
 function details(name: string) {
   return {
-    name, brandName: null, source: 'fatsecret',
+    id: 'fs_9000001401', name, brandName: null, source: 'fatsecret',
     nutritionPer100g: { kcal100: 200, protein100: 10, carbs100: 20, fat100: 10, fiber100: 1, sugar100: 1, sodium100: 0.3 },
     servingOptions: [{ label: '1 burger', grams: 150, type: 'count', isDefault: true }],
   };
@@ -111,7 +111,7 @@ describe('/api/nlp/parse bun-replacing build (s459 MF-a)', () => {
   });
 
   test('in-n-out cheeseburger protein style on the published Protein Style record: already_removed', async () => {
-    winner('Cheeseburger with Onion Protein Style (Bun replaced with Lettuce)', 'In-N-Out');
+    winner('Test Cheeseburger Protein Style (Bun Replaced With Lettuce)', 'In-N-Out');
     const item = await parseOne('in-n-out cheeseburger protein style');
     expect('adjustments' in item).toBe(false);
     expect(item.nutrition.calories).toBe(300);

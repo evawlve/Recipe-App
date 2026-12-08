@@ -1,26 +1,27 @@
 {
-  "about": "s458 pd-rm: frozen winners (hc battery draws on build 98T2T2gSRnq-9HiffElOW; organic MEL noCache=false latest winner, synthetic macros) -> expected billing under brief RM-a. Winners are fixed; only the clause feed and the subtraction gate are under test. | rf-rm r1: item grammar guards (absence-led part, absence word, <=2-word part, head names more than a count/unit/size); oatmeal-no-sugar-added moved to detectOnly; 13 detect pins added; A24 annotated. | pd-rmb r0 (s458 RM-b): org: rows carry MEL brandName; rmb: guard rows; expects re-derived with the chain-topping gate.",
+  "about": "s458 pd-rm: frozen winners (hc battery draws on build 98T2T2gSRnq-9HiffElOW; organic MEL noCache=false latest winner, synthetic macros) -> expected billing under brief RM-a. Winners are fixed; only the clause feed and the subtraction gate are under test. | rf-rm r1: item grammar guards (absence-led part, absence word, <=2-word part, head names more than a count/unit/size); oatmeal-no-sugar-added moved to detectOnly; 13 detect pins added; A24 annotated. | pd-rmb r0 (s458 RM-b): org: rows carry MEL brandName; rmb: guard rows; expects re-derived with the chain-topping gate. | s483 PUBLIC-REPO-FS: every FatSecret winner is an INVENTED record (an invented 10-digit fs_ id, a name made of the mechanism's own words, a seeded panel drawn to land on the same branch); expects re-derived by rule.",
   "cases": [
     {
-      "src": "s458-hc",
+      "src": "synthetic s483 re-key (was: s458 hc draw)",
       "id": "A01#0",
       "line": "a double quarter pounder with no cheese",
       "itemRawText": "a double quarter pounder with no cheese",
       "soloStripClause": null,
       "expectItemClause": "no cheese",
       "winner": {
-        "foodName": "Double Quarter Pounder with Cheese",
-        "brandName": "McDonald's",
-        "grams": 278,
+        "id": "fs_9000458001",
+        "foodName": "Test Double Cheese",
+        "brandName": "Raising Cane's",
+        "grams": 105,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 740,
-          "protein": 48,
-          "carbs": 43,
-          "fat": 42,
-          "fiber": 1.9,
-          "sugar": 10,
-          "sodium": 1.4
+          "calories": 354.2,
+          "protein": 23.5,
+          "carbs": 38.1,
+          "fat": 12,
+          "fiber": 0.5,
+          "sugar": 2.7,
+          "sodium": 1.751
         }
       },
       "parsed": {
@@ -32,7 +33,7 @@
         "subtracted": [
           "cheese"
         ],
-        "calories": 663.1
+        "calories": 277.3
       }
     },
     {
@@ -68,25 +69,26 @@
       }
     },
     {
-      "src": "s458-hc",
+      "src": "synthetic s483 re-key (was: s458 hc draw)",
       "id": "A03#0",
       "line": "a mcchicken without mayo",
       "itemRawText": "a mcchicken",
       "soloStripClause": "without mayo",
       "expectItemClause": null,
       "winner": {
-        "foodName": "McChicken",
-        "brandName": "McDonald's",
-        "grams": 195,
+        "id": "fs_9000458002",
+        "foodName": "Test",
+        "brandName": "Dominos",
+        "grams": 542,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 390,
-          "protein": 14,
-          "carbs": 38,
-          "fat": 21,
-          "fiber": 1,
-          "sugar": 4,
-          "sodium": 0.6
+          "calories": 1590.8,
+          "protein": 138.5,
+          "carbs": 70.6,
+          "fat": 83.8,
+          "fiber": 4.3,
+          "sugar": 8.7,
+          "sodium": 1.151
         }
       },
       "parsed": {
@@ -98,7 +100,7 @@
         "subtracted": [
           "mayo"
         ],
-        "calories": 296.2
+        "calories": 1497
       }
     },
     {
@@ -168,25 +170,26 @@
       }
     },
     {
-      "src": "s458-hc",
+      "src": "synthetic s483 re-key (was: s458 hc draw)",
       "id": "A06#0",
       "line": "a whopper with no mayo",
       "itemRawText": "a whopper with no mayo",
       "soloStripClause": null,
       "expectItemClause": "no mayo",
       "winner": {
-        "foodName": "Whopper",
-        "brandName": "Burger King",
-        "grams": 270,
+        "id": "fs_9000458003",
+        "foodName": "Test",
+        "brandName": "Kfc",
+        "grams": 435,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 670,
-          "protein": 31,
-          "carbs": 54,
-          "fat": 39,
-          "fiber": 3,
-          "sugar": 13,
-          "sodium": 1.2
+          "calories": 470.5,
+          "protein": 45.7,
+          "carbs": 20.5,
+          "fat": 22.9,
+          "fiber": 2,
+          "sugar": 6.7,
+          "sodium": 0.875
         }
       },
       "parsed": {
@@ -198,29 +201,30 @@
         "subtracted": [
           "mayo"
         ],
-        "calories": 576.2
+        "calories": 376.7
       }
     },
     {
-      "src": "s458-hc",
+      "src": "synthetic s483 re-key (was: s458 hc draw)",
       "id": "A07#0",
       "line": "a whopper jr without mayo",
       "itemRawText": "a whopper jr",
       "soloStripClause": "without mayo",
       "expectItemClause": null,
       "winner": {
-        "foodName": "Whopper Jr.",
-        "brandName": "Burger King",
-        "grams": 170,
+        "id": "fs_9000458004",
+        "foodName": "Test",
+        "brandName": "Domino's",
+        "grams": 253,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 340,
-          "protein": 15,
-          "carbs": 30,
-          "fat": 18,
-          "fiber": 2,
-          "sugar": 7,
-          "sodium": 0.6
+          "calories": 659.6,
+          "protein": 42.2,
+          "carbs": 78.8,
+          "fat": 19.5,
+          "fiber": 0,
+          "sugar": 13.1,
+          "sodium": 1.998
         }
       },
       "parsed": {
@@ -232,29 +236,30 @@
         "subtracted": [
           "mayo"
         ],
-        "calories": 246.2
+        "calories": 565.8
       }
     },
     {
-      "src": "s458-hc",
+      "src": "synthetic s483 re-key (was: s458 hc draw)",
       "id": "A09#0",
       "line": "a baconator without cheese",
       "itemRawText": "a baconator",
       "soloStripClause": "without cheese",
       "expectItemClause": null,
       "winner": {
-        "foodName": "Baconator",
-        "brandName": "Wendy's",
-        "grams": 450,
+        "id": "fs_9000458005",
+        "foodName": "Test",
+        "brandName": "Applebee",
+        "grams": 22,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 900,
-          "protein": 57,
-          "carbs": 34,
-          "fat": 59,
-          "fiber": 1,
-          "sugar": 7,
-          "sodium": 1.6
+          "calories": 73.6,
+          "protein": 7.2,
+          "carbs": 3.9,
+          "fat": 3.2,
+          "fiber": 0.9,
+          "sugar": 11.4,
+          "sodium": 0.78
         }
       },
       "parsed": {
@@ -264,29 +269,30 @@
       },
       "expect": {
         "skipped": "no_carrier",
-        "calories": 900
+        "calories": 73.6
       }
     },
     {
-      "src": "s458-hc",
+      "src": "synthetic s483 re-key (was: s458 hc draw)",
       "id": "A10#0",
       "line": "daves single from wendys no cheese",
       "itemRawText": "daves single from wendys no cheese",
       "soloStripClause": null,
       "expectItemClause": "no cheese",
       "winner": {
-        "foodName": "Dave's Single",
-        "brandName": "Wendy's",
-        "grams": 285,
+        "id": "fs_9000458006",
+        "foodName": "Test",
+        "brandName": "Potbelly",
+        "grams": 470,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 570,
-          "protein": 29,
-          "carbs": 36,
-          "fat": 34,
-          "fiber": 2,
-          "sugar": 8,
-          "sodium": 1.1
+          "calories": 863.3,
+          "protein": 50.4,
+          "carbs": 39.4,
+          "fat": 56,
+          "fiber": 1.6,
+          "sugar": 2.2,
+          "sodium": 1.09
         }
       },
       "parsed": {
@@ -296,7 +302,7 @@
       },
       "expect": {
         "skipped": "no_carrier",
-        "calories": 570
+        "calories": 863.3
       }
     },
     {
@@ -332,25 +338,26 @@
       }
     },
     {
-      "src": "s458-hc",
+      "src": "synthetic s483 re-key (was: s458 hc draw)",
       "id": "A13#0",
       "line": "a chick-fil-a deluxe without cheese",
       "itemRawText": "a chick-fil-a deluxe",
       "soloStripClause": "without cheese",
       "expectItemClause": null,
       "winner": {
-        "foodName": "Chick-fil-A Deluxe Sandwich w/ American",
-        "brandName": "Chick-fil-A",
-        "grams": 247,
+        "id": "fs_9000458007",
+        "foodName": "Test Sandwich W American",
+        "brandName": "Wendy",
+        "grams": 38,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 490,
-          "protein": 32,
-          "carbs": 43,
-          "fat": 22,
-          "fiber": 1,
-          "sugar": 7,
-          "sodium": 1.7
+          "calories": 62.6,
+          "protein": 4.9,
+          "carbs": 4,
+          "fat": 3,
+          "fiber": 3.6,
+          "sugar": 4.2,
+          "sodium": 2.217
         }
       },
       "parsed": {
@@ -360,29 +367,30 @@
       },
       "expect": {
         "skipped": "no_carrier",
-        "calories": 490
+        "calories": 62.6
       }
     },
     {
-      "src": "s458-hc",
+      "src": "synthetic s483 re-key (was: s458 hc draw)",
       "id": "A14#0",
       "line": "a crunchwrap supreme without sour cream",
       "itemRawText": "a crunchwrap supreme",
       "soloStripClause": "without sour cream",
       "expectItemClause": null,
       "winner": {
-        "foodName": "Crunchwrap Supreme",
-        "brandName": "Taco Bell",
-        "grams": 265,
+        "id": "fs_9000458008",
+        "foodName": "Test Crunchwrap",
+        "brandName": "Qdoba",
+        "grams": 59,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 530,
-          "protein": 15,
-          "carbs": 74,
-          "fat": 20,
-          "fiber": 6,
-          "sugar": 6,
-          "sodium": 1.2
+          "calories": 109.8,
+          "protein": 10.4,
+          "carbs": 1.5,
+          "fat": 6.9,
+          "fiber": 0.2,
+          "sugar": 0.3,
+          "sodium": 2.118
         }
       },
       "parsed": {
@@ -394,29 +402,30 @@
         "subtracted": [
           "sour cream"
         ],
-        "calories": 473.1
+        "calories": 52.9
       }
     },
     {
-      "src": "s458-hc",
+      "src": "synthetic s483 re-key (was: s458 hc draw)",
       "id": "A16#0",
       "line": "taco bell burrito supreme without beans",
       "itemRawText": "taco bell burrito supreme",
       "soloStripClause": "without beans",
       "expectItemClause": null,
       "winner": {
-        "foodName": "Crunchy Taco Supreme",
-        "brandName": "Taco Bell",
-        "grams": 95,
+        "id": "fs_9000458009",
+        "foodName": "Test Taco",
+        "brandName": "Chili's",
+        "grams": 20,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 190,
-          "protein": 8,
-          "carbs": 16,
-          "fat": 10,
-          "fiber": 3,
-          "sugar": 1,
-          "sodium": 0.3
+          "calories": 16.7,
+          "protein": 1.5,
+          "carbs": 0.5,
+          "fat": 0.9,
+          "fiber": 2.8,
+          "sugar": 2.8,
+          "sodium": 0.748
         }
       },
       "parsed": {
@@ -426,29 +435,30 @@
       },
       "expect": {
         "skipped": "no_carrier",
-        "calories": 190
+        "calories": 16.7
       }
     },
     {
-      "src": "s458-hc",
+      "src": "synthetic s483 re-key (was: s458 hc draw)",
       "id": "A23#0",
       "line": "in-n-out cheeseburger without spread",
       "itemRawText": "in-n-out cheeseburger",
       "soloStripClause": "without spread",
       "expectItemClause": null,
       "winner": {
-        "foodName": "Cheeseburger with Onion",
-        "brandName": "In-N-Out",
-        "grams": 229,
+        "id": "fs_9000458010",
+        "foodName": "Test Cheeseburger Onion",
+        "brandName": "Golden Corral",
+        "grams": 437,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 430,
-          "protein": 20,
-          "carbs": 40,
-          "fat": 21,
-          "fiber": 2.1,
-          "sugar": 9,
-          "sodium": 1.1
+          "calories": 788.7,
+          "protein": 45.5,
+          "carbs": 40.7,
+          "fat": 49.3,
+          "fiber": 3,
+          "sugar": 4.4,
+          "sodium": 2.341
         }
       },
       "parsed": {
@@ -460,29 +470,30 @@
         "subtracted": [
           "spread"
         ],
-        "calories": 369.4
+        "calories": 728.1
       }
     },
     {
-      "src": "s458-hc",
+      "src": "synthetic s483 re-key (was: s458 hc draw)",
       "id": "A24#0",
       "line": "a grande caramel frappuccino with no whip",
       "itemRawText": "a grande caramel frappuccino with no whip",
       "soloStripClause": null,
       "expectItemClause": "no whip",
       "winner": {
-        "foodName": "Caramel Frappuccino",
-        "brandName": "Starbucks",
-        "grams": 269.23,
+        "id": "fs_9000458011",
+        "foodName": "Test Frappuccino",
+        "brandName": "Test Pantry Co",
+        "grams": 19,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 210,
-          "protein": 6,
-          "carbs": 37,
-          "fat": 3.5,
-          "fiber": 0,
-          "sugar": 32,
-          "sodium": 0.1
+          "calories": 85,
+          "protein": 5.3,
+          "carbs": 4.3,
+          "fat": 5.2,
+          "fiber": 5,
+          "sugar": 13.9,
+          "sodium": 1.455
         }
       },
       "parsed": {
@@ -494,30 +505,31 @@
         "subtracted": [
           "whipped cream"
         ],
-        "calories": 190.7
+        "calories": 65.7
       },
-      "note": "KNOWN WRONG, ACCEPTED (battery only): fs_131012626 is the Starbucks \"1 bottle\" ready-to-drink Frappuccino (210 kcal), which never had whip; the `frappuccino` carrier cannot tell it from a handcrafted cup. Queued with RM-b/RM-c carrier work."
+      "note": "KNOWN WRONG, ACCEPTED (battery only): the winner stands for a ready-to-drink bottled frappuccino, which never had whip; the `frappuccino` carrier cannot tell it from a handcrafted cup. Queued with RM-b/RM-c carrier work."
     },
     {
-      "src": "s458-hc",
+      "src": "synthetic s483 re-key (was: s458 hc draw)",
       "id": "A26#0",
       "line": "popeyes classic chicken sandwich no pickles",
       "itemRawText": "popeyes classic chicken sandwich no pickles",
       "soloStripClause": null,
       "expectItemClause": "no pickles",
       "winner": {
-        "foodName": "Chicken Sandwich - Classic",
-        "brandName": "Popeyes Chicken & Biscuits",
-        "grams": 350,
+        "id": "fs_9000458012",
+        "foodName": "Test Chicken Sandwich",
+        "brandName": "Chili's",
+        "grams": 484,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 700,
-          "protein": 28,
-          "carbs": 50,
-          "fat": 42,
-          "fiber": 2,
-          "sugar": 8,
-          "sodium": 1.4
+          "calories": 757.3,
+          "protein": 62.1,
+          "carbs": 69.9,
+          "fat": 25.5,
+          "fiber": 2.7,
+          "sugar": 8.8,
+          "sodium": 0.319
         }
       },
       "parsed": {
@@ -529,29 +541,30 @@
         "subtracted": [
           "pickle"
         ],
-        "calories": 698.3
+        "calories": 755.6
       }
     },
     {
-      "src": "s458-hc",
+      "src": "synthetic s483 re-key (was: s458 hc draw)",
       "id": "A27#0",
       "line": "a jumbo jack without mayo",
       "itemRawText": "a jumbo jack",
       "soloStripClause": "without mayo",
       "expectItemClause": null,
       "winner": {
-        "foodName": "Jumbo Jack",
-        "brandName": "Jack in the Box",
-        "grams": 216,
+        "id": "fs_9000458013",
+        "foodName": "Test",
+        "brandName": "Noodles & Company",
+        "grams": 370,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 520,
-          "protein": 23,
-          "carbs": 32,
-          "fat": 33,
-          "fiber": 1.9,
-          "sugar": 6,
-          "sodium": 0.7
+          "calories": 1108.7,
+          "protein": 44.7,
+          "carbs": 158.8,
+          "fat": 32.8,
+          "fiber": 3.4,
+          "sugar": 11.6,
+          "sodium": 2.219
         }
       },
       "parsed": {
@@ -563,7 +576,7 @@
         "subtracted": [
           "mayo"
         ],
-        "calories": 426.2
+        "calories": 1014.9
       }
     },
     {
@@ -599,25 +612,26 @@
       }
     },
     {
-      "src": "s458-hc",
+      "src": "synthetic s483 re-key (was: s458 hc draw)",
       "id": "A29#0",
       "line": "whoppr no mayo",
       "itemRawText": "whoppr no mayo",
       "soloStripClause": null,
       "expectItemClause": "no mayo",
       "winner": {
-        "foodName": "Whopper",
-        "brandName": "Burger King",
-        "grams": 14,
+        "id": "fs_9000458014",
+        "foodName": "Test",
+        "brandName": "Mcdonald's",
+        "grams": 16,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 34.7,
-          "protein": 1.6,
-          "carbs": 2.8,
-          "fat": 2,
-          "fiber": 0.2,
-          "sugar": 0.7,
-          "sodium": 0.1
+          "calories": 71.9,
+          "protein": 2.1,
+          "carbs": 6.1,
+          "fat": 4.3,
+          "fiber": 2.9,
+          "sugar": 2.7,
+          "sodium": 0.694
         }
       },
       "parsed": {
@@ -627,29 +641,30 @@
       },
       "expect": {
         "skipped": "too_large_grams",
-        "calories": 34.7
+        "calories": 71.9
       }
     },
     {
-      "src": "s458-hc",
+      "src": "synthetic s483 re-key (was: s458 hc draw)",
       "id": "D15#0",
       "line": "double quarter pounder no cheese, large fries and a medium sprite",
       "itemRawText": "double quarter pounder no cheese",
       "soloStripClause": null,
       "expectItemClause": "no cheese",
       "winner": {
-        "foodName": "Double Quarter Pounder with Cheese",
-        "brandName": "McDonald's",
-        "grams": 278,
+        "id": "fs_9000458015",
+        "foodName": "Test Double Cheese",
+        "brandName": "Pizza Hut",
+        "grams": 120,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 740,
-          "protein": 48,
-          "carbs": 43,
-          "fat": 42,
-          "fiber": 1.9,
-          "sugar": 10,
-          "sodium": 1.4
+          "calories": 224.6,
+          "protein": 10.8,
+          "carbs": 13.6,
+          "fat": 14.1,
+          "fiber": 3.4,
+          "sugar": 9,
+          "sodium": 0.343
         }
       },
       "parsed": {
@@ -661,7 +676,7 @@
         "subtracted": [
           "cheese"
         ],
-        "calories": 663.1
+        "calories": 147.7
       }
     },
     {
@@ -729,22 +744,23 @@
       }
     },
     {
-      "src": "mel-organic(2 ev, last 2026-10-18)",
+      "src": "synthetic s483 re-key (was: organic MappingEventLog winner)",
       "id": "org:a cheeseburger without cheese",
       "line": "a cheeseburger without cheese",
       "itemRawText": "a cheeseburger",
       "soloStripClause": "without cheese",
       "expectItemClause": null,
       "winner": {
-        "foodName": "Cheeseburger",
+        "id": "fs_9000458016",
+        "foodName": "Test Cheeseburger",
         "brandName": null,
-        "grams": 102,
+        "grams": 587,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 319,
-          "protein": 16,
-          "carbs": 31.9,
-          "fat": 16,
+          "calories": 978.5,
+          "protein": 39.3,
+          "carbs": 97.3,
+          "fat": 48,
           "fiber": null,
           "sugar": null,
           "sodium": null
@@ -759,7 +775,7 @@
         "subtracted": [
           "cheese"
         ],
-        "calories": 242.1
+        "calories": 901.6
       }
     },
     {
@@ -795,22 +811,23 @@
       }
     },
     {
-      "src": "mel-organic(1 ev, last 2026-10-19)",
+      "src": "synthetic s483 re-key (was: organic MappingEventLog winner)",
       "id": "org:a grilled chicken sandwich without mayo",
       "line": "a grilled chicken sandwich without mayo",
       "itemRawText": "a grilled chicken sandwich",
       "soloStripClause": "without mayo",
       "expectItemClause": null,
       "winner": {
-        "foodName": "Grilled Chicken Sandwich",
+        "id": "fs_9000458017",
+        "foodName": "Test Chicken Sandwich",
         "brandName": null,
-        "grams": 140,
+        "grams": 280,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 272,
-          "protein": 13.6,
-          "carbs": 27.2,
-          "fat": 13.6,
+          "calories": 713.9,
+          "protein": 71,
+          "carbs": 51.9,
+          "fat": 24.7,
           "fiber": null,
           "sugar": null,
           "sodium": null
@@ -825,7 +842,7 @@
         "subtracted": [
           "mayo"
         ],
-        "calories": 178.2
+        "calories": 620.1
       }
     },
     {
@@ -925,22 +942,23 @@
       }
     },
     {
-      "src": "mel-organic(1 ev, last 2026-10-25)",
+      "src": "synthetic s483 re-key (was: organic MappingEventLog winner)",
       "id": "org:an egg mcmuffin no butter",
       "line": "an egg mcmuffin no butter",
       "itemRawText": "an egg mcmuffin no butter",
       "soloStripClause": null,
       "expectItemClause": "no butter",
       "winner": {
-        "foodName": "Egg McMuffin",
-        "brandName": "McDonald's",
-        "grams": 155,
+        "id": "fs_9000458018",
+        "foodName": "Test Egg Mcmuffin",
+        "brandName": "Wendy's",
+        "grams": 73,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 310,
-          "protein": 15.5,
-          "carbs": 31,
-          "fat": 15.5,
+          "calories": 256.5,
+          "protein": 9.6,
+          "carbs": 39.1,
+          "fat": 6.8,
           "fiber": null,
           "sugar": null,
           "sodium": null
@@ -955,7 +973,7 @@
         "subtracted": [
           "butter"
         ],
-        "calories": 274.1
+        "calories": 220.7
       }
     },
     {
@@ -993,22 +1011,23 @@
       }
     },
     {
-      "src": "mel-organic(1 ev, last 2026-10-16)",
+      "src": "synthetic s483 re-key (was: organic MappingEventLog winner)",
       "id": "org:a turkey sub without mayo",
       "line": "a turkey sub without mayo",
       "itemRawText": "a turkey sub",
       "soloStripClause": "without mayo",
       "expectItemClause": null,
       "winner": {
-        "foodName": "Turkey Sub",
-        "brandName": "Wegmans",
-        "grams": 255,
+        "id": "fs_9000458019",
+        "foodName": "Test Sub",
+        "brandName": "Test Pantry Co",
+        "grams": 203,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 510,
-          "protein": 25.5,
-          "carbs": 51,
-          "fat": 25.5,
+          "calories": 874.9,
+          "protein": 85.6,
+          "carbs": 52.7,
+          "fat": 35.7,
           "fiber": null,
           "sugar": null,
           "sodium": null
@@ -1023,7 +1042,7 @@
         "subtracted": [
           "mayo"
         ],
-        "calories": 416.2
+        "calories": 781.1
       }
     },
     {
@@ -1123,22 +1142,23 @@
       }
     },
     {
-      "src": "mel-organic(10 ev, last 2026-11-14)",
+      "src": "synthetic s483 re-key (was: organic MappingEventLog winner)",
       "id": "org:burger king whopper no cheese",
       "line": "burger king whopper no cheese",
       "itemRawText": "burger king whopper no cheese",
       "soloStripClause": null,
       "expectItemClause": "no cheese",
       "winner": {
-        "foodName": "Whopper",
-        "brandName": "Burger King",
-        "grams": 270,
+        "id": "fs_9000458020",
+        "foodName": "Test",
+        "brandName": "Jimmy John's",
+        "grams": 21,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 670,
-          "protein": 33.5,
-          "carbs": 67,
-          "fat": 33.5,
+          "calories": 73.9,
+          "protein": 2.6,
+          "carbs": 5.4,
+          "fat": 4.7,
           "fiber": null,
           "sugar": null,
           "sodium": null
@@ -1151,26 +1171,27 @@
       },
       "expect": {
         "skipped": "no_carrier",
-        "calories": 670
+        "calories": 73.9
       }
     },
     {
-      "src": "mel-organic(1 ev, last 2026-10-17)",
+      "src": "synthetic s483 re-key (was: organic MappingEventLog winner)",
       "id": "org:eggs benedict minus the hollandaise",
       "line": "eggs benedict minus the hollandaise",
       "itemRawText": "eggs benedict",
       "soloStripClause": "minus the hollandaise",
       "expectItemClause": null,
       "winner": {
-        "foodName": "Eggs Benedict",
+        "id": "fs_9000458021",
+        "foodName": "Test Eggs Benedict",
         "brandName": null,
-        "grams": 300,
+        "grams": 30,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 759,
-          "protein": 38,
-          "carbs": 75.9,
-          "fat": 38,
+          "calories": 103.5,
+          "protein": 9.9,
+          "carbs": 5.6,
+          "fat": 4.6,
           "fiber": null,
           "sugar": null,
           "sodium": null
@@ -1183,7 +1204,7 @@
       },
       "expect": {
         "skipped": "not_in_table",
-        "calories": 759
+        "calories": 103.5
       }
     },
     {
@@ -1219,22 +1240,23 @@
       }
     },
     {
-      "src": "mel-organic(10 ev, last 2026-11-14)",
+      "src": "synthetic s483 re-key (was: organic MappingEventLog winner)",
       "id": "org:mcdonalds mcdouble no cheese",
       "line": "mcdonalds mcdouble no cheese",
       "itemRawText": "mcdonalds mcdouble no cheese",
       "soloStripClause": null,
       "expectItemClause": "no cheese",
       "winner": {
-        "foodName": "McDouble",
-        "brandName": "McDonald's",
-        "grams": 140,
+        "id": "fs_9000458022",
+        "foodName": "Test",
+        "brandName": "In-n-out",
+        "grams": 23,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 390,
-          "protein": 19.5,
-          "carbs": 39,
-          "fat": 19.5,
+          "calories": 18.5,
+          "protein": 1.6,
+          "carbs": 1.4,
+          "fat": 0.8,
           "fiber": null,
           "sugar": null,
           "sodium": null
@@ -1247,7 +1269,7 @@
       },
       "expect": {
         "skipped": "no_carrier",
-        "calories": 390
+        "calories": 18.5
       }
     },
     {
@@ -1347,22 +1369,23 @@
       }
     },
     {
-      "src": "mel-organic(12 ev, last 2026-11-14)",
+      "src": "synthetic s483 re-key (was: organic MappingEventLog winner)",
       "id": "org:wendy's baconator no mayo",
       "line": "wendy's baconator no mayo",
       "itemRawText": "wendy's baconator no mayo",
       "soloStripClause": null,
       "expectItemClause": "no mayo",
       "winner": {
-        "foodName": "Baconator",
-        "brandName": "Wendy's",
-        "grams": 450,
+        "id": "fs_9000458023",
+        "foodName": "Test",
+        "brandName": "Marco's Pizza",
+        "grams": 271,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 900,
-          "protein": 45,
-          "carbs": 90,
-          "fat": 45,
+          "calories": 1073.6,
+          "protein": 86.2,
+          "carbs": 79.5,
+          "fat": 45.6,
           "fiber": null,
           "sugar": null,
           "sodium": null
@@ -1377,26 +1400,27 @@
         "subtracted": [
           "mayo"
         ],
-        "calories": 806.2
+        "calories": 979.8
       }
     },
     {
-      "src": "mel-organic 2026-10-20 historical winner (fs_125455751)",
+      "src": "synthetic s483 re-key (was: organic MappingEventLog winner)",
       "id": "guard:baconator-no-mayo-sibling",
       "line": "wendy's baconator no mayo",
       "itemRawText": "wendy's baconator no mayo",
       "soloStripClause": null,
       "expectItemClause": "no mayo",
       "winner": {
-        "foodName": "Crispy Chicken Sandwich (No Mayo)",
-        "brandName": "Wendy's",
-        "grams": 145,
+        "id": "fs_9000458024",
+        "foodName": "Test Chicken Sandwich No Mayo",
+        "brandName": "Applebee",
+        "grams": 14,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 290,
-          "protein": 14.5,
-          "carbs": 29,
-          "fat": 14.5,
+          "calories": 17.5,
+          "protein": 1.7,
+          "carbs": 1.3,
+          "fat": 0.6,
           "fiber": null,
           "sugar": null,
           "sodium": null
@@ -1409,26 +1433,27 @@
       },
       "expect": {
         "skipped": "already_removed",
-        "calories": 290
+        "calories": 17.5
       }
     },
     {
-      "src": "FatSecretFood fs 68721916 (sibling record)",
+      "src": "synthetic s483 re-key (was: sibling-record guard; a sibling record)",
       "id": "guard:cfa-deluxe-no-cheese-sibling",
       "line": "a chick-fil-a deluxe no cheese",
       "itemRawText": "a chick-fil-a deluxe no cheese",
       "soloStripClause": null,
       "expectItemClause": "no cheese",
       "winner": {
-        "foodName": "Chick-fil-A Deluxe Sandwich w/ No Cheese",
-        "brandName": "Chick-fil-A",
-        "grams": 233,
+        "id": "fs_9000458025",
+        "foodName": "Test Sandwich W No Cheese",
+        "brandName": "First Watch",
+        "grams": 52,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 430,
-          "protein": 21.5,
-          "carbs": 43,
-          "fat": 21.5,
+          "calories": 60.2,
+          "protein": 4.6,
+          "carbs": 1.7,
+          "fat": 3.9,
           "fiber": null,
           "sugar": null,
           "sodium": null
@@ -1441,26 +1466,27 @@
       },
       "expect": {
         "skipped": "already_removed",
-        "calories": 430
+        "calories": 60.2
       }
     },
     {
-      "src": "pd-rmb synthetic macros; name+brand from FatSecretFood 68444864",
+      "src": "synthetic s483 re-key (was: pd-rmb synthetic guard)",
       "id": "rmb:whopper-no-onion",
       "line": "a whopper no onions",
       "itemRawText": "a whopper no onions",
       "soloStripClause": null,
       "expectItemClause": "no onions",
       "winner": {
-        "foodName": "Whopper",
-        "brandName": "Burger King",
-        "grams": 270,
+        "id": "fs_9000458026",
+        "foodName": "Test",
+        "brandName": "El Pollo Loco",
+        "grams": 442,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 670,
-          "protein": 33.5,
-          "carbs": 67,
-          "fat": 33.5,
+          "calories": 784.4,
+          "protein": 52.2,
+          "carbs": 32.2,
+          "fat": 49.6,
           "fiber": null,
           "sugar": null,
           "sodium": null
@@ -1475,26 +1501,27 @@
         "subtracted": [
           "onion"
         ],
-        "calories": 664.4
+        "calories": 778.8
       }
     },
     {
-      "src": "pd-rmb synthetic macros; name+brand from FatSecretFood 68444864",
+      "src": "synthetic s483 re-key (was: pd-rmb synthetic guard)",
       "id": "rmb:whopper-no-tomato-or-lettuce",
       "line": "a whopper no tomato or lettuce",
       "itemRawText": "a whopper no tomato or lettuce",
       "soloStripClause": null,
       "expectItemClause": "no tomato or lettuce",
       "winner": {
-        "foodName": "Whopper",
-        "brandName": "Burger King",
-        "grams": 270,
+        "id": "fs_9000458027",
+        "foodName": "Test",
+        "brandName": "Taco Bell",
+        "grams": 93,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 670,
-          "protein": 33.5,
-          "carbs": 67,
-          "fat": 33.5,
+          "calories": 154,
+          "protein": 9.5,
+          "carbs": 19.9,
+          "fat": 4,
           "fiber": null,
           "sugar": null,
           "sodium": null
@@ -1510,26 +1537,27 @@
           "tomato",
           "lettuce"
         ],
-        "calories": 664.3
+        "calories": 148.3
       }
     },
     {
-      "src": "pd-rmb synthetic macros; name+brand from FatSecretFood 68444864",
+      "src": "synthetic s483 re-key (was: pd-rmb synthetic guard)",
       "id": "rmb:whopper-no-mayo-or-cheese",
       "line": "a whopper no mayo or cheese",
       "itemRawText": "a whopper no mayo or cheese",
       "soloStripClause": null,
       "expectItemClause": "no mayo or cheese",
       "winner": {
-        "foodName": "Whopper",
-        "brandName": "Burger King",
-        "grams": 270,
+        "id": "fs_9000458028",
+        "foodName": "Test",
+        "brandName": "Pizza Hut",
+        "grams": 344,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 670,
-          "protein": 33.5,
-          "carbs": 67,
-          "fat": 33.5,
+          "calories": 722.2,
+          "protein": 33.9,
+          "carbs": 66.6,
+          "fat": 35.6,
           "fiber": null,
           "sugar": null,
           "sodium": null
@@ -1544,26 +1572,27 @@
         "subtracted": [
           "mayo"
         ],
-        "calories": 576.2
+        "calories": 628.4
       }
     },
     {
-      "src": "pd-rmb synthetic macros; name+brand from FatSecretFood 68444864",
+      "src": "synthetic s483 re-key (was: pd-rmb synthetic guard)",
       "id": "rmb:whopper-no-bacon",
       "line": "a whopper no bacon",
       "itemRawText": "a whopper no bacon",
       "soloStripClause": null,
       "expectItemClause": "no bacon",
       "winner": {
-        "foodName": "Whopper",
-        "brandName": "Burger King",
-        "grams": 270,
+        "id": "fs_9000458029",
+        "foodName": "Test",
+        "brandName": "Potbelly",
+        "grams": 226,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 670,
-          "protein": 33.5,
-          "carbs": 67,
-          "fat": 33.5,
+          "calories": 260.6,
+          "protein": 6.6,
+          "carbs": 41.4,
+          "fat": 7.6,
           "fiber": null,
           "sugar": null,
           "sodium": null
@@ -1576,26 +1605,27 @@
       },
       "expect": {
         "skipped": "no_carrier",
-        "calories": 670
+        "calories": 260.6
       }
     },
     {
-      "src": "pd-rmb synthetic macros; name+brand from FatSecretFood 3145844",
+      "src": "synthetic s483 re-key (was: pd-rmb synthetic guard)",
       "id": "rmb:big-mac-no-pickles",
       "line": "a big mac no pickles",
       "itemRawText": "a big mac no pickles",
       "soloStripClause": null,
       "expectItemClause": "no pickles",
       "winner": {
-        "foodName": "Big Mac",
-        "brandName": "McDonald's",
-        "grams": 219,
+        "id": "fs_9000458030",
+        "foodName": "Test",
+        "brandName": "Hardee",
+        "grams": 77,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 590,
-          "protein": 29.5,
-          "carbs": 59,
-          "fat": 29.5,
+          "calories": 101.1,
+          "protein": 9.1,
+          "carbs": 10.9,
+          "fat": 2.4,
           "fiber": null,
           "sugar": null,
           "sodium": null
@@ -1610,26 +1640,27 @@
         "subtracted": [
           "pickle"
         ],
-        "calories": 588.3
+        "calories": 99.4
       }
     },
     {
-      "src": "pd-rmb synthetic macros; name+brand from FatSecretFood 7235522",
+      "src": "synthetic s483 re-key (was: pd-rmb synthetic guard)",
       "id": "rmb:mcchicken-no-bun",
       "line": "a mcchicken no bun",
       "itemRawText": "a mcchicken no bun",
       "soloStripClause": null,
       "expectItemClause": "no bun",
       "winner": {
-        "foodName": "McChicken",
-        "brandName": "McDonald's",
-        "grams": 195,
+        "id": "fs_9000458031",
+        "foodName": "Test",
+        "brandName": "Jack In The Box",
+        "grams": 219,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 390,
-          "protein": 19.5,
-          "carbs": 39,
-          "fat": 19.5,
+          "calories": 297.6,
+          "protein": 11.7,
+          "carbs": 26.4,
+          "fat": 16.1,
           "fiber": null,
           "sugar": null,
           "sodium": null
@@ -1644,26 +1675,27 @@
         "subtracted": [
           "bun"
         ],
-        "calories": 267.2
+        "calories": 174.8
       }
     },
     {
-      "src": "pd-rmb synthetic macros; name+brand from FatSecretFood 68721802",
+      "src": "synthetic s483 re-key (was: pd-rmb synthetic guard)",
       "id": "rmb:cfa-sandwich-no-pickles",
       "line": "a chick-fil-a chicken sandwich no pickles",
       "itemRawText": "a chick-fil-a chicken sandwich no pickles",
       "soloStripClause": null,
       "expectItemClause": "no pickles",
       "winner": {
-        "foodName": "Chick-fil-A Chicken Sandwich",
-        "brandName": "Chick-fil-A",
-        "grams": 183,
+        "id": "fs_9000458032",
+        "foodName": "Test Chicken Sandwich",
+        "brandName": "Mcalister's",
+        "grams": 191,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 420,
-          "protein": 21,
-          "carbs": 42,
-          "fat": 21,
+          "calories": 304.9,
+          "protein": 15.3,
+          "carbs": 21.3,
+          "fat": 17.6,
           "fiber": null,
           "sugar": null,
           "sodium": null
@@ -1678,26 +1710,27 @@
         "subtracted": [
           "pickle"
         ],
-        "calories": 418.3
+        "calories": 303.2
       }
     },
     {
-      "src": "pd-rmb synthetic macros; name+brand from FatSecretFood 114710600-sibling",
+      "src": "synthetic s483 re-key (was: pd-rmb synthetic guard)",
       "id": "rmb:innout-hamburger-without-spread",
       "line": "in-n-out hamburger without spread",
       "itemRawText": "in-n-out hamburger",
       "soloStripClause": "without spread",
       "expectItemClause": null,
       "winner": {
-        "foodName": "Hamburger with Onion",
-        "brandName": "In-N-Out",
-        "grams": 243,
+        "id": "fs_9000458033",
+        "foodName": "Test Hamburger Onion",
+        "brandName": "Mcdonald",
+        "grams": 166,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 390,
-          "protein": 19.5,
-          "carbs": 39,
-          "fat": 19.5,
+          "calories": 279.8,
+          "protein": 24.7,
+          "carbs": 15.1,
+          "fat": 13.4,
           "fiber": null,
           "sugar": null,
           "sodium": null
@@ -1712,26 +1745,27 @@
         "subtracted": [
           "spread"
         ],
-        "calories": 329.4
+        "calories": 219.2
       }
     },
     {
-      "src": "pd-rmb synthetic (McD Sausage Biscuit)",
+      "src": "synthetic s483 re-key (was: pd-rmb synthetic guard)",
       "id": "rmb:sausage-biscuit-no-egg",
       "line": "a sausage biscuit no egg",
       "itemRawText": "a sausage biscuit no egg",
       "soloStripClause": null,
       "expectItemClause": "no egg",
       "winner": {
-        "foodName": "Sausage Biscuit",
-        "brandName": "McDonald's",
-        "grams": 111,
+        "id": "fs_9000458034",
+        "foodName": "Test Sausage Biscuit",
+        "brandName": "Shake Shack",
+        "grams": 13,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 460,
-          "protein": 23,
-          "carbs": 46,
-          "fat": 23,
+          "calories": 26.4,
+          "protein": 1.7,
+          "carbs": 1.8,
+          "fat": 1.4,
           "fiber": null,
           "sugar": null,
           "sodium": null
@@ -1744,26 +1778,27 @@
       },
       "expect": {
         "skipped": "no_carrier",
-        "calories": 460
+        "calories": 26.4
       }
     },
     {
-      "src": "pd-rmb synthetic: brandName null, the chain gate reads brandName only",
+      "src": "synthetic s483 re-key (was: pd-rmb synthetic guard; brandName null, the chain gate reads brandName only)",
       "id": "rmb:mcchicken-brand-null",
       "line": "a mcchicken no mayo",
       "itemRawText": "a mcchicken no mayo",
       "soloStripClause": null,
       "expectItemClause": "no mayo",
       "winner": {
-        "foodName": "McChicken",
+        "id": "fs_9000458035",
+        "foodName": "Test",
         "brandName": null,
-        "grams": 195,
+        "grams": 60,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 390,
-          "protein": 19.5,
-          "carbs": 39,
-          "fat": 19.5,
+          "calories": 57.5,
+          "protein": 4.2,
+          "carbs": 5.4,
+          "fat": 2.1,
           "fiber": null,
           "sugar": null,
           "sodium": null
@@ -1776,26 +1811,27 @@
       },
       "expect": {
         "skipped": "no_carrier",
-        "calories": 390
+        "calories": 57.5
       }
     },
     {
-      "src": "pd-rmb synthetic: Starbucks is not in RESTAURANT_CHAINS",
+      "src": "synthetic s483 re-key (was: pd-rmb synthetic guard; a brand outside RESTAURANT_CHAINS is not a chain)",
       "id": "rmb:starbucks-not-a-chain",
       "line": "a starbucks turkey pesto panini no mayo",
       "itemRawText": "a starbucks turkey pesto panini no mayo",
       "soloStripClause": null,
       "expectItemClause": "no mayo",
       "winner": {
-        "foodName": "Turkey Pesto Panini",
-        "brandName": "Starbucks",
-        "grams": 240,
+        "id": "fs_9000458036",
+        "foodName": "Test",
+        "brandName": "Test Pantry Co",
+        "grams": 45,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 520,
-          "protein": 26,
-          "carbs": 52,
-          "fat": 26,
+          "calories": 141.2,
+          "protein": 8.1,
+          "carbs": 9.7,
+          "fat": 7.8,
           "fiber": null,
           "sugar": null,
           "sodium": null
@@ -1808,26 +1844,27 @@
       },
       "expect": {
         "skipped": "no_carrier",
-        "calories": 520
+        "calories": 141.2
       }
     },
     {
-      "src": "pd-rmb synthetic: a grocery brand is not a chain",
+      "src": "synthetic s483 re-key (was: pd-rmb synthetic guard; a grocery brand is not a chain)",
       "id": "rmb:grocery-brand",
       "line": "jimmy dean croissant no mayo",
       "itemRawText": "jimmy dean croissant no mayo",
       "soloStripClause": null,
       "expectItemClause": "no mayo",
       "winner": {
-        "foodName": "Sausage Egg & Cheese Croissant",
-        "brandName": "Jimmy Dean",
-        "grams": 128,
+        "id": "fs_9000458037",
+        "foodName": "Test Sausage Egg Cheese Croissant",
+        "brandName": "Test Pantry Co",
+        "grams": 214,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 410,
-          "protein": 20.5,
-          "carbs": 41,
-          "fat": 20.5,
+          "calories": 861,
+          "protein": 71.5,
+          "carbs": 96.4,
+          "fat": 21,
           "fiber": null,
           "sugar": null,
           "sodium": null
@@ -1840,26 +1877,27 @@
       },
       "expect": {
         "skipped": "no_carrier",
-        "calories": 410
+        "calories": 861
       }
     },
     {
-      "src": "pd-rmb synthetic macros; name+brand from FatSecretFood 99475557 (KNOWN LIMIT: a patty has no mayo)",
+      "src": "synthetic s483 re-key (was: pd-rmb synthetic guard; KNOWN LIMIT: a patty record has no mayo)",
       "id": "rmb:whopper-patty-known-limit",
       "line": "a whopper no mayo",
       "itemRawText": "a whopper no mayo",
       "soloStripClause": null,
       "expectItemClause": "no mayo",
       "winner": {
-        "foodName": "Whopper Patty",
-        "brandName": "Burger King",
-        "grams": 113,
+        "id": "fs_9000458038",
+        "foodName": "Test",
+        "brandName": "Jersey Mike's",
+        "grams": 151,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 290,
-          "protein": 14.5,
-          "carbs": 29,
-          "fat": 14.5,
+          "calories": 481.9,
+          "protein": 39.9,
+          "carbs": 47.7,
+          "fat": 14.6,
           "fiber": null,
           "sugar": null,
           "sodium": null
@@ -1874,26 +1912,27 @@
         "subtracted": [
           "mayo"
         ],
-        "calories": 196.2
+        "calories": 388.1
       }
     },
     {
-      "src": "pd-rmb synthetic (KNOWN LIMIT: a McD Hamburger has no mayo by default)",
+      "src": "synthetic s483 re-key (was: pd-rmb synthetic guard; KNOWN LIMIT: a plain hamburger record has no mayo by default)",
       "id": "rmb:mcd-hamburger-known-limit",
       "line": "a mcdonalds hamburger no mayo",
       "itemRawText": "a mcdonalds hamburger no mayo",
       "soloStripClause": null,
       "expectItemClause": "no mayo",
       "winner": {
-        "foodName": "Hamburger",
-        "brandName": "McDonald's",
-        "grams": 100,
+        "id": "fs_9000458039",
+        "foodName": "Test Hamburger",
+        "brandName": "Noodles & Company",
+        "grams": 93,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 250,
-          "protein": 12.5,
-          "carbs": 25,
-          "fat": 12.5,
+          "calories": 284.7,
+          "protein": 16,
+          "carbs": 17.5,
+          "fat": 16.8,
           "fiber": null,
           "sugar": null,
           "sodium": null
@@ -1908,26 +1947,27 @@
         "subtracted": [
           "mayo"
         ],
-        "calories": 156.2
+        "calories": 190.9
       }
     },
     {
-      "src": "pd-rmb synthetic: chain + named absence",
+      "src": "synthetic s483 re-key (was: pd-rmb synthetic guard; chain + named absence)",
       "id": "rmb:chain-no-mayo-sibling",
       "line": "a whopper no mayo",
       "itemRawText": "a whopper no mayo",
       "soloStripClause": null,
       "expectItemClause": "no mayo",
       "winner": {
-        "foodName": "Whopper Sandwich w/o Mayo",
-        "brandName": "Burger King",
-        "grams": 260,
+        "id": "fs_9000458040",
+        "foodName": "Test Sandwich W O Mayo",
+        "brandName": "Kfc",
+        "grams": 159,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 580,
-          "protein": 29,
-          "carbs": 58,
-          "fat": 29,
+          "calories": 172.5,
+          "protein": 9.5,
+          "carbs": 18.1,
+          "fat": 6.9,
           "fiber": null,
           "sugar": null,
           "sodium": null
@@ -1940,26 +1980,27 @@
       },
       "expect": {
         "skipped": "already_removed",
-        "calories": 580
+        "calories": 172.5
       }
     },
     {
-      "src": "pd-rmb synthetic macros; name+brand from FatSecretFood 7235522",
+      "src": "synthetic s483 re-key (was: pd-rmb synthetic guard)",
       "id": "rmb:two-mcchickens-no-mayo",
       "line": "2 mcchickens no mayo",
       "itemRawText": "2 mcchickens no mayo",
       "soloStripClause": null,
       "expectItemClause": "no mayo",
       "winner": {
-        "foodName": "McChicken",
-        "brandName": "McDonald's",
-        "grams": 390,
+        "id": "fs_9000458041",
+        "foodName": "Test",
+        "brandName": "Taco Bell",
+        "grams": 367,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 780,
-          "protein": 39,
-          "carbs": 78,
-          "fat": 39,
+          "calories": 1369.4,
+          "protein": 63.6,
+          "carbs": 110.3,
+          "fat": 74.9,
           "fiber": null,
           "sugar": null,
           "sodium": null
@@ -1974,29 +2015,30 @@
         "subtracted": [
           "mayo"
         ],
-        "calories": 592.3
+        "calories": 1181.7
       }
     },
     {
-      "src": "deploy 32 (5pmZrrSqShCU0AUaNlr9b) winner fs_68444864; panel = pd-rmb draws/P5.json",
+      "src": "synthetic s483 re-key (was: deploy draw)",
       "id": "rmb:A29-deploy32",
       "line": "whoppr no mayo",
       "itemRawText": "whoppr no mayo",
       "soloStripClause": null,
       "expectItemClause": "no mayo",
       "winner": {
-        "foodName": "Whopper",
-        "brandName": "Burger King",
-        "grams": 270,
+        "id": "fs_9000458042",
+        "foodName": "Test",
+        "brandName": "Popeye's",
+        "grams": 488,
         "source": "fatsecret",
         "nutrition": {
-          "calories": 670,
-          "protein": 31,
-          "carbs": 54,
-          "fat": 39,
-          "fiber": 3,
-          "sugar": 13,
-          "sodium": 1.2
+          "calories": 1340.2,
+          "protein": 104.1,
+          "carbs": 149.8,
+          "fat": 36.1,
+          "fiber": 5.5,
+          "sugar": 2.8,
+          "sodium": 1.073
         }
       },
       "parsed": {
@@ -2008,7 +2050,7 @@
         "subtracted": [
           "mayo"
         ],
-        "calories": 576.2
+        "calories": 1246.4
       }
     }
   ],

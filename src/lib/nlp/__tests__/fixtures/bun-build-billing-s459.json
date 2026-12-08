@@ -1,22 +1,23 @@
 {
- "about": "s459 pd-mf: frozen-winner billing fixture for MF-a (bun-replacing builds bill as `no bun`). Winners from cold nosave draws on deploy 33 (9YR4B-3kkKA-hKzmYKt20) and s458 hc draws (deploy 31), organic rows from MappingEventLog noCache=false (synthetic macro split). detectOnly pins bunBuildClause(line)?.phrase.",
+ "about": "s459 pd-mf: frozen-winner billing fixture for MF-a (bun-replacing builds bill as `no bun`). Winners from cold nosave draws on deploy 33 (9YR4B-3kkKA-hKzmYKt20) and s458 hc draws (deploy 31), organic rows from MappingEventLog noCache=false (synthetic macro split). detectOnly pins bunBuildClause(line)?.phrase. | s483 PUBLIC-REPO-FS: every FatSecret winner is an INVENTED record (an invented 10-digit fs_ id, a name made of the mechanism's own words, a seeded panel drawn to land on the same branch); expects re-derived by rule.",
  "cases": [
   {
-   "src": "s459-mf",
+   "src": "synthetic s483 re-key (was: s459 mf cold draw)",
    "id": "A20#0",
    "line": "five guys hamburger lettuce wrap",
    "itemRawText": "five guys hamburger lettuce wrap",
    "expectItemClause": "no bun",
    "winner": {
-    "foodName": "Lettuce",
-    "brandName": "Five Guys",
-    "grams": 30,
+    "id": "fs_9000459501",
+    "foodName": "Test Lettuce",
+    "brandName": "Mcdonald's",
+    "grams": 26,
     "source": "fatsecret",
     "nutrition": {
-     "calories": 3,
-     "protein": 0,
-     "carbs": 1,
-     "fat": 0,
+     "calories": 81.8,
+     "protein": 4.3,
+     "carbs": 7.4,
+     "fat": 3.9,
      "fiber": null,
      "sugar": null,
      "sodium": null
@@ -92,24 +93,25 @@
    }
   },
   {
-   "src": "s459-mf",
+   "src": "synthetic s483 re-key (was: s459 mf cold draw)",
    "id": "LW2#0",
    "line": "burger king whopper lettuce wrap",
    "itemRawText": "burger king whopper lettuce wrap",
    "expectItemClause": "no bun",
    "winner": {
-    "foodName": "Whopper",
-    "brandName": "Burger King",
-    "grams": 270,
+    "id": "fs_9000459502",
+    "foodName": "Test",
+    "brandName": "Portillo's",
+    "grams": 433,
     "source": "fatsecret",
     "nutrition": {
-     "calories": 670,
-     "protein": 31,
-     "carbs": 54,
-     "fat": 39,
-     "fiber": 3,
-     "sugar": 13,
-     "sodium": 1.2
+     "calories": 1166,
+     "protein": 75.6,
+     "carbs": 107.6,
+     "fat": 48.2,
+     "fiber": 2.1,
+     "sugar": 12.8,
+     "sodium": 0.611
     }
    },
    "parsed": {
@@ -121,25 +123,26 @@
     "subtracted": [
      "bun"
     ],
-    "calories": 547.2
+    "calories": 1043.2
    }
   },
   {
-   "src": "s459-mf",
+   "src": "synthetic s483 re-key (was: s459 mf cold draw)",
    "id": "LW3#0",
    "line": "cheeseburger lettuce wrap",
    "itemRawText": "cheeseburger lettuce wrap",
    "expectItemClause": "no bun",
    "winner": {
-    "foodName": "Low-Carb/Keto Bacon Cheeseburger Lettuce Wraps (GF)",
-    "brandName": "212 Meal Prep",
-    "grams": 296.5,
+    "id": "fs_9000459503",
+    "foodName": "Test Bacon Cheeseburger Lettuce Wraps",
+    "brandName": "Test Pantry Co",
+    "grams": 12,
     "source": "fatsecret",
     "nutrition": {
-     "calories": 593,
-     "protein": 63,
-     "carbs": 2,
-     "fat": 37,
+     "calories": 14.9,
+     "protein": 0.7,
+     "carbs": 1.9,
+     "fat": 0.5,
      "fiber": null,
      "sugar": null,
      "sodium": null
@@ -155,24 +158,25 @@
    }
   },
   {
-   "src": "s459-mf",
+   "src": "synthetic s483 re-key (was: s459 mf cold draw)",
    "id": "LW4#0",
    "line": "turkey burger lettuce wrap",
    "itemRawText": "turkey burger lettuce wrap",
    "expectItemClause": "no bun",
    "winner": {
-    "foodName": "Turkey Burger",
+    "id": "fs_9000459504",
+    "foodName": "Test Burger",
     "brandName": null,
-    "grams": 93.25,
+    "grams": 87,
     "source": "fatsecret",
     "nutrition": {
-     "calories": 217,
-     "protein": 25.3,
-     "carbs": 0,
-     "fat": 12.2,
-     "fiber": 0,
-     "sugar": 0,
-     "sodium": 0.4
+     "calories": 347.3,
+     "protein": 21.6,
+     "carbs": 20.1,
+     "fat": 20,
+     "fiber": 2.7,
+     "sugar": 4.2,
+     "sodium": 1.32
     }
    },
    "parsed": {
@@ -215,24 +219,25 @@
    }
   },
   {
-   "src": "s459-mf",
+   "src": "synthetic s483 re-key (was: s459 mf cold draw)",
    "id": "LW6#0",
    "line": "carls jr famous star lettuce wrapped",
    "itemRawText": "carls jr famous star lettuce wrapped",
    "expectItemClause": "no bun",
    "winner": {
-    "foodName": "Zucchini Star",
-    "brandName": "Carl's Jr.",
-    "grams": 262,
+    "id": "fs_9000459505",
+    "foodName": "Test",
+    "brandName": "Wingstop",
+    "grams": 77,
     "source": "fatsecret",
     "nutrition": {
-     "calories": 600,
-     "protein": 13,
-     "carbs": 69,
-     "fat": 31,
-     "fiber": 2.9,
-     "sugar": 13,
-     "sodium": 1.5
+     "calories": 227.9,
+     "protein": 8.9,
+     "carbs": 28.6,
+     "fat": 8.6,
+     "fiber": 3.2,
+     "sugar": 13.8,
+     "sodium": 0.225
     }
    },
    "parsed": {
@@ -244,7 +249,7 @@
     "subtracted": [
      "bun"
     ],
-    "calories": 477.2
+    "calories": 105.1
    }
   },
   {
@@ -308,24 +313,25 @@
    }
   },
   {
-   "src": "s459-mf",
+   "src": "synthetic s483 re-key (was: s459 mf cold draw)",
    "id": "PS3#0",
    "line": "in-n-out protein style cheeseburger",
    "itemRawText": "in-n-out protein style cheeseburger",
    "expectItemClause": "no bun",
    "winner": {
-    "foodName": "Cheeseburger with Onion",
-    "brandName": "In-N-Out",
-    "grams": 229,
+    "id": "fs_9000459506",
+    "foodName": "Test Cheeseburger Onion",
+    "brandName": "Portillo's",
+    "grams": 172,
     "source": "fatsecret",
     "nutrition": {
-     "calories": 430,
-     "protein": 20,
-     "carbs": 40,
-     "fat": 21,
-     "fiber": 2.1,
-     "sugar": 9,
-     "sodium": 1.1
+     "calories": 399,
+     "protein": 15.1,
+     "carbs": 28.4,
+     "fat": 25,
+     "fiber": 5.3,
+     "sugar": 5.3,
+     "sodium": 0.797
     }
    },
    "parsed": {
@@ -337,7 +343,7 @@
     "subtracted": [
      "bun"
     ],
-    "calories": 307.2
+    "calories": 276.2
    }
   },
   {
@@ -404,24 +410,25 @@
    }
   },
   {
-   "src": "s459-mf",
+   "src": "synthetic s483 re-key (was: s459 mf cold draw)",
    "id": "BL2#0",
    "line": "bunless whopper",
    "itemRawText": "bunless whopper",
    "expectItemClause": "no bun",
    "winner": {
-    "foodName": "Whopper",
-    "brandName": "Burger King",
-    "grams": 270,
+    "id": "fs_9000459507",
+    "foodName": "Test",
+    "brandName": "Applebee's",
+    "grams": 146,
     "source": "fatsecret",
     "nutrition": {
-     "calories": 670,
-     "protein": 31,
-     "carbs": 54,
-     "fat": 39,
-     "fiber": 3,
-     "sugar": 13,
-     "sodium": 1.2
+     "calories": 449.7,
+     "protein": 20.8,
+     "carbs": 48.5,
+     "fat": 19.2,
+     "fiber": 3.2,
+     "sugar": 0.5,
+     "sodium": 1.949
     }
    },
    "parsed": {
@@ -433,28 +440,29 @@
     "subtracted": [
      "bun"
     ],
-    "calories": 547.2
+    "calories": 326.9
    }
   },
   {
-   "src": "s459-mf",
+   "src": "synthetic s483 re-key (was: s459 mf cold draw)",
    "id": "BL3#0",
    "line": "a bunless double quarter pounder",
    "itemRawText": "a bunless double quarter pounder",
    "expectItemClause": "no bun",
    "winner": {
-    "foodName": "Double Quarter Pounder with Cheese",
-    "brandName": "McDonald's",
-    "grams": 278,
+    "id": "fs_9000459508",
+    "foodName": "Test Double Cheese",
+    "brandName": "Wendy's",
+    "grams": 339,
     "source": "fatsecret",
     "nutrition": {
-     "calories": 740,
-     "protein": 48,
-     "carbs": 43,
-     "fat": 42,
-     "fiber": 1.9,
-     "sugar": 10,
-     "sodium": 1.4
+     "calories": 1471.9,
+     "protein": 132,
+     "carbs": 102.5,
+     "fat": 59.3,
+     "fiber": 5.6,
+     "sugar": 6.4,
+     "sodium": 0.483
     }
    },
    "parsed": {
@@ -466,28 +474,29 @@
     "subtracted": [
      "bun"
     ],
-    "calories": 617.2
+    "calories": 1349.1
    }
   },
   {
-   "src": "s459-mf",
+   "src": "synthetic s483 re-key (was: s459 mf cold draw)",
    "id": "BL4#0",
    "line": "five guys bunless bacon cheeseburger",
    "itemRawText": "five guys bunless bacon cheeseburger",
    "expectItemClause": "no bun",
    "winner": {
-    "foodName": "Bunless Bacon Cheeseburger",
-    "brandName": "Five Guys",
-    "grams": 240,
+    "id": "fs_9000459509",
+    "foodName": "Test Bunless Bacon Cheeseburger",
+    "brandName": "Sonic",
+    "grams": 108,
     "source": "fatsecret",
     "nutrition": {
-     "calories": 660,
-     "protein": 44,
-     "carbs": 1,
-     "fat": 53,
+     "calories": 321.1,
+     "protein": 21.1,
+     "carbs": 36.2,
+     "fat": 10.2,
      "fiber": null,
-     "sugar": 1,
-     "sodium": 1
+     "sugar": 10.8,
+     "sodium": 0.92
     }
    },
    "parsed": {
@@ -533,24 +542,25 @@
    }
   },
   {
-   "src": "s459-mf",
+   "src": "synthetic s483 re-key (was: s459 mf cold draw)",
    "id": "NB2#0",
    "line": "whopper no bun",
    "itemRawText": "whopper no bun",
    "expectItemClause": "no bun",
    "winner": {
-    "foodName": "Whopper",
-    "brandName": "Burger King",
-    "grams": 270,
+    "id": "fs_9000459510",
+    "foodName": "Test",
+    "brandName": "Cava",
+    "grams": 370,
     "source": "fatsecret",
     "nutrition": {
-     "calories": 670,
-     "protein": 31,
-     "carbs": 54,
-     "fat": 39,
-     "fiber": 3,
-     "sugar": 13,
-     "sodium": 1.2
+     "calories": 422,
+     "protein": 22.8,
+     "carbs": 45.5,
+     "fat": 16.6,
+     "fiber": 5.9,
+     "sugar": 12.9,
+     "sodium": 0.45
     }
    },
    "parsed": {
@@ -562,7 +572,7 @@
     "subtracted": [
      "bun"
     ],
-    "calories": 547.2
+    "calories": 299.2
    }
   },
   {
@@ -596,24 +606,25 @@
    }
   },
   {
-   "src": "s459-mf",
+   "src": "synthetic s483 re-key (was: s459 mf cold draw)",
    "id": "NB4#0",
    "line": "five guys hamburger no bun",
    "itemRawText": "five guys hamburger no bun",
    "expectItemClause": "no bun",
    "winner": {
-    "foodName": "Hamburger",
-    "brandName": "Five Guys",
-    "grams": 265,
+    "id": "fs_9000459511",
+    "foodName": "Test Hamburger",
+    "brandName": "Mcdonald's",
+    "grams": 418,
     "source": "fatsecret",
     "nutrition": {
-     "calories": 700,
-     "protein": 39,
-     "carbs": 39,
-     "fat": 43,
-     "fiber": 2.1,
-     "sugar": 8,
-     "sodium": 0.4
+     "calories": 1055.6,
+     "protein": 73.3,
+     "carbs": 135.8,
+     "fat": 24.4,
+     "fiber": 0.3,
+     "sugar": 1.8,
+     "sodium": 2.263
     }
    },
    "parsed": {
@@ -625,28 +636,29 @@
     "subtracted": [
      "bun"
     ],
-    "calories": 577.2
+    "calories": 932.8
    }
   },
   {
-   "src": "s459-mf",
+   "src": "synthetic s483 re-key (was: s459 mf cold draw)",
    "id": "RB1#0",
    "line": "five guys bunless hamburger",
    "itemRawText": "five guys bunless hamburger",
    "expectItemClause": "no bun",
    "winner": {
-    "foodName": "Hamburger",
-    "brandName": "Five Guys",
-    "grams": 265,
+    "id": "fs_9000459512",
+    "foodName": "Test Hamburger",
+    "brandName": "Burger King",
+    "grams": 75,
     "source": "fatsecret",
     "nutrition": {
-     "calories": 700,
-     "protein": 39,
-     "carbs": 39,
-     "fat": 43,
-     "fiber": 2.1,
-     "sugar": 8,
-     "sodium": 0.4
+     "calories": 266.8,
+     "protein": 17.1,
+     "carbs": 24.9,
+     "fat": 11,
+     "fiber": 1.7,
+     "sugar": 0.4,
+     "sodium": 1.935
     }
    },
    "parsed": {
@@ -658,28 +670,29 @@
     "subtracted": [
      "bun"
     ],
-    "calories": 577.2
+    "calories": 144
    }
   },
   {
-   "src": "s459-mf",
+   "src": "synthetic s483 re-key (was: s459 mf cold draw)",
    "id": "RB2#0",
    "line": "five guys bunless cheeseburger",
    "itemRawText": "five guys bunless cheeseburger",
    "expectItemClause": "no bun",
    "winner": {
-    "foodName": "Cheeseburger",
-    "brandName": "Five Guys",
-    "grams": 490,
+    "id": "fs_9000459513",
+    "foodName": "Test Cheeseburger",
+    "brandName": "Wingstop",
+    "grams": 193,
     "source": "fatsecret",
     "nutrition": {
-     "calories": 980,
-     "protein": 47,
-     "carbs": 40,
-     "fat": 55,
-     "fiber": 2,
-     "sugar": 9,
-     "sodium": 1
+     "calories": 526.5,
+     "protein": 23.3,
+     "carbs": 55.1,
+     "fat": 23.7,
+     "fiber": 2.1,
+     "sugar": 12.2,
+     "sodium": 0.433
     }
    },
    "parsed": {
@@ -691,28 +704,29 @@
     "subtracted": [
      "bun"
     ],
-    "calories": 857.2
+    "calories": 403.7
    }
   },
   {
-   "src": "s459-mf",
+   "src": "synthetic s483 re-key (was: s459 mf cold draw)",
    "id": "RB3#0",
    "line": "bunless hamburger",
    "itemRawText": "bunless hamburger",
    "expectItemClause": "no bun",
    "winner": {
-    "foodName": "Ground Beef (85% Lean / 15% Fat)",
+    "id": "fs_9000459514",
+    "foodName": "Test",
     "brandName": null,
-    "grams": 28,
+    "grams": 19,
     "source": "fatsecret",
     "nutrition": {
-     "calories": 60,
-     "protein": 5.2,
-     "carbs": 0,
-     "fat": 4.2,
-     "fiber": 0,
-     "sugar": 0,
-     "sodium": 0
+     "calories": 81.6,
+     "protein": 6.6,
+     "carbs": 8.3,
+     "fat": 2.4,
+     "fiber": 3.1,
+     "sugar": 2,
+     "sodium": 0.803
     }
    },
    "parsed": {
@@ -845,21 +859,22 @@
    }
   },
   {
-   "src": "organic",
+   "src": "synthetic s483 re-key (was: organic MappingEventLog winner)",
    "id": "org:in-n-out cheeseburger protein style",
    "line": "in-n-out cheeseburger protein style",
    "itemRawText": "in-n-out cheeseburger protein style",
    "expectItemClause": "no bun",
    "winner": {
-    "foodName": "Cheeseburger with Onion Protein Style (Bun replaced with Lettuce)",
-    "brandName": "In-N-Out",
-    "grams": 231,
+    "id": "fs_9000459515",
+    "foodName": "Test Cheeseburger Onion Protein Style Bun Replaced Lettuce",
+    "brandName": "Crumbl",
+    "grams": 517,
     "source": "fatsecret",
     "nutrition": {
-     "calories": 280,
-     "protein": 14,
-     "carbs": 28,
-     "fat": 14,
+     "calories": 1355.5,
+     "protein": 46,
+     "carbs": 159.5,
+     "fat": 59.3,
      "fiber": null,
      "sugar": null,
      "sodium": null
@@ -875,21 +890,22 @@
    }
   },
   {
-   "src": "organic",
+   "src": "synthetic s483 re-key (was: organic MappingEventLog winner)",
    "id": "org:in-n-out double double protein style",
    "line": "in-n-out double double protein style",
    "itemRawText": "in-n-out double double protein style",
    "expectItemClause": "no bun",
    "winner": {
-    "foodName": "Double-Double Animal & Protein Style",
-    "brandName": "in-N-Out",
-    "grams": 362,
+    "id": "fs_9000459516",
+    "foodName": "Test Double Double Animal Protein Style",
+    "brandName": "Crumbl",
+    "grams": 565,
     "source": "fatsecret",
     "nutrition": {
-     "calories": 520,
-     "protein": 26,
-     "carbs": 52,
-     "fat": 26,
+     "calories": 1884.2,
+     "protein": 78.1,
+     "carbs": 282.7,
+     "fat": 49,
      "fiber": null,
      "sugar": null,
      "sodium": null

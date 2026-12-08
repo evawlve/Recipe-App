@@ -8,7 +8,7 @@
  * derives Net carbs as carbs minus fibre, so a fabricated 0 g inflates the one
  * field it computes. 807 of the 3,574 OFF records behind a FoodMapping row are
  * that shape, and FatSecret has its own spelling of the same fact (it OMITS the
- * key: fs_113183876 "7Up Shirley Temple" below has a full panel and no `fiber`).
+ * key: the invented drink record fs_9000000201 below has a full panel and no `fiber`).
  * Measured on the box 2026-09-05; re-derive:
  *   SELECT count(*) FILTER (WHERE o."nutrientsPer100g"->>'fiber' IS NULL), count(*)
  *   FROM "FoodMapping" fm JOIN "OffFood" o ON o.barcode = fm."offBarcode";
@@ -51,9 +51,9 @@ const BLUEBERRY_PANEL = {
     sugars: 7.199999809265137, protein: 0.800000011920929, calories: 72,
 };
 
-/** FatSecretFood 113183876 as stored on the box, 2026-09-05. No `fiber` key at all. */
-const SHIRLEY_TEMPLE_PANEL = {
-    fat: 0, carbs: 13.52, sodium: 0.012, sugars: 13.23, protein: 0, calories: 50,
+/** An INVENTED drink record (fs_9000000201) in the stored FatSecretFood shape. No `fiber` key at all. */
+const DRINK_PANEL = {
+    fat: 0, carbs: 11.84, sodium: 0.017, sugars: 11.4, protein: 0, calories: 47,
 };
 
 function offRow(nutrientsPer100g: Record<string, unknown>) {
@@ -69,10 +69,10 @@ function fdcRow(nutrientsPer100g: Record<string, unknown>) {
 
 function fsRow(nutrientsPer100g: Record<string, unknown>) {
     return {
-        fsId: '113183876', name: '7Up Shirley Temple', brandName: null, defaultServingId: null,
+        fsId: '9000000201', name: 'Test Cherry Soda', brandName: null, defaultServingId: null,
         fetchedAt: new Date(), nutrientsPer100g,
         // A weighed serving, so the macro-only recovery does NOT fire here.
-        servings: [{ servingId: 's', description: '1 can', measurementDescription: null, grams: 355, volumeMl: null, numberOfUnits: 1, nutrients: {} }],
+        servings: [{ servingId: 's', description: '1 can', measurementDescription: null, grams: 330, volumeMl: null, numberOfUnits: 1, nutrients: {} }],
     };
 }
 
@@ -86,16 +86,16 @@ function aiRow(fiberPer100g: number | null) {
 }
 
 /**
- * fs_68444899 "Whopper Jr." in its stored shape (empty panel, one gram-less
+ * The invented macro-only record fs_9000000101 (empty panel, one gram-less
  * serving), which routes through recoverMacroOnlyServing(). `nutrients` is
  * parameterised so one fixture can be silent about fibre or declare it.
  */
 function fsMacroOnlyRow(servingNutrients: Record<string, number>) {
     return {
-        fsId: '68444899', name: 'Whopper Jr.', brandName: 'Burger King',
-        nutrientsPer100g: {}, defaultServingId: '56035832', fetchedAt: new Date(),
+        fsId: '9000000101', name: 'Test Stack Burger', brandName: 'Test Grill',
+        nutrientsPer100g: {}, defaultServingId: '9000000102', fetchedAt: new Date(),
         servings: [{
-            servingId: '56035832', description: '1 serving', measurementDescription: null,
+            servingId: '9000000102', description: '1 serving', measurementDescription: null,
             grams: null, volumeMl: null, numberOfUnits: 1, nutrients: servingNutrients,
         }],
     };
@@ -126,23 +126,23 @@ describe('off_: an undeclared fibre is null, a declared one is its number', () =
 });
 
 describe('fs_: FatSecret omits the key instead of nulling it — same rule', () => {
-    it('a full panel with no `fiber` key resolves fiber100: null (the measured row)', async () => {
-        mockFsFindUnique.mockResolvedValue(fsRow(SHIRLEY_TEMPLE_PANEL));
-        const d = await resolveFoodDetails('fs_113183876');
+    it('a full panel with no `fiber` key resolves fiber100: null (the drink row)', async () => {
+        mockFsFindUnique.mockResolvedValue(fsRow(DRINK_PANEL));
+        const d = await resolveFoodDetails('fs_9000000201');
         expect(d.source).toBe('fatsecret');
         expect(d.nutritionPer100g.fiber100).toBeNull();
-        expect(d.nutritionPer100g.kcal100).toBe(50);
+        expect(d.nutritionPer100g.kcal100).toBe(47);
     });
 
     it('a declared 0 stays 0', async () => {
-        mockFsFindUnique.mockResolvedValue(fsRow({ ...SHIRLEY_TEMPLE_PANEL, fiber: 0 }));
-        const d = await resolveFoodDetails('fs_113183876');
+        mockFsFindUnique.mockResolvedValue(fsRow({ ...DRINK_PANEL, fiber: 0 }));
+        const d = await resolveFoodDetails('fs_9000000201');
         expect(d.nutritionPer100g.fiber100).toBe(0);
     });
 
     it('a declared value passes through unchanged', async () => {
-        mockFsFindUnique.mockResolvedValue(fsRow({ ...SHIRLEY_TEMPLE_PANEL, fiber: 0.8 }));
-        const d = await resolveFoodDetails('fs_113183876');
+        mockFsFindUnique.mockResolvedValue(fsRow({ ...DRINK_PANEL, fiber: 0.8 }));
+        const d = await resolveFoodDetails('fs_9000000201');
         expect(d.nutritionPer100g.fiber100).toBe(0.8);
     });
 });
@@ -150,24 +150,24 @@ describe('fs_: FatSecret omits the key instead of nulling it — same rule', () 
 describe('fs_ macro-only recovery: the serving row is the panel', () => {
     it('a serving row silent about fibre recovers the macros and leaves fiber100 null', async () => {
         mockFsFindUnique.mockResolvedValue(fsMacroOnlyRow({
-            calories: 340, protein: 15, carbohydrate: 30, fat: 18, sugar: 7, sodium: 560,
+            calories: 460, protein: 21, carbohydrate: 44, fat: 22, sugar: 9, sodium: 713,
         }));
-        const d = await resolveFoodDetails('fs_68444899');
+        const d = await resolveFoodDetails('fs_9000000101');
         // The recovery ran (kcal100 is the invented-weight self-consistency term)…
         expect(d.nutritionPer100g.kcal100).toBe(200);
         expect(d.portionEstimated).toBe(true);
         // …and did not manufacture a fibre figure the row never carried.
         expect(d.nutritionPer100g.fiber100).toBeNull();
         // Sugar and sodium keep the 0 fallback: same shape, deliberately not this change.
-        expect(d.nutritionPer100g.sugar100).toBeCloseTo(4.12, 5);
+        expect(d.nutritionPer100g.sugar100).toBeCloseTo(3.91, 5);
     });
 
-    it('a serving row declaring fibre still recovers the number (1.18, as resolve-payload-fs pins)', async () => {
+    it('a serving row declaring fibre still recovers the number (1.3, as resolve-payload-fs pins)', async () => {
         mockFsFindUnique.mockResolvedValue(fsMacroOnlyRow({
-            calories: 340, protein: 15, carbohydrate: 30, fat: 18, fiber: 2, sugar: 7, sodium: 560,
+            calories: 460, protein: 21, carbohydrate: 44, fat: 22, fiber: 3, sugar: 9, sodium: 713,
         }));
-        const d = await resolveFoodDetails('fs_68444899');
-        expect(d.nutritionPer100g.fiber100).toBeCloseTo(1.18, 5);
+        const d = await resolveFoodDetails('fs_9000000101');
+        expect(d.nutritionPer100g.fiber100).toBeCloseTo(1.3, 5);
     });
 });
 
