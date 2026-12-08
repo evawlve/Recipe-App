@@ -503,6 +503,10 @@ export const BORROWED_OR_DEFAULTED_SERVING_TIERS: readonly string[] = Object.fre
         // `count_unresolved_floor` 100 g after every other rung. A table number, not this
         // record's weight.
         'floor_drink_cup',
+        // floorPieceGrams() in floor-piece-seed.ts (s483 FLOOR-PIECE-ES): qty x a table per-piece weight
+        // (the OFF label median for that piece) for a counted Mexican piece left on the 100 g floor. A
+        // table number, not this record's weight.
+        'floor_piece_seed',
         // The density lexicon. Both buildOffResult() and buildFdcResult() stamp this
         // name on their `!volumeResolved` fallback: grams = qty x a per-unit ml
         // constant x a NAME-inferred category density (resolveVolumeGrams() in

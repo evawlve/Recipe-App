@@ -394,8 +394,9 @@ describe('isBorrowedOrDefaultedTier — weights that are not this food\'s', () =
         // 18 -> 19 on 2026-10-18: bare_prepared_drink_cup (S202), a hardcoded 240 g cup for a bare prepared drink — a table number, not this food's weight.
         // 19 -> 20 on 2026-11-16: package_dose_label (s459 PKT-DOSE), another product's label serving billed for a dose word.
         // 20 -> 21 on 2026-12-07: floor_drink_cup (s483 FLOOR-DRINK-CUP), qty x a 240 g cup for a drink left on the 100 g floor.
-        expect(BORROWED_OR_DEFAULTED_SERVING_TIERS.length).toBe(21);
-        expect(new Set(BORROWED_OR_DEFAULTED_SERVING_TIERS).size).toBe(21);
+        // 21 -> 22 on 2026-12-07: floor_piece_seed (s483 FLOOR-PIECE-ES), qty x a table piece weight for a counted Mexican piece left on the 100 g floor.
+        expect(BORROWED_OR_DEFAULTED_SERVING_TIERS.length).toBe(22);
+        expect(new Set(BORROWED_OR_DEFAULTED_SERVING_TIERS).size).toBe(22);
     });
 });
 

@@ -56,6 +56,7 @@ import {
     BARE_LABEL_MAX_GRAMS,
     BARE_MIN_PIECE_SERVING_GRAMS,
 } from '../../servings/bare-query-guard';
+import { floorPieceGrams } from '../../servings/floor-piece-seed';
 import { buildFatSecretResult } from '../build-fatsecret-result';
 import { normalizeUnitToken } from '../../parse/unit';
 import { expandUnitAbbreviation } from '../../parse/unit-abbreviations';
@@ -4349,6 +4350,23 @@ export async function buildOffResult(
         grams = floorCup;
         servingDescription = `${qty} serving (~${(floorCup / qty).toFixed(0)}g each, drink default)`;
         servingTier = 'floor_drink_cup';
+    }
+
+    // A counted Mexican piece still on the 100 g floor is that many pieces (s483 FLOOR-PIECE-ES; the rows
+    // and their guards: floorPieceGrams() in floor-piece-seed.ts). Floor tier only, after the drink cup.
+    const floorPiece = floorPieceGrams({
+        servingTier,
+        qty,
+        rawLine,
+        queryName: parsed?.name || '',
+        foodName: hydrated.foodName,
+        kcalPer100g: hydrated.nutrientsPer100g?.['calories'] ?? null,
+    });
+    if (floorPiece != null) {
+        logger.info('off.build_result.floor_piece_seed', { foodId: candidate.id, qty, key: floorPiece.key, previousGrams: grams, grams: floorPiece.grams });
+        grams = floorPiece.grams;
+        servingDescription = `${qty} ${floorPiece.key} (~${(floorPiece.grams / qty).toFixed(0)}g each, piece default)`;
+        servingTier = 'floor_piece_seed';
     }
 
     const factor = grams / 100;
