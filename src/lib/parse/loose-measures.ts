@@ -38,6 +38,19 @@
  * excludes non-food objects by list, and bare place/time nouns are not on it). Known misses: an article-led or
  * excluded object (`on a bagel`, `on total`) and a product name holding the preposition (`chipotle in adobo`).
  *
+ * SPANISH POUR (s483 CHORRITO). `un chorrito de leche` kept the whole phrase as the name (qty 1, no unit), so the mapper billed
+ * the record's default serving: 250 g of milk for a splash, `un chorrito de café` 237 g, `dos chorritos de leche` 500 g (deploy 80,
+ * warm), where the English twin `a splash of milk` reads 0.5 floz = 15 g. POUR_ES_RX reads a LEADING `<count> chorrito / chorro /
+ * splash de <food>` with the Spanish counts un / una / uno / dos / tres / cuatro / cinco or a digit, into the same fl-oz rewrite:
+ * chorrito 0.5 fl oz (the splash), chorro 1 fl oz (twice it), splash 0.5. CONVENTIONS, like the English five. `of` is read too, so
+ * the trailing-quantity fold's own rewrite (`2 chorrito of leche`) reads back. No count (`chorrito de leche`), no `de`
+ * (`un chorrito leche`), an article (`el chorrito`) stay untouched, and so does a rest that goes on past the food (`en`, `sobre`,
+ * `encima`, `con`, `y`, `e`, a comma or semicolon: `un chorrito de miel en los hotcakes`), which keeps today's parse exactly
+ * (the route splits `con` / `y` lines before they get here). TOPPING_RX is unchanged.
+ * A dry food is not poured (POUR_ES_DRY_RX): `un chorrito de sal` keeps today's parse (one 1.3 g serving, deploy 80 warm), not
+ * 0.5 fl oz (15 g of salt: the OFF lane bills fl oz at water density). The wire's `amountAssumed` flag stays what the words gave
+ * before this rewrite: amountAssumedFor() in src/lib/nlp/amount-assumed.ts judges a Spanish pour's words, not its 0.5 (refute-es8).
+ *
  * Mobile parity: SHORT_LINE_POUR_RX in the mobile repo's src/lib/magic-flow-timing.ts mirrors this
  * regex for a cosmetic chip animation; it lags until the device day (MGR 2026-10-19), and by the
  * TOPPING_RX words besides - the mismatch is cosmetic only.
@@ -52,12 +65,30 @@ const WORD_COUNTS: Record<string, number> = {
 };
 Object.setPrototypeOf(WORD_COUNTS, null); // s483 PROTO-KEY: a user word never reads an inherited key
 
+// s483 CHORRITO (header): the Spanish pour words and counts. Not in LOOSE_POUR_FLOZ, which holds the English five.
+const SPANISH_POUR_FLOZ: Record<string, number> = { chorrito: 0.5, chorro: 1, splash: 0.5 };
+Object.setPrototypeOf(SPANISH_POUR_FLOZ, null);
+const SPANISH_WORD_COUNTS: Record<string, number> = { un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5 };
+Object.setPrototypeOf(SPANISH_WORD_COUNTS, null);
+
 const POUR_RX = new RegExp(
   '^(\\s*)' +
     '(a|one|two|three|four|five|six|seven|eight|nine|ten|\\d+ \\d+/\\d+|\\d+/\\d+|\\d+(?:\\.\\d+)?)' +
     '\\s+(swigs?|gulps?|sips?|splash(?:es)?|drizzles?)\\s+of\\s+(?=[\\p{L}\\d])',
   'iu',
 );
+
+// s483 CHORRITO: the Spanish pour (header). LIQUID-ONLY like POUR_RX, and like it never used for routing.
+const POUR_ES_RX = new RegExp(
+  '^(\\s*)' +
+    '(un|una|uno|dos|tres|cuatro|cinco|\\d+ \\d+/\\d+|\\d+/\\d+|\\d+(?:\\.\\d+)?)' +
+    '\\s+(chorritos?|chorros?|splash(?:es)?)\\s+(?:de|of)\\s+(?=[\\p{L}\\d])',
+  'iu',
+);
+
+const POUR_ES_CLAUSE_RX = /[,;]|\s(?:en|sobre|encima|con|y|e)\s/i;
+// s483 CHORRITO (header): a dry or powdered food after the pour keeps today's parse.
+const POUR_ES_DRY_RX = /^(?:sal|az[uú]car|taj[ií]n|canela|pimienta|harina|polvo|chile\s+en\s+polvo|chile\s+piqu[ií]n|or[eé]gano|nescaf[eé]|caf[eé]\s+soluble)(?![\p{L}])/iu;
 
 // ROUTING class (see the header): the pour words plus solid topping measures. Never used for the fl-oz rewrite.
 const TOPPING_RX = new RegExp(
@@ -82,6 +113,7 @@ export interface LeadingPour {
 function countValue(token: string): number {
   const t = token.toLowerCase();
   if (WORD_COUNTS[t] !== undefined) return WORD_COUNTS[t];
+  if (SPANISH_WORD_COUNTS[t] !== undefined) return SPANISH_WORD_COUNTS[t];
   const mixed = /^(\d+) (\d+)\/(\d+)$/.exec(t);
   if (mixed) return Number(mixed[2]) > 0 && Number(mixed[3]) > 0 ? Number(mixed[1]) + Number(mixed[2]) / Number(mixed[3]) : NaN;
   const frac = /^(\d+)\/(\d+)$/.exec(t);
@@ -146,7 +178,11 @@ export function resolveArticleMeasureNouns(line: string): string {
 }
 
 function splitWithLead(text: string): LeadingPour | null {
-  const m = POUR_RX.exec(text);
+  let m = POUR_RX.exec(text);
+  if (!m) {
+    m = POUR_ES_RX.exec(text);
+    if (m && (POUR_ES_CLAUSE_RX.test(` ${text.slice(m[0].length)} `) || POUR_ES_DRY_RX.test(text.slice(m[0].length)))) return null;
+  }
   if (!m) return null;
   const count = countValue(m[2]);
   if (!Number.isFinite(count) || count <= 0) return null;
@@ -165,7 +201,7 @@ function fmt(x: number): string {
 export function resolveLoosePourMeasures(line: string): string {
   const s = splitWithLead(line);
   if (!s) return line;
-  return `${s.lead}${fmt(s.count * LOOSE_POUR_FLOZ[s.word])} floz of ${s.rest}`;
+  return `${s.lead}${fmt(s.count * (LOOSE_POUR_FLOZ[s.word] ?? SPANISH_POUR_FLOZ[s.word]))} floz of ${s.rest}`;
 }
 
 // S202 (cloud-35 F9): refute MAJOR 1 - after the segmenter splits a pour onto/into a second food, put the

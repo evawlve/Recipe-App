@@ -42,6 +42,16 @@ describe('amountAssumedFor: true only when the line states no amount anywhere', 
     },
   );
 
+  // s483 CHORRITO: a Spanish pour parses as fl oz (loose-measures.ts); its flag is the one its words gave before that rewrite.
+  test.each([
+    ['un chorrito de leche', true], ['una chorrito de leche', true], ['un splash de leche', true], ['un chorrito de café', true],
+    ['dos chorritos de leche', false], ['2 chorritos de leche', false], ['un chorro de leche', false], ['un chorrito de media crema', false],
+    ['a splash of milk', false], ['2 splashes of milk', false],
+  ] as const)('a pour keeps the flag its words give: %s', (line, flag) => {
+    expect(parseIngredientLine(line)?.unit).toBe('floz');
+    expect(assumed(line)).toBe(flag);
+  });
+
   test('no parse, no claim', () => {
     expect(amountAssumedFor('', null)).toBe(false);
   });

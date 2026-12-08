@@ -251,6 +251,29 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['ensalada de atun', 'una porción de ensalada de atún', 'tuna salad'],
         ['pure de papa', 'una porción de puré de papa', 'mashed potatoes'],
         ['quesadillas de pollo', 'dos quesadillas de pollo', 'chicken quesadillas'],
+        // s483 ES-DISH-5: a wrapper or a trailing word the model trims
+        ['caldo de queso', 'un plato hondo de caldo de queso', 'potato cheese soup'],
+        ['cuerno', 'un cuerno de mantequilla', 'croissant'],
+        ['agua de limon', 'una jarra de agua de limón', 'limeade'],
+        ['espagueti blanco', 'un poco de espagueti blanco', 'spaghetti alfredo'],
+        ['torta cubana', 'una torta cubana grande', 'cuban sandwich'],
+        ['licuado de manzana', 'un licuado de manzana con miel', 'apple smoothie'],
+        ['elotes cocidos', 'dos elotes cocidos con limon', 'corn on the cob'],
+        ['elote cocido', 'un elote cocido con mantequilla', 'corn on the cob'],
+        ['omelettes de queso', 'dos omelettes de queso con jamon', 'cheese omelet'],
+        ['higado encebollado', 'un platito de hígado encebollado', 'beef liver'],
+        // s483 ES-DISH-6: a wrapper or a trailing word the model trims
+        ['caldo de gallina', 'un plato hondo de caldo de gallina', 'chicken soup'],
+        ['carne en su jugo', 'un platito de carne en su jugo', 'mexican beef soup'],
+        ['sopa de coditos', 'un poco de sopa de coditos', 'mexican noodle soup'],
+        ['pescados a la plancha', 'dos pescados a la plancha', 'grilled fish'],
+        ['caldos de gallina', 'dos caldos de gallina', 'chicken soup'],
+        ['torta ahogada', 'una torta ahogada grande', 'carnitas sandwich'],
+        ['natilla', 'un vasito de natilla', 'custard'],
+        ['natilla', 'una natilla', 'custard'],
+        ['pescado a la plancha', 'un filete de pescado a la plancha', 'grilled fish'],
+        ['budin de pan', 'una rebanada de budín de pan', 'bread pudding'],
+        ['licuado de chocolate', 'un licuado de chocolate bien frio', 'chocolate milk'],
     ])('answer %s for %s -> %s', (answer, line, english) => {
         expect(rewriteSpanishStapleAnswer(answer, line)).toBe(english);
     });
@@ -302,6 +325,24 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['pure de papa', 'pure de manzana'],
         ['caldo de verduras', 'un cubito de caldo de res'],
         ['mashed potatoes', 'una taza de pure de papa'],
+        // s483 ES-DISH-5: the other number left out, a member the line never typed, or no member, keeps its name
+        ['cuerno', 'un cuernito'],
+        ['torta de chorizo', 'dos tortas de chorizo'],
+        ['licuado de papaya', 'dos licuados de papaya'],
+        ['agua de limon', 'una limonada'],
+        ['agua de limon', 'un vaso de agua con limón'],
+        ['caldo de queso', 'una quesadilla'],
+        ['elote cocido', 'un elotito cocido'],
+        // s483 ES-DISH-6: the other number left out, a member the line never typed, or a longer name, keeps its name
+        ['natilla', 'unas natillas'],
+        ['torta ahogada', 'dos tortas ahogadas'],
+        ['tortitas de atun', 'una tortita de atun'],
+        ['sopa de coditos', 'una ensalada de coditos'],
+        ['quesadilla de queso oaxaca', 'una quesadilla de queso'],
+        ['crema de calabaza', 'una sopa de flor de calabaza'],
+        ['custard', 'una natilla'],
+        ['pollo a la crema', 'una pieza de pollo a la crema'],
+        ['sopa de coditos', 'una sopa fría de coditos'],
     ])('answer %s for %s is byte-identical', (answer, line) => {
         expect(rewriteSpanishStapleAnswer(answer, line)).toBe(answer);
     });

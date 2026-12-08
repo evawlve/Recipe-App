@@ -399,12 +399,37 @@ const KNOWN_BRANDS: string[] = [
 import brandLexicon from './brand-lexicon.json';
 import { matchDigitBrandPrefix } from './digit-brands';
 import { maskSpanishStaplePhrases } from './spanish-staple-names';
+import { isSpanishLine, foldSpanishDiminutive, SPANISH_STRONG_NOUNS, SPANISH_SHARED_NOUNS } from './spanish-detect';
 
 /** Set of all brand names (lowercased, trimmed) for O(1) lookup */
 const BRAND_SET = new Set<string>([
     ...KNOWN_BRANDS.map(b => b.toLowerCase().trim()),
     ...(brandLexicon as string[]).map(b => b.toLowerCase().trim()),
 ]);
+
+/**
+ * s485 BRAND-WORD: a brand that is also an ordinary Spanish food ADJECTIVE. `fritos` (fried) is the chip brand on
+ * `fritos`, `1 bag fritos`, `fritos honey bbq`, and an adjective on `2 huevos fritos` and `platanos fritos`. Read as a
+ * brand there, every downstream stage targets the chip brand: live on deploy 80, `2 huevos fritos`, `dos huevos fritos`
+ * and `2 huevos fritos con tortilla` bill a chip record for the two eggs (of the brands detected on 1,567 Spanish logged
+ * lines, `fritos` is the one food adjective whose brand reading bills another food). A member of this set is
+ * skipped as a ONE-WORD hit only when (a) the word right before it is a Spanish food noun (SPANISH_STRONG_NOUNS or
+ * SPANISH_SHARED_NOUNS, accents folded, a listed diminutive folded) and (b) the line is Spanish (isSpanishLine()).
+ * So English lines and a brand in noun position (`una bolsa de fritos`, `fritos con huevo`) keep the brand, and another
+ * brand on the same line is still found. A list, never a rule: `poblano` (`mole poblano`) and `roma` (`tomate roma`)
+ * are brands to the detector on Spanish lines too, and each bills the named food today; `chipotle` is also the restaurant.
+ */
+const SPANISH_FOOD_ADJECTIVE_BRANDS: ReadonlySet<string> = new Set(['fritos']);
+const SPANISH_FOOD_NOUNS: ReadonlySet<string> = new Set([...SPANISH_STRONG_NOUNS, ...SPANISH_SHARED_NOUNS]);
+
+/** Every word is kept here, one letter too, so `huevos y fritos` has no noun right before `fritos`. */
+function isSpanishFoodAdjective(word: string, cleaned: string, rawLine: string): boolean {
+    if (!SPANISH_FOOD_ADJECTIVE_BRANDS.has(word)) return false;
+    const words = cleaned.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[\s,()[\]{}]+/).filter(Boolean);
+    const afterNoun = words.some((w, j) => w === word && j > 0
+        && (SPANISH_FOOD_NOUNS.has(words[j - 1]) || SPANISH_FOOD_NOUNS.has(foldSpanishDiminutive(words[j - 1]) ?? '')));
+    return afterNoun && isSpanishLine(rawLine);
+}
 
 // ============================================================
 // Public API
@@ -469,6 +494,7 @@ export function detectBrandInQuery(rawLine: string): BrandDetectionResult {
         for (let i = 0; i <= tokens.length - size; i++) {
             const ngram = tokens.slice(i, i + size).join(' ');
             if (BRAND_SET.has(ngram)) {
+                if (size === 1 && isSpanishFoodAdjective(ngram, cleaned, rawLine)) continue;   // s485 BRAND-WORD: `huevos fritos`
                 // Recover original-case brand name for logging
                 const originalTokens = cleaned.split(/[\s,()[\]{}]+/).filter(t => t.length > 1);
                 const matched = originalTokens.slice(i, i + size).join(' ');

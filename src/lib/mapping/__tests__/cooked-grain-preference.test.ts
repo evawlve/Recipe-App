@@ -172,8 +172,8 @@ describe('rerank cooked-grain preference stays off dry and non-grain lines', () 
             nutrition: { kcal: 46, protein: 1, carbs: 7, fat: 1.5, per100g: true },
         });
         const oats = cand({
-            id: 'fs_oats', name: 'Steel Cut Oats (Cooked)', source: 'fatsecret', score: 0.6,
-            nutrition: { kcal: 73, protein: 3.1, carbs: 12, fat: 1.5, per100g: true },
+            id: 'fs_9000002501', name: 'Steel Cut Oats (Cooked)', source: 'fatsecret', score: 0.6,
+            nutrition: { kcal: 64, protein: 2.4, carbs: 11, fat: 1.1, per100g: true },
         });
         const result = simpleRerank('oat milk', [milk, oats], undefined, 'steamed oat milk');
         expect(result.reason).not.toBe('cooked_grain_preference');

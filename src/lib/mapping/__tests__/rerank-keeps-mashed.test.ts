@@ -17,8 +17,8 @@ describe('rerank query keeps `mashed` (C70 S239, cloud-36 C8)', () => {
         const nut = (kcal: number, f: number) => ({ kcal, protein: 2, carbs: 17, fat: f, per100g: true });
         const cands = [
             toRerankCandidate({ id: 'fdc_raw', name: 'Potatoes, raw', source: 'fdc', score: 0.9, nutrition: nut(77, 0.1) }),
-            toRerankCandidate({ id: 'fs_mash', name: 'Mashed Potatoes', source: 'fatsecret', score: 0.9, nutrition: nut(113, 4.2) }),
+            toRerankCandidate({ id: 'fs_9000002701', name: 'Mashed Potatoes', source: 'fatsecret', score: 0.9, nutrition: nut(98, 3.4) }),
         ];
-        expect(simpleRerank(stripPrepModifiers('mashed potatoes'), cands, undefined, 'mashed potatoes').winner?.id).toBe('fs_mash');
+        expect(simpleRerank(stripPrepModifiers('mashed potatoes'), cands, undefined, 'mashed potatoes').winner?.id).toBe('fs_9000002701');
     });
 });

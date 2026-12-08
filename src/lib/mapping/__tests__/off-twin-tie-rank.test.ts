@@ -45,7 +45,7 @@ function row(
 // name, one brandless (the gap), one carrying the brand, kcal 6% apart.
 const GAPPED = () => row('off_0024100118731', 'Cheez-It Original', 'openfoodfacts', undefined, 500);
 const CARRIER = () => row('off_0024100226429', 'Cheez-It Original', 'openfoodfacts', 'Sunshine', 470);
-const FS_BRANDED = () => row('fs_63588', 'Cheez-It Original', 'fatsecret', 'Kellogg', 480);
+const FS_BRANDED = () => row('fs_9000002801', 'Cheez-It Original', 'fatsecret', 'Test Snack Co', 430);
 // A truly generic brandless row: different prefix, so it has no carrier twin.
 const GENERIC = () => row('off_0099999118731', 'Cheez-It Original', 'openfoodfacts', undefined, 490);
 
@@ -60,7 +60,7 @@ describe('computeOffTwinRoles / brandTieRank', () => {
         const roles = computeOffTwinRoles([GAPPED(), CARRIER(), FS_BRANDED(), GENERIC()]);
         expect(roles.get('off_0024100226429')).toBe('carrier');
         expect(roles.get('off_0024100118731')).toBe('gapped');
-        expect(roles.has('fs_63588')).toBe(false);
+        expect(roles.has('fs_9000002801')).toBe(false);
         expect(roles.has('off_0099999118731')).toBe(false);
         expect(brandTieRank(CARRIER(), roles)).toBe(0);
         expect(brandTieRank(GAPPED(), roles)).toBe(1);
@@ -89,7 +89,7 @@ describe('simpleRerank T2 — OFF twin pair', () => {
 
     it('(c) the gapped OFF row still beats an FS branded same-name row (the K3 guard)', () => {
         const ids = order([FS_BRANDED(), GAPPED(), CARRIER()]);
-        expect(ids).toEqual(['off_0024100226429', 'off_0024100118731', 'fs_63588']);
+        expect(ids).toEqual(['off_0024100226429', 'off_0024100118731', 'fs_9000002801']);
     });
 
     it('(d) a generic brandless row and a carrier are both rank 0: id order decides', () => {
@@ -113,7 +113,7 @@ describe('simpleRerank T2 — OFF twin pair', () => {
         expect(perms).toHaveLength(24);
         const orders = new Set(perms.map((p) => order(p.map((c) => ({ ...c }))).join('>')));
         expect(orders.size).toBe(1);
-        expect([...orders][0]).toBe('off_0024100226429>off_0099999118731>off_0024100118731>fs_63588');
+        expect([...orders][0]).toBe('off_0024100226429>off_0099999118731>off_0024100118731>fs_9000002801');
     });
 
     it('(g) twins 15% apart in kcal do NOT fire — the graft', () => {

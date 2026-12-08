@@ -27,7 +27,8 @@ import {
 import { labelCountPerPiece } from './label-count-band';
 import {
     fractionOneShape, fractionSizeUnit, fractionWholeDecline, fractionWholeEnabled, isFractionOfAnItem,
-    recordIsTheItem, wholeAccepted,
+    recordIsTheItem, spanishFractionHead, spanishHeadRecordIsTheItem, spanishHeadStyleTail, spanishHeadWholeGrams,
+    spanishStyleRecordIsTheBird, wholeAccepted,
 } from './fraction-whole-item';
 import { logger } from '../../logger';
 import type { FatSecretFoodDetails, FatSecretServing } from '../client';
@@ -42,6 +43,7 @@ import { requestAiNutrition, createAiNutritionBudget, type AiNutritionBudget } f
 import { AI_NUTRITION_BACKFILL_ENABLED, AI_NUTRITION_HYDRATION_MAX_PER_REQUEST } from '../config';
 import { hydrateOffCandidate, type HydratedOffFood } from '../../openfoodfacts/hydrate';
 import { MAX_REAL_GTIN_LENGTH } from '../corrupt-mark';
+import { oneItemFromPackageLabel, packageLabelAsksOneItem, packageOneItemSeedGrams } from './package-one-item';
 import {
     applyOffBareQueryGuard,
     bareDrinkCupOverride,
@@ -4050,6 +4052,27 @@ export async function buildOffResult(
         const labelIsOneWholeUnit = labelUnitCount === 1 && labelUnitWord != null
             && labelUnitWord.length >= 3 && !LABEL_MEASURE_WORDS.has(labelUnitWord)
             && !LABEL_CONTAINER_WORDS.has(labelUnitWord);
+        // (E1) ONE WHOLE ITEM ON A PACKAGE LABEL (s483 ES14), before (E): a unitless count on a real-GTIN
+        // mass label of 1,000 g or more bills qty x a SEEDED whole item when the record's whole name is a
+        // seed and the label holds at least 5 of it, not the package (`una hamburguesa` on `4009.0g` -> 113 g,
+        // `2 hamburgers` 226 g). No model, no saved row: the rule and its guards are package-one-item.ts.
+        if (grams == null && !barePluralRequest && hydrated.servingGrams && packageLabelAsksOneItem({
+            qty, foodId: candidate.id, labelGrams: hydrated.servingGrams,
+            labelDescription: hydrated.servingDescription,
+            packageQuantityUnit: hydrated.packageQuantityUnit, labelIsOneWholeUnit,
+            recordName: hydrated.foodName, line: rawLine,
+        })) {
+            const seedGrams = packageOneItemSeedGrams(hydrated.foodName);
+            const one = oneItemFromPackageLabel(seedGrams, hydrated.servingGrams);
+            if (one != null) {
+                grams = qty * one;
+                servingDescription = `${qty} whole (${one.toFixed(1)}g each, label ~ ${Math.round(hydrated.servingGrams / one)} items)`;
+                servingTier = 'package_label_whole_item';
+            }
+            logger.info('off.build_result.package_label_whole_item', {
+                foodId: candidate.id, qty, labelGrams: hydrated.servingGrams, seedGrams, taken: one != null,
+            });
+        }
         if (grams == null && !barePluralRequest && !bareRequest && qty >= 2
             && hydrated.servingGrams && hydrated.servingGrams > 0 && !labelIsOneWholeUnit) {
             const amb = await getOrCreateAmbiguousServing(
@@ -4093,7 +4116,8 @@ export async function buildOffResult(
     // `100g`, the whole pizza's 540), so the item's real grams x that panel over-bills it
     // (replay: `half a taco bell mexican pizza` 275 -> 660 kcal). Same predicate as (A2).
     if ((grams == null || servingDescription == null) && !unit && fractionWholeEnabled()
-        && isFractionOfAnItem(parsed, rawLine)) {
+        && (isFractionOfAnItem(parsed, rawLine) || spanishFractionHead(parsed, rawLine) != null)) {
+        const esHead = spanishFractionHead(parsed, rawLine);
         const hasLabel = !!(hydrated.servingGrams && hydrated.servingGrams > 0);
         const oneGrams = hasLabel ? hydrated.servingGrams! : 100;
         const syntheticChainLabel = hasLabel
@@ -4101,7 +4125,13 @@ export async function buildOffResult(
         const shape = fractionOneShape(hasLabel ? hydrated.servingDescription : null,
             parsed?.name || hydrated.foodName);
         if (shape === 'portion' && !syntheticChainLabel
-            && recordIsTheItem(hydrated.foodName, parsed?.name)) {
+            // s483 FRACTION-ES-STYLE: a styled `pollo` line (`medio pollo rostizado`) asks the bird test INSTEAD of
+            // predicate 4, so a record named after the style (`Pollo a la Parrilla`, a meal) is graded as the bird too.
+            && ((esHead != null && spanishHeadStyleTail(esHead, parsed))
+                ? spanishStyleRecordIsTheBird(esHead, hydrated.foodName, hydrated.brandName, hydrated.nutrientsPer100g,
+                    hasLabel ? oneGrams : null)
+                : recordIsTheItem(hydrated.foodName, parsed?.name))
+            && (esHead == null || spanishHeadRecordIsTheItem(esHead, hydrated.foodName))) {
             // r2 (s461 pd-whole2): a panel that cannot be a prepared whole item, a
             // below-standard size, a package or a bottle-sold pour keeps today's bill
             // BEFORE the estimate; a named size asks its own unit (`half a small fries`
@@ -4117,9 +4147,10 @@ export async function buildOffResult(
                 });
             } else {
                 const askUnit = fractionSizeUnit(parsed) ?? 'whole';
-                const whole = await getOrCreateAmbiguousServing(
-                    candidate.id, hydrated.foodName, askUnit, brandForBorrow
-                );
+                // s483 FRACTION-ES-HEADS: a listed Spanish head takes its SEEDED whole: no model call, no saved row.
+                const whole = esHead != null
+                    ? { status: 'success' as const, grams: spanishHeadWholeGrams(esHead, hydrated.packageQuantity, hydrated.packageQuantityUnit) ?? undefined }
+                    : await getOrCreateAmbiguousServing(candidate.id, hydrated.foodName, askUnit, brandForBorrow);
                 const wholeGrams = (whole.status === 'success' || whole.status === 'cached') ? whole.grams : null;
                 if (wholeAccepted(wholeGrams, oneGrams, hasLabel ? hydrated.servingDescription : null)) {
                     grams = qty * wholeGrams!;
@@ -4127,7 +4158,7 @@ export async function buildOffResult(
                     servingTier = 'fraction_whole_item';
                 }
                 logger.info('off.build_result.fraction_whole_item', {
-                    foodId: candidate.id, qty, oneGrams, labelled: hasLabel, askUnit,
+                    foodId: candidate.id, qty, oneGrams, labelled: hasLabel, askUnit, seeded: esHead != null,
                     wholeGrams, status: whole.status, taken: servingTier === 'fraction_whole_item',
                 });
             }

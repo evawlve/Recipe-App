@@ -3,10 +3,11 @@
  *
  * THE DEFECT (seat s366, measured live 2026-10-22). The all-zero branch deletes
  * any 0/0/0/0 panel whose NAME matches MUST_HAVE_CALORIES_PATTERNS, and those
- * lists carry `pepper`, `grape`, `cherry` and `sugar`. So fs_51053 "Diet Dr.
- * Pepper", fs_1627897 "Powerade Zero Grape", fs_35448222 "Pepsi Zero Sugar" and
- * fs_1683050 "Diet Cherry Coke (Can)" come back from the FatSecret lane at API
- * rank #1 for exactly those lines and are deleted before ranking. The waiver:
+ * lists carry `pepper`, `grape`, `cherry` and `sugar`. So four zero-calorie
+ * drink records whose names carry one of those words (a diet pepper soda, a
+ * zero grape sports drink, a zero-sugar cola, a diet cherry cola) come back
+ * from the FatSecret lane at API rank #1 for exactly those lines and are
+ * deleted before ranking. The waiver:
  * when the caller passes the raw line, an all-zero panel is NOT rejected if
  * ZERO_CAL_MARKER_RE matches BOTH the line and the candidate name.
  *
@@ -15,8 +16,9 @@
  * would be re-deleted (or the cached row escaped) by the next. Cases 8 and 9
  * pin the token filter and the cache reads through their callers.
  *
- * Fixture shapes as net-carb-macro-validation.test.ts; the panels are the
- * stored FatSecretFood panels (fs_51053: all four macros 0).
+ * Fixture shapes as net-carb-macro-validation.test.ts; the records are
+ * INVENTED (10-digit ids, names from the test lines' own words) and carry the
+ * all-zero panel the defect is about.
  */
 import { mapIngredientWithFallback, type MappingTelemetry } from '../map-ingredient-with-fallback';
 import { hasNullOrInvalidMacros, filterCandidatesByTokens, ZERO_CAL_MARKER_RE, candidateCoversZeroCalLine } from '../filter-candidates';
@@ -132,17 +134,18 @@ jest.mock('../../search/query-embedding', () => ({
 
 const ALL_ZERO = { kcal: 0, protein: 0, carbs: 0, fat: 0 };
 
+// An invented all-zero FatSecret-lane record; cand() re-keys it per test.
+const ZERO_RECORD = {
+    id: 'fs_9000002900',
+    source: 'fatsecret',
+    score: 1,
+    foodType: 'branded',
+    nutrition: { per100g: true, ...ALL_ZERO } as any,
+    rawData: { nutrientsPer100g: { calories: 0, protein: 0, carbs: 0, fat: 0 } },
+};
+
 function cand(id: string, name: string, brandName?: string): UnifiedCandidate {
-    return {
-        id,
-        source: 'fatsecret',
-        name,
-        brandName,
-        score: 1,
-        foodType: 'branded',
-        nutrition: { per100g: true, ...ALL_ZERO } as any,
-        rawData: { nutrientsPer100g: { calories: 0, protein: 0, carbs: 0, fat: 0 } },
-    } as unknown as UnifiedCandidate;
+    return { ...ZERO_RECORD, id, name, brandName } as unknown as UnifiedCandidate;
 }
 
 describe('ZERO_CAL_MARKER_RE', () => {
@@ -165,7 +168,7 @@ describe('hasNullOrInvalidMacros — the marker waiver needs the line AND the na
     it('(4) still rejects an all-zero "Crushed Red Pepper" for `diet pepper` — the NAME carries no marker', () => {
         expect(hasNullOrInvalidMacros(ALL_ZERO, 'Crushed Red Pepper', 'diet pepper')).toBe(true);
     });
-    it('(5) still rejects the all-zero Freshii "Green Onion" for `diet green onion`', () => {
+    it('(5) still rejects an all-zero "Green Onion" for `diet green onion`', () => {
         expect(hasNullOrInvalidMacros(ALL_ZERO, 'Green Onion', 'diet green onion')).toBe(true);
     });
     it.each([
@@ -196,15 +199,15 @@ describe('hasNullOrInvalidMacros — the marker waiver needs the line AND the na
 });
 
 describe('the waiver also needs the candidate NAME to cover the line (r2)', () => {
-    // Winner gate c6970-zerocal (2026-10-25): with markers alone, all-zero
-    // fs_1395249 "Propel Zero - Black Cherry" [Gatorade] was admitted for
-    // `gatorade zero glacier cherry` and outranked the right record.
-    it('rejects all-zero "Propel Zero - Black Cherry" for `gatorade zero glacier cherry` — no `glacier`', () => {
-        expect(candidateCoversZeroCalLine('propel zero - black cherry', 'gatorade zero glacier cherry')).toBe(false);
-        expect(hasNullOrInvalidMacros(ALL_ZERO, 'Propel Zero - Black Cherry', 'gatorade zero glacier cherry')).toBe(true);
+    // Winner gate c6970-zerocal (2026-10-25): with markers alone, an all-zero
+    // zero-sugar black cherry drink record with no `glacier` in its name was
+    // admitted for `gatorade zero glacier cherry` and outranked the right record.
+    it('rejects all-zero "Test Zero - Black Cherry" for `gatorade zero glacier cherry` — no `glacier`', () => {
+        expect(candidateCoversZeroCalLine('test zero - black cherry', 'gatorade zero glacier cherry')).toBe(false);
+        expect(hasNullOrInvalidMacros(ALL_ZERO, 'Test Zero - Black Cherry', 'gatorade zero glacier cherry')).toBe(true);
     });
-    it('admits all-zero "Zero Glacier Cherry (20 oz)" for the same line', () => {
-        expect(hasNullOrInvalidMacros(ALL_ZERO, 'Zero Glacier Cherry (20 oz)', 'gatorade zero glacier cherry')).toBe(false);
+    it('admits all-zero "Zero Glacier Cherry (Bottle)" for the same line', () => {
+        expect(hasNullOrInvalidMacros(ALL_ZERO, 'Zero Glacier Cherry (Bottle)', 'gatorade zero glacier cherry')).toBe(false);
     });
     it('admits "Diet Dr. Pepper" for `diet dr pepper` — `dr.` folds to `dr`', () => {
         expect(candidateCoversZeroCalLine('diet dr. pepper', 'diet dr pepper')).toBe(true);
@@ -235,8 +238,8 @@ describe('(8) through filterCandidatesByTokens(): the token filter passes the li
         ([msg, meta]) => msg === 'filter.candidates.null_or_invalid_macros' && meta?.candidate === candidateName);
 
     it.each([
-        ['fs_51053', 'Diet Dr. Pepper', 'Dr. Pepper', 'diet dr pepper'],
-        ['fs_1627897', 'Powerade Zero Grape', 'Powerade', 'powerade zero grape'],
+        ['fs_9000002901', 'Diet Dr. Pepper', 'Dr. Pepper', 'diet dr pepper'],
+        ['fs_9000002902', 'Powerade Zero Grape', 'Powerade', 'powerade zero grape'],
     ])('%s "%s" [%s] is not dropped by the macro rule for `%s`', (id, name, brand, line) => {
         const { filtered } = filterCandidatesByTokens([cand(id, name, brand)], line, { rawLine: line, debug: true });
         expect(macroDrops(name)).toHaveLength(0);
@@ -244,26 +247,26 @@ describe('(8) through filterCandidatesByTokens(): the token filter passes the li
     });
 
     it('the same candidate IS dropped by the macro rule for a marker-less line (the spy can see a drop)', () => {
-        filterCandidatesByTokens([cand('fs_51053', 'Diet Dr. Pepper', 'Dr. Pepper')], 'dr pepper', { rawLine: 'dr pepper', debug: true });
+        filterCandidatesByTokens([cand('fs_9000002901', 'Diet Dr. Pepper', 'Dr. Pepper')], 'dr pepper', { rawLine: 'dr pepper', debug: true });
         expect(macroDrops('Diet Dr. Pepper')).toHaveLength(1);
     });
 });
 
 const dietDrPepperRow = {
-    foodId: 'fs_51053',
+    foodId: 'fs_9000002901',
     foodName: 'Diet Dr. Pepper',
     brandName: 'Dr. Pepper',
     source: 'fatsecret',
     confidence: 0.9,
 };
 const dietDrPepperFood = {
-    fsId: '51053',
+    fsId: '9000002901',
     name: 'Diet Dr. Pepper',
     brandName: 'Dr. Pepper',
-    // the stored panel, verbatim (box, 2026-10-24)
-    nutrientsPer100g: { fat: 0, carbs: 0, fiber: 0, sodium: 0.015, sugars: 0, protein: 0, calories: 0, saturatedFat: 0 },
+    // an invented all-zero panel in the stored FatSecretFood shape
+    nutrientsPer100g: { fat: 0, carbs: 0, fiber: 0, sodium: 0.009, sugars: 0, protein: 0, calories: 0, saturatedFat: 0 },
     fetchedAt: new Date(),
-    servings: [{ servingId: 's1', description: '1 can', grams: 355, isDefault: true, nutrients: { calories: 0, protein: 0, carbohydrate: 0, fat: 0 } }],
+    servings: [{ servingId: 's1', description: '1 can', grams: 330, isDefault: true, nutrients: { calories: 0, protein: 0, carbohydrate: 0, fat: 0 } }],
 };
 
 beforeEach(() => {
@@ -318,7 +321,7 @@ describe('(9) the cache seats: a cached all-zero "Diet Dr. Pepper" does not esca
         await mapIngredientWithFallback('diet dr pepper', { minConfidence: 0, skipFdc: true, telemetry });
 
         expect(prisma.fatSecretFood.findUnique).toHaveBeenCalledWith(
-            expect.objectContaining({ where: { fsId: '51053' } }),
+            expect.objectContaining({ where: { fsId: '9000002901' } }),
         );
         expect(telemetry.cacheEscape).not.toBe('early:nutrition_invalid');
     });
@@ -331,7 +334,7 @@ describe('(9) the cache seats: a cached all-zero "Diet Dr. Pepper" does not esca
         await mapIngredientWithFallback('diet dr pepper', { minConfidence: 0, skipFdc: true, telemetry });
 
         expect(prisma.fatSecretFood.findUnique).toHaveBeenCalledWith(
-            expect.objectContaining({ where: { fsId: '51053' } }),
+            expect.objectContaining({ where: { fsId: '9000002901' } }),
         );
         expect(telemetry.cacheEscape).not.toBe('normalized:nutrition_invalid');
     });
