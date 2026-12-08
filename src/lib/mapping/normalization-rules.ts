@@ -48,7 +48,7 @@ const DEFAULT_RULES: NormalizationRules = {
     // (4.467 g Na/100 g) at funnelStage=cache_hit on the solo AND composite
     // paths, against a truth cluster of 2.85-3.58 for genuine reduced-sodium
     // soy sauce -- a ~1.4x warm over-bill on the one nutrient the modifier
-    // names, and ~1.8x cold (fs_3272, 5.637). Sodium IS the panel here.
+    // names, and more again cold (fs_3272). Sodium IS the panel here.
     //
     // Load-bearing for the KEY, like the cooking verbs and for the same
     // reason: 'low sodium' is absent from QUALIFIERS, so this strip was the
@@ -157,8 +157,8 @@ const DEFAULT_RULES: NormalizationRules = {
     // shuffle's only consumer was the strip that is now gone. Removing the
     // strip alone would have left the odd tail form. MEASURED on the live
     // search lane: the natural order retrieves BETTER -- 'low sodium soy
-    // sauce' -> fs_1146892 (2.848 g Na/100 g) vs 'soy sauce low sodium' ->
-    // fs_38416 (3.333). Both find a genuine low-sodium record; neither needs
+    // sauce' -> fs_1146892 vs 'soy sauce low sodium' ->
+    // fs_38416, and the first sits nearer that truth cluster. Both find a genuine low-sodium record; neither needs
     // the shuffle.
     { from: 'cube chicken bouillon', to: 'chicken bouillon cube' },
     { from: 'polish beef sausage', to: 'polish sausage' },
@@ -737,7 +737,7 @@ export function normalizeIngredientName(raw: string): NormalizationResult {
   // `beef|turkey|chicken|pork|meat`, so bare `ground chicken` was searched as
   // `85% lean 15% fat chicken`, gathered 21-31 beef/turkey rows, admitted none, and
   // fell to the AI-stub lane (100 g / 165 kcal, `ai_estimated`) while the generic
-  // "Ground Chicken" fs_1737, FDC 171116 "Chicken, ground, raw" and 219 OFF rows sat
+  // generic FatSecret record fs_1737, the FDC record 171116 and 219 OFF rows sat
   // unreached. The meats that leave this list keep `ground` as identity instead --
   // see the `ground <meat>` block in PROTECTED_PRODUCT_PHRASES. Re-derive the census:
   //   SELECT count(*) FROM "OffFood" WHERE name ~* '\mchicken\M' AND name ~* '85\s*%\s*lean'

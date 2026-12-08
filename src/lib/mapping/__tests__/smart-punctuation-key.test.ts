@@ -22,9 +22,9 @@ const norm = (s: string): string => normalizeIngredientName(s).cleaned;
  * keyboard were reaching different cache rows.
  *
  * Measured live before the fix (write-guarded probe, stable across two runs):
- *   "amy's lentil soup"  -> fs_46343    Organic Lentil Soup        81.60 kcal
+ *   "amy's lentil soup"  -> fs_46343    (an unbranded FatSecret record)
  *   "amy’s lentil soup"  -> off_00422…  Amy's Organic Lentil Soup  52.55 kcal
- * A different food and a 55% difference in what the user is billed, decided by
+ * A different food and a different number in what the user is billed, decided by
  * which keyboard they used.
  *
  * Same root cause as PR #149 (apostrophes splitting the key space), one layer

@@ -6,13 +6,13 @@
  * `uttAaRkc31GfMo3L0d9fT` (measured from the box's mapping-analysis corpus, the
  * shipped function's own record):
  *   - `.7 scoop of ryze peanut butter`: retrieval ranks five RYSE records first
- *     (Ryse Peanut Butter Protein 2.8, then four "Loaded Protein … Peanut Butter"),
- *     and simpleRerank() picks FatSecret's generic `Peanut Butter` (fs_3384, 0.646)
- *     over Ryse Peanut Butter Protein (0.431). Same shape for `one scoop of ryze keep
+ *     (the brand's own peanut-butter protein products),
+ *     and simpleRerank() picks an unbranded generic FatSecret record (fs_3384, 0.646)
+ *     over the brand's best record (0.431). Same shape for `one scoop of ryze keep
  *     your peanut butter protein` (0.621 vs 0.531).
  *   - `10 pieces of Drizzliscious French toast`: retrieval ranks three Drizzilicious
  *     French Toast Bites records first (2.85, 2.85, 2.8); the rerank picks a bagel
- *     shop's "french toast" (0.616 vs 0.502), billed 700 g / 1,901 kcal.
+ *     shop's french-toast record (0.616 vs 0.502), billed 700 g.
  * computeSimpleScore() credits a brand only by exact substring
  * (`queryLower.includes(brandLower)`), and token overlap only by exact token, so the
  * user's spelling earns the right records nothing and the generic wins on length.

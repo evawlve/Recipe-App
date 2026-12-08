@@ -259,8 +259,8 @@ export function toUnifiedCandidate(
     // serving does not have (its macros are flat: `calories`, `carbohydrate`,
     // `protein`, `fat` — exactly what `servingMacros()` reads). (2) The filter
     // then deleted any serving with no gram weight, which for a chain record is
-    // the ONLY serving it has: `fs_124375163` "Nachos Bellgrande - Beef" ships
-    // one serving, `1 serving` = 730 kcal, `metricServingAmount` null,
+    // the ONLY serving it has: `fs_124375163`, a chain record, ships
+    // one serving, a bare one-serving label carrying only macros, `metricServingAmount` null,
     // `servingWeightGrams` null.
     //
     // So `anyServingHasMacros` read false on BOTH paths, the builder logged
