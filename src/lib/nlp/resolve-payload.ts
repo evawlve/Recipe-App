@@ -116,7 +116,7 @@ export function isDegenerateNutrition(n: ResolvedNutritionPer100g): boolean {
  * the calorie count twice and the two must agree. They come apart when grams is
  * not a real weight: a serving billed from its OWN macros (FatSecret's
  * "1 serving" restaurant rows) reports grams as an energy-density estimate, so
- * a tall flat white bills its true 170 kcal beside a kcal100 that implies 42.
+ * a coffee-shop drink bills its true calories beside a kcal100 that implies far fewer.
  *
  * Compared on calories alone — it is the figure the split actually corrupts,
  * and the one every client path reads. The tolerance is deliberately loose:
@@ -236,9 +236,9 @@ export async function resolveFoodDetails(foodId: string, matchedServingDescripti
   // THE RECORD'S OWN LABEL SERVING — the fallback default when nothing matched.
   // A barcode lookup passes no `matchedServingDescription` (it has no mapper
   // result and no typed line), so the default used to fall to `options[0]`,
-  // which for an fs_ record is whatever row Prisma returned first: the Orgain
-  // Diego scanned (`fs_74394899`) led with its `100 g` panel row while
-  // `FatSecretFood.defaultServingId` named `1 scoop` / 21 g and never reached
+  // which for an fs_ record is whatever row Prisma returned first: the product
+  // Diego scanned (`fs_74394899`) led with its per-100 g panel row while
+  // `FatSecretFood.defaultServingId` named a scoop row and never reached
   // the response. Each branch below sets this from the pointer the store
   // actually carries — FS: `defaultServingId`; OFF: the parsed label serving
   // (`servingGrams`/`servingSize`); FDC and AI carry no equivalent pointer and
@@ -386,14 +386,14 @@ export async function resolveFoodDetails(foodId: string, matchedServingDescripti
         protein100: nutrients.protein ?? 0,
         carbs100: nutrients.carbs ?? nutrients.carbohydrate ?? 0,
         fat100: nutrients.fat ?? 0,
-        // FatSecret OMITS the key rather than nulling it (fs_113183876 "7Up
-        // Shirley Temple" has a full panel and no `fiber`); same rule, same null.
+        // FatSecret OMITS the key rather than nulling it (fs_113183876
+        // has a full panel and no `fiber`); same rule, same null.
         fiber100: nutrients.fiber ?? null,
         // FatSecret OMITS the key rather than nulling it, the same spelling as
         // its fibre above; same #134 rule, same null.
         sugar100: nutrients.sugars ?? nutrients.sugar ?? null,
-        // Already grams per 100 g in this store: fs_3272 "Soy Sauce" holds
-        // 5.637, and its own "100 g" serving row holds 5637 mg. No conversion.
+        // Already grams per 100 g in this store: the panel value of fs_3272, times
+        // 1000, equals its own per-100 g serving row's milligrams. No conversion.
         // NULL when the panel omits it (#134) — this is the FS lane's fifth
         // sodium seat and the easiest of the ten to miss, because its comment
         // is about the UNIT and reads as though it had already been considered.
