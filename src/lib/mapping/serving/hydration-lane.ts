@@ -27,7 +27,7 @@ import {
 import { labelCountPerPiece } from './label-count-band';
 import {
     fractionOneShape, fractionSizeUnit, fractionWholeDecline, fractionWholeEnabled, isFractionOfAnItem,
-    recordIsTheItem, wholeAccepted,
+    recordIsTheItem, spanishFractionHead, spanishHeadRecordIsTheItem, spanishHeadWholeGrams, wholeAccepted,
 } from './fraction-whole-item';
 import { logger } from '../../logger';
 import type { FatSecretFoodDetails, FatSecretServing } from '../client';
@@ -4093,7 +4093,8 @@ export async function buildOffResult(
     // `100g`, the whole pizza's 540), so the item's real grams x that panel over-bills it
     // (replay: `half a taco bell mexican pizza` 275 -> 660 kcal). Same predicate as (A2).
     if ((grams == null || servingDescription == null) && !unit && fractionWholeEnabled()
-        && isFractionOfAnItem(parsed, rawLine)) {
+        && (isFractionOfAnItem(parsed, rawLine) || spanishFractionHead(parsed, rawLine) != null)) {
+        const esHead = spanishFractionHead(parsed, rawLine);
         const hasLabel = !!(hydrated.servingGrams && hydrated.servingGrams > 0);
         const oneGrams = hasLabel ? hydrated.servingGrams! : 100;
         const syntheticChainLabel = hasLabel
@@ -4101,7 +4102,8 @@ export async function buildOffResult(
         const shape = fractionOneShape(hasLabel ? hydrated.servingDescription : null,
             parsed?.name || hydrated.foodName);
         if (shape === 'portion' && !syntheticChainLabel
-            && recordIsTheItem(hydrated.foodName, parsed?.name)) {
+            && recordIsTheItem(hydrated.foodName, parsed?.name)
+            && (esHead == null || spanishHeadRecordIsTheItem(esHead, hydrated.foodName))) {
             // r2 (s461 pd-whole2): a panel that cannot be a prepared whole item, a
             // below-standard size, a package or a bottle-sold pour keeps today's bill
             // BEFORE the estimate; a named size asks its own unit (`half a small fries`
@@ -4117,9 +4119,10 @@ export async function buildOffResult(
                 });
             } else {
                 const askUnit = fractionSizeUnit(parsed) ?? 'whole';
-                const whole = await getOrCreateAmbiguousServing(
-                    candidate.id, hydrated.foodName, askUnit, brandForBorrow
-                );
+                // s483 FRACTION-ES-HEADS: a listed Spanish head takes its SEEDED whole: no model call, no saved row.
+                const whole = esHead != null
+                    ? { status: 'success' as const, grams: spanishHeadWholeGrams(esHead, hydrated.packageQuantity, hydrated.packageQuantityUnit) ?? undefined }
+                    : await getOrCreateAmbiguousServing(candidate.id, hydrated.foodName, askUnit, brandForBorrow);
                 const wholeGrams = (whole.status === 'success' || whole.status === 'cached') ? whole.grams : null;
                 if (wholeAccepted(wholeGrams, oneGrams, hasLabel ? hydrated.servingDescription : null)) {
                     grams = qty * wholeGrams!;
@@ -4127,7 +4130,7 @@ export async function buildOffResult(
                     servingTier = 'fraction_whole_item';
                 }
                 logger.info('off.build_result.fraction_whole_item', {
-                    foodId: candidate.id, qty, oneGrams, labelled: hasLabel, askUnit,
+                    foodId: candidate.id, qty, oneGrams, labelled: hasLabel, askUnit, seeded: esHead != null,
                     wholeGrams, status: whole.status, taken: servingTier === 'fraction_whole_item',
                 });
             }
