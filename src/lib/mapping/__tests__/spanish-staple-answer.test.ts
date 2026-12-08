@@ -298,6 +298,10 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['ensalada verde', 'ensalada verde', 'garden salad'],
         ['cebollitas', 'carne asada con nopales cebollitas y tortillas', 'green onions'],
         ['papa al horno', 'una papa al horno', 'baked potato'],
+        // s485 SPLIT-EXTRA: the model's live answer (deploy 80, MappingEventLog normalizedForm) for a kept-whole item is the member
+        ['avena con leche', 'una taza de avena con leche', 'cooked oatmeal'],
+        ['atole con leche', 'atole con leche', 'atole corn meal beverage'],
+        ['burrito de frijoles con queso', 'un burrito de frijoles con queso', 'bean and cheese burrito'],
         ['carne de res guisada', 'carne de res guisada', 'beef stew'],
         ['gelatina de fresa', 'gelatina de fresa', 'strawberry gelatin'],
         ['carne de puerco en salsa verde', 'carne de puerco en salsa verde', 'pork chile verde'],
@@ -394,6 +398,10 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['carne guisada', 'carne guisada'],
         ['elote', 'un elote en vaso'],
         ['dona', 'una donita'],
+        // s485 SPLIT-EXTRA: live answers that are no member (deploy 80, MappingEventLog), and a member the line never typed
+        ['oats with milk', 'avena con leche'],
+        ['oat cookies with milk', 'dos galletas de avena con leche'],
+        ['avena con leche', 'dos galletas de avena'],
         ['pastel', 'un pastelito'],
         ['cebollitas', 'una cebollita'],
     ])('answer %s for %s is byte-identical', (answer, line) => {

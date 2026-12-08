@@ -38,6 +38,14 @@ export const CON_KEEP_WHOLE: readonly string[] = [
   'chocolate con leche', 'agua con gas', 'esquites con queso', 'media luna con jamon y queso', 'medialuna con jamon y queso',
   'galletas con chispas', 'pan con pasas', 'pan con salvado',
   'agua con azucar', 'agua con miel', 'pollo con mole', 'mole con pollo',
+  // s485 SPLIT-EXTRA: the `con` part is inside the dish (Diego's daily list 85c: avena con leche is ONE food). Each kept line
+  // reaches the mapper whole and the staple door (spanish-staple-names.ts) names it: `avena con leche` -> cooked oatmeal,
+  // `atole(s) con leche` -> the atole drink, `burrito(s) de frijol(es) con queso` -> a bean and cheese burrito. The avena
+  // names carry their cup, bowl, plate or article: a bare `avena con leche` also sits inside `galletas de avena con leche`
+  // (cookies AND a glass of milk), which kept whole bills 100 g to 300 g of oat cookies and drops the milk (measured), so the bare name stays split.
+  'una avena con leche', 'taza de avena con leche', 'tazas de avena con leche', 'tazon de avena con leche', 'plato de avena con leche',
+  'atole con leche', 'atoles con leche',
+  'burrito de frijoles con queso', 'burritos de frijoles con queso', 'burrito de frijol con queso', 'burritos de frijol con queso',
 ];
 
 const MADE_WITH = new Set(['hecho', 'hecha', 'hechos', 'hechas', 'preparado', 'preparada', 'preparados', 'preparadas',
