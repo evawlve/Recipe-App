@@ -58,9 +58,9 @@ describe('synthetic: match, sizes and the wire (brand-led)', () => {
 
 describe('synthetic: a whole pie and a slice (SLICE-VS-PIE)', () => {
   it('a fraction row bills N x the row when the words name the pie, as one pizza', () => {
-    each([['drabnik megazza pizza', 'megazza-medium 1 1890'], ['a medium drabnik megazza pizza', 'megazza-medium 1 1890'],
+    each([['drabnik megazza pizza', 'hit:pie-unsaid'], ['a medium drabnik megazza pizza', 'megazza-medium 1 1890'],
       ['large drabnik megazza pizza', 'megazza-large 1 2128'], ['drabnik megazza pie', 'megazza-medium 1 1890'],
-      ['half a drabnik megazza pizza', 'megazza-medium 0.5 945'], ['2 drabnik megazza pizzas', 'megazza-medium 2 3780'],
+      ['half a drabnik megazza pizza', 'megazza-medium 0.5 945'], ['2 whole drabnik megazza pizzas', 'megazza-medium 2 3780'],
       ['drabnik medium hand flumped megazza pizza', 'megazza-medium 1 1890']]);
     const w = chainLaneDecision('a whole drabnik megazza', SYNTH).wire!;
     expect([w.nutrition.calories, w.grams, w.unit, w.foodName, w.servingOptions[0]]).toEqual(
@@ -91,7 +91,38 @@ describe('synthetic: a sandwich printed per half (SANDWICH-WHOLE)', () => {
       ['200 g drabnik grotto sandwich', 'grotto-half 200 475'], ['drabnik grotto', 'hit'], ['drabnik grotto sandwiches', 'hit:count-unsaid'],
       ['a whole large drabnik grotto', 'hit:size-not-on-menu'], ['drabnik philly wumpus', 'hit:pie-unsaid'], ['drabnik grotto sub', 'no-item'],
       ['2 drabnik grotto 1/2 sandwiches', 'no-item'], ['2 halves of a drabnik grotto sandwich', 'hit'], ['a drabnik grotto sandwich 1 serving', 'hit'],
-      ['drabnik philly wumpus pizza', 'philly-wumpus-medium 1 2555'], ['a drabnik philly wumpus sandwich', 'philly-wumpus-half 1 752']]);
+      ['drabnik philly wumpus pizza', 'hit:pie-unsaid'], ['a drabnik philly wumpus sandwich', 'philly-wumpus-half 1 752']]);
+  });
+});
+
+describe('synthetic: pizza names the dish, the other words name the amount (PIE-WORD)', () => {
+  it('a bare name with pizza, a, 1, one, a plural or a count alone falls through', () => {
+    each([['a drabnik megazza pizza', 'hit:pie-unsaid'], ['1 drabnik megazza pizza', 'hit:pie-unsaid'], ['one drabnik megazza pizza', 'hit:pie-unsaid'],
+      ['drabnik megazza pizzas', 'hit:pie-unsaid'], ['pizza drabnik megazza', 'hit:pie-unsaid'], ['drabnik hand flumped megazza pizza', 'hit:pie-unsaid'],
+      ['drabnik thin wobble megazza pizza', 'hit:pie-unsaid'], ['2 drabnik megazza pizzas', 'hit:pie-unsaid'], ['two drabnik megazza pizzas', 'hit:pie-unsaid'],
+      ['8 drabnik megazza pizza', 'hit:pie-unsaid'], ['2 drabnik thin wobble megazza pizzas', 'hit:pie-unsaid'], ['dos pizzas drabnik megazza', 'hit:pie-unsaid']]);
+  });
+  it('whole, entire, pie, the row\'s own size and a share below one name the pie', () => {
+    each([['a whole drabnik megazza pizza', 'megazza-medium 1 1890'], ['an entire drabnik megazza pizza', 'megazza-medium 1 1890'],
+      ['the whole drabnik megazza pizza', 'megazza-medium 1 1890'], ['drabnik megazza pizza whole', 'megazza-medium 1 1890'],
+      ['an entire drabnik megazza', 'megazza-medium 1 1890'], ['2 drabnik megazza pies', 'megazza-medium 2 3780'],
+      ['drabnik large megazza pizza', 'megazza-large 1 2128'], ['2 large drabnik megazza pizzas', 'megazza-large 2 4256'],
+      ['tres cuartos de pizza drabnik megazza', 'megazza-medium 0.75 1417.5'], ['1/2 drabnik megazza pizza', 'megazza-medium 0.5 945'],
+      ['half a large drabnik megazza pizza', 'megazza-large 0.5 1064'], ['drabnik medium philly wumpus pizza', 'philly-wumpus-medium 1 2555'],
+      ['a whole drabnik thin wobble megazza pizza', 'megazza-thin-wobble 1 1128'], ['2 whole drabnik thin wobble megazza pizzas', 'megazza-thin-wobble 2 2256']]);
+  });
+  it('a personal size is typed, so it names its own whole pie; it is never the default', () => {
+    each([['drabnik personal megazza pizza', 'megazza-personal 1 696'], ['a personal drabnik megazza pizza', 'megazza-personal 1 696'],
+      ['drabnik personal megazza', 'hit:pie-unsaid']]);
+  });
+  it('no pizza word, a slice, a serving, a weight, Spanish and the other dishes are as before', () => {
+    each([['drabnik large megazza', 'hit:pie-unsaid'], ['half a drabnik megazza', 'hit:pie-unsaid'], ['2 slices drabnik megazza pizza', 'hit:unit-not-a-serving'],
+      ['3 slices of a large drabnik megazza pizza', 'hit:unit-not-a-serving'], ['300g drabnik megazza pizza', 'megazza-medium 300 846.3'],
+      ['una pizza de drabnik megazza', 'no-item'], ['una rebanada de pizza drabnik megazza', 'hit:unit-not-a-serving'],
+      ['drabnik megazza pizza grande', 'no-item'], ['drabnik 10 inch megazza pizza', 'no-item'], ['a whole drabnik philly wumpus', 'philly-wumpus-medium 1 2555'],
+      ['plombitz pizza classic pepperwump pizza', 'classic-pepperwump-pizza 1 3036'], ['plombitz pizza glorpstick', 'glorpstick 1 151']]);
+    const w = chainLaneDecision('300g drabnik megazza pizza', SYNTH).wire!;
+    expect([w.foodName, w.servingOptions[0].label]).toEqual(['Megazza (hand flumped, medium)', '1 pizza']);
   });
 });
 
