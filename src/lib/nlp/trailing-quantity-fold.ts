@@ -100,6 +100,7 @@
 import { parseIngredientLine } from '@/lib/parse/ingredient-line';
 import { normalizeUnitToken } from '@/lib/parse/unit';
 import { splitLeadingPour } from '@/lib/parse/loose-measures';
+import { foldSpanishTrailingAmounts } from './spanish-trailing-amount';
 
 export interface TrailingQuantityFold {
   kind: 'segment' | 'gap' | 'partial' | 'stock' | 'dose' | 'topping';
@@ -636,6 +637,18 @@ function spoonOnTopping(host: Item, clause: Clause, said: string[]): boolean {
 }
 
 export function foldTrailingQuantityClauses<T extends Item>(
+  lineKey: string,
+  items: T[],
+): { items: T[]; folds: TrailingQuantityFold[] } {
+  // s483 SEG-ES-AMOUNT: a Spanish line's trailing amount (`arroz, como una taza`, `leche, un vaso`) folds first, through its
+  // own grammar (spanish-trailing-amount.ts); the English passes then run on that result, so an English clause on the same
+  // line still folds (`pollo, 200 g, y arroz, una taza`). No Spanish fold = the same items: English is byte-identical.
+  const es = foldSpanishTrailingAmounts(lineKey, items);
+  const en = foldEnglishTrailingQuantityClauses(lineKey, es.items);
+  return es.folds.length === 0 ? en : { items: en.items, folds: [...es.folds, ...en.folds] };
+}
+
+function foldEnglishTrailingQuantityClauses<T extends Item>(
   lineKey: string,
   items: T[],
 ): { items: T[]; folds: TrailingQuantityFold[] } {
