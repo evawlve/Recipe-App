@@ -1,8 +1,6 @@
-import * as fs from 'fs';
-import * as path from 'path';
 import delTaco, { HEADER_FLOZ, HEADER_GRAMS, SOURCE_ERRORS, readGuide } from '../adapters/del-taco-us';
 import { CHAIN_FETCH_MAX_SOURCES } from '../lib/polite-fetch';
-import type { ChainSnapshot } from '../../../src/lib/chains/snapshot';
+import { committedMenu, itRealMenus } from './committed-menu';
 
 // A small synthetic guide in the shape of pdf-text.ts's TSV of Del Taco's nutritional list (never a copy of the real one).
 // Cells: serving, kcal, fat, sat fat, trans fat, chol, sodium, carbs, fiber, sugar, protein.
@@ -117,8 +115,8 @@ describe('del-taco-us parse', () => {
     for (const sc of delTaco.spotChecks) expect(Object.values(sc.observed).filter((v) => v === null)).toEqual([null]);
     for (const sc of delTaco.spotChecks) expect(sc.where).toMatch(/: a PARSE check, not a second source$/);
   });
-  it('the committed menu: 172 items, no availability, 49 fluid-ounce rows with servingG null, the source errors absent', () => {
-    const snap = JSON.parse(fs.readFileSync(path.join(__dirname, '../../../chains/menus/del-taco-us.json'), 'utf8')) as ChainSnapshot;
+  itRealMenus('the committed menu: 172 items, no availability, 49 fluid-ounce rows with servingG null, the source errors absent', () => {
+    const snap = committedMenu('del-taco-us');
     expect(snap.items).toHaveLength(172);
     expect(snap.items.filter((i) => 'availability' in i)).toEqual([]);
     expect(snap.items.filter((i) => i.servingG === null)).toHaveLength(49);

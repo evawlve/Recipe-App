@@ -1,8 +1,7 @@
-import * as fs from 'fs';
-import * as path from 'path';
 import fiveGuys, { ANCHORS, HEADER, LEFT_OUT, MIXINS_NOTE, SOURCE_ERRORS, readGuide } from '../adapters/five-guys-us';
 import { CHAIN_FETCH_MAX_SOURCES } from '../lib/polite-fetch';
-import { spotCheckKcal, type ChainSnapshot } from '../../../src/lib/chains/snapshot';
+import { spotCheckKcal } from '../../../src/lib/chains/snapshot';
+import { committedMenu, itRealMenus } from './committed-menu';
 
 // A small synthetic guide in the shape of pdf-text.ts's TSV of Five Guys' US nutrition & allergen guide (never a copy of the whole one).
 // Cells: serving, kcal, kcal from fat, fat, sat fat, trans fat, chol, sodium, carbs, fiber, sugar, protein.
@@ -149,8 +148,8 @@ describe('five-guys-us parse', () => {
     expect(fiveGuys.spotChecks.filter((sc) => /: a SECOND, older source/.test(sc.where))).toHaveLength(6);
     expect(fiveGuys.spotChecks.filter((sc) => /: a PARSE check, not a second source$/.test(sc.where))).toHaveLength(1);
   });
-  it('the committed menu: 56 components, 77 portions, no items, the September 2026 footer date, the patties out, every spot check rebuilt to its observed kcal', () => {
-    const snap = JSON.parse(fs.readFileSync(path.join(__dirname, '../../../chains/menus/five-guys-us.json'), 'utf8')) as ChainSnapshot;
+  itRealMenus('the committed menu: 56 components, 77 portions, no items, the September 2026 footer date, the patties out, every spot check rebuilt to its observed kcal', () => {
+    const snap = committedMenu('five-guys-us');
     expect([snap.items.length, snap.components.length, snap.components.reduce((n, c) => n + c.portions.length, 0)]).toEqual([0, 56, 77]);
     expect(snap.sources.map((s) => s.sourceDate)).toEqual(['2026-09-01']);
     expect(snap.components.filter((c) => /patty/.test(c.key))).toEqual([]);

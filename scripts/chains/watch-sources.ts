@@ -1,9 +1,9 @@
 /**
- * CHAIN-WATCH: re-read every chain's own source and compare it with its committed `chains/menus/<chain>.json`; the
- * rules are `lib/watch.ts`'s header. Every adapter in `adapters/index.ts` and every committed menu is a chain: no list here.
+ * CHAIN-WATCH: re-read every chain's own source and compare it with its menu in `CHAIN_MENUS_DIR` (s483 MENUS-PRIVATE R2); the
+ * rules are `lib/watch.ts`'s header. Every adapter in `adapters/index.ts` and every menu there is a chain: no list here.
  *   npx ts-node --project tsconfig.scripts.json --transpile-only scripts/chains/watch-sources.ts [--only <chain>] [--budget <n>] [--save <dir>] [--from <dir>]
  *  --budget <n>  GETs per chain, 1..8 (default WATCH_MAX_GETS_PER_CHAIN = 2; 8 is the adapters' own CHAIN_FETCH_MAX_SOURCES).
- *  --save <dir>  keep each response (body + status + Last-Modified / ETag) in a new, empty dir OUTSIDE the repo.
+ *  --save <dir>  keep each response (body + status + Last-Modified / ETag) in a new, empty dir OUTSIDE the repo (refused inside).
  *  --from <dir>  replay a --save dir: no network at all (re-judges a run after a rule change).
  * Verdicts: SAME / CHANGED / PARTIAL / UNREACHABLE / WALLED / NO-MENU, one line per chain, then a summary line.
  * Exit 0 whatever the verdicts (a CHANGED is news for a person, not a failure); exit 2 only on a usage error. It writes
@@ -16,6 +16,7 @@ import { ADAPTERS } from './adapters';
 import { argValue } from './cli-io';
 import type { WatchDeps, WatchResponse } from './lib/watch';
 import { CHAIN_FETCH_MAX_SOURCES } from './lib/polite-fetch';
+import { assertOutsideRepo, readMenusDir } from './lib/menus-dir';
 import { WATCH_MAX_GETS_PER_CHAIN, formatLine, watchAll, watchTargets } from './lib/watch';
 
 type Saved = { chain: string; role: string; url: string; status: number | null; location: string | null; lastModified: string | null; etag: string | null; file: string | null };
@@ -37,10 +38,11 @@ async function main(): Promise<void> {
   if (!Number.isInteger(budget) || budget < 1 || budget > CHAIN_FETCH_MAX_SOURCES) { console.error('--budget takes 1..8'); process.exit(2); }
   if (save && from) { console.error('--save and --from exclude each other'); process.exit(2); }
   if (save) {
+    try { assertOutsideRepo(save, '--save'); } catch (e) { console.error(e instanceof Error ? e.message : e); process.exit(2); }
     if (existsSync(save) && readdirSync(save).length > 0) { console.error(`${save} is not empty`); process.exit(2); }
     mkdirSync(save, { recursive: true });
   }
-  const menus = readMenus(join('chains', 'menus'));
+  const menus = readMenus(readMenusDir());
   let targets = watchTargets(ADAPTERS, menus);
   if (only) targets = targets.filter((t) => t.chain === only);
   if (targets.length === 0) { console.error(`no chain "${only ?? ''}"`); process.exit(2); }
