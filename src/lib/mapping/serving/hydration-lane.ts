@@ -27,7 +27,8 @@ import {
 import { labelCountPerPiece } from './label-count-band';
 import {
     fractionOneShape, fractionSizeUnit, fractionWholeDecline, fractionWholeEnabled, isFractionOfAnItem,
-    recordIsTheItem, spanishFractionHead, spanishHeadRecordIsTheItem, spanishHeadWholeGrams, wholeAccepted,
+    recordIsTheItem, spanishFractionHead, spanishHeadRecordIsTheItem, spanishHeadStyleTail, spanishHeadWholeGrams,
+    spanishStyleRecordIsTheBird, wholeAccepted,
 } from './fraction-whole-item';
 import { logger } from '../../logger';
 import type { FatSecretFoodDetails, FatSecretServing } from '../client';
@@ -4102,7 +4103,12 @@ export async function buildOffResult(
         const shape = fractionOneShape(hasLabel ? hydrated.servingDescription : null,
             parsed?.name || hydrated.foodName);
         if (shape === 'portion' && !syntheticChainLabel
-            && recordIsTheItem(hydrated.foodName, parsed?.name)
+            // s483 FRACTION-ES-STYLE: a styled `pollo` line (`medio pollo rostizado`) asks the bird test INSTEAD of
+            // predicate 4, so a record named after the style (`Pollo a la Parrilla`, a meal) is graded as the bird too.
+            && ((esHead != null && spanishHeadStyleTail(esHead, parsed))
+                ? spanishStyleRecordIsTheBird(esHead, hydrated.foodName, hydrated.brandName, hydrated.nutrientsPer100g,
+                    hasLabel ? oneGrams : null)
+                : recordIsTheItem(hydrated.foodName, parsed?.name))
             && (esHead == null || spanishHeadRecordIsTheItem(esHead, hydrated.foodName))) {
             // r2 (s461 pd-whole2): a panel that cannot be a prepared whole item, a
             // below-standard size, a package or a bottle-sold pour keeps today's bill
