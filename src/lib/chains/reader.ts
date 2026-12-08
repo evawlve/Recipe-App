@@ -54,6 +54,10 @@
  * when the words name the pie (`pizza`, `pie`, or the unit `whole`) and then bills N x the row (`pieFraction()`): a
  * typed `pizza` is read out of the line for that. A fraction row with no such word falls through (`pie-unsaid`), and a
  * slice always does: neither guide prints slices per pie. An explicit `serving` or a weight bills the printed row, as before.
+ * s483 PIE-WORD: `pizza` names the dish, never how much of it. A bare `<name> pizza` (or `a`, `1`, `one`) falls through
+ * (`pie-unsaid`); the pie is billed only when the words also name the amount: `pie`, `whole`, `entire` (or the unit
+ * `whole`), the row's own printed size (`large`, `xl`), or a share below one (`half a ... pizza`). A count alone is no
+ * amount (`2 ... pizza` is as often two slices), and a part word anywhere in the typed line (`slice`, `piece`) never names it.
  *
  * SHAREABLES (s481 SHARE-PLATTER). A row whose source prints "Serves a-b" (variant `serves=a-b`, Cheesecake Factory's
  * appetizers) is the WHOLE dish as printed. It fires only when the words name the order (`order`, `platter`, `whole`,
@@ -238,6 +242,10 @@ const wholeDefaultable = (i: ChainItem) => !tokens(i.name).some(t => NO_WHOLE_DE
 export const ASKED_SIZES: ReadonlySet<string> = new Set(['small', 'medium', 'large', 'regular']);
 /** Words that name a whole pie (after `singular()`), s481 SLICE-VS-PIE. */
 const PIE_WORDS: ReadonlySet<string> = new Set(['pizza', 'pie']);
+/** Words that name the AMOUNT, a whole pie (after `singular()`), s483 PIE-WORD: `pizza` alone names only the dish. */
+const WHOLE_PIE_WORDS: ReadonlySet<string> = new Set(['pie', 'whole', 'entire']);
+/** Words that name a PART of a pie (after `singular()`), s483 PIE-WORD r2: read from the typed line, as the parser drops some. */
+const PIE_PART_WORDS: ReadonlySet<string> = new Set(['slice', 'piece']);
 /** Words that name a sandwich (after `singular()`, which reads `sandwiches` as `sandwiche`), s481 SANDWICH-WHOLE. */
 const SANDWICH_WORDS: ReadonlySet<string> = new Set(['sandwich', 'sandwiche']);
 /** Words that name the whole of a shareable (after `singular()`), s481 SHARE-PLATTER. */
@@ -404,6 +412,12 @@ export function pieFraction(item: ChainItem): number | null {
 export function sandwichFraction(item: ChainItem): number | null {
   const n = Number(/(?:^|;)serving=1\/(\d+) sandwich(?:;|$)/.exec(item.variant ?? '')?.[1]);
   return Number.isInteger(n) && n >= 2 ? n : null;
+}
+
+/** True when the words carry every word of the row's own printed size (`size=large`, `size=xl`), s483 PIE-WORD. */
+function sizeNamed(item: ChainItem, typed: string[]): boolean {
+  const v = tokens(/(?:^|;)size=([^;]+)/.exec(item.variant ?? '')?.[1] ?? '');
+  return v.length > 0 && v.every(t => typed.includes(t));
 }
 
 /** True when the chain prints the row as ONE SLICE (`serving=1 slice`, Pizza Hut), s481 PIZZAHUT-SLICE-FIRE. */
@@ -842,10 +856,10 @@ export function chainLaneDecision(rawText: string, menus: ChainMenus): ChainLane
   // An explicit `serving` is the printed serving (1/5 of a medium) and a weight is a weight: neither is the pie (refute-slice).
   const wholeUnit = nu?.kind === 'count' && nu.unit === 'whole';
   const servingUnit = nu?.kind === 'count' && nu.unit === 'serving';
-  const pieWord = wholeUnit || tokens(read).some(t => PIE_WORDS.has(t));
+  const pieWord = wholeUnit || tokens(read).some(t => PIE_WORDS.has(t) || WHOLE_PIE_WORDS.has(t));
   const pieTyped = !servingUnit && pieWord;
   if (pieWord && decision.kind !== 'hit') {
-    const again = readChainLine(normalise(read).split(' ').filter(w => !PIE_WORDS.has(singular(w))).join(' '), menus);
+    const again = readChainLine(normalise(read).split(' ').filter(w => !PIE_WORDS.has(singular(w)) && !WHOLE_PIE_WORDS.has(singular(w))).join(' '), menus);
     if (again.kind === 'hit' && FIRING_STRATEGIES.has(again.strategy) && pieFraction(again.item) != null) decision = again;
   }
   // s481 SHARE-PLATTER: a shareable fires only when the words name the order or a share of it. `platter` is no menu
@@ -908,6 +922,12 @@ export function chainLaneDecision(rawText: string, menus: ChainMenus): ChainLane
   if (decision.kind !== 'hit') return { decision, qty, unit, name, removal, skip: null, fires: false, wire: null };
   // A count unit other than `serving` or a size (`slice`, `piece`) names a portion the row may not be: fall through (refute-reader-r2).
   const pie = pieFraction(decision.item);
+  // s483 PIE-WORD: the words name the pie's AMOUNT, not only the dish (`pizza`): a share below one is a bare share (no unit);
+  // a count of 2 or more is not (`2 ... pizza`, `8 ... pizza` read as slices as often), and a typed part word never is
+  // (`2 ... pizza pieces`, `a large slice of ...`, `half a ... pizza slice`: the parser drops some of them from the name).
+  // The wire keeps `pieTyped`: a weight bills its grams either way, and a weight never reads `pie-unsaid`.
+  const pieNamed = pieTyped && !typedWords.some(w => PIE_PART_WORDS.has(w))
+    && (wholeUnit || (!unit && qty > 0 && qty < 1) || tokens(read).some(t => WHOLE_PIE_WORDS.has(t)) || sizeNamed(decision.item, tokens(read)));
   // The words named the whole sandwich (an explicit `serving` is the printed half, as for a pie).
   const sandwich = sandwichRead && !servingUnit ? sandwichFraction(decision.item) : null;
   const shareable = servesOf(decision.item) != null;
@@ -921,7 +941,7 @@ export function chainLaneDecision(rawText: string, menus: ChainMenus): ChainLane
   const vessel = vesselOf(decision.item);
   const vesselRow = vesselUnit != null && vessel === vesselUnit;
   const skip = nu?.kind === 'count' && nu.unit !== 'serving' && !sizeUnit && !vesselRow && !(wholeUnit && (pie || shareable || sandwich || wholeRow)) && !sliceOfRow && !packRead ? 'unit-not-a-serving'
-    : pie && !pieTyped && !servingUnit && nu?.kind !== 'mass' ? 'pie-unsaid'
+    : pie && !pieNamed && !servingUnit && nu?.kind !== 'mass' ? 'pie-unsaid'
     : shareable && !platterNamed ? 'platter-unsaid'
     : sizeNotOnRow(decision.item, tokens(read)) ? 'size-not-on-menu'
     : vessel === 'bread bowl' && !breadBowlTyped && FIRING_STRATEGIES.has(decision.strategy) ? 'bread-bowl-unsaid'
