@@ -498,6 +498,11 @@ export const BORROWED_OR_DEFAULTED_SERVING_TIERS: readonly string[] = Object.fre
         // rung and it only ever RAISES grams (< 240). Borrowed: the cup is a
         // constant, not the record's own measurement.
         'bare_prepared_drink_cup',
+        // floorDrinkCupGrams() in the same file (s483 FLOOR-DRINK-CUP): qty x a hardcoded
+        // 240 g cup (150 g glass for wine) for a drink buildOffResult() still billed at the
+        // `count_unresolved_floor` 100 g after every other rung. A table number, not this
+        // record's weight.
+        'floor_drink_cup',
         // The density lexicon. Both buildOffResult() and buildFdcResult() stamp this
         // name on their `!volumeResolved` fallback: grams = qty x a per-unit ml
         // constant x a NAME-inferred category density (resolveVolumeGrams() in
