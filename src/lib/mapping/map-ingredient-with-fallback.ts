@@ -164,7 +164,7 @@ async function lookupValidatedMappingWithLegacyFallback(
         // so when a brand was detected and stripped it can wrongly match a
         // GENERIC record — e.g. "one bar birthday cake" detects brand "one bar",
         // normalizes to "birthday cake", and the legacy key hits a generic
-        // "Birthday Cake" instead of "One birthday cake protein bars". Only
+        // birthday-cake record instead of the brand's own protein-bar record. Only
         // accept a legacy hit that actually reflects the detected brand (in its
         // name or brandName); otherwise fall through to the full pipeline.
         if (
@@ -646,8 +646,8 @@ function zeroCalorieResult(parsed: ParsedIngredient | null | undefined, rawLine:
         'g': 1, 'gram': 1, 'grams': 1,
         // s481 CONTAINER-NOUN: a water container with no size (`a bottle of water`, `una botella de agua`, `1 btl water`,
         // `a can of sparkling water`) fell to `|| 237`, one cup. A single-serve bottle is 500 ml (16.9 fl oz), a can
-        // 355 ml (12 fl oz). Water only: a drink with a record bills that record's own container (coke can 360 g,
-        // gatorade bottle 591 g), and a sized container (`a 2 liter bottle of water`) never reaches these cells.
+        // 355 ml (12 fl oz). Water only: a drink with a record bills that record's own container (a soda can,
+        // a sports-drink bottle), and a sized container (`a 2 liter bottle of water`) never reaches these cells.
         'bottle': 500, 'bottles': 500,
         'can': 355, 'cans': 355,
     };
@@ -745,8 +745,8 @@ async function preflightIngredientLine(
     // `parseIngredientLine("egg whites")` yields `name: "egg"` with
     // `unitHint: "white"`, and baseName — the primary search term — became bare
     // `egg`. Measured cold: `MappingEventLog.normalizedForm` is `egg` for BOTH
-    // `egg whites` and `egg yolk`, and both resolve to `fs_3092` "Egg"
-    // (147 kcal, 9.9 g fat) — one record answering two opposite halves of a food
+    // `egg whites` and `egg yolk`, and both resolve to `fs_3092`, the
+    // whole-food record — one record answering two opposite halves of a food
     // (golden n-mq-31 fat100 [0,1], n-mq-32 fat100 [20,40]).
     //
     // `deriveCacheKeyName()` in cache-key-core.ts already restores exactly these
@@ -818,8 +818,8 @@ async function preflightIngredientLine(
     // normalizedForm that dropped the query's brand token
     // ("2 scoops ghost vegan protein cinnamon roll" -> "vegan protein cinnamon roll").
     // baseName is the primary search term, so a brand-blind baseName retrieves
-    // brand-blind candidates and a same-flavor competitor ("Optimum Nutrition
-    // Cinnamon Roll Protein") hijacks the match — even though brand detection
+    // brand-blind candidates and a same-flavor competitor (another brand's
+    // cinnamon-roll protein) hijacks the match — even though brand detection
     // downstream still flags the query as branded. If the raw line names a brand
     // (explicit `brand` hint or one detected in rawLine) that the chosen baseName
     // lost, re-derive baseName from the raw line (the mapper is proven robust on
@@ -975,7 +975,7 @@ async function preflightIngredientLine(
     //
     // Live consequence this repairs: `a plate with sugar free greek yogurt`
     // derived the cache key for bare `greek yogurt`, hit that row, and billed
-    // 3.9 g of sugar; the solo path resolved the same request to a genuinely
+    // the plain yogurt's sugar; the solo path resolved the same request to a genuinely
     // sugar-free record at 0 g. The composite request was being served the
     // unmodified food.
     //
@@ -1299,7 +1299,7 @@ async function mapIngredientWithFallbackCore(
                         // shape `nutrientsPer100g = {}` + a "1 serving" FatSecretServing
                         // carrying full macros and no grams, and buildFatSecretResult()
                         // bills those serving macros directly (its `anyServingHasMacros`
-                        // branch, added deliberately for "Impossible Whopper" and friends).
+                        // branch, added deliberately for the chain-restaurant records).
                         // MEASURED 2026-08-01 on the live DB: of the 570 FoodMapping rows
                         // carrying an fsId, 35 have an empty panel — and ALL 35 have a
                         // macro-bearing serving, i.e. every one is correctly billable today
@@ -1311,8 +1311,8 @@ async function mapIngredientWithFallbackCore(
                         //                     AND s.nutrients->>'calories' IS NOT NULL);
                         //   -> 35 ; the NOT EXISTS form -> 0
                         // Escaping on the panel alone would therefore have been a 100%
-                        // false-positive rule: it would re-resolve "Quarter Pounder with
-                        // Cheese" / "Pad Thai (Small)" on EVERY request forever (the
+                        // false-positive rule: it would re-resolve a chain burger record and a
+                        // sized noodle-dish record on EVERY request forever (the
                         // re-resolution's winner is the same fs row, so the upsert rewrites
                         // an identical row and the next request escapes again).
                         // So ask the question the billing path asks, through the SAME reader
@@ -1357,12 +1357,12 @@ async function mapIngredientWithFallbackCore(
                         cachedCarbs100 = loadedNutrition.carbs || null;
                         // The food name matters: it is what lets hasNullOrInvalidMacros apply
                         // its sweetener / zero-calorie exceptions. Measured — without it the
-                        // fs_ check newly rejects "Stevia" (0 kcal, 50g carbs) as a
+                        // fs_ check newly rejects a zero-calorie sweetener panel as a
                         // macro/calorie inconsistency; with it, 0 of the 535 non-empty fs
                         // panels are false-positived.
                         // The raw line enables the zero-calorie marker waiver (see
                         // hasNullOrInvalidMacros()): without it a cached all-zero
-                        // "Diet Dr. Pepper" for `diet dr pepper` escapes on every hit.
+                        // diet-soda record for `diet dr pepper` escapes on every hit.
                         earlyNutritionInvalid = hasNullOrInvalidMacros(loadedNutrition, earlyCacheHit.foodName, trimmed);
                         if (earlyNutritionInvalid) {
                             logger.warn('mapping.early_cache_bad_nutrition', {
@@ -1924,7 +1924,7 @@ async function mapIngredientWithFallbackCore(
 
         // Step 1-WATER, seat 2: the same whole-name zero-calorie identity, read on the NORMALIZED name.
         // A line whose plain-water name only appears after the normalize step never reached seat 1:
-        // `un vaso de agua` -> `agua` (Costa water crackers won, 414 kcal/100 g), `hielo` -> `ice`
+        // `un vaso de agua` -> `agua` (a water-cracker record won), `hielo` -> `ice`
         // (an ice-cream record won), `a glass of water` -> `water`. Measurements and the list:
         // zero-calorie-identity.ts. Runs after every normalizedName rewrite above and before
         // retrieval, so no candidate can outrank it; the finally below releases the in-flight lock.
@@ -2079,7 +2079,7 @@ async function mapIngredientWithFallbackCore(
 
                 // Step 3c: Drop candidates whose inline nutrition is clearly
                 // corrupted (all-zero macros on foods that must have calories,
-                // e.g. "1 Dozen Farm Fresh Eggs" with 0g protein). Candidates
+                // e.g. a dozen-eggs record with 0g protein). Candidates
                 // without inline nutrition pass through — they're validated
                 // after hydration. If every candidate fails, keep the original
                 // list rather than returning nothing.
@@ -2325,7 +2325,7 @@ async function mapIngredientWithFallbackCore(
                     // restoration below it took `buffalo wild wings boneless wings` from
                     // 0.710 (below the sub-threshold floor, so not cached at all) to
                     // 1.000 — a full displacing upsert of an adjudicated-WRONG record
-                    // ("Buffalo style alaska wild wings", a frozen seafood product, over
+                    // (a buffalo-style frozen seafood product, over
                     // the real BWW 6-count). Turning a transient wrong answer into a
                     // cached one is the worse failure.
                     //
@@ -2646,7 +2646,7 @@ async function mapIngredientWithFallbackCore(
                             // post-partition abstention decisions, 0.60 drops 13 (6.3%) — and the
                             // choice is flat, because 0.50 and 0.60 drop the identical 13. The
                             // drops fall through to the existing aiSimplify fallback, not to
-                            // nothing, and they include `oatmeal` -> "Konjac Cooked Rice oats",
+                            // nothing, and they include `oatmeal` -> a konjac rice record,
                             // one of this defect's headline outcomes.
                             const MIN_FALLBACK_RAW_SCORE = 0.80;
                             const MIN_FALLBACK_NAME_MATCH = 0.60;
@@ -3211,7 +3211,7 @@ async function lookupNormalizedCacheProducer(params: {
             : isCategoryMismatch(normalizedName, normalizedCache.foodName, normalizedCache.brandName) ? 'category_mismatch'
             : isMultiIngredientMismatch(normalizedName, normalizedCache.foodName) ? 'multi_ingredient'
             // For branded queries: skip modifier mismatch when the cached food's brand
-            // matches the detected brand (e.g. "Oikos" query → "Oikos Triple Zero Vanilla Nonfat"
+            // matches the detected brand (e.g. "Oikos" query → the brand's nonfat vanilla yogurt record
             // should not be rejected just because "nonfat" is in the food name but not the query).
             : ((!isBrandedQuery || !(
                 normalizedCache.brandName &&

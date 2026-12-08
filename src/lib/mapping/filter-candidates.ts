@@ -462,7 +462,7 @@ export function isWrongCookingStateForGrain(rawLine: string, normalizedName: str
     if (context.preferCooked && !candidateIsCooked) {
         // User explicitly wants cooked - reject candidates without cooking indicators
         // Exception: don't reject if the candidate has specific cooking terms in brand context
-        // (e.g., "Perdue Chicken Breast" might still be precooked)
+        // (e.g., a branded chicken breast might still be precooked)
         return true;
     }
 
@@ -526,7 +526,7 @@ const RAW_INGREDIENT_SUFFIXES = new Set([
 
 /**
  * Detect if a query ingredient would be a "flavor" in a compound product
- * e.g., "lemon zest" in "Blueberry & Lemon Zest Cream Cheese Spread"
+ * e.g., "lemon zest" in a fruit cream cheese spread flavoured with it
  */
 function _isCompoundProductMismatch(normalizedName: string, candidateName: string): boolean {
     const queryLower = normalizedName.toLowerCase().trim();
@@ -545,7 +545,7 @@ function _isCompoundProductMismatch(normalizedName: string, candidateName: strin
     if (!isProduct) return false; // Only filter products
 
     // Check if query starts the candidate name (good match)
-    // e.g., "lemon zest" matches "Lemon Zest" but NOT "Blueberry Lemon Zest Cake"
+    // e.g., "lemon zest" matches "Lemon Zest" but NOT a cake flavoured with lemon zest
     if (candidateLower.startsWith(queryLower)) {
         return false; // Good match - query is the primary ingredient
     }
@@ -660,7 +660,7 @@ const CATEGORY_EXCLUSIONS: CategoryExclusion[] = [
     // Cream (dairy) should NOT match ice cream (frozen dessert)
     { query: ['cream', 'single cream', 'double cream', 'light cream', 'heavy cream'], excludeIfContains: ['ice cream', 'sherbet', 'gelato', 'frozen'] },
     // Ice (frozen water) should NOT match ice cream (dessert) or Ice Breakers/Ice Cubes (candy/gum brands)
-    // NOTE: "Ice Cubes" (brand) and "ice cubes" (frozen water) are different - exclude brand searches
+    // NOTE: a candy brand named for ice cubes and "ice cubes" (frozen water) are different - exclude brand searches
     { query: ['ice', 'crushed ice', 'shaved ice'], excludeIfContains: ['ice cream', 'icecream', 'sherbet', 'gelato', 'iced coffee', 'iced tea', 'ice breakers', 'icebreakers', 'ice cubes', 'gum', 'mint', 'mints', 'candy', 'candies', 'rice', 'risotto', 'moritz'] },
     // Actual ice cube queries should also avoid candy brands including Moritz (chocolate ice cubes)
     { query: ['ice cubes', 'ice cube'], excludeIfContains: ['ice cream', 'icecream', 'sherbet', 'gelato', 'iced coffee', 'iced tea', 'ice breakers', 'icebreakers', 'gum', 'mint', 'mints', 'candy', 'candies', 'sarita', 'mentos', 'orbit', 'moritz', 'chocolate'] },
@@ -777,7 +777,7 @@ const CATEGORY_EXCLUSIONS: CategoryExclusion[] = [
         excludeIfContains: ['quick', 'instant', '1 minute', 'one minute']
     },
     // === NEW: Vegetable oil spread / fat spread should NOT match cream cheese-based dips ===
-    // "Garden Vegetable Spread" is a cream cheese dip, NOT a butter substitute
+    // a vegetable-flavoured spread record can be a cream cheese dip, NOT a butter substitute
     {
         query: ['vegetable spread', 'vegetable oil spread', 'fat spread', 'margarine', 'butter substitute'],
         excludeIfContains: ['cream cheese', 'garden vegetable', 'hickory', 'dip', 'cheese spread']
@@ -807,7 +807,7 @@ const CATEGORY_EXCLUSIONS: CategoryExclusion[] = [
     },
     // === NEW: Liquid milk (any type) should NOT match dry/powdered milk ===
     // Physical state mismatch: volume units (cup, ml) imply LIQUID milk
-    // "1.5 cup milk lowfat" → should NOT match "Lowfat Dry Milk" (powder, 653kcal vs ~75kcal)
+    // "1.5 cup milk lowfat" → should NOT match a dry milk powder record (several times the kcal per cup)
     {
         query: ['milk', 'milk lowfat', 'lowfat milk', 'low fat milk', 'milk low fat', 'whole milk', 'skim milk'],
         excludeIfContains: ['dry milk', 'dried milk', 'powdered milk', 'milk powder', 'dry nonfat', 'dry lowfat']
@@ -820,7 +820,7 @@ const CATEGORY_EXCLUSIONS: CategoryExclusion[] = [
         excludeIfContains: ['steak', 'roast', 'chop', 'tenderloin', 'ribeye', 'sirloin', 'strip', 'filet', 'loin', 'eye steak', 'chuck eye']
     },
     // === REMOVED: Taco Exclusions ===
-    // Previous rule was filtering out actual tacos ("Taco with Beef, Cheese") 
+    // Previous rule was filtering out actual taco records (a plain beef taco)
     // while keeping "bean burrito" (no excluded terms). Let scoring handle this.
     // === NEW: Smoothies should NOT match fresh fruit ===
     {
@@ -840,8 +840,8 @@ const CATEGORY_EXCLUSIONS: CategoryExclusion[] = [
         excludeIfContains: ['coconut milk', 'coconut water', 'coconut cream', 'coconut beverage']
     },
     // === NEW: Sugar substitute should prefer pure sweeteners ===
-    // "sugar substitute" should NOT match maltodextrin-based products (100g carbs = not low calorie!)
-    // The FatSecret "Low Calorie Sugar Substitute (Powdered)" is actually maltodextrin with 100g carbs
+    // "sugar substitute" should NOT match maltodextrin-based products (all carbs = not low calorie!)
+    // A FatSecret powdered sugar-substitute record is actually maltodextrin, a carb-only panel
     // Also exclude "cream substitute" which is a completely different product category
     // Prefer sucralose, aspartame, stevia, monk fruit (true zero/low calorie)
     {
@@ -849,7 +849,7 @@ const CATEGORY_EXCLUSIONS: CategoryExclusion[] = [
         excludeIfContains: ['low calorie sugar substitute', 'granulated sugar substitute', 'maltodextrin', 'cream substitute']
     },
     // === NEW: Fresh herbs should NOT match candy/mints ===
-    // "mint" (herb) should NOT map to "Mints (Wilhelmina)" candy
+    // "mint" (herb) should NOT map to a branded breath-mint candy record
     // "1 tbsp mint" is fresh mint leaves, not breath mints
     {
         query: ['mint', 'fresh mint', 'mint leaves', 'peppermint leaves', 'spearmint', 'spearmint leaves'],
@@ -985,7 +985,7 @@ const CATEGORY_EXCLUSIONS: CategoryExclusion[] = [
         skipIfQueryContains: ['raw'],  // Don't exclude "raw" if user explicitly asks for it
     },
     // === NEW: Critical Mapping Failure Fixes (Jan 2026) ===
-    // Sweet potato should NOT match noodles (fixes "long sweet potato" → "Long Rice Noodles")
+    // Sweet potato should NOT match noodles (fixes "long sweet potato" → a rice-noodle record)
     {
         query: ['sweet potato', 'sweet potatoes', 'yam', 'yams'],
         excludeIfContains: ['noodles', 'rice noodles', 'vermicelli', 'pasta', 'glass noodles', 'cellophane']
@@ -1035,27 +1035,27 @@ const CATEGORY_EXCLUSIONS: CategoryExclusion[] = [
             'mango', 'key lime', 'lemon', 'mixed berry', 'tropical']
     },
     // === NEW: Spice sticks should NOT match branded dessert products ===
-    // "cinnamon sticks" → raw spice, NOT "Cinnamon Sticks White Icing Dipping Cup (Pizza Hut)"
+    // "cinnamon sticks" → raw spice, NOT a chain dessert record of the same name with an icing cup
     {
         query: ['cinnamon sticks', 'cinnamon stick', 'cinnamon'],
         excludeIfContains: ['icing', 'dipping', 'cookie', 'cake', 'roll', 'bun', 'pastry', 'toast crunch']
     },
     // === NEW: Seasoning blends should NOT match boxed meal kits ===
-    // "garlic & herb seasoning blend" → spice, NOT "quinoa blend rice & seasoning mix (Lundberg)"
+    // "garlic & herb seasoning blend" → spice, NOT a branded boxed grain-and-seasoning mix
     {
         query: ['seasoning', 'seasoning blend', 'herb seasoning', 'garlic herb seasoning',
             'garlic & herb seasoning', 'spice blend'],
         excludeIfContains: ['quinoa', 'rice mix', 'side dish', 'boxed', 'meal kit', 'rice blend']
     },
     // === NEW: Zucchini (single vegetable) should NOT match frozen mixed vegetable blends ===
-    // "2 large yellow zucchini" → fresh zucchini, NOT "Fresh Frozen Garden Blend Vegetables"
+    // "2 large yellow zucchini" → fresh zucchini, NOT a frozen mixed-vegetable blend record
     {
         query: ['zucchini', 'yellow zucchini', 'yellow squash', 'summer squash'],
         excludeIfContains: ['blend', 'medley', 'mixed vegetables', 'garden blend', 'frozen blend',
             'stir fry mix', 'vegetable mix']
     },
     // === Audit Fix: Green beans should NOT match Ranch Style or chili/pinto beans ===
-    // "green beans" → fresh/canned green beans, NOT "Ranch Style Beans (ConAgra)"
+    // "green beans" → fresh/canned green beans, NOT a branded ranch-style bean record
     {
         query: ['green beans', 'green bean', 'green string beans', 'green string bean',
             'french green beans', 'haricots verts'],
@@ -1071,7 +1071,7 @@ const CATEGORY_EXCLUSIONS: CategoryExclusion[] = [
         skipIfQueryContains: ['peanut', 'almond', 'cashew', 'sunflower', 'cookie', 'apple', 'cocoa']
     },
     // === Audit Fix: Okra should NOT match CookOut branded fried products ===
-    // "okra" → raw/frozen okra, NOT "Fried Okra (CookOut)"
+    // "okra" → raw/frozen okra, NOT the chain's fried okra record
     {
         query: ['okra', 'fresh okra', 'frozen okra'],
         excludeIfContains: ['cookout', 'cook out', 'cook-out', 'fried okra'],
@@ -1095,9 +1095,9 @@ const CATEGORY_EXCLUSIONS: CategoryExclusion[] = [
     // === NEW: Compound dish pollution guard ===
     // A single seasoning/spice/herb query should NOT resolve to a multi-ingredient
     // prepared dish that merely *contains* that seasoning as a component.
-    // e.g. "garlic herb seasoning" → "Steam'ables Harvest Vegetables with Herb and Garlic Seasoning"
-    // e.g. "dark cocoa" → "Dark Cocoa Hazelnut Spread"
-    // e.g. "tart apples" → "Tart Apples & Salted Caramel"
+    // e.g. "garlic herb seasoning" → a branded steam-bag vegetable record seasoned with both
+    // e.g. "dark cocoa" → a cocoa-hazelnut spread record
+    // e.g. "tart apples" → an apples-with-caramel snack record
     {
         query: ['garlic herb seasoning', 'garlic and herb seasoning', 'herb and garlic seasoning',
             'garlic herb', 'herb garlic'],
@@ -1383,7 +1383,7 @@ export function isFoodTypeMismatch(query: string, candidateName: string, candida
 
 /**
  * Check if query ingredient falls into wrong category
- * e.g., "cream" should NOT match "Ice Cream Single Dip"
+ * e.g., "cream" should NOT match an ice cream scoop record
  * 
  * BUT: If the query ITSELF contains the excluded term, skip the exclusion.
  * e.g., "tomato sauce" query should match "TOMATO SAUCE" candidate
@@ -1446,7 +1446,7 @@ const INGREDIENT_MACRO_PROFILES: Array<{
     minCarbPer100g?: number;
     minProteinPer100g?: number; // e.g., whey protein should have >40g protein
 }> = [
-        // Ice/water should have ~0 calories (catches candy branded as "Ice Cubes")
+        // Ice/water should have ~0 calories (catches a candy brand named for ice cubes)
         {
             ingredients: ['ice', 'ice cubes', 'ice cube', 'crushed ice', 'shaved ice', 'water'],
             maxCalPer100g: 5,  // Allow tiny margin for measurement error
@@ -1486,7 +1486,7 @@ const INGREDIENT_MACRO_PROFILES: Array<{
         },
         // Sugar substitutes / sweeteners should be very low calorie
         // Pure sucralose/stevia/aspartame packets are ~0-4 kcal
-        // Bulked sweeteners with maltodextrin (like "Low Calorie Sugar Substitute Powdered") are higher
+        // Bulked sweeteners with maltodextrin (like the sugar-substitute record named above) are higher
         // but should still be under ~100 kcal/100g (vs sugar at 400 kcal/100g)
         {
             ingredients: ['sugar substitute', 'sweetener', 'splenda', 'stevia', 'sucralose', 'aspartame', 'monk fruit', 'erythritol'],
@@ -1615,7 +1615,7 @@ export function hasSuspiciousMacros(
 /**
  * STRICT PHYSICS CHECK
  * Reject candidates with impossible nutrition data (e.g. >100g fat per 100g)
- * This catches bad data from the API (like "Strawberry (Tony's)" with 113g carbs)
+ * This catches bad data from the API (like a branded strawberry record carrying >100g carbs)
  */
 export function hasImpossibleMacros(
     candidateNutrients?: { calories?: number | null; protein?: number | null; carbs?: number | null; fat?: number | null } | null
@@ -1672,12 +1672,12 @@ const MUST_HAVE_CALORIES_PATTERNS: RegExp[] = [
 ];
 
 /**
- * A distilled spirit's panel IS ethanol energy: FatSecret's generic Rum, Vodka, Gin and Tequila carry 231-263 kcal/100 g
+ * A distilled spirit's panel IS ethanol energy: FatSecret's generic rum, vodka, gin and tequila records carry ethanol-only kcal
  * with protein = carbs = fat = 0, because ethanol (7 kcal/g) is not a macro. hasNullOrInvalidMacros()' caloric branch
  * reads exactly that shape ("P = 0, C = 0, fat explains < 50 %") as a missing macro and deleted every one of them at the
- * token filter, so `rum` / `shot of rum` billed an OFF "Rum ckae" (398 kcal/100 g), `vodka` a Blue Ox record and
- * `gin` a "Gin Gin" ginger candy (100 g / 378 kcal), while `whiskey` resolved to FatSecret's generic Whiskey only because its panel carries
- * carbs 0.1 (s461 pd-ident). `ron` is the Spanish word (`un ron` normalizes to `rum`, but this check reads the raw
+ * token filter, so `rum` / `shot of rum` billed an OFF "Rum ckae" (398 kcal/100 g), `vodka` an unrelated branded record and
+ * `gin` a ginger candy record, while `whiskey` resolved to FatSecret's generic whiskey record only because its panel carries
+ * a trace of carbs (s461 pd-ident). `ron` is the Spanish word (`un ron` normalizes to `rum`, but this check reads the raw
  * line). The waiver needs BOTH sides to name a spirit (the line AND the candidate name) and a panel
  * with fat = 0 too, so a corrupt caloric row named for anything else still fails, and a liqueur, beer, wine or cocktail
  * never reaches this branch (they carry carbs). Admit-only: it never ranks anything. Same physics as
@@ -1705,14 +1705,14 @@ export const ZERO_CAL_MARKER_RE = /\b(diet|zero|sugar[\s-]*free|no[\s-]+sugar)\b
 
 /**
  * The marker waiver's COVERAGE condition. A marker on both sides is not enough:
- * "Propel Zero - Black Cherry" [Gatorade] carries `zero` and was admitted for
+ * a record from another product line of the same brand carries `zero` and was admitted for
  * `gatorade zero glacier cherry`, where it outranked the right record (winner
- * gate c6970-zerocal, 2026-10-25: fs_26665706 "Zero Glacier Cherry (20 oz)" ->
+ * gate c6970-zerocal, 2026-10-25: fs_26665706 ->
  * fs_1395249). So the candidate must also COVER the line: every line token left
  * after dropping the marker words, the detected brand's tokens, purely numeric
  * tokens, units (STOP_WORDS) and WAIVER_STOPWORDS must appear among the
  * candidate NAME's tokens. Tokens on both sides are lowercased and split on
- * /[^a-z0-9]+/ — that fold is load-bearing: "Diet Dr. Pepper" must give `dr`,
+ * /[^a-z0-9]+/ — that fold is load-bearing: a name spelling "Dr." must give `dr`,
  * not `dr.`. The name only, not the brand: hasNullOrInvalidMacros() receives no
  * brandName, and widening its four call sites would move the transcribed
  * caller. Name-only is the stricter reading — it admits a subset.
@@ -1753,15 +1753,15 @@ function isFoodThatMustHaveCalories(candidateName?: string): boolean {
  * THE ZERO-CALORIE MARKER WAIVER (queryLine). The all-zero branch below deletes
  * any 0/0/0/0 panel whose NAME matches MUST_HAVE_CALORIES_PATTERNS, and those
  * lists carry `pepper`, `grape`, `cherry` and `sugar`. So the genuine 0-kcal
- * drinks — fs_51053 "Diet Dr. Pepper", fs_1627897 "Powerade Zero Grape",
- * fs_35448222 "Pepsi Zero Sugar", fs_1683050 "Diet Cherry Coke (Can)" — arrive
+ * drinks — fs_51053, fs_1627897,
+ * fs_35448222 and fs_1683050, each named with one of those words — arrive
  * from the FatSecret lane at API rank #1 for exactly those lines and are deleted
  * before ranking, and a floor-hit sugared panel wins instead. The only waiver was
  * isExplicitlyZeroCal, which reads the name alone. MEASURED 2026-10-22 (s366) on
  * the box: 291 stored FatSecretFood rows carry an all-zero panel; the rule drops
  * 94 of them; 24 of those 94 carry a marker word and ALL 24 are genuine 0-kcal
- * drinks (Diet Dr Pepper x2, Powerade Zero x5, Pepsi Zero Sugar x3, Sprite Zero,
- * Mountain Dew Zero, ...). The 94/24 split is the 291 names run through
+ * drinks (diet or zero variants of sodas and sports drinks, several stored
+ * more than once). The 94/24 split is the 291 names run through
  * MUST_HAVE_CALORIES_PATTERNS and ZERO_CAL_MARKER_RE; the 291, and the 55 of them
  * with a marker, re-derive (re-run 2026-10-24: 55 | 291) with
  *   SELECT count(*) FILTER (WHERE name ~* '\m(diet|zero|sugar[[:space:]-]*free|no[[:space:]-]+sugar)\M'),
@@ -1776,8 +1776,8 @@ function isFoodThatMustHaveCalories(candidateName?: string): boolean {
  * ZERO_CAL_MARKER_RE matches BOTH the line and the candidate name, AND the name
  * covers the line (candidateCoversZeroCalLine(), above). Both markers, because
  * either alone is the corrupt shape this branch exists for: `diet pepper` must
- * not admit an all-zero "Crushed Red Pepper", and a plain `dr pepper` must not
- * admit an all-zero "Diet Dr. Pepper". Admit-only: this never ranks anything.
+ * not admit an all-zero crushed red pepper record, and a plain `dr pepper` must not
+ * admit an all-zero diet-soda record. Admit-only: this never ranks anything.
  * A call WITHOUT the line (the FDC cache check has no name either) is unchanged.
  * The line must reach EVERY caller that has it in scope — the token filter, the
  * mapper's Step 3c, and both cache-validity reads — or a downstream copy of the
@@ -1802,7 +1802,7 @@ export function hasNullOrInvalidMacros(
     const calories = nutrients.kcal ?? nutrients.calories;
 
     // REJECT candidates where ALL key nutrition values are null/undefined
-    // This catches bad data like Freshii "Green Onion" where all values are undefined
+    // This catches bad data like a chain's green onion record where all values are undefined
     // Real foods should have at least calories defined
     const allNull = calories == null &&
         nutrients.protein == null &&
@@ -1822,15 +1822,15 @@ export function hasNullOrInvalidMacros(
     }
 
     // For foods with significant calories (>50 kcal/100g), we need BOTH protein AND carbs
-    // This catches cases like red lentils where fat=2.86 but protein/carbs are null
-    // (A food with 314 kcal but only 2.86g fat can't be valid - macros don't add up)
+    // This catches cases like a red-lentil record with a little fat but null protein/carbs
+    // (A high-kcal food whose fat explains little of it can't be valid - macros don't add up)
     if (calories > 50) {
         // If protein AND carbs are both null, that's suspicious for a caloric food
         if (nutrients.protein == null && nutrients.carbs == null) {
             return true;
         }
         // ALSO: If protein AND carbs are BOTH ZERO, that's equally suspicious
-        // This catches corrupted data like red lentils with P:0, C:0, F:2.86, kcal:314
+        // This catches corrupted data like a red-lentil record with P:0, C:0, little fat, high kcal
         // Real lentils have ~25g protein and ~60g carbs per 100g.
         //
         // THE TEST IS WHETHER A MACRO IS MISSING, SO ASK THAT — do not proxy it
@@ -1862,8 +1862,8 @@ export function hasNullOrInvalidMacros(
         // alpha user 70 kcal for 20 (ASC AGiI-O, punch #38).
         //
         // The replacement keeps every true positive the guard was written for:
-        // red lentils bill 2.86 g fat against 314 kcal, so the fat explains
-        // 8.2% of them and this still fires. A pure-fat oil at 100 g / 900 kcal
+        // that red-lentil record's fat explains well under a tenth of its kcal,
+        // so this still fires. A pure-fat oil at 100 g / 900 kcal
         // explains 100% and is exempt without needing to be named.
         const fatValue = nutrients.fat ?? 0;
         const caloriesExplainedByFat = fatValue * 9;
@@ -1877,7 +1877,7 @@ export function hasNullOrInvalidMacros(
     // Reject all-zero nutrition ONLY for foods that MUST have calories.
     // Foods like salt, baking soda, and seasonings legitimately have 0 kcal.
     // Only flag produce, meats, dairy, grains, etc. where 0 kcal is corrupted data
-    // (e.g., Freshii "Green Onion" with 0 kcal/15g — real green onions have ~32 kcal/100g)
+    // (e.g., a chain's green onion record with an all-zero panel — real green onions have ~32 kcal/100g)
     const allZero = calories === 0 &&
         (nutrients.protein ?? 0) === 0 &&
         (nutrients.carbs ?? 0) === 0 &&
@@ -1936,7 +1936,7 @@ export function hasNullOrInvalidMacros(
 
         if (calories > 0) {
             // Case 1: If computed is more than 2x reported, macros are clearly wrong
-            // (e.g., 53.6g carbs = 214 kcal, but reported is only 21 kcal)
+            // (e.g., carbs alone computing about ten times the reported kcal)
             if (computedCalories > calories * 2) {
                 return true;  // Bad data - macros don't match calories
             }
@@ -2082,7 +2082,7 @@ const SIMPLE_INGREDIENT_CATEGORIES: Array<{
  * Check if a simple ingredient query is incorrectly matching a processed product.
  * 
  * e.g., "chili peppers" (fresh veg, ~40 kcal) → "Chilli Peppers Cream Cheese" (233 kcal) = MISMATCH
- * e.g., "strawberries" (fresh fruit, ~32 kcal) → "Strawberry Jam" (250 kcal) = MISMATCH
+ * e.g., "strawberries" (fresh fruit, ~32 kcal) → a strawberry jam record (several times that) = MISMATCH
  * 
  * Used both for candidate filtering AND alias validation.
  */
@@ -2265,7 +2265,7 @@ const STOP_WORDS_SET = new Set([
 /**
  * Detect if a raw ingredient query incorrectly matches a branded meal/dish.
  * e.g., "orange zest" should NOT match "ORANGE ZEST CHICKEN (HEALTHY CHOICE)"
- *       "cinnamon sticks" should NOT match "Cinnamon Sticks (DiGiorno)"
+ *       "cinnamon sticks" should NOT match a frozen-pizza brand's dessert sticks
  *       "yellow zucchini" should NOT match "Zucchini Lasagna"
  */
 
@@ -2437,10 +2437,10 @@ export function isMealProductMismatch(
     // tested breaks far more than it fixes (making the meal word carry the head
     // noun would break 94 to fix 25). The restaurant-brand branch was 119 fires
     // (8% of the volume) at 71.4% losses on chain queries [45.4, 88.3]: it
-    // dropped `Chicken Wings classic` for `wingstop classic wings`, a record
-    // literally named "...Patty, Fillet or Tenders" for `popeyes chicken
+    // dropped the chain's own classic wings record for `wingstop classic wings`, a record
+    // whose name lists tenders among other cuts for `popeyes chicken
     // tenders`, and six genuine DiGiorno pizzas from `digiorno pizza` because
-    // the corpus spells them "frozen baked". Deleting it outright measured
+    // the corpus names them by their frozen form. Deleting it outright measured
     // 10 FIXED / 4 BROKEN (2.50 : 1), better than every arm that tried to select
     // WITHIN it (K2 1.25, K1 0.85, K6 0.58) — those admit from both strata, and
     // the non-chain half of this branch is only 25% loss.
@@ -2754,7 +2754,7 @@ export function hasCriticalModifierMismatch(
 
     // NOTE: Form/preparation modifiers (crushed, canned, cube, dried) are handled 
     // by scoring boost in simple-rerank.ts, NOT by hard filtering here.
-    // This prevents rejecting valid candidates like "Crushed Tomatoes (Hunt's)"
+    // This prevents rejecting valid candidates like a branded crushed tomatoes record
     // that ARE the correct product but don't have every modifier in the name.
 
     return false;
@@ -2844,7 +2844,7 @@ export const VESSEL_WORDS: ReadonlySet<string> = new Set(['plate', 'plates', 'pl
  * Words that, directly before a vessel word, make the PAIR the dish (`dinner plate`, `combo plate`,
  * `kids plate`, `party platter`, `sampler platter`): the vessel word is then the head noun and must
  * stay the relax key. Measured set from the C70 S239 refute. Removing `dinner` re-opens
- * `dinner plate` -> `Dinner Ham`/`Dinner Roll`.
+ * `dinner plate` -> a dinner ham or a dinner roll record.
  */
 export const VESSEL_QUALIFIER_WORDS: ReadonlySet<string> = new Set([
     'breakfast', 'brunch', 'lunch', 'dinner', 'supper', 'meal', 'entree', 'combo', 'combination',
@@ -2879,8 +2879,8 @@ export function filterCandidatesByTokens(
     // Supplement queries ("... protein/whey/pre-workout ...") must KEEP the
     // macro ceilings even for branded lookups: the ceilings constrain the
     // same-brand flavor-variant sibling set that rerank consensus relies on.
-    // Relaxing them there admits extra flavor SKUs ("Blueberry Muffin Ryse
-    // Protein") that shift the winner. Produce-flavor false positives
+    // Relaxing them there admits extra flavor SKUs (a bakery-flavoured protein
+    // powder of the same brand) that shift the winner. Produce-flavor false positives
     // (strawberry Pop-Tart, spinach wrap) only occur on non-supplement foods.
     const isSupplementQuery = SUPPLEMENT_QUERY_RE.test(modifierCheckSource);
 
@@ -2890,13 +2890,13 @@ export function filterCandidatesByTokens(
 
     // Is this a line whose final must-have slot keepAFoodToken() may have RE-AIMED onto a
     // head noun (K2)? The tolerant head-noun match in the loop below exists ONLY for that
-    // situation — a dish the menu spells differently (`Chicken Fingerz`, `Breadsticks`) —
+    // situation — a dish the menu spells differently (a near-spelling, a compound word) —
     // and keepAFoodToken() itself acts only on a brand-detected line, so the tolerance
     // must be scoped the same way. Ungated, it fired on the last must-have token of EVERY
     // line, where that token is just the second core token: `5 tzatziki chips` admitted
-    // `Chipsy tzatziki` (`chips`/`chipsy`: 5-char shared prefix, 1 char apart) — a record
+    // a record whose name word is `chips` plus one letter (5-char shared prefix, 1 char apart) — a record
     // the pre-K2 filter deleted — and it WON, stably (3/3 cold on g0Wf3qBUpQkLOSTV2me4G
-    // vs 3/3 `Tzatziki Hummus Chips` on the master arm, 2026-08-26). Same predicate and
+    // vs 3/3 a hummus-chips record on the master arm, 2026-08-26). Same predicate and
     // same input as keepAFoodToken() so the two sites cannot disagree.
     const headNounReAimable = detectBrandInQuery(normalizedName).isBranded;
     
@@ -2905,7 +2905,7 @@ export function filterCandidatesByTokens(
     // EXCEPT on a brand-led line, where the last token is now the HEAD NOUN (K2) and the first
     // is the brand. Keeping the head there is what turns an emptied pool into a FOREIGN-BRAND
     // answer: `culvers butter burger` deleted all 3 candidates on the head requirement, relaxed
-    // to `['burger']`, and won `Butter Burger buns [Kowalskis]` — a different company's product
+    // to `['burger']`, and won another brand's burger-buns record — a different company's product
     // billed under the brand the user named. Measured 2026-08-25 (K2 cold gate, owner
     // KindaHealthyMobile sync-docs/reports/2026-08-25_k2-the-head-noun-rule-and-the-two-guards-it-needed.md).
     // Relaxing to the BRAND instead is the pre-K2 admission for that line, which is wide but
@@ -2920,7 +2920,7 @@ export function filterCandidatesByTokens(
     // run and come back empty. Measured over PR #407's 229 detection flips (8,102 lines,
     // cross-snapshot, two independent grading lenses, 2026-08-31): 20 BROKEN, of which 10 are this
     // mechanism and 6 lose their winner outright — `churchs coleslaw` admitted 16 -> 0 against a
-    // base that bills 41 kcal on fs_36346, `churchs jalapeno cheese bombers` the same shape.
+    // base that bills it on fs_36346; and `churchs jalapeno cheese bombers` has the same shape.
     // Owner: KindaHealthyMobile
     // sync-docs/reports/2026-08-31_the-flat-brand-bonus-decides-both-rows.md section 2(b), plus the
     // session-33 grading comment on PR #407.
@@ -2958,8 +2958,8 @@ export function filterCandidatesByTokens(
 
         // VESSEL HEAD RE-AIM (C70 S239). `falafel plate` derives [falafel, plate]; no record carries
         // both, strict admits 0, and this relaxed pass keeps only the LAST slot, `plate`. The only
-        // gathered record naming `plate` is the FatSecret cut `Veal Breast (Plate Half, Cooked,
-        // Braised)`, which survives alone, skips simpleRerank() (single_candidate, 0.95) and clears
+        // gathered record naming `plate` is a FatSecret veal cut that names the word,
+        // which survives alone, skips simpleRerank() (single_candidate, 0.95) and clears
         // the save gate: the food vanishes. A trailing vessel word is how the food is served, not
         // what it is, so on that shape relax on the FOOD token before it, and keep the vessel word
         // as the FALLBACK key (the existing S3 second pass below) so that an empty food-token pass
@@ -2973,10 +2973,10 @@ export function filterCandidatesByTokens(
         // `panda express plate`); >= 2 required tokens (block guard); the last required token is a
         // vessel word AND the line's last word; the token before it is not itself a vessel word and
         // not in VESSEL_QUALIFIER_WORDS (`dinner plate`, `kids plate`, `party platter` name the dish;
-        // the food token there would admit `Dinner Ham`, `Kids Combo`, `Party Mix`).
+        // the food token there would admit a dinner ham, a kids' combo or a party snack mix).
         //
         // KNOWN RESIDUAL, STATED NOT HIDDEN: this fixes IDENTITY only. One falafel patty is ~17 g
-        // against a plate's 68-102 g, so `falafel plate` bills ~57 kcal where veal billed 240:
+        // against a plate's 68-102 g, so `falafel plate` bills one patty where veal billed a whole cut:
         // the right food, under-billed about 4-6x. That is a separate PORTION question.
         if (!relaxDetection.isBranded && VESSEL_WORDS.has(headNoun)) {
             const lastWord = normalizedName.trim().toLowerCase().split(/\s+/).pop()?.replace(/[^\w]+$/, '') ?? '';
@@ -3147,8 +3147,8 @@ export function filterCandidatesByTokens(
             // right record whenever the menu spells it differently, and that deletion happens
             // BEFORE buildRerankPool(), so no ranking change can recover it:
             //
-            //   zaxby's chicken fingers  vs  "Chicken Fingerz"   (a near-spelling)
-            //   pizza hut cheese sticks  vs  "Breadsticks"       (a compound ending in the head)
+            //   zaxby's chicken fingers  vs  a one-letter respelling of the head  (a near-spelling)
+            //   pizza hut cheese sticks  vs  one compound word                 (a compound ending in the head)
             //
             // Two shapes, both deliberately narrow. A candidate token may END WITH the head
             // (compound), or share a >=5-character prefix with it AND be within 2 characters of
@@ -3181,11 +3181,11 @@ export function filterCandidatesByTokens(
         ]);
 
         // Scan the PRODUCT NAME, never the brand. A brand name is identity, not
-        // evidence of relatedness: "Qdoba Mexican Grill" says nothing about whether
-        // a Chicken Queso Burrito answers "qdoba chicken burrito". Because
+        // evidence of relatedness: a brand ending in "Grill" says nothing about whether
+        // one of its burritos answers "qdoba chicken burrito". Because
         // normalizeCandidateName() appends brandName, the word "grill" landed in the
-        // scanned text and rejected ALL 8 Qdoba FatSecret records — likewise "The Gym
-        // Kitchen" rejected its Chipotle Chicken Burrito on "kitchen". Measured on the
+        // scanned text and rejected ALL 8 of that brand's FatSecret records — likewise a brand
+        // ending in "Kitchen" rejected its chicken burrito record on "kitchen". Measured on the
         // box: 476 ingested FatSecret records across 66 brands were unreachable this
         // way (grill 236, kitchen 107, restaurant 60, cafe 52, bistro 11, diner 10),
         // and the blackout was invisible because the loop skips words present in the
@@ -3325,14 +3325,14 @@ export function filterCandidatesByTokens(
         }
 
         // Check for IMPOSSIBLE macros (bad API data)
-        // e.g. "Strawberry" with 113g carbs
+        // e.g. a strawberry record with >100g carbs
         if (hasImpossibleMacros(nutrientsToCheck)) {
             if (debug) logger.info('filter.candidates.impossible_macros', { candidate: candidate.name, nutrients: nutrientsToCheck });
             return false;
         }
 
         // Check for NULL/INVALID macros (corrupted data)
-        // e.g. Red lentils with P:0, C:0, kcal:314 - this is bad data
+        // e.g. a red-lentil record with P:0, C:0 and a high kcal - this is bad data
         if (hasNullOrInvalidMacros(nutrientsToCheck, candidate.name, modifierCheckSource)) {
             if (debug) logger.info('filter.candidates.null_or_invalid_macros', { candidate: candidate.name, nutrients: nutrientsToCheck });
             return false;
@@ -3343,7 +3343,7 @@ export function filterCandidatesByTokens(
         // Use rawLine for this check as AI normalization may strip important modifiers like "unsweetened"
         const queryForMacroCheck = rawLine || normalizedName;
         // For deliberate branded FOOD lookups, ignore raw-produce macro CEILINGS
-        // (a "Frosted Strawberry Pop-Tart" or "Starbucks Spinach Feta Wrap" is
+        // (a frosted strawberry toaster pastry or a chain's spinach feta wrap is
         // legitimately calorie-dense). Supplement queries keep the ceilings
         // (they constrain the flavor-variant sibling set rerank consensus uses).
         if (hasSuspiciousMacros(queryForMacroCheck, nutrientsToCheck, {
@@ -3363,7 +3363,7 @@ export function filterCandidatesByTokens(
     //
     // A generic line's must-have tokens are its first two core tokens, so on a long dish name they
     // are the modifiers and the dish is never required: `new york cheese pizza` -> ['new','york']
-    // admits every "New York …" record, and `New York Muenster Cheese` won the line (Lane A S58).
+    // admits every "New York …" record, and a muenster cheese record won the line (Lane A S58).
     //
     // The rule: on a NON-brand-detected line with >= 4 core tokens, if any admitted candidate
     // carries EVERY core token, keep only those. If none does, the pool is exactly what it was.
@@ -3466,8 +3466,8 @@ export function filterCandidatesByTokens(
     // `2 tbsp ghugh's sugar free honey mustard` (winner-diff `replay --verbose --debug`, master
     // 5411f7e, 2026-09-05): the strict pass empties (before:21 after:0 — the must-have `ghugh`
     // is unsatisfiable, the corpus spells the brand `G hughes`), the relaxed pass re-admits
-    // twelve (before:21 after:12) INCLUDING the nine full-sugar brandless `Honey mustard` rows
-    // at 167–467 kcal/100 g that strict had just rejected for critical_modifier_mismatch, and
+    // twelve (before:21 after:12) INCLUDING the nine full-sugar brandless honey-mustard rows
+    // at full-sugar densities that strict had just rejected for critical_modifier_mismatch, and
     // one of them wins the rerank at 0.236 against the G Hughes sugar-free record's 0.058. A
     // `sugar free` line billed as full-sugar honey mustard: the identity error IS the modifier.
     // Owner: PR "lane-a/relax-pass-keeps-calorie-modifiers" (backend) and its gate receipts.
@@ -3569,7 +3569,7 @@ function coversEveryToken(candidate: UnifiedCandidate, coverage: string[]): { co
     return { covers, extra };
 }
 // A ONE-record narrowing is kept only when that record adds at most this many content words beyond the query (the lone covering record
-// for `cheese and tomato omelet` was "Egg Omelet or Scrambled Egg with Chili, Cheese, Tomatoes and Beans").
+// for `cheese and tomato omelet` was an omelet record that also names chili and beans).
 const NARROW_BRANCH_SINGLE_RECORD_MAX_EXTRA = 2;
 
 /**
@@ -3764,8 +3764,8 @@ function foldApostrophes(text: string): string {
  *     sams club members mark chicken     -> ['sams','club']
  *
  * so ANY product of that brand satisfies admission. Measured live 2026-08-14:
- * `kirkland signature mini croissants` returned a Mini Choc Hazelnut Beignet at
- * 25 g / 27.5 kcal, 4.9x under the generic form's 134.4 kcal. Single-token brands were
+ * `kirkland signature mini croissants` returned a filled pastry of that brand at
+ * 25 g, several times under the generic form's bill. Single-token brands were
  * never affected — `costco mini croissants` -> ['costco','croissants'] already keeps the
  * food — so this is specifically a multi-token-brand defect, and it is brand-agnostic
  * rather than retailer-specific.
@@ -3809,9 +3809,9 @@ function keepAFoodToken(selected: string[], allCore: string[], normalizedName: s
     // MODIFIER, never the dish:
     //
     //   dairy queen chicken strip basket -> ['queen','chicken']  admits every chicken item and
-    //                                       deletes the four `Chicken Strip Basket` rows
+    //                                       deletes the four chicken-strip-basket rows
     //   wendys biggie fries              -> ['wendys','biggie']  deletes every fries row
-    //   papa johns chicken wings         -> ['papa','chicken']   deletes `Garlic Parmesan Wings`
+    //   papa johns chicken wings         -> ['papa','chicken']   deletes the flavoured wings rows
     //   el pollo loco chicken burrito    -> ['pollo','chicken']  admits every chicken item
     //
     // Requiring the head noun instead is the only PRE-WINDOW lever that puts the basket/wings/
@@ -3820,8 +3820,8 @@ function keepAFoodToken(selected: string[], allCore: string[], normalizedName: s
     // (`reports/2026-08-05_the-rerank-window-crowds-out-generics.md`).
     //
     // Two false-positive classes are known and accepted, both measured 2026-08-25:
-    //   (a) a head noun the record spells differently — `pizza hut cheese sticks` against FS
-    //       `Breadsticks`, `red robin tavern double burger` against OFF `Reds Tavern Double`.
+    //   (a) a head noun the record spells differently — `pizza hut cheese sticks` against an FS
+    //       compound word, `red robin tavern double burger` against OFF `Reds Tavern Double`.
     //       The match is word-bounded, so `sticks` does not find `breadsticks`; the relax pass
     //       re-requires the same head, and the line falls to the AI-stub lane.
     //   (b) a trailing flavour/size word that survived MODIFIER_TOKENS — `gatorade cool blue`

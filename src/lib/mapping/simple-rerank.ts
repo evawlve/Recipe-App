@@ -210,13 +210,13 @@ const WEIGHTS = {
     // Count-labeled SKU preference (Cluster A pt2, Jul 2026)
     COUNT_LABEL_BOOST: 0.08,  // Tie-break toward SKUs whose label declares a per-piece count when the user is counting pieces. Deliberately small: must not beat EXACT_MATCH or token penalties.
     // Serving-shape preference (PR D pt2, Jul 2026)
-    SERVING_LABEL_BOOST: 0.05,  // Tie-break toward records with real serving data when the request bills by serving. Smaller than COUNT_LABEL_BOOST: it must only break near-ties (equal-name "Red Bull" with vs without a 250ml label), never override identity signals.
+    SERVING_LABEL_BOOST: 0.05,  // Tie-break toward records with real serving data when the request bills by serving. Smaller than COUNT_LABEL_BOOST: it must only break near-ties (equal-name energy-drink records with vs without a 250ml label), never override identity signals.
     // Decisive same-brand preference (brand-hijack fix, Jul 2026)
     DECISIVE_BRAND_BOOST: 0.35,  // Only fires behind hasDecisiveBrandContext + non-brand token coverage; a cross-brand candidate must not win on flavor-token coverage alone when the user named a brand unambiguously.
     // Cooked-grain preference for volume-unit lines (cooked-vs-dry fix, Jul 2026)
-    GRAIN_COOKED_VOLUME_BOOST: 0.35,  // Fires only under softCooked grain context; paired with a partition tiebreak because a dry exact-match ("White Rice", ~350 kcal/100g) otherwise outscores any cooked record on name quality.
+    GRAIN_COOKED_VOLUME_BOOST: 0.35,  // Fires only under softCooked grain context; paired with a partition tiebreak because a dry exact-match (a plain dry rice record, ~350 kcal/100g) otherwise outscores any cooked record on name quality.
     // Brand macro-consensus outlier demotion (fs displacement hardening, Jul 2026)
-    CONSENSUS_OUTLIER_PENALTY: 0.25,  // Fires only with a detected target brand and >=3 nutrition-bearing same-product siblings whose majority agrees; demotes the record whose panel deviates hard from the sibling median ("42% protein Quest bar" — passes every absolute floor, only sibling agreement catches it). Sized to beat the max ORIGINAL_SCORE spread between a saturating outlier and unsaturated siblings (0.18) plus the fs branded prior (0.03), while staying below the 0.35 partitions.
+    CONSENSUS_OUTLIER_PENALTY: 0.25,  // Fires only with a detected target brand and >=3 nutrition-bearing same-product siblings whose majority agrees; demotes the record whose panel deviates hard from the sibling median (a protein bar whose protein share is far off its siblings — passes every absolute floor, only sibling agreement catches it). Sized to beat the max ORIGINAL_SCORE spread between a saturating outlier and unsaturated siblings (0.18) plus the fs branded prior (0.03), while staying below the 0.35 partitions.
 };
 
 
@@ -292,7 +292,7 @@ function querySpeaksCookingState(query: string): boolean {
 /**
  * Strip raw-state tokens from a candidate name for scoring purposes.
  * When the query doesn't specify cooking state, "grape raw tomatoes" → "grape tomatoes"
- * so it can achieve exact-match parity with "Grape Tomatoes" from FatSecret.
+ * so it can achieve exact-match parity with a same-named FatSecret record.
  * This is purely for scoring — the original food name is still stored/displayed.
  */
 function normalizeCandidateNameForScoring(candidateName: string, query: string): string {
@@ -544,8 +544,8 @@ export function getCategoryChangePenalty(query: string, candidateName: string): 
     // A25 (Aug 2026): this used to return the FLAT penalty on the FIRST unmatched
     // in-set token, which INVERTS on a query that names its own category. Measured
     // on `kirkland protein bar chocolate chip`: every real Kirkland protein bar is
-    // named "... Chocolate Chip Cookie Dough" and paid 0.50 for `cookie` — its own
-    // flavour — while "Chocolate Chip Chewy Granola Bar" paid NOTHING, because
+    // named for a cookie-dough flavour and paid 0.50 for `cookie` — its own
+    // flavour — while a chewy granola bar record paid NOTHING, because
     // `granola` is not in the set and its other in-set tokens (chocolate/chip/bar)
     // were all exempt for being in the query. The guard charged the five correct
     // products 0.50 each and let through the one product that had genuinely changed
@@ -761,11 +761,11 @@ const PROCESSED_MEAT_SKIP_TERMS = [
  * A soup or a stew is a DISH, not plain meat, whatever meat it names (s479 CALDO-CUP). PLAIN_MEAT_QUERIES is a SUBSTRING
  * test, so `chicken soup` read as plain chicken: every real chicken soup (3 to 8 g carbs per 100 g, its noodles and
  * vegetables) was charged 0.25 or 0.40, and a record whose panel is not a soup's was not. With OFF Lew's & Son "Chicken
- * Soup" (97 kcal, 15.9 g protein, 2 g carbs) in the pool it won 1.116 to 0.916 and a cup billed 232 kcal; a 20 kcal "Beef
- * stew" and a 24 kcal "Chicken Stew" won the same way. So the check is waived when all four hold:
+ * Soup" (97 kcal, 15.9 g protein, 2 g carbs) in the pool it won 1.116 to 0.916 and a cup billed 232 kcal; two thin
+ * stew records won the same way. So the check is waived when all four hold:
  *   - the QUERY is the dish: no cut of meat and no `dumplings` follows the word. `beef stew meat`, `stew beef`, `beef soup bones`
  *     stay meat; `chicken soup dumplings` are dumplings (17 g carbs), and a "Chicken Dumpling Soup" would pass them.
- *   - the CANDIDATE is named one too. Without this arm a brand-narrowed pool (`Homemade Beef Stew`: a cutlet and a jerky)
+ *   - the CANDIDATE is named one too. Without this arm a brand-narrowed pool (a beef-stew brand's line: a cutlet and a jerky)
  *     cleared the confidence floor and billed the jerky.
  *   - its panel is a served soup's, at most SOUP_MAX_CARBS_PER_100G and SOUP_MAX_KCAL_PER_100G: a dry mix or a noodle pack (46 to
  *     75 g carbs) is still charged, and so is a protein or bone-broth powder (5 to 15 g carbs, 320 to 440 kcal).
@@ -1222,7 +1222,7 @@ function computeSimpleScore(candidate: RerankCandidate, query: string, isBranded
 
     // Normalize candidate name for scoring: strip raw-state tokens when query doesn't specify.
     // e.g. FDC "grape raw tomatoes" → scored as "grape tomatoes" → exact-match parity with
-    // FatSecret "Grape Tomatoes". The original name is preserved for display.
+    // a same-named FatSecret record. The original name is preserved for display.
     const scoringName = normalizeCandidateNameForScoring(candidate.name, query);
 
     // 1. Exact match bonus
@@ -1343,8 +1343,8 @@ function computeSimpleScore(candidate: RerankCandidate, query: string, isBranded
 
     // 3. Source tiebreaker — FDC wins for produce and unprocessed meat
     // When name-match scores are equal, prefer FDC (USDA) for its authoritative
-    // nutritional accuracy on raw produce and meats (e.g. Grape Tomatoes: FDC=35 kcal/100g
-    // vs FatSecret=13 kcal/100g). This is a small nudge, not a blanket preference.
+    // nutritional accuracy on raw produce and meats (e.g. grape tomatoes, where the FDC
+    // and FatSecret panels disagree widely). This is a small nudge, not a blanket preference.
     if (candidate.source === 'fdc' && isProduceOrMeat(query)) {
         score += 0.03;  // Small enough not to override a genuine name-quality difference
     }
@@ -1376,7 +1376,7 @@ function computeSimpleScore(candidate: RerankCandidate, query: string, isBranded
         // Check if query effectively IS the brand or contains it clearly
         // e.g. query "egg beaters" matches brand "egg beaters"
         // The third arm folds the period out of both sides (foldBrandPunct) so
-        // brand "Dr. Pepper" is contained in the line "diet dr pepper". It is a
+        // brand spelled with "Dr." is contained in the line "diet dr pepper". It is a
         // whole-token test, padded with spaces, because a folded initialism is
         // short ("U.S." -> "us" would otherwise match "hummus"); an empty fold
         // (a brand that is only punctuation) never matches.
@@ -1387,7 +1387,7 @@ function computeSimpleScore(candidate: RerankCandidate, query: string, isBranded
 
         if (queryContainsBrand) {
             // User asked for this brand - give a positive bonus (not just zero penalty).
-            // This is the key fix for ties like "Tomato Ketchup (Heinz)" vs "TOMATO KETCHUP (WEIS)"
+            // This is the key fix for ties like the named brand's ketchup vs "TOMATO KETCHUP (WEIS)"
             // when the query is "Heinz Tomato Ketchup".
             if (isBranded) {
                 // Strong bonus: query explicitly names this brand AND we know it's a branded query.
@@ -1402,7 +1402,7 @@ function computeSimpleScore(candidate: RerankCandidate, query: string, isBranded
             const candNameLower = candidate.name.toLowerCase();
 
             // Check if branded item has BETTER token coverage than a generic would
-            // e.g., "unsweetened coconut milk" → "Unsweetened Coconut Milk (Silk)" has ALL query tokens
+            // e.g., "unsweetened coconut milk" → a branded record of exactly that name has ALL query tokens
             const allQueryTokensInName = queryWords.every(qw => candNameLower.includes(qw));
 
             // Count tokens in the candidate name (excluding brand in parens) vs query
@@ -1413,11 +1413,11 @@ function computeSimpleScore(candidate: RerankCandidate, query: string, isBranded
 
             if (allQueryTokensInName && !hasExtraNameTokens) {
                 // Branded item matches ALL query tokens AND has no extra name tokens - no penalty
-                // e.g., "Unsweetened Coconut Milk (Silk)" for "unsweetened coconut milk"
+                // e.g., that same-named branded record for "unsweetened coconut milk"
             } else if (allQueryTokensInName && hasExtraNameTokens) {
                 // Branded item covers all query tokens BUT has extra tokens in its name
-                // e.g., "Italian Plum Tomato Marinara (Mezzetta)" for "plum tomato"
-                // → The extra "Italian" + "Marinara" tokens indicate it's a different product
+                // e.g., a branded plum-tomato marinara record for "plum tomato"
+                // → The extra name tokens indicate it's a different product
                 score -= WEIGHTS.SIMPLE_INGREDIENT_BRAND_PENALTY;
             } else if (queryWords.length <= 2) {
                 // Apply brand penalty for simple ingredients where branded doesn't have full coverage
@@ -1619,11 +1619,11 @@ function foldApostrophes(token: string): string {
 
 /**
  * The same defect as foldApostrophes(), with a period. The tokenizer keeps `.`
- * glued inside its token, so a record branded "Dr. Pepper" yields `dr.` while
+ * glued inside its token, so a record whose brand spells "Dr." yields `dr.` while
  * the line (and the detector's brand) say `dr pepper`. Measured 2026-10-25 on
- * the gate snapshot (DEBUG_RERANK_SCORES): for `diet dr pepper`, fs_51053
- * "Diet Dr. Pepper" [Dr. Pepper] lost DECISIVE_BRAND_BOOST and the brand bonus
- * to Arby's fs_127590169 "Diet Dr Pepper", which matches through its NAME
+ * the gate snapshot (DEBUG_RERANK_SCORES): on the line `diet dr pepper` the brand's
+ * own record, fs_51053, lost DECISIVE_BRAND_BOOST and the brand bonus
+ * to another brand's record fs_127590169, which matches through its NAME
  * token `dr` (1.445 vs 1.045). Population (box, 2026-10-25):
  *   select count(*), count(distinct "brandName") from "FatSecretFood"
  *   where "brandName" like '%.%';   -- 108 | 44  (OffFood: 26248 | 7075)
@@ -1713,8 +1713,8 @@ function brandPhrasePresentInText(text: string, targetBrand: string): boolean {
  *
  * Comparison is apostrophe-insensitive on both sides (see foldApostrophes) so
  * "Member's Mark" / "members mark" / "Members Mark" are one brand, not three.
- * It is period-insensitive the same way (see foldBrandPunct), so "Dr. Pepper"
- * and "dr pepper" are one brand.
+ * It is period-insensitive the same way (see foldBrandPunct), so a brand spelled with "Dr."
+ * and the same brand spelled without the period are one brand.
  */
 export function candidateMatchesTargetBrand(brandName: string | undefined, candidateName: string, targetBrand: string): boolean {
     const brandTokens = targetBrand.toLowerCase().trim().split(/\s+/).filter(Boolean);
@@ -1731,7 +1731,7 @@ export function candidateMatchesTargetBrand(brandName: string | undefined, candi
 /**
  * The decisive boost additionally requires the same-brand candidate to look
  * like the product the user described: its NAME (not brand) must cover at
- * least one non-brand query token. Keeps "Ghost Energy Drink" from hijacking
+ * least one non-brand query token. Keeps a brand's energy-drink record from hijacking
  * "ghost protein cinnamon roll" just for sharing the brand.
  *
  * EXPORTED 2026-08-25 for a second caller with the same question:
@@ -1777,7 +1777,7 @@ const VARIANT_SIZE_ALL = new Set(Object.keys(VARIANT_SIZE_TOKENS));
 // Distinguishing qualifier tokens that describe a DIFFERENT SKU than the plain
 // product (a multiplier, a specialty build, or a bundled meal). Penalized only
 // when present in the candidate but ABSENT from the query — a curated list
-// (not "any extra token") so descriptive names like "Wisconsin Cheese Curds"
+// (not "any extra token") so descriptive names (a place-named cheese curds record)
 // are never falsely demoted.
 const VARIANT_QUALIFIER_TOKENS = new Set([
     'double', 'triple', 'quad', 'quadruple',
@@ -1903,7 +1903,7 @@ function computeBrandVariantAdjustment(
  * The size half alone, for an UNBRANDED prepared-drink line that names a cup (s459 LATTE-c):
  * a candidate whose name states a DIFFERENT size takes the mismatch penalty; nothing is boosted,
  * so a size-named chain record never climbs over a generic one, and the count / qualifier halves
- * stay branded-only. `a venti matcha latte`: Starbucks Tall / Short / Grande drop, Venti keeps its
+ * stay branded-only. `a venti matcha latte`: the chain's smaller cup records drop, the large one keeps its
  * score (they tied within 0.001). The caller applies it only when a candidate of the asked size is in
  * the pool.
  */
@@ -1924,7 +1924,7 @@ function computeDrinkCupSizeAdjustment(qSize: string, candidate: RerankCandidate
  * confidence UP for exact branded matches that the score-based formula
  * under-credits (api score saturates at 0.45, so a clean branded exact match
  * still tops out ~0.6 → conf ~0.73). Deliberately strict: it abstains whenever
- * the winner carries an extra descriptor ("Wisconsin 6 Cheese Pizza" for
+ * the winner carries an extra descriptor (a place-named six-cheese pizza for
  * "cheese pizza"), so it never lifts an ambiguous or specialty variant.
  */
 function isStrongBrandedExactMatch(
@@ -2202,7 +2202,7 @@ export function simpleRerank(
     // grain line prefers cooked records. A candidate "looks cooked" by name
     // OR by nutrition — cooked grains sit at ~100-170 kcal/100g while dry ones
     // are ~330-380, a clean separation — because many cooked records are
-    // neutrally named ("White Rice" at 162 kcal/100g).
+    // neutrally named (a plain rice record inside the cooked band).
     // Variety guard: the normalizer strips variety adjectives from the query
     // ("white rice" → "rice"), so check the RAW line — "1 cup white rice" must
     // not partition up "cooked wild rice" over a cooked white-rice record.
@@ -2304,8 +2304,8 @@ export function simpleRerank(
     const drinkCupActive = process.env.RANK_DRINK_CUP_SIZE !== '0' && process.env.RANK_BRAND_VARIANT !== '0'
         && isPreparedDrinkLine(query, rawLine);
     // A RE-PICK, never a demotion into another food: the unbranded penalty applies only when a
-    // candidate of the asked size is in this pool. `a large iced matcha latte` has Starbucks Tall /
-    // Grande in the window and Venti outside it; demoting the two let a canned RTD win (replay r1).
+    // candidate of the asked size is in this pool. `a large iced matcha latte` has two of the chain's
+    // smaller cup records in the window and its large one outside it; demoting the two let a canned RTD win (replay r1).
     const lineCupSize = drinkCupActive && !brandVariantActive
         ? resolveVariantSize(brandVariantRawText, true) : null;
     const unbrandedCupSize = lineCupSize && candidates.some(c => resolveVariantSize(c.name, true) === lineCupSize)
@@ -2403,7 +2403,7 @@ export function simpleRerank(
     // Brand macro-consensus outlier demotion (fs displacement hardening,
     // Jul 2026): a branded query often surfaces the same SKU from several
     // sources — OFF near-dupes, fatsecret, FDC branded — and a record whose
-    // label data is plausible-but-wrong (the 42%-protein Quest bar class)
+    // label data is plausible-but-wrong (the protein-bar outlier class)
     // passes every absolute plausibility floor, so only sibling agreement can
     // catch it. When >=3 same-brand candidates that cover a non-brand query
     // token carry per-100g panels and a real majority agrees within
@@ -2514,7 +2514,7 @@ export function simpleRerank(
         }
 
         // Cooked-grain partition: same pattern — under softCooked context a
-        // cooked record must beat a dry exact-match ("White Rice" @350 kcal)
+        // cooked record must beat a dry exact-match (a plain dry rice record @350 kcal)
         // whose name quality otherwise outscores any boost. Within the
         // partition, prefer candidates covering more raw-line food tokens
         // ("white rice cooked" over "cream of rice cooked" for "white rice"),
@@ -2663,7 +2663,7 @@ export function simpleRerank(
     const second = scored.length > 1 ? scored[1] : null;
 
     // Fix 50 (Feb 2026): Compute gap against the first DISTINCT runner-up.
-    // Duplicate API entries (e.g., two "Strawberries" from FatSecret with different IDs)
+    // Duplicate API entries (e.g., two same-named FatSecret records with different IDs)
     // create a near-zero gap that artificially suppresses confidence.
     // We normalize names (lowercase, strip brand) to find the real competitor.
     const topNameNorm = top.candidate.name.toLowerCase().replace(/\s*\(.*\)\s*$/, '').trim();
