@@ -273,6 +273,7 @@ export async function POST(req: NextRequest) {
     const { rewriteExtraPortions } = await import('@/lib/nlp/extra-portion');
     const { fillRestaurantBrand } = await import('@/lib/nlp/restaurant-brand-fill');
     const { splitSpanishCon } = await import('@/lib/nlp/spanish-con-split');
+    const { dropSeasoningParts } = await import('@/lib/nlp/seasoning-part-drop');
     const { splitAmountOfBoundaries } = await import('@/lib/nlp/amount-of-split');
     const { stripAbsentAddin } = await import('@/lib/nlp/absent-addin');
     const { parseIngredientLine } = await import('@/lib/parse/ingredient-line');
@@ -471,6 +472,11 @@ export async function POST(req: NextRequest) {
         const cs = splitSpanishCon(items);
         items = capSplit(cs.items, 'spanish-con-split');
         if (cs.splits.length > 0) logger.info('nlp_parse.spanish_con_split', { count: cs.splits.length });
+        // s483 SEASON-DROP-ES: a Spanish seasoning part (`chile y limon`, `con tajin`, `y sal`) cut off by the segmenter or by
+        // the con split is no food: dropped before any later pass reads it. The cache keeps the undropped answer.
+        const sd = dropSeasoningParts(lineKey, items);
+        items = sd.items;
+        if (sd.drops.length > 0) logger.info('nlp_parse.seasoning_part_drop', { count: sd.drops.length });
         // s481 SPLIT-AMOUNT: `<food> 250 g of <food>` with no separator - the segmenter can merge the two foods or give the
         // measure to the first one. `<measure> of` starts the next food. Right after the con split; the cache keeps its answer.
         const ao = splitAmountOfBoundaries(lineKey, items);

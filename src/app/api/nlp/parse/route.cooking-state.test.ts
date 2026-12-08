@@ -74,7 +74,7 @@ describe('cookingState trial', () => {
     expect((await one('230g beef chuck')).cookingState).toBe('raw_default');
   });
   test('cooked beef chuck fs -> cooked', async () => {
-    rec('fs_37555', 'Beef Chuck (Blade Roast, Trimmed to 1/8" Fat, Cooked, Braised)', 'fatsecret');
+    rec('fs_9000001201', 'Beef Chuck (Cooked)', 'fatsecret');
     expect((await one('230g cooked beef chuck')).cookingState).toBe('cooked');
   });
   test('raw chicken breast fdc -> raw', async () => {
@@ -86,16 +86,16 @@ describe('cookingState trial', () => {
     expect('cookingState' in (await one('an apple'))).toBe(false);
   });
   test('fs silent, panel under the raw ceiling -> absent', async () => {
-    rec('fs_1641', 'Chicken Breast', 'fatsecret', 150);
+    rec('fs_9000001202', 'Chicken Breast', 'fatsecret', 168);
     expect('cookingState' in (await one('100g chicken breast'))).toBe(false);
   });
   // s457 P1: the route hands cookingStateFor() the billed panel's kcal/100 g and the record's brand.
   test('fs generic, cooked-level panel -> cooked', async () => {
-    rec('fs_1695', 'Chicken Thigh', 'fatsecret', 245);
+    rec('fs_9000001203', 'Chicken Thigh', 'fatsecret', 262);
     expect((await one('100g chicken thigh')).cookingState).toBe('cooked');
   });
   test('fs branded, same panel -> absent', async () => {
-    rec('fs_32931817', 'Chicken Leg Quarter', 'fatsecret', 241, 'Perdue');
+    rec('fs_9000001204', 'Chicken Leg Quarter', 'fatsecret', 296, 'Test Farms');
     expect('cookingState' in (await one('a chicken leg quarter'))).toBe(false);
   });
   test('off silent, panel no raw cut reaches -> absent', async () => {
@@ -103,9 +103,9 @@ describe('cookingState trial', () => {
     expect('cookingState' in (await one('venison'))).toBe(false);
   });
   test('fs generic, record row not there yet: kcal100 from the billed macros -> cooked', async () => {
-    rec('fs_1741', 'Turkey', 'fatsecret', 186); // not in FatSecretFood: the merged block is the billed macros
+    rec('fs_9000001205', 'Turkey', 'fatsecret', 176); // not in FatSecretFood: the merged block is the billed macros
     resolveFoodDetails.mockResolvedValue({
-      name: 'Turkey', brandName: null, source: 'fatsecret',
+      id: 'fs_9000001205', name: 'Turkey', brandName: null, source: 'fatsecret',
       nutritionPer100g: { kcal100: 0, protein100: 0, carbs100: 0, fat100: 0, fiber100: null, sugar100: null, sodium100: null },
       servingOptions: [],
     });
