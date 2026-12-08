@@ -43,7 +43,7 @@ const MAPPED = {
 
 function details(name: string) {
   return {
-    name, brandName: null, source: 'fatsecret',
+    id: 'fs_9000001401', name, brandName: null, source: 'fatsecret',
     nutritionPer100g: { kcal100: 200, protein100: 10, carbs100: 13.33, fat100: 10, fiber100: 1, sugar100: 1, sodium100: 0.3 },
     servingOptions: [{ label: '1 burger', grams: 150, type: 'count', isDefault: true }],
   };
@@ -104,8 +104,8 @@ describe('/api/nlp/parse item clause subtraction (no X)', () => {
   });
 
   test('wendys baconator no mayo on a winner already named (No Mayo): no adjustments, skipped already_removed', async () => {
-    resolveFoodDetails.mockResolvedValue(details('Crispy Chicken Sandwich (No Mayo)'));
-    mapIngredientWithFallback.mockResolvedValue({ ...MAPPED, foodName: 'Crispy Chicken Sandwich (No Mayo)' });
+    resolveFoodDetails.mockResolvedValue(details('Test Chicken Sandwich (No Mayo)'));
+    mapIngredientWithFallback.mockResolvedValue({ ...MAPPED, foodName: 'Test Chicken Sandwich (No Mayo)' });
     const item = await parseOne('wendys baconator no mayo');
     expect('adjustments' in item).toBe(false);
     expect(item.nutrition.calories).toBe(300);

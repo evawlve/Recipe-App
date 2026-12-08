@@ -1,5 +1,5 @@
 {
- "about": "s459 pd-rmd (RM-d): `hold the` and `sin` subtract like `no`. Frozen winners (s458 hc draws; s459 pd-rmd cold nosave draws; synthetic guards) -> expected billing. Only the clause feed and the subtraction gate are under test.",
+ "about": "s459 pd-rmd (RM-d): `hold the` and `sin` subtract like `no`. Frozen winners (s458 hc draws; s459 pd-rmd cold nosave draws; synthetic guards) -> expected billing. Only the clause feed and the subtraction gate are under test. | s483 PUBLIC-REPO-FS: every FatSecret winner is an INVENTED record (an invented 10-digit fs_ id, a name made of the mechanism's own words, a seeded panel drawn to land on the same branch); expects re-derived by rule.",
  "cases": [
   {
    "src": "s458-hc (build 98T2T2gSRnq-9HiffElOW)",
@@ -67,25 +67,26 @@
    }
   },
   {
-   "src": "s458-hc (build 98T2T2gSRnq-9HiffElOW)",
+   "src": "synthetic s483 re-key (was: s458 hc draw)",
    "id": "F04#0",
    "line": "un whopper sin mayonesa",
    "itemRawText": "un whopper sin mayonesa",
    "soloStripClause": null,
    "expectItemClause": "sin mayonesa",
    "winner": {
-    "foodName": "Whopper",
-    "brandName": "Burger King",
-    "grams": 270,
+    "id": "fs_9000459001",
+    "foodName": "Test",
+    "brandName": "Chipotle",
+    "grams": 557,
     "source": "fatsecret",
     "nutrition": {
-     "calories": 670,
-     "protein": 31,
-     "carbs": 54,
-     "fat": 39,
-     "fiber": 3,
-     "sugar": 13,
-     "sodium": 1.2
+     "calories": 564.9,
+     "protein": 49.1,
+     "carbs": 17.1,
+     "fat": 33.3,
+     "fiber": 5.8,
+     "sugar": 7.4,
+     "sodium": 0.992
     }
    },
    "parsed": {
@@ -97,29 +98,30 @@
     "subtracted": [
      "mayo"
     ],
-    "calories": 576.2
+    "calories": 471.1
    }
   },
   {
-   "src": "s459-pd-rmd cold (build 9YR4B-3kkKA-hKzmYKt20)",
+   "src": "synthetic s483 re-key (was: s459 pd-rmd cold draw)",
    "id": "H01#0",
    "line": "a whopper hold the mayo",
    "itemRawText": "a whopper hold the mayo",
    "soloStripClause": null,
    "expectItemClause": "hold the mayo",
    "winner": {
-    "foodName": "Whopper",
-    "brandName": "Burger King",
-    "grams": 270,
+    "id": "fs_9000459002",
+    "foodName": "Test",
+    "brandName": "Mcdonald",
+    "grams": 533,
     "source": "fatsecret",
     "nutrition": {
-     "calories": 670,
-     "protein": 31,
-     "carbs": 54,
-     "fat": 39,
-     "fiber": 3,
-     "sugar": 13,
-     "sodium": 1.2
+     "calories": 2309.5,
+     "protein": 172.9,
+     "carbs": 154.3,
+     "fat": 111.2,
+     "fiber": 0.9,
+     "sugar": 1.7,
+     "sodium": 1.448
     }
    },
    "parsed": {
@@ -131,7 +133,7 @@
     "subtracted": [
      "mayo"
     ],
-    "calories": 576.2
+    "calories": 2215.7
    }
   },
   {
@@ -169,25 +171,26 @@
    }
   },
   {
-   "src": "s459-pd-rmd cold (build 9YR4B-3kkKA-hKzmYKt20)",
+   "src": "synthetic s483 re-key (was: s459 pd-rmd cold draw)",
    "id": "H03#0",
    "line": "a mcchicken hold the mayo",
    "itemRawText": "a mcchicken hold the mayo",
    "soloStripClause": null,
    "expectItemClause": "hold the mayo",
    "winner": {
-    "foodName": "McChicken",
-    "brandName": "McDonald's",
-    "grams": 195,
+    "id": "fs_9000459003",
+    "foodName": "Test",
+    "brandName": "Jimmy John's",
+    "grams": 91,
     "source": "fatsecret",
     "nutrition": {
-     "calories": 390,
-     "protein": 14,
-     "carbs": 38,
-     "fat": 21,
-     "fiber": 1,
-     "sugar": 4,
-     "sodium": 0.6
+     "calories": 375.8,
+     "protein": 14.9,
+     "carbs": 53.2,
+     "fat": 11.5,
+     "fiber": 0.1,
+     "sugar": 11.4,
+     "sodium": 1.361
     }
    },
    "parsed": {
@@ -199,29 +202,30 @@
     "subtracted": [
      "mayo"
     ],
-    "calories": 296.2
+    "calories": 282
    }
   },
   {
-   "src": "s459-pd-rmd cold (build 9YR4B-3kkKA-hKzmYKt20)",
+   "src": "synthetic s483 re-key (was: s459 pd-rmd cold draw)",
    "id": "H04#0",
    "line": "a jumbo jack hold the mayo",
    "itemRawText": "a jumbo jack hold the mayo",
    "soloStripClause": null,
    "expectItemClause": "hold the mayo",
    "winner": {
-    "foodName": "Jumbo Jack",
-    "brandName": "Jack in the Box",
-    "grams": 216,
+    "id": "fs_9000459004",
+    "foodName": "Test",
+    "brandName": "Noodles & Company",
+    "grams": 353,
     "source": "fatsecret",
     "nutrition": {
-     "calories": 520,
-     "protein": 23,
-     "carbs": 32,
-     "fat": 33,
-     "fiber": 1.9,
-     "sugar": 6,
-     "sodium": 0.7
+     "calories": 608.6,
+     "protein": 30.7,
+     "carbs": 54.5,
+     "fat": 29.8,
+     "fiber": 1.5,
+     "sugar": 4.6,
+     "sodium": 1.767
     }
    },
    "parsed": {
@@ -233,29 +237,30 @@
     "subtracted": [
      "mayo"
     ],
-    "calories": 426.2
+    "calories": 514.8
    }
   },
   {
-   "src": "s459-pd-rmd cold (build 9YR4B-3kkKA-hKzmYKt20)",
+   "src": "synthetic s483 re-key (was: s459 pd-rmd cold draw)",
    "id": "H07#0",
    "line": "chick-fil-a chicken sandwich hold the pickles",
    "itemRawText": "chick-fil-a chicken sandwich hold the pickles",
    "soloStripClause": null,
    "expectItemClause": "hold the pickles",
    "winner": {
-    "foodName": "Chick-fil-A Chicken Sandwich",
-    "brandName": "Chick-fil-A",
-    "grams": 183,
+    "id": "fs_9000459005",
+    "foodName": "Test Chicken Sandwich",
+    "brandName": "Hardee's",
+    "grams": 188,
     "source": "fatsecret",
     "nutrition": {
-     "calories": 420,
-     "protein": 29,
-     "carbs": 41,
-     "fat": 18,
-     "fiber": 0.9,
-     "sugar": 6,
-     "sodium": 1.5
+     "calories": 567.5,
+     "protein": 43.6,
+     "carbs": 18.1,
+     "fat": 35.6,
+     "fiber": 5.6,
+     "sugar": 3.6,
+     "sodium": 1.614
     }
    },
    "parsed": {
@@ -267,29 +272,30 @@
     "subtracted": [
      "pickle"
     ],
-    "calories": 418.3
+    "calories": 565.8
    }
   },
   {
-   "src": "s459-pd-rmd cold (build 9YR4B-3kkKA-hKzmYKt20)",
+   "src": "synthetic s483 re-key (was: s459 pd-rmd cold draw)",
    "id": "H08#0",
    "line": "a whopper hold the cheese",
    "itemRawText": "a whopper hold the cheese",
    "soloStripClause": null,
    "expectItemClause": "hold the cheese",
    "winner": {
-    "foodName": "Whopper",
-    "brandName": "Burger King",
-    "grams": 270,
+    "id": "fs_9000459006",
+    "foodName": "Test",
+    "brandName": "Noodles & Company",
+    "grams": 36,
     "source": "fatsecret",
     "nutrition": {
-     "calories": 670,
-     "protein": 31,
-     "carbs": 54,
-     "fat": 39,
-     "fiber": 3,
-     "sugar": 13,
-     "sodium": 1.2
+     "calories": 76.8,
+     "protein": 6.9,
+     "carbs": 7.1,
+     "fat": 2.3,
+     "fiber": 3.9,
+     "sugar": 9.4,
+     "sodium": 0.937
     }
    },
    "parsed": {
@@ -299,7 +305,7 @@
    },
    "expect": {
     "skipped": "no_carrier",
-    "calories": 670
+    "calories": 76.8
    }
   },
   {
@@ -403,25 +409,26 @@
    }
   },
   {
-   "src": "s459-pd-rmd cold (build 9YR4B-3kkKA-hKzmYKt20)",
+   "src": "synthetic s483 re-key (was: s459 pd-rmd cold draw)",
    "id": "H12#0",
    "line": "a cheeseburger hold the onions",
    "itemRawText": "a cheeseburger hold the onions",
    "soloStripClause": null,
    "expectItemClause": "hold the onions",
    "winner": {
-    "foodName": "Cheeseburger",
+    "id": "fs_9000459007",
+    "foodName": "Test Cheeseburger",
     "brandName": null,
-    "grams": 102,
+    "grams": 189,
     "source": "fatsecret",
     "nutrition": {
-     "calories": 319,
-     "protein": 14.8,
-     "carbs": 31.8,
-     "fat": 15.2,
+     "calories": 224.4,
+     "protein": 12,
+     "carbs": 30.9,
+     "fat": 5.8,
      "fiber": null,
      "sugar": null,
-     "sodium": 0.5
+     "sodium": 1.835
     }
    },
    "parsed": {
@@ -433,7 +440,7 @@
     "subtracted": [
      "onion"
     ],
-    "calories": 313.4
+    "calories": 218.8
    }
   },
   {
@@ -503,25 +510,26 @@
    }
   },
   {
-   "src": "s459-pd-rmd cold (build 9YR4B-3kkKA-hKzmYKt20)",
+   "src": "synthetic s483 re-key (was: s459 pd-rmd cold draw)",
    "id": "S02#0",
    "line": "un mcchicken sin mayonesa",
    "itemRawText": "un mcchicken sin mayonesa",
    "soloStripClause": null,
    "expectItemClause": "sin mayonesa",
    "winner": {
-    "foodName": "McChicken",
-    "brandName": "McDonald's",
-    "grams": 195,
+    "id": "fs_9000459008",
+    "foodName": "Test",
+    "brandName": "Five Guys",
+    "grams": 259,
     "source": "fatsecret",
     "nutrition": {
-     "calories": 390,
-     "protein": 14,
-     "carbs": 38,
-     "fat": 21,
-     "fiber": 1,
-     "sugar": 4,
-     "sodium": 0.6
+     "calories": 725.1,
+     "protein": 20.6,
+     "carbs": 113,
+     "fat": 21.2,
+     "fiber": 4.6,
+     "sugar": 6.3,
+     "sodium": 0.556
     }
    },
    "parsed": {
@@ -533,29 +541,30 @@
     "subtracted": [
      "mayo"
     ],
-    "calories": 296.2
+    "calories": 631.3
    }
   },
   {
-   "src": "s459-pd-rmd cold (build 9YR4B-3kkKA-hKzmYKt20)",
+   "src": "synthetic s483 re-key (was: s459 pd-rmd cold draw)",
    "id": "S04#0",
    "line": "un crunchwrap supreme sin crema",
    "itemRawText": "un crunchwrap supreme sin crema",
    "soloStripClause": null,
    "expectItemClause": "sin crema",
    "winner": {
-    "foodName": "Crunchwrap Supreme",
-    "brandName": "Taco Bell",
-    "grams": 265,
+    "id": "fs_9000459009",
+    "foodName": "Test Crunchwrap",
+    "brandName": "Subway",
+    "grams": 453,
     "source": "fatsecret",
     "nutrition": {
-     "calories": 530,
-     "protein": 15,
-     "carbs": 74,
-     "fat": 20,
-     "fiber": 6,
-     "sugar": 6,
-     "sodium": 1.2
+     "calories": 339.2,
+     "protein": 20.5,
+     "carbs": 17.9,
+     "fat": 20.6,
+     "fiber": 2.7,
+     "sugar": 8.5,
+     "sodium": 0.711
     }
    },
    "parsed": {
@@ -567,29 +576,30 @@
     "subtracted": [
      "sour cream"
     ],
-    "calories": 473.1
+    "calories": 282.3
    }
   },
   {
-   "src": "s459-pd-rmd cold (build 9YR4B-3kkKA-hKzmYKt20)",
+   "src": "synthetic s483 re-key (was: s459 pd-rmd cold draw)",
    "id": "S05#0",
    "line": "un whopper sin queso",
    "itemRawText": "un whopper sin queso",
    "soloStripClause": null,
    "expectItemClause": "sin queso",
    "winner": {
-    "foodName": "Ground Beef (85% Lean / 15% Fat)",
+    "id": "fs_9000459010",
+    "foodName": "Test",
     "brandName": null,
-    "grams": 28,
+    "grams": 588,
     "source": "fatsecret",
     "nutrition": {
-     "calories": 60,
-     "protein": 5.2,
-     "carbs": 0,
-     "fat": 4.2,
-     "fiber": 0,
-     "sugar": 0,
-     "sodium": 0
+     "calories": 2561.8,
+     "protein": 138.7,
+     "carbs": 359.7,
+     "fat": 63.1,
+     "fiber": 4.3,
+     "sugar": 9.7,
+     "sodium": 0.773
     }
    },
    "parsed": {
@@ -599,26 +609,27 @@
    },
    "expect": {
     "skipped": "no_carrier",
-    "calories": 60
+    "calories": 2561.8
    }
   },
   {
-   "src": "s459-pd-rmd cold (build 9YR4B-3kkKA-hKzmYKt20)",
+   "src": "synthetic s483 re-key (was: s459 pd-rmd cold draw)",
    "id": "S06#0",
    "line": "un burrito de pollo sin frijoles",
    "itemRawText": "un burrito de pollo sin frijoles",
    "soloStripClause": null,
    "expectItemClause": "sin frijoles",
    "winner": {
-    "foodName": "Puerto Rican Style Soupy Rice From Asopao De Pollo",
+    "id": "fs_9000459011",
+    "foodName": "Test Style",
     "brandName": null,
-    "grams": 240,
+    "grams": 112,
     "source": "fatsecret",
     "nutrition": {
-     "calories": 194,
-     "protein": 8,
-     "carbs": 21.5,
-     "fat": 8.6,
+     "calories": 381.1,
+     "protein": 27.1,
+     "carbs": 22.9,
+     "fat": 20.1,
      "fiber": null,
      "sugar": null,
      "sodium": null
@@ -631,7 +642,7 @@
    },
    "expect": {
     "skipped": "no_carrier",
-    "calories": 194
+    "calories": 381.1
    }
   },
   {
@@ -667,22 +678,23 @@
    }
   },
   {
-   "src": "s459-pd-rmd cold (build 9YR4B-3kkKA-hKzmYKt20)",
+   "src": "synthetic s483 re-key (was: s459 pd-rmd cold draw)",
    "id": "S08#0",
    "line": "un sandwich de pavo sin mayonesa",
    "itemRawText": "un sandwich de pavo sin mayonesa",
    "soloStripClause": null,
    "expectItemClause": "sin mayonesa",
    "winner": {
-    "foodName": "Salchicha de Pavo",
-    "brandName": "San Rafael",
-    "grams": 100,
+    "id": "fs_9000459012",
+    "foodName": "Test",
+    "brandName": "Test Pantry Co",
+    "grams": 444,
     "source": "fatsecret",
     "nutrition": {
-     "calories": 179,
-     "protein": 12,
-     "carbs": 5,
-     "fat": 12.3,
+     "calories": 877,
+     "protein": 23.2,
+     "carbs": 141.3,
+     "fat": 24.3,
      "fiber": null,
      "sugar": null,
      "sodium": null
@@ -695,7 +707,7 @@
    },
    "expect": {
     "skipped": "no_carrier",
-    "calories": 179
+    "calories": 877
    }
   },
   {
@@ -767,22 +779,23 @@
    }
   },
   {
-   "src": "synthetic guard",
+   "src": "synthetic s483 re-key (was: synthetic guard)",
    "id": "guard:es-alias-not-winner-side",
    "line": "a pan pizza no bun",
    "itemRawText": "a pan pizza no bun",
    "soloStripClause": null,
    "expectItemClause": "no bun",
    "winner": {
-    "foodName": "Pan Pizza",
-    "brandName": "Pizza Hut",
-    "grams": 100,
+    "id": "fs_9000459013",
+    "foodName": "Test Pizza",
+    "brandName": "Olive Garden",
+    "grams": 517,
     "source": "fatsecret",
     "nutrition": {
-     "calories": 280,
-     "protein": 14,
-     "carbs": 28,
-     "fat": 14,
+     "calories": 2067.4,
+     "protein": 189.6,
+     "carbs": 65.8,
+     "fat": 116.2,
      "fiber": null,
      "sugar": null,
      "sodium": null
@@ -795,26 +808,27 @@
    },
    "expect": {
     "skipped": "no_carrier",
-    "calories": 280
+    "calories": 2067.4
    }
   },
   {
-   "src": "synthetic guard",
+   "src": "synthetic s483 re-key (was: synthetic guard)",
    "id": "guard:sin-already-removed-sibling",
    "line": "un whopper sin mayonesa",
    "itemRawText": "un whopper sin mayonesa",
    "soloStripClause": null,
    "expectItemClause": "sin mayonesa",
    "winner": {
-    "foodName": "Whopper Sandwich w/o Mayo",
-    "brandName": "Burger King",
-    "grams": 250,
+    "id": "fs_9000459014",
+    "foodName": "Test Sandwich W O Mayo",
+    "brandName": "Jimmy John's",
+    "grams": 23,
     "source": "fatsecret",
     "nutrition": {
-     "calories": 580,
-     "protein": 29,
-     "carbs": 58,
-     "fat": 29,
+     "calories": 89.6,
+     "protein": 7.3,
+     "carbs": 9.8,
+     "fat": 2.4,
      "fiber": null,
      "sugar": null,
      "sodium": null
@@ -827,26 +841,27 @@
    },
    "expect": {
     "skipped": "already_removed",
-    "calories": 580
+    "calories": 89.6
    }
   },
   {
-   "src": "synthetic guard",
+   "src": "synthetic s483 re-key (was: synthetic guard)",
    "id": "guard:hold-the-already-removed-sibling",
    "line": "a whopper hold the mayo",
    "itemRawText": "a whopper hold the mayo",
    "soloStripClause": null,
    "expectItemClause": "hold the mayo",
    "winner": {
-    "foodName": "Whopper Sandwich w/o Mayo",
-    "brandName": "Burger King",
-    "grams": 250,
+    "id": "fs_9000459015",
+    "foodName": "Test Sandwich W O Mayo",
+    "brandName": "Chick-fil-a",
+    "grams": 21,
     "source": "fatsecret",
     "nutrition": {
-     "calories": 580,
-     "protein": 29,
-     "carbs": 58,
-     "fat": 29,
+     "calories": 41.6,
+     "protein": 3.9,
+     "carbs": 2.8,
+     "fat": 1.6,
      "fiber": null,
      "sugar": null,
      "sodium": null
@@ -859,7 +874,7 @@
    },
    "expect": {
     "skipped": "already_removed",
-    "calories": 580
+    "calories": 41.6
    }
   }
  ],
