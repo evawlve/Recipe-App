@@ -11,6 +11,8 @@ import {
     isBareUnitlessQty1, usableBareLabelServing, isDoseAnchoredBareQuery,
 } from '../bare-query-guard';
 import type { ParsedIngredient } from '../../parse/ingredient-line';
+import { parseIngredientLine } from '../../parse/ingredient-line';
+import { isDoorNameTheBareLexiconMisreads, rewriteSpanishStapleNames } from '../../mapping/spanish-staple-names';
 
 function bare(name: string, over: Partial<ParsedIngredient> = {}): ParsedIngredient {
     return { qty: 1, multiplier: 1, unit: null, name, ...over };
@@ -558,5 +560,70 @@ describe('applyOffBareQueryGuard — kill-switch', () => {
     it('any other value keeps the guard active', () => {
         process.env.OFF_BARE_SERVING_GUARD = '1';
         expect(applyOffBareQueryGuard(input())).not.toBeNull();
+    });
+});
+
+// s485 BARE-COUNT-DOOR: the parse -> staple door -> guard chain, as mapIngredientWithFallback() builds parsed.name
+// (preflight rewrite) and hydration-lane / build-fatsecret-result pass it as queryName with the user's line as rawLine.
+function doorInput(line: string, servingTier: string, grams: number): BareQueryGuardInput {
+    const p = parseIngredientLine(line) as ParsedIngredient;
+    const name = rewriteSpanishStapleNames(p.name);
+    return { grams, servingTier, parsed: { ...p, name }, rawLine: line, queryName: name, foodName: '', servingDescription: '' };
+}
+
+describe('applyOffBareQueryGuard — s485 BARE-COUNT-DOOR: a door name the lexicon misreads keeps its record serving', () => {
+    const SPANISH = [
+        'una avena con leche', 'avena con leche', 'Una Avena con Leche', 'una avena con leche light', 'una avena con leche deslactosada',
+        'un burrito de frijoles con queso', 'un burrito de frijol con queso', 'burrito de frijoles con queso',
+        'un omelet de queso', 'una omelette de queso', 'un caldo de queso',
+        'un caldito de queso', 'un burrito de frijolitos con queso', 'una avena con lechita',
+    ];
+    it.each(SPANISH)('%s declines on package_count_own (the cascade grams stand)', (line) => {
+        expect(applyOffBareQueryGuard(doorInput(line, 'package_count_own', 226.8))).toBeNull();
+    });
+    it.each(SPANISH)('%s declines on flat_100g_default', (line) => {
+        expect(applyOffBareQueryGuard(doorInput(line, 'flat_100g_default', 100))).toBeNull();
+    });
+    it('una avena con leche keeps a 240 g default serving (the fs alias label_serving_default)', () => {
+        expect(applyOffBareQueryGuard(doorInput('una avena con leche', 'label_serving_default', 240))).toBeNull();
+    });
+
+    it.each([
+        ['cooked oatmeal', 'label_serving_default', 240, 40],
+        ['cooked oatmeal', 'package_count_own', 500, 40],
+        ['a bean and cheese burrito', 'package_count_own', 226.8, 28],
+        ['bean and cheese burrito', 'flat_100g_default', 100, 28],
+        ['a cheese omelet', 'package_count_own', 500, 28],
+        ['potato cheese soup', 'flat_100g_default', 100, 28],
+    ] as Array<[string, string, number, number]>)('English %s on %s is unchanged: %s g -> %s g', (line, tier, grams, want) => {
+        expect(applyOffBareQueryGuard(doorInput(line, tier, grams))?.grams).toBe(want);
+    });
+
+    it.each([
+        ['sal', 2.5], ['una sal', 2.5], ['un jugo verde', 240], ['un licuado de platano', 240],
+        ['licuado de chocolate', 240], ['un agua de sandia', 240],
+    ] as Array<[string, number]>)('control: door name %s the lexicon reads right keeps the guard (%s g)', (line, want) => {
+        expect(applyOffBareQueryGuard(doorInput(line, 'package_count_own', 500))?.grams).toBe(want);
+    });
+
+    it.each(['dos burritos de frijoles con queso', 'dos tazas de avena con leche', 'una taza de avena con leche'])(
+        'control: %s is not a bare qty-1 line (its count / unit path is untouched)', (line) => {
+            const inp = doorInput(line, 'package_count_own', 453.6);
+            expect(isBareUnitlessQty1(inp.parsed, line)).toBe(false);
+            expect(applyOffBareQueryGuard(inp)).toBeNull();
+        });
+
+    it.each([
+        ['cooked oatmeal', 'una avena con leche', true],
+        ['bean and cheese burrito', 'un burrito de frijol con queso', true],
+        ['potato cheese soup', 'un caldito de queso', true],
+        ['cooked oatmeal', 'cooked oatmeal', false],
+        ['bean and cheese burrito', 'a bean and cheese burrito', false],
+        ['cooked oatmeal', 'una taza de avena con leche', false],
+        ['salt', 'sal', false],
+        ['', 'una avena con leche', false],
+        ['cooked oatmeal', '', false],
+    ] as Array<[string, string, boolean]>)('isDoorNameTheBareLexiconMisreads(%s, %s) -> %s', (name, line, want) => {
+        expect(isDoorNameTheBareLexiconMisreads(name, line)).toBe(want);
     });
 });

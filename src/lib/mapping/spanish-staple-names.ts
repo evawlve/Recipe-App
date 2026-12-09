@@ -1,3 +1,5 @@
+import { foldSpanishDiminutives } from './spanish-detect';
+
 /**
  * Spanish staple names -> their English form, before retrieval, the cache keys and the LLM stages
  * (s459 ES-BARE-STAPLE; MEDIA-LUNA is one member).
@@ -684,6 +686,36 @@ export function rewriteSpanishStapleNames(text: string): string {
         .replace(LEADING_ARTICLE_BEFORE_PHRASE, '')
         .replace(PHRASE_ALL, (_m: string, a?: string, b?: string) =>
             ((a ?? b ?? '').toLowerCase().endsWith('s') ? 'croissants' : 'croissant'));
+}
+
+/**
+ * s485 BARE-COUNT-DOOR: the door names applyOffBareQueryGuard() (bare-query-guard.ts) must not bill from its category lexicon.
+ * The guard reads the door's English name on a bare un/una qty-1 line, and getBareQueryDefault() reads a word inside
+ * each of these dish names as the food: `cooked oatmeal` -> the DRY oats default (40 g), `cheese` -> 1 oz (28 g) for a
+ * burrito, an omelet and a soup. Measured live on deploy 82 (warm nosave, 2026-12-09): `una avena con leche` 40 g where
+ * `una taza de avena con leche` bills 240 g, and the record both win
+ * (fs_112745332)
+ * bills 240 g on its own default serving, which the guard capped. `un burrito de frijoles con queso` 28 g on
+ * OFF 0096636545459, which billed 226.8 g (package_count_own, half the plural's 453.6 g) on deploy 80, before #905 gave
+ * the line a door name. Census (the table x the lexicon, offline): these 4 are every door name the lexicon misreads;
+ * `salt` (2.5 g) and the drinks (`banana milk`, `chocolate milk`, `green juice`, `watermelon juice`: 240 g) read right
+ * and keep the guard. An English line typed as one of these names is NOT a door name (the line itself must be the
+ * door's Spanish input), so `cooked oatmeal` and `a bean and cheese burrito` bill as before. The line is read as typed
+ * AND with its Spanish diminutives folded (foldSpanishDiminutives(), the parser's own list): the parser folds them before
+ * the door reads parsed.name, so `un caldito de queso`, `un burrito de frijolitos con queso` and `una avena con lechita`
+ * reach these names too (refute-barecountdoor: `un caldito de queso` is in the s485 adversary set and billed 28 g).
+ */
+const BARE_LEXICON_MISREADS: ReadonlySet<string> = new Set(['cooked oatmeal', 'bean and cheese burrito', 'cheese omelet', 'potato cheese soup']);
+
+/** True when `name` is a BARE_LEXICON_MISREADS name AND the door produced it from `line` (as typed, or diminutive-folded). */
+export function isDoorNameTheBareLexiconMisreads(name: string, line: string): boolean {
+    const n = (name || '').trim().toLowerCase();
+    if (!BARE_LEXICON_MISREADS.has(n) || !line) return false;
+    const folded = foldSpanishDiminutives(line.trim().split(/\s+/)).join(' ');
+    return [line, folded].some((l) => {
+        const out = rewriteSpanishStapleNames(l);
+        return out !== l && out === n;
+    });
 }
 
 /**
