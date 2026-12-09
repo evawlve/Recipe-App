@@ -20,6 +20,16 @@
  * Each part keeps the item's mealType and brand and gets normalizedForm '', so it reaches the mapper exactly as the same
  * words typed alone on the fast path do.
  *
+ * RE-JOIN (s485 SEG-REJOIN, Diego's daily list 85c / item 86). The segmenter itself cuts some kept names at their `con`
+ * (live, deploy 81, warm: every avena member and `burrito de frijoles con queso` reached the mapper as two items, e.g.
+ * `una taza de avena` + `leche`; 15 sends of other kept names came back whole). So when the route passes the line, two
+ * ADJACENT unbranded items `<a>`, `<b>` become ONE item `<a> con <b>` when (1) the line reads `<a> con <b>` (folded words,
+ * single-spaced, at word edges: a `y`, a comma or a rewritten part never joins) and (2) that `con` lies inside a REJOIN_WHOLE
+ * name (the cup, bowl and plate avena names, diminutives folded). A part with its own amount (`con un vaso de leche`) never
+ * makes one, so it stays its own item. The joined item keeps `<a>`'s mealType and brand and
+ * gets normalizedForm '' (the parts' forms are the segmenter's English for avena), so the parser reads the joined words and
+ * their amount (`dos tazas de avena con leche` -> 2 cups) and the staple door names the food. Then the split runs as before.
+ *
  * PASS ORDER. Runs FIRST after the split is known (cache hit, fresh LLM, or heuristic fallback) and before every other
  * pass, so they read what a splitting segmenter would have returned. The SegmentationCache keeps the unsplit answer, so
  * no SEG_PARSER_VERSION bump. The route re-caps the result at MAX_SEGMENTED_ITEMS (review H1): a split adds items.
@@ -48,6 +58,16 @@ export const CON_KEEP_WHOLE: readonly string[] = [
   'burrito de frijoles con queso', 'burritos de frijoles con queso', 'burrito de frijol con queso', 'burritos de frijol con queso',
 ];
 
+/**
+ * RE-JOIN members (module header): the CON_KEEP_WHOLE names the live segmenter cuts at their `con` AND that bill a cup, bowl
+ * or plate once whole. Not `una avena con leche` or the bean-and-cheese burritos: whole, a bare `un`/`una` count reaches
+ * applyOffBareQueryGuard() with the staple door's English name and bills the category lexicon's default (40 g of oatmeal,
+ * 28 g for a burrito), so those stay cut until a portion row fixes the bare count. Each member is in CON_KEEP_WHOLE too.
+ */
+const REJOIN_WHOLE: readonly string[] = [
+  'taza de avena con leche', 'tazas de avena con leche', 'tazon de avena con leche', 'plato de avena con leche',
+];
+
 const MADE_WITH = new Set(['hecho', 'hecha', 'hechos', 'hechas', 'preparado', 'preparada', 'preparados', 'preparadas',
   'relleno', 'rellena', 'rellenos', 'rellenas', 'banado', 'banada', 'banados', 'banadas', 'cubierto', 'cubierta', 'cubiertos',
   'cubiertas', 'hice', 'hizo', 'prepare', 'preparo', 'cocine', 'cocino']);
@@ -58,7 +78,7 @@ const SEASONINGS: readonly string[] = [
 ];
 
 export interface ConSplit {
-  /** Index in the ORIGINAL input array of the split item. */
+  /** Index of the split item in the input array (after the RE-JOIN when a line is passed). */
   index: number;
   /** The item's rawText before the split. */
   rawText: string;
@@ -75,8 +95,10 @@ interface Item {
 const fold = (s: string): string => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 const ACCENTS: Partial<Record<string, string>> = { a: '[aá]', e: '[eé]', i: '[ií]', o: '[oó]', u: '[uúü]', n: '[nñ]' };
-const KEEP_RE = new RegExp('(^|[^\\p{L}\\p{N}_])(' + CON_KEEP_WHOLE.map(p => p.split(' ')
+const phraseRe = (phrases: readonly string[]): RegExp => new RegExp('(^|[^\\p{L}\\p{N}_])(' + phrases.map(p => p.split(' ')
   .map(w => [...w].map(c => ACCENTS[c] ?? c).join('')).join(' ')).join('|') + ')(?![\\p{L}\\p{N}_])', 'giu');
+const KEEP_RE = phraseRe(CON_KEEP_WHOLE);
+const REJOIN_RE = phraseRe(REJOIN_WHOLE);
 const CON_RE = /(^|[^\p{L}\p{N}_])con(?![\p{L}\p{N}_])/giu;
 
 /**
@@ -110,7 +132,42 @@ function splitParts(rawText: string): string[] | null {
   return parts.every(p => p.length > 0) ? parts : null;
 }
 
-export function splitSpanishCon<T extends Item>(items: T[]): { items: T[]; splits: ConSplit[] } {
+const WORD = /[\p{L}\p{N}_]/u;
+
+/** True when `needle` occurs in `hay` with no letter or digit right before or after it. */
+function hasWords(hay: string, needle: string): boolean {
+  for (let at = hay.indexOf(needle); at >= 0; at = hay.indexOf(needle, at + 1)) {
+    if (!WORD.test(hay.charAt(at - 1)) && !WORD.test(hay.charAt(at + needle.length))) return true;
+  }
+  return false;
+}
+
+/** RE-JOIN (module header): adjacent `<a>` + `<b>` -> `<a> con <b>` when the line reads so and the `con` is inside a REJOIN_WHOLE name. */
+function joinKeptCon<T extends Item>(items: T[], line: string): { items: T[]; joins: string[] } {
+  const lineF = fold(line).replace(/\s+/g, ' ');
+  const out: T[] = [];
+  const joins: string[] = [];
+  for (const item of items) {
+    const prev = out[out.length - 1];
+    const head = prev ? prev.rawText.trim().replace(/\s+/g, ' ') : '';
+    const tail = item.rawText.trim().replace(/\s+/g, ' ');
+    const text = `${head} con ${tail}`;
+    if (prev && !prev.brand && !item.brand && head && tail && hasWords(lineF, fold(text)) && maskPhrases(text, REJOIN_RE).charAt(head.length) === '_') {
+      out[out.length - 1] = { ...prev, rawText: text, normalizedForm: '' };
+      joins.push(text);
+      continue;
+    }
+    out.push(item);
+  }
+  return { items: out, joins };
+}
+
+/**
+ * The con split. With `line` (the route passes its lineKey) the RE-JOIN runs first, so `splits[].index` counts the
+ * re-joined items; without it (offline callers) the items are split exactly as before and `joins` is empty.
+ */
+export function splitSpanishCon<T extends Item>(input: T[], line?: string): { items: T[]; splits: ConSplit[]; joins: string[] } {
+  const { items, joins } = line === undefined ? { items: input, joins: [] } : joinKeptCon(input, line);
   const out: T[] = [];
   const splits: ConSplit[] = [];
   const texts = items.map(it => fold(it.rawText).trim().replace(/\s+/g, ' '));
@@ -124,5 +181,5 @@ export function splitSpanishCon<T extends Item>(items: T[]): { items: T[]; split
     for (const p of parts) out.push({ ...item, rawText: p, normalizedForm: '' });
     splits.push({ index, rawText: item.rawText, parts });
   });
-  return { items: out, splits };
+  return { items: out, splits, joins };
 }

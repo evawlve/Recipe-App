@@ -140,4 +140,45 @@ describe('/api/nlp/parse Spanish con split', () => {
     expect(callStructuredLlm).not.toHaveBeenCalled();
     expect(mapped()).toEqual([['cafe con leche', undefined]]);
   });
+
+  // s485 SEG-REJOIN: the segmenter's own cut of a kept name (live, deploy 81) is joined back before the split.
+  const rejoinLogs = () => infoSpy.mock.calls.filter((c: unknown[]) => c[0] === 'nlp_parse.spanish_con_rejoin');
+
+  test('fresh LLM: "una taza de avena con leche" cut in two by the segmenter reaches the mapper as ONE item, and the cache keeps the cut', async () => {
+    const cut = [seg('una taza de avena', 'oats'), seg('leche', 'milk')];
+    llmReturns(cut);
+    await POST(parseRequest({ text: 'una taza de avena con leche' }));
+    expect(mapped()).toEqual([['una taza de avena con leche', undefined]]);
+    expect(prisma.segmentationCache.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ create: expect.objectContaining({ segmentsJson: cut }) }),
+    );
+    expect(rejoinLogs()).toEqual([['nlp_parse.spanish_con_rejoin', { count: 1 }]]);
+    expect(splitLogs()).toHaveLength(0);
+  });
+
+  test('SegmentationCache HIT: a cached cut "dos tazas de avena" + "leche" is joined the same way, with no LLM call', async () => {
+    prisma.segmentationCache.findUnique.mockResolvedValue({
+      lineKey: 'dos tazas de avena con leche',
+      parserVersion: SEG_PARSER_VERSION,
+      segmentsJson: [seg('dos tazas de avena', 'oats'), seg('leche', 'milk')],
+      hitCount: 1,
+    });
+    await POST(parseRequest({ text: 'Dos tazas de avena con leche.' }));
+    expect(callStructuredLlm).not.toHaveBeenCalled();
+    expect(mapped()).toEqual([['dos tazas de avena con leche', undefined]]);
+  });
+
+  test('a cut kept name outside the RE-JOIN members stays two items: "un burrito de frijoles con queso" (portion row first)', async () => {
+    llmReturns([seg('un burrito de frijoles', 'bean burrito'), seg('queso', 'cheese')]);
+    await POST(parseRequest({ text: 'un burrito de frijoles con queso' }));
+    expect(mapped()).toEqual([['un burrito de frijoles', 'bean burrito'], ['queso', 'cheese']]);
+    expect(rejoinLogs()).toHaveLength(0);
+  });
+
+  test('a cut that names no kept dish stays two items: "dos galletas de avena con leche" (cookies and a glass of milk)', async () => {
+    llmReturns([seg('dos galletas de avena', 'oat cookies'), seg('leche', 'milk')]);
+    await POST(parseRequest({ text: 'dos galletas de avena con leche' }));
+    expect(mapped()).toEqual([['dos galletas de avena', 'oat cookies'], ['leche', 'milk']]);
+    expect(rejoinLogs()).toHaveLength(0);
+  });
 });
