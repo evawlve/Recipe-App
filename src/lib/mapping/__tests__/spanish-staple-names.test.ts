@@ -211,6 +211,10 @@ const TARGETS: Array<[string, string]> = [
     ['un huevo frito', 'fried egg'],
     ['huevo estrellado', 'fried egg'],
     ['huevos estrellados', 'fried eggs'],
+    // s485 HUEVOS-FRITOS: the plural, now that `fritos` is no brand on a Spanish line.
+    ['huevos fritos', 'fried eggs'],
+    ['unos huevos fritos', 'fried eggs'],
+    ['Huevos Fritos', 'fried eggs'],
     ['galletas de avena', 'oat cookies'],
     ['unas galletas de avena', 'oat cookies'],
     ['arroz rojo', 'mexican rice'],
@@ -547,7 +551,7 @@ const CONTROLS: string[] = [
     'caldo de camarón', 'té de canela', 'un te de canela', 'esquites', 'elote preparado', 'quesadilla de papa',
     'pollo con mole', 'mole con pollo', 'pollo rostizado', 'caldo tlalpeño', 'galleta de avena', 'una galleta de avena', 'panes',
     'enchilada verde', 'cafe de olla y pan', 'cafés', 'huevo', 'huevo cocido', 'huevos cocidos', 'huevo a la mexicana con frijoles',
-    'huevos fritos', 'dos huevos fritos', 'huevos fritos con frijoles', 'pechuga', 'pechuga de pollo', 'pechuga asada con ensalada', 'sopa de verduras con pollo',
+    'dos huevos fritos', 'huevos fritos con frijoles', 'pechuga', 'pechuga de pollo', 'pechuga asada con ensalada', 'sopa de verduras con pollo',
     'galletas de avena con chispas', 'galletas', 'arroz rojo con frijoles', 'arroz blanco', 'horchata', 'agua de horchata con fresa',
     'papaya', 'sopa de frijol con elote', 'frijol', 'carne de puerco', 'chile verde', 'tostada de frijoles con queso',
     'ensalada de pollo con manzana', 'ensalada', 'capirotada de leche', 'caldo de pescado y camaron', 'pescado', 'camote enmielado',
@@ -634,6 +638,9 @@ const CONTROLS: string[] = [
     'avena con leche de vaca', 'avena con leche light deslactosada entera', 'cafe con leche deslactosada', 'cafe con leche light',
     'arroz con leche deslactosada', 'galletas de avena con leche deslactosada', 'atole de avena con leche light', 'leche deslactosada',
     'avena light', 'avena deslactosada', 'avena con platano light', 'oatmeal with almond milk', 'oatmeal with lactose free milk',
+    // s485 HUEVOS-FRITOS: only the whole name; a longer line, the other egg dishes, a brand and English keep theirs.
+    'huevos fritos con tortilla', 'huevos fritos con pan bimbo', 'huevos con jamon', 'huevos con jamón', 'huevos rancheros',
+    'huevo cocido', 'huevos revueltos con jamon', '2 fried eggs', 'fried eggs', 'fritos', 'huevos fritos bachoco',
 ];
 
 describe('rewriteSpanishStapleNames()', () => {
@@ -831,6 +838,12 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['huevo frito', 'fried egg'],
         ['un huevo estrellado', 'fried egg'],
         ['dos huevos estrellados', 'fried eggs'],
+        ['2 huevos fritos', 'fried eggs'],
+        ['dos huevos fritos', 'fried eggs'],
+        ['3 huevos fritos', 'fried eggs'],
+        ['unos huevos fritos', 'fried eggs'],
+        ['huevos fritos', 'fried eggs'],
+        ['un par de huevos fritos', 'fried eggs'],
         ['tres galletas de avena', 'oat cookies'],
         ['arroz rojo', 'mexican rice'],
         ['agua de horchata', 'horchata'],
@@ -992,6 +1005,10 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         // s485 AVENA-MILK-TAIL: the segmenter's form keeps the milk word last (measured)
         ['un atole con leche deslactosada', 'atole con leche deslactosada', 'atole corn meal beverage'],
         ['dos atoles con leche light', 'atoles con leche light', 'atole corn meal beverage'],
+        // s485 HUEVOS-FRITOS: the egg part of a split line (the con split hands it on with an empty normalizedForm; measured live)
+        ['huevos fritos', '', 'fried eggs'],
+        ['2 huevos fritos', '', 'fried eggs'],
+        ['huevos fritos y tocino', 'huevos fritos', 'fried eggs'],
     ])('segmenter item %s (normalizedForm %s): the retrieval query is %s', async (line, nf, english) => {
         await mapIngredientWithFallback(line, { normalizedForm: nf });
         expect(queries().length).toBeGreaterThan(0);

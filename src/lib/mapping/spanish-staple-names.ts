@@ -126,8 +126,7 @@ import { foldSpanishDiminutives } from './spanish-detect';
  * floor), `tostada(s) de frijoles` (a bean burrito), `ensalada de pollo` (plain chicken), `capirotada` (a dry mix, 28 g), `caldo de
  * pescado` (a ceviche), `camote(s)` (nothing, or chips), `nieve de limon` (a snow cone), `jugo verde` (a guava juice), `tacos de
  * bistec` (a ground-beef taco, or nothing), `milanesa de res` (another beef dish), `sopa de pasta` (dry instant noodles), `espagueti
- * rojo` (a 30 g record). NOT here, each measured: `huevos fritos` (`fritos` is a brand to detectBrandInQuery() on the line,
- * and the rewrite would drop the detected brand word: the `media luna` trap), `tamal(es) de pollo` (golden case n-s429-03 bills
+ * rojo` (a 30 g record). NOT here, each measured: `tamal(es) de pollo` (golden case n-s429-03 bills
  * `dos tamales de pollo` inside its band today; every twin bills a tamal at 170-250 g, above it), `quesadillas de queso` (the warm
  * twin is a restaurant quesadilla, over twice a home one),
  * `carne molida` (the twin bills 28 g bare), `chilaquiles rojos` (the twin is a 443 kcal/100 g panel), `tacos al
@@ -142,7 +141,7 @@ import { foldSpanishDiminutives } from './spanish-detect';
  * 2026-12-08, sent twice), is another food or a floor; its English twin, probed live three times, bills the dish bare, counted
  * and in its vessel. Plurals stay entries, never a rule: of 22 other-number forms, 6 are right today through the model
  * (`un huevo revuelto`, `dos aguas de sandia`), and a rule would also reach the forms measured out (`coronas`, `galleta de
- * avena`, `huevos fritos`) and the plural twins that bill another portion (`2 ham sandwiches` 33 g, `mango smoothies` 55 g).
+ * avena`) and the plural twins that bill another portion (`2 ham sandwiches` 33 g, `mango smoothies` 55 g).
  * Members: `quesadillas de queso` and the re-pointed `quesadilla de queso` -> `quesadilla(s)` (a white cheese 226 g for two
  * today; `cheese quesadilla` is a restaurant record at 156 g a quesadilla, the home twin bills 113 g / 270 kcal),
  * `enchilada de pollo` (a consomme), `milanesas de res` (another beef dish), `ensaladas de pollo` (chicken sausages),
@@ -323,6 +322,16 @@ import { foldSpanishDiminutives } from './spanish-detect';
  * three heads, where entries would be one table row per word per head. NOT here: `condensada` (a sweetener poured on the
  * dish, not the milk it is cooked in: REASONING), a brand after the milk (`leche lala`: the brand path), `cafe con leche`
  * (its entry is a fold; a milk word after it is not measured), and every head this set does not name.
+ * s485 HUEVOS-FRITOS: `huevos fritos` -> `fried eggs`, the `huevos estrellados` twin. It was kept out because `fritos` was a
+ * brand on the line; since s485 BRAND-WORD (brand-detector.ts) it is not one on a Spanish line, but with no entry the line
+ * keeps its Spanish name and wins a branded record with no egg word (live, deploy 82, warm, 2026-12-09: 320 g for two,
+ * 480 g for three, 160 g bare, 114 g for `un par de`). The parser takes the count off first (`2`, `dos`, `un par de`) and
+ * `unos` is an article here, so one entry serves every counted form; `huevos estrellados`, which reads the same English
+ * name, bills 92 g for two, 138 g for three and 92 g bare on the same deploy. A `con` / `y` line reaches the entry through
+ * its split part: live on deploy 82 the egg part of `huevos fritos con frijoles`, `2 huevos fritos con tortilla`, `arroz con
+ * huevos fritos` and `huevos fritos y tocino` reached the mapper as `huevos fritos` and billed the same branded records
+ * (57-160 g), so it moves with the bare line. A longer single name is not a whole name and keeps its own (`huevos fritos
+ * bachoco`, `huevos fritos sin aceite`, `torta de huevos fritos`).
  * Pure and idempotent (the one output that is also an input, `cafe con leche`, maps to itself). Text with no match is returned byte-identical.
  * Deliberately NOT here, each measured cold on deploy 44 (s459 pd-luna): `pan` / `un pan` (a "Pan"
  * bread record, 375 kcal/100 g: the right food), `te` / `un te` (a Tea record), `cuernito` (also a
@@ -439,6 +448,8 @@ export const SPANISH_STAPLE_WHOLE_NAMES: Readonly<Record<string, string>> = {
     'huevo frito': 'fried egg',                    // nothing (cold); twin as `huevos divorciados`, 46 g an egg
     'huevo estrellado': 'fried egg',               // OFF "Huevo" on the 100 g floor (cold)
     'huevos estrellados': 'fried eggs',            // nothing (cold); a warm cache row already serves the twin's record
+    'huevos fritos': 'fried eggs',                 // s485: a branded record with no egg word, 160 g bare, 320 g for two; twin 92 g for two
+    //   today fs_76054370.
     'galletas de avena': 'oat cookies',            // OFF "Galletas de avena" on the 100 g floor for three; twin OFF "Oat cookies" 30 g a cookie (not `oatmeal`: normalization-rules.ts reads it as dry `rolled oats` when the model is skipped)
     'arroz rojo': 'mexican rice',                  // OFF "Red Rice" (the grain) a cup 120 g / 214 kcal; twin as `sopa de arroz`
     'agua de horchata': 'horchata',                // OFF "Agua De Horchata" a glass 240 g / 72 kcal; twin OFF "Horchata" a glass 240 g / 167 kcal
