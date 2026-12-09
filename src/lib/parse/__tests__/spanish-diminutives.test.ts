@@ -40,6 +40,13 @@ const TWINS: Array<[string, string]> = [
   ['un puñito de nueces', 'un puno de nueces'],
   ['dos huevitos estrellados', 'dos huevos estrellados'],
   ['una manzanita', 'una manzana'],
+  // s485 HUEVITOS: a digit count or no count at all (SPANISH_STRONG_DIMINUTIVES); `un huevito frito` folded before
+  ['2 huevitos fritos', '2 huevos fritos'],
+  ['3 huevitos fritos', '3 huevos fritos'],
+  ['huevitos fritos', 'huevos fritos'],
+  ['un huevito frito', 'un huevo frito'],
+  ['2 huevitos estrellados', '2 huevos estrellados'],
+  ['huevitos revueltos', 'huevos revueltos'],
 ];
 
 // Not a Spanish line, a brand line, or an unlisted word: the line parses as it did before this row.
@@ -54,6 +61,7 @@ const KEPT_LINES: Array<[string, string]> = [
   ['manzanita soda', 'manzanita soda'],
   ['unos platanitos', 'unos platanitos'],
   ['unos huevitos kinder', 'unos huevitos kinder'],
+  ['huevitos kinder', 'huevitos kinder'],
 ];
 
 describe('foldSpanishDiminutive()', () => {
@@ -71,9 +79,17 @@ describe('isSpanishLine() counts a listed diminutive beside a marker', () => {
   });
   it.each([
     'taquitos', '5 beef taquitos', 'chicken carnitas', '2 doritos', 'a margarita', 'manzanita soda', 'platanitos',
-    'goya platanitos', 'una manzanita sol', 'frijolitos', 'una coquita',
+    'goya platanitos', 'una manzanita sol', 'frijolitos', 'una coquita', '2 frijolitos', '2 huevitos fritos with toast',
+    'huevitos de chocolate', '2 huevitos de chocolate',
   ])('%s stays not Spanish', (l) => {
     expect(isSpanishLine(l)).toBe(false);
+  });
+});
+
+// s485 HUEVITOS: `huevito(s)` counts alone, as a STRONG noun does (SPANISH_STRONG_DIMINUTIVES); no other diminutive does.
+describe('isSpanishLine() counts huevito(s) with no marker', () => {
+  it.each(['2 huevitos fritos', '3 huevitos fritos', 'huevitos fritos', 'huevitos', '2 huevitos estrellados', 'huevitos revueltos'])('%s is Spanish', (l) => {
+    expect(isSpanishLine(l)).toBe(true);
   });
 });
 

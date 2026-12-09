@@ -139,6 +139,19 @@ const SPANISH_DIMINUTIVES: ReadonlyMap<string, string> = new Map([
   ['lentejitas', 'lentejas'], ['ensaladita', 'ensalada'],
 ]);
 
+/**
+ * s485 HUEVITOS: listed diminutives that count as a STRONG noun on their own, with no marker (isSpanishLine()). A digit
+ * count is not a marker, so `2 huevitos fritos`, `3 huevitos fritos` and bare `huevitos fritos` read as not Spanish while
+ * `dos huevitos fritos` did. Both gates downstream read that: the s485 BRAND-WORD adjective rule (brand-detector.ts) kept
+ * `fritos` as the chip brand, and the parser did not fold `huevitos` to `huevos`, so the staple table never saw
+ * `huevos fritos`. Live on deploy 82, `2 huevitos fritos` billed fs_71870258 (320 g), a record with no egg word. Every
+ * `huevito` line in MappingEventLog carried a marker (`unos huevitos`, `dos huevitos estrellados`), except that one probe.
+ * A list, never a rule: `frijolitos` and `manzanita soda` stay not Spanish alone.
+ * Never beside a SHARED noun (`2 huevitos de chocolate`): folded, that line names `huevos de chocolate`, which live billed
+ * another chocolate product (off_2570361001698) where the unfolded line bills a chocolate-egg one (off_7861223807745).
+ */
+const SPANISH_STRONG_DIMINUTIVES: ReadonlySet<string> = new Set(['huevito', 'huevitos']);
+
 /** The base word of a listed diminutive (SPANISH_DIMINUTIVES), else null. */
 export function foldSpanishDiminutive(word: string): string | null {
   return SPANISH_DIMINUTIVES.get(fold(word.toLowerCase())) ?? null;
@@ -164,11 +177,12 @@ export function isSpanishLine(line: string, alsoStrong?: string): boolean {
   if (!line) return false;
   const t = tokens(line).filter((x) => !EXCLUDED.has(x));
   const markers = new Set(t.filter((x) => MARKERS.has(x)));
-  const strong = new Set(t.filter((x) => STRONG.has(x) || (alsoStrong !== undefined && x === alsoStrong)));
   const hasShared = t.some((x) => SHARED.has(x));
+  const strong = new Set(t.filter((x) => STRONG.has(x) || (!hasShared && SPANISH_STRONG_DIMINUTIVES.has(x)) || (alsoStrong !== undefined && x === alsoStrong)));
   const strongMarker = Array.from(markers).some((m) => !WEAK.has(m));
   // s483 ES-DIMINUTIVE: a listed diminutive of a STRONG or SHARED noun counts, but ONLY beside a non-weak marker (`un
   // cafecito`, `unos frijolitos`): alone it never makes a line Spanish (`manzanita soda`, `platanitos` stay English).
+  // SPANISH_STRONG_DIMINUTIVES (`huevitos`) are the exception: they count as STRONG above, on a line with no SHARED noun.
   const dims = foldSpanishDiminutives(t);
   if (strongMarker && dims.some((x, i) => x !== t[i] && (STRONG.has(x) || SHARED.has(x)))) return true;
   // s483 TORTILLITA: `tortillita(s)` (its base `tortilla` is an EXCLUDED menu word) counts only right after a Spanish count,

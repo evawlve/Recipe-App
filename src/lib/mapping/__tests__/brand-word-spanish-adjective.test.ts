@@ -18,6 +18,11 @@ describe('s485 BRAND-WORD: `fritos` after a Spanish food noun on a Spanish line 
         'dos plátanos fritos',
         'platanos fritos con crema',
         'unos huevitos fritos',
+        '2 huevitos fritos',
+        '3 huevitos fritos',
+        'huevitos fritos',
+        'un par de huevitos fritos',
+        '2 huevitos fritos con tortilla',
         'un plato de pescado fritos',
     ])('%s -> no brand', (line) => {
         expect(detectBrandInQuery(line)).toEqual({ isBranded: false, matchedBrand: null });
@@ -51,6 +56,9 @@ describe('s485 BRAND-WORD: the brand is kept everywhere else', () => {
         'unos fritos',
         'dos fritos',
         'huevos y fritos',
+        'huevitos y fritos',
+        '2 bags of fritos',
+        'fritos de chile',
     ])('%s -> fritos', (line) => {
         expect(brandOf(line)).toBe('fritos');
         expect(isBrandedIngredient(line)).toBe(true);
