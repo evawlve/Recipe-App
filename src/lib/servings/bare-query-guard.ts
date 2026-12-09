@@ -46,6 +46,7 @@ import { getBareQueryDefault, maskAdvertisedAbsence } from '../ai/ambiguous-serv
 import { discretePieceFloor, singularizeUnit } from '../mapping/count-label';
 import { PREPARED_DRINK_MAX_KCAL, preparedDrinkHeadWord } from '../mapping/macro-plausibility';
 import { parseRemovalClause } from '../mapping/removal-clause';
+import { isDoorNameTheBareLexiconMisreads } from '../mapping/spanish-staple-names';
 
 /**
  * The query name a CATEGORY read may see: parseRemovalClause()'s head, the removal clause cut.
@@ -421,6 +422,10 @@ export function applyOffBareQueryGuard(input: BareQueryGuardInput): BareQueryGua
     // backstop, "3 almonds" its per-piece resolution).
     if (!isBareUnitlessQty1(parsed, rawLine)) return null;
     if (!servingTier) return null;
+    // s485 BARE-COUNT-DOOR: a Spanish dish name the staple door rewrote (`una avena con leche` -> `cooked oatmeal`) keeps its
+    // record's own serving: the lexicon would read a word inside the dish (dry oats, 1 oz of cheese). The set, the
+    // measurements and why English lines are untouched: isDoorNameTheBareLexiconMisreads() in spanish-staple-names.ts.
+    if (isDoorNameTheBareLexiconMisreads(queryName, rawLine)) return null;
 
     // PUNCH #115 — the category must not be read out of a claim that the ingredient is ABSENT.
     // THE MASK IS SCOPED TO THIS ONE LEXICON READ, and the scoping is a measured correction rather
