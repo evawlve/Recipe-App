@@ -133,3 +133,90 @@ describe('splitSpanishCon: kept whole', () => {
     }
   });
 });
+
+// s485 SEG-REJOIN: the segmenter itself cut these at their `con` (live, deploy 81, warm nosave: MappingEventLog rawLine and
+// the parse wire's item rawText). With the line passed, a cup, bowl or plate avena name reaches the mapper whole.
+describe('splitSpanishCon(items, line): a kept name the segmenter cut is joined back (s485 SEG-REJOIN)', () => {
+  const run = (line: string, parts: string[]) => splitSpanishCon(parts.map(p => it_(p, '')), line);
+
+  it.each([
+    ['una taza de avena con leche', ['una taza de avena', 'leche'], ['una taza de avena con leche']],
+    ['un plato de avena con leche', ['un plato de avena', 'leche'], ['un plato de avena con leche']],
+    ['dos tazas de avena con leche', ['dos tazas de avena', 'leche'], ['dos tazas de avena con leche']],
+    ['un tazon de avena con leche', ['un tazon de avena', 'leche'], ['un tazon de avena con leche']],
+    ['un tazón de avena con leche', ['un tazón de avena', 'leche'], ['un tazón de avena con leche']],
+    ['Una Taza de Avena con Leche', ['Una Taza de Avena', 'Leche'], ['Una Taza de Avena con Leche']],
+    ['dos tazas de avena con leche y un platano', ['dos tazas de avena', 'leche', 'un platano'], ['dos tazas de avena con leche', 'un platano']],
+    ['una avena con leche y una taza de avena con leche', ['una avena', 'leche', 'una taza de avena', 'leche'], ['una avena', 'leche', 'una taza de avena con leche']],
+    // the #906 milk tails: the kept name ends at a word edge, so the tail rides inside the joined item
+    ['una taza de avena con leche deslactosada', ['una taza de avena', 'leche deslactosada'], ['una taza de avena con leche deslactosada']],
+    ['una taza de avena con leche de almendra', ['una taza de avena', 'leche de almendra'], ['una taza de avena con leche de almendra']],
+    ['dos tazas de avena con leche light', ['dos tazas de avena', 'leche light'], ['dos tazas de avena con leche light']],
+    // the user's echo: the joined host keeps its echoed head, as a kept-whole segmenter answer does
+    ['una taza de avena con leche, una taza de avena', ['una taza de avena', 'leche', 'una taza de avena'], ['una taza de avena con leche', 'una taza de avena']],
+  ])('joined: %s', (line, parts, want) => {
+    expect(run(line, parts).items.map(i => i.rawText)).toEqual(want);
+  });
+
+  it.each([
+    ['dos galletas de avena con leche', ['dos galletas de avena', 'leche']],
+    ['un licuado de avena con leche', ['un licuado de avena', 'leche']],
+    ['avena con leche', ['avena', 'leche']],
+    ['cafe con pan', ['cafe', 'pan']],
+    ['una taza de avena y leche', ['una taza de avena', 'leche']],
+    ['una taza de avena, con leche', ['una taza de avena', 'leche']],
+    ['una taza de avena con un vaso de leche', ['una taza de avena', 'un vaso de leche']],
+    ['una taza de avena con 1 taza de leche', ['una taza de avena', '1 taza de leche']],
+    ['dos tazas de avena con leche', ['2 tazas de avena', 'leche']],
+    ['un burrito de pollo con queso', ['un burrito de pollo', 'queso']],
+    ['dos quesadillas de harina con queso', ['dos quesadillas de harina', 'queso']],
+    ['oatmeal with milk', ['oatmeal', 'milk']],
+    ['a cup of oatmeal with milk', ['a cup of oatmeal', 'milk']],
+    ['una taza de avena con leche', ['leche', 'una taza de avena']],
+    ['una taza de avenas con leche', ['una taza de avena', 'leche']],
+    ['una taza de avena con lechecita', ['una taza de avena', 'leche']],
+    // cut live too, but NOT joined: whole, the bare `un`/`una` count bills the category lexicon's default (40 g, 28 g) until a portion row
+    ['una avena con leche', ['una avena', 'leche']],
+    ['un burrito de frijoles con queso', ['un burrito de frijoles', 'queso']],
+    ['dos burritos de frijoles con queso', ['dos burritos de frijoles', 'queso']],
+    ['un burrito de frijol con queso', ['un burrito de frijol', 'queso']],
+    // KEPT_DISH_NAMES and the other CON_KEEP_WHOLE names are not RE-JOIN members (0 of 5 live sends were cut)
+    ['un cafe con leche y un pan dulce', ['un cafe', 'leche', 'un pan dulce']],
+    ['un arrocito con frijolitos', ['un arrocito', 'frijolitos']],
+  ])('not joined: %s', (line, parts) => {
+    const items = parts.map(p => it_(p, ''));
+    const out = splitSpanishCon(items, line);
+    expect(out.items).toEqual(items);
+    expect(out.joins).toEqual([]);
+  });
+
+  it('a branded part is never joined', () => {
+    const items = [it_('una taza de avena', ''), it_('leche', '', 'lala')];
+    expect(splitSpanishCon(items, 'una taza de avena con leche lala').items).toEqual(items);
+  });
+
+  it('the joined item keeps the first part mealType and brand, gets normalizedForm empty, and is reported in joins', () => {
+    const items = [{ ...it_('dos tazas de avena', 'oats'), mealType: 'lunch' }, it_('leche', 'milk')];
+    const out = splitSpanishCon(items, 'dos tazas de avena con leche');
+    expect(out.items).toEqual([{ rawText: 'dos tazas de avena con leche', mealType: 'lunch', brand: '', normalizedForm: '' }]);
+    expect(out.joins).toEqual(['dos tazas de avena con leche']);
+    expect(out.splits).toEqual([]);
+  });
+
+  it('without a line nothing is joined (offline callers split exactly as before)', () => {
+    const items = [it_('una taza de avena', ''), it_('leche', '')];
+    const out = splitSpanishCon(items);
+    expect(out.items[0]).toBe(items[0]);
+    expect(out.items[1]).toBe(items[1]);
+    expect(out.joins).toEqual([]);
+  });
+
+  it('nothing joined: the same objects come back, and the input is never mutated', () => {
+    const items = [it_('huevos', ''), it_('chorizo', ''), it_('una taza de avena', ''), it_('leche', '')];
+    const copy = JSON.parse(JSON.stringify(items));
+    const out = splitSpanishCon(items, 'huevos con chorizo y una taza de avena con leche');
+    expect(out.items.map(i => i.rawText)).toEqual(['huevos', 'chorizo', 'una taza de avena con leche']);
+    expect(out.items[0]).toBe(items[0]);
+    expect(items).toEqual(copy);
+  });
+});

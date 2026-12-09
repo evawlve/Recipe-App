@@ -469,8 +469,10 @@ export async function POST(req: NextRequest) {
         // s476 S2-CON: a Spanish `X con Y` item is two foods unless the phrase is a kept dish name (Diego 2026-12-01).
         // FIRST, so every later pass reads what a splitting segmenter would have returned. The cache keeps the unsplit answer.
         // A split ADDS items, so the result is re-capped at MAX_SEGMENTED_ITEMS (review H1), as restoreLeadingPour() does.
-        const cs = splitSpanishCon(items);
+        // s485 SEG-REJOIN: the line is passed so a kept name the segmenter itself cut at its `con` is joined back first.
+        const cs = splitSpanishCon(items, lineKey);
         items = capSplit(cs.items, 'spanish-con-split');
+        if (cs.joins.length > 0) logger.info('nlp_parse.spanish_con_rejoin', { count: cs.joins.length });
         if (cs.splits.length > 0) logger.info('nlp_parse.spanish_con_split', { count: cs.splits.length });
         // s483 SEASON-DROP-ES: a Spanish seasoning part (`chile y limon`, `con tajin`, `y sal`) cut off by the segmenter or by
         // the con split is no food: dropped before any later pass reads it. The cache keeps the undropped answer.
