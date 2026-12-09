@@ -982,6 +982,15 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['elote asado', 'corn on the cob'],
         ['un elote asado', 'corn on the cob'],
         ['dos elotes asados', 'corn on the cob'],
+        // s485 HUEVITOS: the diminutive at a digit count, a word count or none reaches the same member
+        ['2 huevitos fritos', 'fried eggs'],
+        ['dos huevitos fritos', 'fried eggs'],
+        ['3 huevitos fritos', 'fried eggs'],
+        ['un par de huevitos fritos', 'fried eggs'],
+        ['huevitos fritos', 'fried eggs'],
+        ['un huevito frito', 'fried egg'],
+        ['2 huevitos estrellados', 'fried eggs'],
+        ['huevitos revueltos', 'scrambled eggs'],
     ])('solo line %s: every retrieval query, parsed.name and the normalize input read %s', async (line, english) => {
         await mapIngredientWithFallback(line);
         expect(queries().length).toBeGreaterThan(0);
