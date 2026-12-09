@@ -190,9 +190,73 @@ describe('splitSpanishCon(items, line): a kept name the segmenter cut is joined 
     expect(out.joins).toEqual([]);
   });
 
+  // s485 REJOIN-2 (live, deploy 82, warm nosave: MappingEventLog rawLine; item sends bill the joined text as the kept-whole line does)
+  it.each([
+    // (a) the segmenter cut the part WITH its `con`: that `con` reads as the gap's
+    ['dos tazas de avena con leche light', ['dos tazas de avena', 'con leche light'], ['dos tazas de avena con leche light']],
+    ['una taza de avena con leche', ['una taza de avena', 'con leche'], ['una taza de avena con leche']],
+    ['Una Taza de Avena Con Leche', ['Una Taza de Avena', 'Con Leche'], ['Una Taza de Avena con Leche']],
+    ['un plato de avena con leche y un platano', ['un plato de avena', 'con leche', 'un platano'], ['un plato de avena con leche', 'un platano']],
+    // (b) the atoles: the staple door names `atole con <b>` as it names `atole con leche`
+    ['dos atoles con leche de soya', ['dos atoles', 'leche de soya'], ['dos atoles con leche de soya']],
+    ['un atole con leche entera', ['un atole', 'leche entera'], ['un atole con leche entera']],
+    ['un atole con leche', ['un atole', 'leche'], ['un atole con leche']],
+    ['dos atoles con leche', ['dos atoles', 'leche'], ['dos atoles con leche']],
+    ['atole con leche', ['atole', 'leche'], ['atole con leche']],
+    ['una taza de atole con leche', ['una taza de atole', 'leche'], ['una taza de atole con leche']],
+    ['un vaso de atole con leche', ['un vaso de atole', 'leche'], ['un vaso de atole con leche']],
+    ['un atole con leche deslactosada', ['un atole', 'leche deslactosada'], ['un atole con leche deslactosada']],
+    ['un atole con leche de almendra', ['un atole', 'leche de almendra'], ['un atole con leche de almendra']],
+    ['Un Atole con Leche Entera', ['Un Atole', 'Leche Entera'], ['Un Atole con Leche Entera']],
+    // (3) reads the tail with the parser's diminutive fold, as the door reads parsed.name
+    ['una taza de avena con lechita', ['una taza de avena', 'lechita'], ['una taza de avena con lechita']],
+    ['un atole con lechita', ['un atole', 'lechita'], ['un atole con lechita']],
+    ['un atole con leche y un pan dulce', ['un atole', 'leche', 'un pan dulce'], ['un atole con leche', 'un pan dulce']],
+    // (a) and (b) together
+    ['un atole con leche entera', ['un atole', 'con leche entera'], ['un atole con leche entera']],
+  ])('REJOIN-2 joined: %s <- %j', (line, parts, want) => {
+    const out = run(line, parts);
+    expect(out.items.map(i => i.rawText)).toEqual(want);
+    expect(out.joins).toHaveLength(1);
+  });
+
+  it.each([
+    // (a) joins only what (1)-(3) already join: a `con` part changes no membership
+    ['dos galletas de avena con leche', ['dos galletas de avena', 'con leche']],
+    ['cafe con pan', ['cafe', 'con pan']],
+    ['una avena con leche', ['una avena', 'con leche']],
+    ['un burrito de frijoles con queso', ['un burrito de frijoles', 'con queso']],
+    ['una taza de avena con un vaso de leche', ['una taza de avena', 'con un vaso de leche']],
+    ['una taza de avena y leche', ['una taza de avena', 'con leche']],
+    ['una taza de avena con leche', ['con leche', 'una taza de avena']],
+    // (3) the door does not name these tails, so they stay as cut (whole they bill another food: measured, deploy 82 item sends)
+    ['un atole con leche de vainilla', ['un atole', 'leche de vainilla']],
+    ['una taza de avena con leche de vainilla', ['una taza de avena', 'leche de vainilla']],
+    ['una taza de avena con leche condensada', ['una taza de avena', 'leche condensada']],
+    ['una taza de avena con leche de vaca', ['una taza de avena', 'leche de vaca']],
+    ['una taza de avena con leche de vainilla', ['una taza de avena', 'con leche de vainilla']],
+    ['un atole con leche de vainilla', ['un atole', 'con leche de vainilla']],
+    ['un atole con leche condensada', ['un atole', 'leche condensada']],
+    ['un atole de vainilla con leche', ['un atole de vainilla', 'leche']],
+    ['dos atoles con un vaso de leche', ['dos atoles', 'un vaso de leche']],
+    ['un atole y leche', ['un atole', 'leche']],
+    ['atole with milk', ['atole', 'milk']],
+    ['un champurrado con leche', ['un champurrado', 'leche']],
+  ])('REJOIN-2 not joined: %s <- %j', (line, parts) => {
+    const items = parts.map(p => it_(p, ''));
+    const out = splitSpanishCon(items, line);
+    expect(out.items).toEqual(items);
+    expect(out.joins).toEqual([]);
+  });
+
   it('a branded part is never joined', () => {
     const items = [it_('una taza de avena', ''), it_('leche', '', 'lala')];
     expect(splitSpanishCon(items, 'una taza de avena con leche lala').items).toEqual(items);
+  });
+
+  it('a branded atole part is never joined (s485 REJOIN-2)', () => {
+    const items = [it_('un atole', ''), it_('leche', '', 'lala')];
+    expect(splitSpanishCon(items, 'un atole con leche lala').items).toEqual(items);
   });
 
   it('the joined item keeps the first part mealType and brand, gets normalizedForm empty, and is reported in joins', () => {

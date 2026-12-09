@@ -175,6 +175,28 @@ describe('/api/nlp/parse Spanish con split', () => {
     expect(rejoinLogs()).toHaveLength(0);
   });
 
+  // s485 REJOIN-2: a part cut WITH its `con`, and the atole names the staple door confirms (live, deploy 82).
+  test('fresh LLM: "dos tazas de avena" + "con leche light" reaches the mapper as ONE item', async () => {
+    llmReturns([seg('dos tazas de avena', 'oats'), seg('con leche light', 'light milk')]);
+    await POST(parseRequest({ text: 'dos tazas de avena con leche light' }));
+    expect(mapped()).toEqual([['dos tazas de avena con leche light', undefined]]);
+    expect(rejoinLogs()).toEqual([['nlp_parse.spanish_con_rejoin', { count: 1 }]]);
+  });
+
+  test('fresh LLM: "dos atoles" + "leche de soya" reaches the mapper as ONE item', async () => {
+    llmReturns([seg('dos atoles', 'atole'), seg('leche de soya', 'soy milk')]);
+    await POST(parseRequest({ text: 'dos atoles con leche de soya' }));
+    expect(mapped()).toEqual([['dos atoles con leche de soya', undefined]]);
+    expect(rejoinLogs()).toEqual([['nlp_parse.spanish_con_rejoin', { count: 1 }]]);
+  });
+
+  test('an atole tail the door does not name stays two items: "un atole" + "leche de vainilla"', async () => {
+    llmReturns([seg('un atole', 'atole'), seg('leche de vainilla', 'vanilla milk')]);
+    await POST(parseRequest({ text: 'un atole con leche de vainilla' }));
+    expect(mapped()).toEqual([['un atole', 'atole'], ['leche de vainilla', 'vanilla milk']]);
+    expect(rejoinLogs()).toHaveLength(0);
+  });
+
   test('a cut that names no kept dish stays two items: "dos galletas de avena con leche" (cookies and a glass of milk)', async () => {
     llmReturns([seg('dos galletas de avena', 'oat cookies'), seg('leche', 'milk')]);
     await POST(parseRequest({ text: 'dos galletas de avena con leche' }));

@@ -25,10 +25,15 @@
  * `una taza de avena` + `leche`; 15 sends of other kept names came back whole). So when the route passes the line, two
  * ADJACENT unbranded items `<a>`, `<b>` become ONE item `<a> con <b>` when (1) the line reads `<a> con <b>` (folded words,
  * single-spaced, at word edges: a `y`, a comma or a rewritten part never joins) and (2) that `con` lies inside a REJOIN_WHOLE
- * name (the cup, bowl and plate avena names, diminutives folded). A part with its own amount (`con un vaso de leche`) never
- * makes one, so it stays its own item. The joined item keeps `<a>`'s mealType and brand and
- * gets normalizedForm '' (the parts' forms are the segmenter's English for avena), so the parser reads the joined words and
- * their amount (`dos tazas de avena con leche` -> 2 cups) and the staple door names the food. Then the split runs as before.
+ * name (the cup, bowl and plate avena names and the atoles, diminutives folded) and (3) the staple door names `<noun> con <b>`
+ * (<noun> = the last word of `<a>`) as it names `<noun> con leche`: so `<b>` is `leche` or `leche` with a #906 milk word, and
+ * `leche de vainilla`, `leche condensada` or `leche de vaca` never joins (s485 REJOIN-2: whole, such a line bills a vanilla
+ * milk with no atole, an oat waffle, a chickpea milk or 80 g of dry oats; live, deploy 82, item sends). A part the segmenter
+ * cut WITH its `con` (`dos tazas de avena` + `con leche light`, live, deploy 82) reads as `<b>` with that `con` in the gap.
+ * A part with its own amount (`con un vaso de leche`) never makes one, so it stays its own item.
+ * The joined item keeps `<a>`'s mealType and brand and gets normalizedForm '' (the parts' forms are the segmenter's
+ * English for avena), so the parser reads the joined words and their amount (`dos tazas de avena con leche` -> 2 cups)
+ * and the staple door names the food. Then the split runs as before.
  *
  * PASS ORDER. Runs FIRST after the split is known (cache hit, fresh LLM, or heuristic fallback) and before every other
  * pass, so they read what a splitting segmenter would have returned. The SegmentationCache keeps the unsplit answer, so
@@ -38,6 +43,8 @@
  */
 
 import { maskKeptDishNames, maskPhrases } from './kept-dish-names';
+import { foldSpanishDiminutives } from '../mapping/spanish-detect';
+import { rewriteSpanishStapleNames } from '../mapping/spanish-staple-names';
 
 /**
  * Phrases kept whole beyond KEPT_DISH_NAMES: each names ONE food with its own record and portion. DRAFT (s476), for
@@ -60,12 +67,15 @@ export const CON_KEEP_WHOLE: readonly string[] = [
 
 /**
  * RE-JOIN members (module header): the CON_KEEP_WHOLE names the live segmenter cuts at their `con` AND that bill a cup, bowl
- * or plate once whole. Not `una avena con leche` or the bean-and-cheese burritos: whole, a bare `un`/`una` count reaches
+ * or plate of oatmeal, or the atole drink, once whole. Not `una avena con leche` or the bean-and-cheese burritos: whole, a bare `un`/`una` count reaches
  * applyOffBareQueryGuard() with the staple door's English name and bills the category lexicon's default (40 g of oatmeal,
  * 28 g for a burrito), so those stay cut until a portion row fixes the bare count. Each member is in CON_KEEP_WHOLE too.
  */
 const REJOIN_WHOLE: readonly string[] = [
   'taza de avena con leche', 'tazas de avena con leche', 'tazon de avena con leche', 'plato de avena con leche',
+  // s485 REJOIN-2: the atole bills its one drink record whole, bare, counted, in a cup or a glass, with a milk word or not
+  // (live, deploy 82, item sends); the segmenter cut `dos atoles con leche de soya` (2 of 2 sends), `un atole con leche entera` (1 of 2).
+  'atole con leche', 'atoles con leche',
 ];
 
 const MADE_WITH = new Set(['hecho', 'hecha', 'hechos', 'hechas', 'preparado', 'preparada', 'preparados', 'preparadas',
@@ -142,7 +152,17 @@ function hasWords(hay: string, needle: string): boolean {
   return false;
 }
 
-/** RE-JOIN (module header): adjacent `<a>` + `<b>` -> `<a> con <b>` when the line reads so and the `con` is inside a REJOIN_WHOLE name. */
+/**
+ * RE-JOIN condition (3): the staple door names `<noun> con <tail>` (<noun> = the head's last word) as it names `<noun> con leche`,
+ * both read with the parser's diminutive fold, as the door reads parsed.name (`con lechita` is `con leche`).
+ */
+function doorNamesTail(head: string, tail: string): boolean {
+  const door = (words: string): string => rewriteSpanishStapleNames(foldSpanishDiminutives(words.split(' ')).join(' '));
+  const noun = fold(head).split(' ').pop() ?? '';
+  return door(`${noun} con ${fold(tail)}`) === door(`${noun} con leche`);
+}
+
+/** RE-JOIN (module header): adjacent `<a>` + `<b>` -> `<a> con <b>` when the line reads so, the `con` is inside a REJOIN_WHOLE name and the door names the tail. */
 function joinKeptCon<T extends Item>(items: T[], line: string): { items: T[]; joins: string[] } {
   const lineF = fold(line).replace(/\s+/g, ' ');
   const out: T[] = [];
@@ -150,9 +170,10 @@ function joinKeptCon<T extends Item>(items: T[], line: string): { items: T[]; jo
   for (const item of items) {
     const prev = out[out.length - 1];
     const head = prev ? prev.rawText.trim().replace(/\s+/g, ' ') : '';
-    const tail = item.rawText.trim().replace(/\s+/g, ' ');
+    const tail = item.rawText.trim().replace(/\s+/g, ' ').replace(/^con /i, '');
     const text = `${head} con ${tail}`;
-    if (prev && !prev.brand && !item.brand && head && tail && hasWords(lineF, fold(text)) && maskPhrases(text, REJOIN_RE).charAt(head.length) === '_') {
+    if (prev && !prev.brand && !item.brand && head && tail && hasWords(lineF, fold(text)) && maskPhrases(text, REJOIN_RE).charAt(head.length) === '_'
+      && doorNamesTail(head, tail)) {
       out[out.length - 1] = { ...prev, rawText: text, normalizedForm: '' };
       joins.push(text);
       continue;
