@@ -19,6 +19,12 @@ describe('toppingPortion fires on a bare topping after con / with', () => {
     ['licuado de platano con avena y miel', ['licuado de platano', 'avena', 'miel'], 1, '30 g avena'],
     ['toast with avocado', ['toast', 'avocado'], 1, '35 g avocado'],
     ['a burger with tomato, lettuce', ['a burger', 'tomato', 'lettuce'], 2, '15 g lettuce'],
+    // s490 SIDE-SALAD: the side salad of a plate (live splits, deploy 83).
+    ['milanesa de pollo con ensalada', ['milanesa de pollo', 'ensalada'], 1, '120 g ensalada'],
+    ['pechuga asada con ensalada y arroz', ['pechuga asada', 'ensalada', 'arroz'], 1, '120 g ensalada'],
+    ['pollo asado con papas y ensalada', ['pollo asado', 'papas', 'ensalada'], 2, '120 g ensalada'],
+    ['en la comida sopa de fideo arroz y un bistec con ensalada', ['sopa de fideo', 'arroz', 'bistec', 'ensalada'], 3, '120 g ensalada'],
+    ['steak with fries and salad', ['steak', 'fries', 'salad'], 2, '120 g salad'],
   ])('%s -> item %#', (line, texts, index, mapLine) => {
     expect(toppingPortion(line, it_(texts as string[]), index as number)?.mapLine).toBe(mapLine);
   });
@@ -38,6 +44,12 @@ describe('toppingPortion leaves every other item alone', () => {
     ['beans are a side, not in the table', 'huevos con frijoles', ['huevos', 'frijoles'], 1],
     ['yogurt is not in the table', 'fruta picada con yogur y granola', ['fruta picada', 'yogur', 'granola'], 1],
     ['a two-word topping', 'pan con jamon de pavo', ['pan', 'jamon de pavo'], 1],
+    // s490 SIDE-SALAD: a salad the line opens with, an amount, a named salad or no con / with keeps today's answer.
+    ['a salad the line opens with', 'ensalada con pollo', ['ensalada', 'pollo'], 0],
+    ['a main salad with a con after it', 'una ensalada de pollo con aderezo', ['una ensalada de pollo', 'aderezo'], 0],
+    ['an amount on the salad', 'pollo con una ensalada', ['pollo', 'ensalada'], 1],
+    ['a named salad', 'pollo con ensalada verde', ['pollo', 'ensalada verde'], 1],
+    ['no con / with in the line', 'arroz y ensalada', ['arroz', 'ensalada'], 1],
   ])('%s: %s', (_label, line, texts, index) => {
     expect(toppingPortion(line as string, it_(texts as string[]), index as number)).toBeNull();
   });
@@ -49,6 +61,7 @@ describe('toppingPortion leaves every other item alone', () => {
   test('the table is the measured topping grams', () => {
     expect(TOPPING_PORTIONS).toEqual({
       jamon: 30, ham: 30, chorizo: 40, aguacate: 35, avocado: 35, pina: 20, pineapple: 20, lechuga: 15, lettuce: 15, avena: 30, oats: 30,
+      ensalada: 120, salad: 120,
     });
   });
 });
