@@ -501,6 +501,21 @@ const TARGETS: Array<[string, string]> = [
     ['tlayuda de tasajo', 'beef and bean tostada'],
     ['una tlayuda de tasajo', 'beef and bean tostada'],
     ['tlayudas de tasajo', 'beef and bean tostada'],
+    // s490 TLAYUDA-2: the other spelling and the filling forms take the same twin
+    ['clayuda', 'beef and bean tostada'],
+    ['una clayuda', 'beef and bean tostada'],
+    ['Clayuda', 'beef and bean tostada'],
+    ['clayudas', 'beef and bean tostada'],
+    ['unas clayudas', 'beef and bean tostada'],
+    ['tlayuda de chorizo', 'beef and bean tostada'],
+    ['una tlayuda de chorizo', 'beef and bean tostada'],
+    ['tlayudas de chorizo', 'beef and bean tostada'],
+    ['tlayuda de cecina', 'beef and bean tostada'],
+    ['una tlayuda de cecina', 'beef and bean tostada'],
+    ['tlayudas de cecina', 'beef and bean tostada'],
+    ['tlayuda mixta', 'beef and bean tostada'],
+    ['una tlayuda mixta', 'beef and bean tostada'],
+    ['tlayudas mixtas', 'beef and bean tostada'],
 ];
 
 // Byte-identical: every one is a real English or Spanish line whose longer name must survive, or a
@@ -652,8 +667,12 @@ const CONTROLS: string[] = [
     'huevo cocido', 'huevos revueltos con jamon', '2 fried eggs', 'fried eggs', 'fritos', 'huevos fritos bachoco',
     // s487 TLAYUDA: the tortilla lines its fallback billed, a longer tlayuda, the other spelling, the tasajo alone and the twins keep theirs.
     'tortilla', 'tortillas', 'una tortilla', '2 tortillas', 'tortilla de harina', 'tortillas de maiz', 'tortilla de maíz',
-    'una tlayuda de chorizo', 'tlayuda mixta', 'tlayuda con tasajo', 'clayuda', 'tasajo', 'tostada', 'una tostada',
+    'tlayuda con tasajo', 'tasajo', 'tostada', 'una tostada',
     'beef and bean tostada', 'bean tostada', 'oaxacan pizza', 'mexican pizza', 'a mexican pizza from taco bell',
+    // s490 TLAYUDA-2: the filling alone, its dishes, a longer or other-filling tlayuda, and the refused chorizo twins keep theirs.
+    'chorizo', 'un chorizo', '2 chorizos', 'chorizo con huevo', 'huevos con chorizo', 'tacos de chorizo', 'cecina', 'una cecina',
+    'mixta', 'tlayuda grande', 'una tlayuda grande', 'tlayuda vegetariana', 'clayuda de tasajo', 'tlayuda de chorizo y tasajo',
+    'chorizo tostada', 'chorizo and bean tostada', 'tostada de chorizo',
 ];
 
 describe('rewriteSpanishStapleNames()', () => {
@@ -754,6 +773,7 @@ describe('detectBrandInQuery(): `luna` inside a staple phrase is not the Luna Ba
         expect(detectBrandInQuery(line)).toEqual({ isBranded: false, matchedBrand: null });
     });
     it.each(['tlayuda', 'una tlayuda', 'dos tlayudas', 'tlayuda de tasajo', 'beef and bean tostada',
+        'clayuda', 'una tlayuda de chorizo', 'tlayuda de cecina', 'tlayuda mixta',
     ])('s487 TLAYUDA %s: no brand, so no mask', (line) => {
         expect(detectBrandInQuery(line)).toEqual({ isBranded: false, matchedBrand: null });
     });
@@ -1015,6 +1035,12 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['2 tlayudas', 'beef and bean tostada'],
         ['tlayuda de tasajo', 'beef and bean tostada'],
         ['una tlayuda de tasajo', 'beef and bean tostada'],
+        // s490 TLAYUDA-2: one line per new member
+        ['una clayuda', 'beef and bean tostada'],
+        ['dos clayudas', 'beef and bean tostada'],
+        ['una tlayuda de chorizo', 'beef and bean tostada'],
+        ['tlayuda de cecina', 'beef and bean tostada'],
+        ['tlayuda mixta', 'beef and bean tostada'],
     ])('solo line %s: every retrieval query, parsed.name and the normalize input read %s', async (line, english) => {
         await mapIngredientWithFallback(line);
         expect(queries().length).toBeGreaterThan(0);
@@ -1032,10 +1058,16 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         expect(mockAiSimplify).toHaveBeenCalled();
         expect(mockAiSimplify.mock.calls.every((c) => c[0] === 'beef and bean tostada')).toBe(true);
     });
+    // s490 TLAYUDA-2: live the fallback answered `Chorizo` (the filling) and `Tortilla` (for `clayuda`); now it is asked for the twin.
+    it.each(['una tlayuda de chorizo', 'clayuda'])('s490 TLAYUDA-2 %s: with no winner, the simplify fallback is asked for the twin', async (line) => {
+        await mapIngredientWithFallback(line);
+        expect(mockAiSimplify).toHaveBeenCalled();
+        expect(mockAiSimplify.mock.calls.every((c) => c[0] === 'beef and bean tostada')).toBe(true);
+    });
     it('s487 TLAYUDA: a simplify answer `Tlayuda` on a longer line re-enters the door', async () => {
         mockAiSimplify.mockResolvedValueOnce({ simplified: 'Tlayuda', rationale: 'test' });
-        await mapIngredientWithFallback('tlayuda mixta');
-        expect(mockAiSimplify.mock.calls[0][0]).toBe('tlayuda mixta');
+        await mapIngredientWithFallback('una tlayuda grande');
+        expect(mockAiSimplify.mock.calls[0][0]).toBe('una tlayuda grande');
         expect(queries()).toContain('beef and bean tostada');
     });
 
