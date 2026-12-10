@@ -4443,7 +4443,7 @@ export async function buildOffResult(
     if (dishPlate != null) {
         logger.info('off.build_result.bare_dish_plate', { foodId: candidate.id, key: dishPlate.key, previousTier: servingTier, previousGrams: grams, grams: dishPlate.grams });
         grams = dishPlate.grams;
-        servingDescription = `1 plate (~${dishPlate.grams}g, dish default)`;
+        servingDescription = `1 ${dishPlate.serving ?? 'plate'} (~${dishPlate.grams}g, dish default)`;
         servingTier = 'bare_dish_plate';
     }
 
