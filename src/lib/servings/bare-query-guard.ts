@@ -516,8 +516,10 @@ export function applyOffBareQueryGuard(input: BareQueryGuardInput): BareQueryGua
         // CAP consults ONLY the query-side lexicon. A foodName fallback here
         // would make any OFF name containing a lexicon token ("Chocolate Chip
         // …", "… Crisps") cap a genuine label serving the user never named.
-        if (capAllowed && queryDefault && grams > queryDefault.grams * 2) {
-            return buildOverride(queryDefault.grams);
+        // s490 CARTON-CUP: a bare Spanish juice, milk or water the lexicon cannot read takes its English twin's cup.
+        const capDefault = queryDefault ?? spanishCartonCupDefault(servingTier, categoryName, rawLine, foodName);
+        if (capAllowed && capDefault && grams > capDefault.grams * 2) {
+            return buildOverride(capDefault.grams);
         }
         return null;
     }
@@ -815,4 +817,45 @@ export function floorDrinkCupGrams(input: FloorDrinkCupInput): number | null {
     if (FLOOR_JUICE_HEADS.has(head) && FLOOR_SQUEEZED_FRUIT.test(line)) return null;
     if (!floorNamesADrink(foodName)) return null;
     return qty * (FLOOR_WINE_HEADS.has(head) ? FLOOR_WINE_GLASS_GRAMS : FLOOR_DRINK_CUP_GRAMS);
+}
+
+// A BARE SPANISH JUICE, MILK OR WATER ON A WHOLE PACKAGE IS ONE CUP (s490 CARTON-CUP).
+// getBareQueryDefault() is an English lexicon: `apple juice` reads the liquids rule and the guard's CAP bills one
+// 240 g cup, but `jugo de manzana` reads nothing, so rung (D) bills the record's whole 1,000 ml carton (deploy 83,
+// off_3997312000286: `jugo de manzana` and `un jugo de manzana` 1,000 g package_count_own, `apple juice` 240 g
+// bare_category_default). This names the English liquid word for the Spanish drink head and asks the SAME lexicon,
+// so the answer is the English twin's, number and tier. CAP only, and only on the PACKAGE-scale tiers: a declared
+// label serving and the fabricated floors keep what they bill today (the floor already has floorDrinkCupGrams()),
+// and buildFatSecretResult() never passes a package tier, so a FatSecret record cannot reach it.
+// Guards: the line must still be a bare qty-1 line (applyOffBareQueryGuard()'s own gate: no unit, no digit); the
+// liquid is the FIRST word of the drink's clause after an article (`jugo de manzana`, `una lechita`, `agua de
+// jamaica`), never a later word (`pan de leche`, `dulce de leche`, `gelatina de agua`, `tantita leche` keep their
+// bill); a container, measure or cup word the parser leaves in the name (`litro de leche`, `una caja de jugo`,
+// `un carton de leche`, `taza de leche`, `un vasito de agua`) keeps the package; and floorDrinkCupGrams()'s line and
+// record guards hold (no amount-of-a-cup word, no add-in, no powder / concentrate / condensed / cooking liquid, no
+// squeezed lime or lemon juice, and the RECORD's name is a drink).
+const SPANISH_CARTON_LIQUIDS: Readonly<Record<string, string>> = {
+    jugo: 'juice', jugos: 'juice', juguito: 'juice', zumo: 'juice',
+    leche: 'milk', lechita: 'milk', agua: 'water', aguas: 'water', aguita: 'water',
+};
+const CARTON_CUP_TIERS = new Set(['package_count_own', 'package_count_sibling', 'package_quantity_own', 'package_quantity_sibling']);
+const CARTON_LEAD_WORDS = new Set(['un', 'una', 'uno', 'mi', 'el', 'la', 'los', 'las']);
+const CARTON_CONTAINER_WORDS = /\b(litros?|galon(?:es)?|cajas?|cajitas?|cartons?|cartones|botellas?|botellitas?|botes?|latas?|envases?|garrafas?|garraf(?:on|ones)|jarras?|jarritas?|paquetes?|bolsas?|pomos?|termos?|medio|cuartos?|mililitros?|onzas?|tazas?|tacitas?|vasos?|vasitos?|copas?)\b/;
+const CARTON_NOT_A_POUR = /\b(condensada|condensed|concentrado|concentrada|en polvo)\b/;
+
+/** The English twin's lexicon default for a bare Spanish juice / milk / water line on a package tier, else null. */
+export function spanishCartonCupDefault(
+    servingTier: string, categoryName: string, rawLine: string, foodName: string,
+): { grams: number, description: string } | null {
+    if (!CARTON_CUP_TIERS.has(servingTier)) return null;
+    const line = floorFold(`${rawLine} ${categoryName}`);
+    const clause = floorFold(rawLine).split(/\s(?:with|and|plus|y|con|in|en|on|over)\s|\sw\/|,/)[0];
+    const first = clause.split(/[^a-z]+/).filter(Boolean).find((w) => !CARTON_LEAD_WORDS.has(w));
+    const english = first ? SPANISH_CARTON_LIQUIDS[first] : undefined;
+    if (!english) return null;
+    const both = `${line} ${floorFold(foodName)}`;
+    if (CARTON_CONTAINER_WORDS.test(line) || FLOOR_NOT_A_CUP.test(line) || FLOOR_ADD_IN.test(line)) return null;
+    if (FLOOR_NOT_A_DRINK.test(both) || FLOOR_NOT_A_POUR.test(both) || CARTON_NOT_A_POUR.test(both)) return null;
+    if (english === 'juice' && FLOOR_SQUEEZED_FRUIT.test(line)) return null;
+    return floorNamesADrink(foodName) ? getBareQueryDefault(english) : null;
 }

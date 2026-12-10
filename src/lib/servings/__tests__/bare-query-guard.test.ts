@@ -8,7 +8,7 @@
 
 import {
     applyOffBareQueryGuard, BareQueryGuardInput,
-    isBareUnitlessQty1, usableBareLabelServing, isDoseAnchoredBareQuery,
+    isBareUnitlessQty1, usableBareLabelServing, isDoseAnchoredBareQuery, spanishCartonCupDefault,
 } from '../bare-query-guard';
 import type { ParsedIngredient } from '../../parse/ingredient-line';
 import { parseIngredientLine } from '../../parse/ingredient-line';
@@ -625,5 +625,63 @@ describe('applyOffBareQueryGuard — s485 BARE-COUNT-DOOR: a door name the lexic
         ['cooked oatmeal', '', false],
     ] as Array<[string, string, boolean]>)('isDoorNameTheBareLexiconMisreads(%s, %s) -> %s', (name, line, want) => {
         expect(isDoorNameTheBareLexiconMisreads(name, line)).toBe(want);
+    });
+});
+
+describe('applyOffBareQueryGuard — s490 CARTON-CUP: a bare Spanish juice, milk or water on a whole package bills the English twin\'s cup', () => {
+    function carton(line: string, servingTier: string, grams: number, foodName: string): BareQueryGuardInput {
+        return { ...doorInput(line, servingTier, grams), foodName, servingDescription: `1 package (${grams}g each)` };
+    }
+    it.each([
+        ['jugo de manzana', 'Apple juice'], ['un jugo de manzana', 'Apple juice'], ['un juguito de manzana', 'Apple juice'],
+        ['Jugo de Manzana', 'Apple juice'], ['jugo de naranja sin azúcar', 'Orange juice'], ['zumo de naranja', 'Orange juice'],
+        ['leche entera', 'Whole milk'], ['una lechita', 'Leche'], ['leche deslactosada', 'Leche deslactosada'],
+        ['agua de jamaica', 'Agua de Jamaica'], ['un agua mineral', 'Mineral water'],
+    ] as Array<[string, string]>)('%s on a 1,000 g package (%s) -> one 240 g cup, bare_category_default', (line, food) => {
+        for (const tier of ['package_count_own', 'package_count_sibling', 'package_quantity_own', 'package_quantity_sibling']) {
+            expect(applyOffBareQueryGuard(carton(line, tier, 1000, food))).toEqual({
+                grams: 240, servingTier: 'bare_category_default', servingDescription: '1 serving (~240g)',
+            });
+        }
+    });
+    it('jugo de manzana gets exactly what its English twin apple juice gets on the same record', () => {
+        expect(applyOffBareQueryGuard(carton('jugo de manzana', 'package_count_own', 1000, 'Apple juice')))
+            .toEqual(applyOffBareQueryGuard(carton('apple juice', 'package_count_own', 1000, 'Apple juice')));
+    });
+    it.each([
+        ['litro de leche', 'Milk'], ['un litro de leche', 'Milk'], ['una caja de jugo', 'Apple juice'], ['una cajita de jugo', 'Apple juice'],
+        ['un carton de leche', 'Milk'], ['un galon de leche', 'Milk'], ['una botella de agua', 'Water'], ['taza de leche', 'Milk'],
+        ['un vasito de agua', 'Water'], ['pan de leche', 'Milk bread'], ['dulce de leche', 'Dulce de leche'], ['gelatina de agua', 'Water'],
+        ['tantita leche', 'Milk'], ['un poquito de leche', 'Milk'], ['leche para el cafe', 'Milk'], ['leche condensada', 'Sweetened condensed milk'],
+        ['leche en polvo', 'Leche en polvo'], ['jugo de limon', 'Lime juice'], ['jugo concentrado de naranja', 'Orange juice'],
+        ['jugo de manzana', 'Galletas'], ['cafe de olla', 'Cafe de olla'], ['horchata', 'Horchata'],
+        ['jugo de manzana en caja', 'Apple juice'], ['leche en carton', 'Milk'], ['agua de garrafon', 'Water'], ['un jugo de lata', 'Apple juice'],
+        ['leche de litro', 'Milk'], ['jugo de manzana de botella', 'Apple juice'],
+    ] as Array<[string, string]>)('control: %s on %s keeps its package bill', (line, food) => {
+        expect(applyOffBareQueryGuard(carton(line, 'package_count_own', 1000, food))).toBeNull();
+    });
+    it.each(['label_serving_default', 'bare_label_serving', 'seed_count_default'])(
+        'control: jugo de manzana on %s (not a package tier) keeps its bill', (tier) => {
+            expect(applyOffBareQueryGuard(carton('jugo de manzana', tier, 1000, 'Apple juice'))).toBeNull();
+        });
+    it('control: a package at or under two cups (480 g) keeps its bill', () => {
+        expect(applyOffBareQueryGuard(carton('jugo de manzana', 'package_count_own', 480, 'Apple juice'))).toBeNull();
+        expect(applyOffBareQueryGuard(carton('jugo de manzana', 'package_count_own', 481, 'Apple juice'))?.grams).toBe(240);
+    });
+    it.each(['2 jugos de manzana', 'dos jugos de manzana', 'un vaso de jugo de manzana', '240 ml de jugo de manzana', '1 jugo de manzana'])(
+        'control: %s is not a bare qty-1 line', (line) => {
+            expect(applyOffBareQueryGuard(carton(line, 'package_count_own', 2000, 'Apple juice'))).toBeNull();
+        });
+    it.each([
+        ['package_count_own', 'jugo de manzana', 'jugo de manzana', 'Apple juice', 240],
+        ['package_count_own', 'jugo de manzana', 'un jugo de manzana', 'Apple juice', 240],
+        ['package_count_own', 'leche', 'leche', 'Milk', 240],
+        ['package_count_own', 'agua', 'agua', 'Water', 240],
+        ['label_serving_default', 'jugo de manzana', 'jugo de manzana', 'Apple juice', null],
+        ['package_count_own', 'pan de leche', 'pan de leche', 'Milk', null],
+        ['package_count_own', 'jugo de manzana', 'jugo de manzana', 'Galletas', null],
+        ['package_count_own', 'jugo', 'jugo de limon', 'Lime juice', null],
+    ] as Array<[string, string, string, string, number | null]>)('spanishCartonCupDefault(%s, %s, %s, %s) -> %s', (tier, name, line, food, want) => {
+        expect(spanishCartonCupDefault(tier, name, line, food)?.grams ?? null).toBe(want);
     });
 });
