@@ -272,6 +272,7 @@ export async function POST(req: NextRequest) {
     const { dropSegmenterEchoes } = await import('@/lib/nlp/segmenter-echo-drop');
     const { rewriteExtraPortions } = await import('@/lib/nlp/extra-portion');
     const { fillRestaurantBrand } = await import('@/lib/nlp/restaurant-brand-fill');
+    const { stripKeptSeasoning } = await import('@/lib/nlp/kept-seasoning');
     const { splitSpanishCon } = await import('@/lib/nlp/spanish-con-split');
     const { dropSeasoningParts } = await import('@/lib/nlp/seasoning-part-drop');
     const { splitAmountOfBoundaries } = await import('@/lib/nlp/amount-of-split');
@@ -701,6 +702,11 @@ export async function POST(req: NextRequest) {
         if (hint !== normalizedForm) logger.info('nlp_parse.diminutive_hint_dropped', { rawText, normalizedForm });
         const mapForm = hint ? (stripAbsentAddin(hint)?.head ?? hint) : hint;
         if (absent) logger.info('nlp_parse.absent_addin', { head: absent.head, clause: absent.clause });
+        // s490 CON-SEASONING-KEPT: `mango con chile` (a seasoning the con split keeps attached, on a listed fruit or vegetable) -> the
+        // mapper retrieves `mango` with no segmenter form, as the head typed alone; the whole phrase retrieves a candy or an agua
+        // fresca. Card, rawLine and every billing pass keep the typed line. Owner: src/lib/nlp/kept-seasoning.ts.
+        const seasoned = absent || brand ? null : stripKeptSeasoning(mapLine);
+        if (seasoned) logger.info('nlp_parse.kept_seasoning', { head: seasoned.head, seasoning: seasoned.seasoning });
 
         const telemetry: import('@/lib/mapping/map-ingredient-with-fallback').MappingTelemetry = {};
         const mapStart = Date.now();
@@ -711,9 +717,9 @@ export async function POST(req: NextRequest) {
         // the request's, shared by reference, which is why one read after Promise.all is
         // enough. `skipSave` is unchanged and still does its own narrower job: FoodMapping.
         const mapped = await runWithWritePolicy({ suppress: [], line: rawText }, () =>
-          mapIngredientWithFallback(mapLine, {
+          mapIngredientWithFallback(seasoned ? seasoned.head : mapLine, {
             brand: brand || undefined,
-            normalizedForm: mapForm || undefined,
+            normalizedForm: (seasoned ? '' : mapForm) || undefined,
             skipCache: noCache,
             skipSave: noSave,
             telemetry,
