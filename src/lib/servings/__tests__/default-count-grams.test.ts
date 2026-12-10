@@ -76,3 +76,33 @@ describe('getDefaultCountServing — cracker sleeves (n-svk-05)', () => {
         expect(getDefaultCountServing('Saltine crackers', 'cracker')?.grams).toBe(4);
     });
 });
+
+// s485 GALLETAS-COUNT: a plain galleta is one small biscuit (7 g, the OFF `N galletas (X g)` label median), for a
+// name that IS `galleta(s)` or `galletita(s)` only: a named kind, a size word or a dish keeps its own resolution.
+describe('getDefaultCountServing — a plain galleta (s485 GALLETAS-COUNT)', () => {
+    it.each([['galletas'], ['galleta'], ['Galletas'], ['galletitas'], ['galletita']])('%s, each -> 7 g, key galleta', (name) => {
+        const seed = getDefaultCountServing(name, 'each');
+        expect(seed?.grams).toBe(7);
+        expect(seed?.key).toBe('galleta');
+    });
+
+    it.each([['galletas', 'piece'], ['galleta', '']])('%s with unit `%s` -> 7 g', (name, unit) => {
+        expect(getDefaultCountServing(name, unit)?.grams).toBe(7);
+    });
+
+    it.each([
+        ['galletas marias'], ['galletas saladas'], ['galletas de chocolate'], ['galletas de avena'],
+        ['galletas integrales'], ['galletas emperador'], ['atole de galleta'], ['pay de galleta'],
+        ['paquetes de galletas'], ['galletas con leche'], ['galletas grandes'], ['una galleta'],
+    ])('%s -> no seed (exact name only)', (name) => {
+        expect(getDefaultCountServing(name, 'each')).toBeNull();
+    });
+
+    it.each([['paquete'], ['package'], ['box'], ['caja'], ['bag'], ['serving']])('galletas with unit `%s` -> no seed (not a piece unit)', (unit) => {
+        expect(getDefaultCountServing('galletas', unit)).toBeNull();
+    });
+
+    it('leaves the English cookie seed at 30 g', () => {
+        expect(getDefaultCountServing('cookies', 'each')?.grams).toBe(30);
+    });
+});
