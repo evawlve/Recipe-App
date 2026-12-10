@@ -35,6 +35,17 @@
  * English for avena), so the parser reads the joined words and their amount (`dos tazas de avena con leche` -> 2 cups)
  * and the staple door names the food. Then the split runs as before.
  *
+ * CHEESE-IN-DISH (s490 SPLIT-EXTRA, esaudit class 9). A quesadilla or a mollete holds its cheese: its record bills it. Live, deploy 83,
+ * warm (s490 seat-splitextra), `dos quesadillas de harina con queso`, `quesadilla con queso`, `quesadilla de pollo con queso` and
+ * `molletes con queso` each reach the mapper as the dish plus a bare `queso` part billed 30 g on top (off_9339687266388), whether
+ * the segmenter or the split above cut it (`un burrito de frijoles con queso`, a CON_KEEP_WHOLE name, arrives cut: the segmenter
+ * cuts such a line itself, so a kept-whole entry alone is inert; whole, the phrase keys an AI or macros-only record). So, last,
+ * an unbranded item whose words are only CHEESE_TAILS (`queso`, `quesito`, a leading `con` allowed) is DROPPED when the item right
+ * before it is a CHEESE_DISH_HEADS dish (an article or a count, then the head noun, then any words) and the line reads
+ * `<dish> con <tail>`. The dish item is untouched (its key, its count, its card). Closed lists, Diego reviews them: a cheese
+ * tail with any other word (`queso extra`, `mucho queso`, `queso oaxaca`) is real added cheese and stays an item, and a dish
+ * whose cheese is optional (`burrito`, `tacos`, `enchiladas`, `tostadas`, `frijoles`) keeps its cheese item.
+ *
  * PASS ORDER. Runs FIRST after the split is known (cache hit, fresh LLM, or heuristic fallback) and before every other
  * pass, so they read what a splitting segmenter would have returned. The SegmentationCache keeps the unsplit answer, so
  * no SEG_PARSER_VERSION bump. The route re-caps the result at MAX_SEGMENTED_ITEMS (review H1): a split adds items.
@@ -77,6 +88,11 @@ const REJOIN_WHOLE: readonly string[] = [
   // (live, deploy 82, item sends); the segmenter cut `dos atoles con leche de soya` (2 of 2 sends), `un atole con leche entera` (1 of 2).
   'atole con leche', 'atoles con leche',
 ];
+
+/** CHEESE-IN-DISH (module header): dishes whose record holds the cheese, and the bare tails they make redundant. Diego reviews both. */
+const CHEESE_DISH_HEADS: ReadonlySet<string> = new Set(['quesadilla', 'quesadillas', 'quesadillita', 'quesadillitas', 'mollete', 'molletes']);
+const CHEESE_TAILS: ReadonlySet<string> = new Set(['queso', 'quesito']);
+const COUNT_WORDS = new Set(['un', 'una', 'unos', 'unas', 'dos', 'tres', 'cuatro', 'cinco', 'media', 'medio', 'mi', 'mis']);
 
 const MADE_WITH = new Set(['hecho', 'hecha', 'hechos', 'hechas', 'preparado', 'preparada', 'preparados', 'preparadas',
   'relleno', 'rellena', 'rellenos', 'rellenas', 'banado', 'banada', 'banados', 'banadas', 'cubierto', 'cubierta', 'cubiertos',
@@ -183,11 +199,38 @@ function joinKeptCon<T extends Item>(items: T[], line: string): { items: T[]; jo
   return { items: out, joins };
 }
 
+/** CHEESE-IN-DISH (module header): the first word after any count words is the head (`dos quesadillas de harina`, never `tacos de quesadilla`). */
+function isCheeseDish(text: string): boolean {
+  const w = fold(text).trim().split(/\s+/);
+  let i = 0;
+  while (i < w.length && (COUNT_WORDS.has(w[i]) || /^\d+$/.test(w[i]))) i++;
+  return CHEESE_DISH_HEADS.has(w[i] ?? '');
+}
+
+/** CHEESE-IN-DISH (module header): drop a bare cheese tail right after a cheese dish, when the line reads `<dish> con <tail>`. */
+function dropCheeseInDish<T extends Item>(items: T[], line: string): { items: T[]; drops: string[] } {
+  const lineF = fold(line).replace(/\s+/g, ' ');
+  const out: T[] = [];
+  const drops: string[] = [];
+  for (const item of items) {
+    const prev = out[out.length - 1];
+    const tail = fold(item.rawText).trim().replace(/\s+/g, ' ').replace(/^con /, '');
+    if (prev && !prev.brand && !item.brand && CHEESE_TAILS.has(tail) && isCheeseDish(prev.rawText)
+      && hasWords(lineF, `${fold(prev.rawText).trim().replace(/\s+/g, ' ')} con ${tail}`)) {
+      drops.push(item.rawText);
+      continue;
+    }
+    out.push(item);
+  }
+  return drops.length > 0 ? { items: out, drops } : { items, drops };
+}
+
 /**
  * The con split. With `line` (the route passes its lineKey) the RE-JOIN runs first, so `splits[].index` counts the
- * re-joined items; without it (offline callers) the items are split exactly as before and `joins` is empty.
+ * re-joined items, and the CHEESE-IN-DISH drop runs last; without it (offline callers) the items are split exactly as before
+ * and `joins` and `drops` are empty.
  */
-export function splitSpanishCon<T extends Item>(input: T[], line?: string): { items: T[]; splits: ConSplit[]; joins: string[] } {
+export function splitSpanishCon<T extends Item>(input: T[], line?: string): { items: T[]; splits: ConSplit[]; joins: string[]; drops: string[] } {
   const { items, joins } = line === undefined ? { items: input, joins: [] } : joinKeptCon(input, line);
   const out: T[] = [];
   const splits: ConSplit[] = [];
@@ -202,5 +245,7 @@ export function splitSpanishCon<T extends Item>(input: T[], line?: string): { it
     for (const p of parts) out.push({ ...item, rawText: p, normalizedForm: '' });
     splits.push({ index, rawText: item.rawText, parts });
   });
-  return { items: out, splits, joins };
+  if (line === undefined) return { items: out, splits, joins, drops: [] };
+  const cd = dropCheeseInDish(out, line);
+  return { items: cd.items, splits, joins, drops: cd.drops };
 }
