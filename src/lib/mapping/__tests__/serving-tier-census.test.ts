@@ -185,6 +185,7 @@ const EXPECTED_CLASS: Readonly<Record<string, TierClass>> = Object.freeze({
     floor_piece_seed: 'BORROWED_OR_DEFAULTED',
     floor_piece_sibling: 'BORROWED_OR_DEFAULTED',
     floor_spoon_seed: 'BORROWED_OR_DEFAULTED',
+    bare_dish_plate: 'BORROWED_OR_DEFAULTED',
     package_label_whole_item: 'BORROWED_OR_DEFAULTED',
     volume_unit: 'BORROWED_OR_DEFAULTED',
     // buildOffResult()'s own-label volume read (punch #66). Classified here and
@@ -547,8 +548,9 @@ describe('the census — every live tier is explicitly accounted for', () => {
         // 63 -> 64 on 2026-12-08: buildOffResult() gained floor_piece_sibling (s483 NAME-PIECE-SIB)
         // 64 -> 65 on 2026-12-08: buildOffResult() gained floor_spoon_seed (s483 FLOOR-SPOON)
         // 65 -> 66 on 2026-12-08: buildOffResult() gained package_label_whole_item (s483 ES14)
-        expect(LIVE_TIERS).toHaveLength(66);
-        expect(Object.keys(EXPECTED_CLASS)).toHaveLength(66);
+        // 66 -> 67 on 2026-12-10: buildOffResult() gained bare_dish_plate (s487 BARE-DISH)
+        expect(LIVE_TIERS).toHaveLength(67);
+        expect(Object.keys(EXPECTED_CLASS)).toHaveLength(67);
     });
 });
 
