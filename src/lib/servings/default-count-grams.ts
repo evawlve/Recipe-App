@@ -213,6 +213,14 @@ const COUNT_DEFAULTS: Record<string, SeedEntry> = {
 
     // ===== OTHER COMMON ITEMS =====
     'cookie': { grams: 30, confidence: 0.7, sizes: { small: 15, medium: 30, large: 45 }, aliases: ['cookies'] },
+    // s485 GALLETAS-COUNT: a counted plain galleta is that many small biscuits. With no seed, `dos galletas` on the
+    // serving-less brandless `Galletas` record off_0195602012701 fell to buildOffResult()'s whole-package rung (D)
+    // (its first name token passes as a pseudo-brand) and billed two 113.4 g packages, 226.8 g (deploy 83 warm).
+    // 7 g: the median per-piece weight of the OFF labels that count galletas (`N galletas (X g)`, n=10, median 6.85,
+    // p25 5.6, p75 10.7; read-only SQL 2026-12-09), the default of daily-list item 60. EXACT-ONLY: a named kind
+    // (`galletas marias`, `galletas saladas`, `galletas de chocolate`), a size word (`galletas grandes`) and a dish
+    // (`atole de galleta`) never read it. The diminutive is the same biscuit: `dos galletitas` rode the same cache row.
+    'galleta': { grams: 7, confidence: 0.6, exactOnly: true, aliases: ['galletas', 'galletita', 'galletitas'] },
     'cracker': { grams: 4, confidence: 0.75, aliases: ['crackers'] },
     // A cracker SLEEVE is a container unit, so the 4g per-piece seed above is
     // structurally barred from answering it (see CONTAINER_UNITS below) and the

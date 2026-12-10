@@ -248,10 +248,10 @@ describe('buildOffResult on a serving-less OFF record', () => {
         expect(r?.servingTier).toBe('floor_piece_seed');
         expect(r?.grams).toBe(5.4);
     });
-    it('keeps the floor for a generic `dos galletas` (s483 GALLETA-PIECE: no generic weight)', async () => {
+    it('bills a generic `dos galletas` at the 7 g count seed before the floor (s485 GALLETAS-COUNT)', async () => {
         const r = await bill('dos galletas', 'off_1000000000086', 'Galletas', 417);
-        expect(r?.servingTier).toBe('count_unresolved_floor');
-        expect(r?.grams).toBe(100);
+        expect(r?.servingTier).toBe('seed_count_default');
+        expect(r?.grams).toBe(14);
     });
     it('leaves a drink to the drink cup (`dos limonadas`)', async () => {
         const r = await bill('dos limonadas', 'off_1000000000048', 'Limonada', 46);
