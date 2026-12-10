@@ -61,6 +61,7 @@ import {
 import { floorPieceGrams } from '../../servings/floor-piece-seed';
 import { floorSpoonGrams } from '../../servings/floor-spoon-seed';
 import { floorPieceSiblingGrams } from '../../servings/floor-piece-sibling';
+import { bareDishPlateGrams } from '../../servings/bare-dish-plate';
 import { buildFatSecretResult } from '../build-fatsecret-result';
 import { normalizeUnitToken } from '../../parse/unit';
 import { expandUnitAbbreviation } from '../../parse/unit-abbreviations';
@@ -4434,6 +4435,16 @@ export async function buildOffResult(
         grams = floorSib.grams;
         servingDescription = `${qty} ${floorSib.head} (~${floorSib.perPiece.toFixed(0)}g each, from ${floorSib.samples} same-name labels)`;
         servingTier = 'floor_piece_sibling';
+    }
+
+    // A Spanish dish with no amount is one plate (s487 BARE-DISH; the rows and their guards: bareDishPlateGrams() in
+    // bare-dish-plate.ts). Last rung and raise-only, so it displaces only a bill under a plate.
+    const dishPlate = bareDishPlateGrams({ grams, bareRequest, rawLine, foodName: hydrated.foodName });
+    if (dishPlate != null) {
+        logger.info('off.build_result.bare_dish_plate', { foodId: candidate.id, key: dishPlate.key, previousTier: servingTier, previousGrams: grams, grams: dishPlate.grams });
+        grams = dishPlate.grams;
+        servingDescription = `1 plate (~${dishPlate.grams}g, dish default)`;
+        servingTier = 'bare_dish_plate';
     }
 
     const factor = grams / 100;

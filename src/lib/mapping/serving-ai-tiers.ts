@@ -515,6 +515,10 @@ export const BORROWED_OR_DEFAULTED_SERVING_TIERS: readonly string[] = Object.fre
         // label median for that condiment or chips) for a condiment or chips left on the 100 g floor. A table
         // number, not this record's weight.
         'floor_spoon_seed',
+        // bareDishPlateGrams() in servings/bare-dish-plate.ts (s487 BARE-DISH): one plate (the line's own `un plato de`
+        // answer, frozen per row) for a bare Spanish dish line buildOffResult() billed under a plate. A table number,
+        // not this record's weight.
+        'bare_dish_plate',
         // packageOneItemSeedGrams() in serving/package-one-item.ts (s483 ES14): qty x a SEEDED whole item (the count-seed
         // table by the record's whole name, or that file's own table) for a count on a package-scale label. A table
         // number, not this record's weight.
