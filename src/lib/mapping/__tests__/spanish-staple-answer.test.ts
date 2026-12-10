@@ -305,6 +305,10 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['carne de res guisada', 'carne de res guisada', 'beef stew'],
         ['gelatina de fresa', 'gelatina de fresa', 'strawberry gelatin'],
         ['carne de puerco en salsa verde', 'carne de puerco en salsa verde', 'pork chile verde'],
+        // s487 TLAYUDA: the model's live answer (deploy 83, MappingEventLog normalizedForm, 2026-12-10) is the member
+        ['tlayuda', 'tlayuda de tasajo', 'beef and bean tostada'],
+        ['tlayuda', 'una tlayuda', 'beef and bean tostada'],
+        ['Tlayuda', 'tlayuda mixta', 'beef and bean tostada'],
     ])('answer %s for %s -> %s', (answer, line, english) => {
         expect(rewriteSpanishStapleAnswer(answer, line)).toBe(english);
     });
@@ -404,6 +408,9 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['avena con leche', 'dos galletas de avena'],
         ['pastel', 'un pastelito'],
         ['cebollitas', 'una cebollita'],
+        // s487 TLAYUDA: a member the line never typed, and the tortilla answer the fallback gave
+        ['tlayuda', 'una clayuda'],
+        ['Tortilla', 'tlayuda'],
     ])('answer %s for %s is byte-identical', (answer, line) => {
         expect(rewriteSpanishStapleAnswer(answer, line)).toBe(answer);
     });
