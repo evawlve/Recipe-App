@@ -523,6 +523,12 @@ const TARGETS: Array<[string, string]> = [
     ['la torta', 'ham sandwich'],
     ['tortas', 'ham sandwich'],
     ['unas tortas', 'ham sandwich'],
+    // s490 REFRESCO-ID: the singular and the plural are one identity.
+    ['refresco', 'soft drink'],
+    ['un refresco', 'soft drink'],
+    ['Refresco', 'soft drink'],
+    ['refrescos', 'soft drink'],
+    ['unos refrescos', 'soft drink'],
 ];
 
 // Byte-identical: every one is a real English or Spanish line whose longer name must survive, or a
@@ -684,6 +690,9 @@ const CONTROLS: string[] = [
     'torta de huevo', 'una torta de elote', 'torta de papa', 'tortas de camarón', 'torta de pollo', 'torta de queso', 'tortas de jamon',
     'torta de jamon y queso', 'a torta', 'half a torta', 'ham torta', 'torta sandwich', 'una torta grande', 'tortita', 'tortitas',
     'tarta', 'torta de chocolate', 'huarache', 'un huarache', 'huaraches', 'huarache de bistec',
+    // s490 REFRESCO-ID: a longer refresco name, the light and sugar-free claims, the other soda words and the twin keep theirs.
+    'refresco de cola', 'refresco light', 'refrescos light', 'refresco sin azúcar', 'un refresco de naranja', 'refresco grande',
+    'soda', 'sodas', 'una coca', 'gaseosa', 'soft drink', 'diet soda',
 ];
 
 describe('rewriteSpanishStapleNames()', () => {
@@ -1059,6 +1068,14 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['2 tortas', 'ham sandwich'],
         ['dos tortas', 'ham sandwich'],
         ['media torta', 'ham sandwich'],
+        // s490 REFRESCO-ID: bare, article, plural, counted, sized singular and sized plural, a can (the parser strips the unit)
+        ['refresco', 'soft drink'],
+        ['un refresco', 'soft drink'],
+        ['refrescos', 'soft drink'],
+        ['dos refrescos', 'soft drink'],
+        ['un refresco de 600', 'soft drink'],
+        ['dos refrescos de 600', 'soft drink'],
+        ['una lata de refresco', 'soft drink'],
     ])('solo line %s: every retrieval query, parsed.name and the normalize input read %s', async (line, english) => {
         await mapIngredientWithFallback(line);
         expect(queries().length).toBeGreaterThan(0);
