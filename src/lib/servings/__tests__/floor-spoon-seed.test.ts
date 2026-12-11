@@ -6,6 +6,7 @@
  */
 
 import { floorSpoonGrams, FLOOR_SPOON_SEEDS, FLOOR_SPOON_MAX_COUNT } from '../floor-spoon-seed';
+import { FLOOR_PIECE_SEEDS } from '../floor-piece-seed';
 import { parseIngredientLine } from '../../parse/ingredient-line';
 import { isBorrowedOrDefaultedTier, isFloorTier, portionProvenanceForTier } from '../../mapping/serving-ai-tiers';
 import { buildOffResult } from '../../mapping/map-ingredient-with-fallback';
@@ -119,6 +120,7 @@ describe('floorSpoonGrams', () => {
     it('holds exactly the measured rows', () => {
         expect(FLOOR_SPOON_SEEDS.map((s) => `${s.key}=${s.grams}`)).toEqual([
             'crema=30', 'mayonesa=15', 'mantequilla=14', 'aceite=15', 'mermelada=20', 'miel=21', 'salsa=30', 'papitas=28',
+            'galletas saladas=15', 'pan de caja=30', 'cacahuates=28',
         ]);
     });
 
@@ -136,6 +138,65 @@ describe('floorSpoonGrams', () => {
         expect(isBorrowedOrDefaultedTier('floor_spoon_seed')).toBe(true);
         expect(isFloorTier('floor_spoon_seed')).toBe(false);
         expect(portionProvenanceForTier('floor_spoon_seed')).toBe('borrowed');
+    });
+});
+
+// s490 BARE-SNACK-FLOOR: a bare plural snack line on the floor bills ONE serving. These rows carry no energy window, so
+// the pins pass no panel (null): the record name alone admits them. Lines: seat-esaudit's home week (2026-12-08) and
+// the MappingEventLog floor census (2026-12-10); record names are the live floor records' names.
+describe('floorSpoonGrams, the bare snack rows (s490 BARE-SNACK-FLOOR)', () => {
+    const SNACK_FIRES: Array<[string, string, number, string]> = [
+        ['galletas saladas', 'Galletas Saladas', 15, 'galletas saladas'],
+        ['unas galletas saladas', 'Galletas Saladas', 15, 'galletas saladas'],
+        ['saltines', 'Saltine crackers', 15, 'galletas saladas'],
+        ['pan de caja', 'Pan de caja', 30, 'pan de caja'],
+        ['pan integral', 'Pan integral', 30, 'pan de caja'],
+        ['white bread', 'White bread', 30, 'pan de caja'],
+        ['cacahuates con chile', 'Cacahuates con Chile y Limon', 28, 'cacahuates'],
+        ['cacahuates japoneses', 'Cacahuates japoneses', 28, 'cacahuates'],
+        ['unos cacahuates', 'Cacahuates', 28, 'cacahuates'],
+        ['peanuts', 'Dry roasted peanuts', 28, 'cacahuates'],
+    ];
+    it.each(SNACK_FIRES)('bills %s on %s as one %s g serving (%s)', (line, food, grams, key) => {
+        expect(run(line, food, null)).toEqual({ grams, key });
+    });
+
+    const SNACK_DECLINES: Array<[string, string, string]> = [
+        ['dos galletas saladas', 'Galletas Saladas', 'a count: the piece table bills crackers'],
+        ['5 galletas saladas', 'Galletas Saladas', 'a digit count'],
+        ['10 galletas saladas', 'Galletas Saladas', 'a digit count'],
+        ['3 galletas saladas', 'Galletas Saladas', 'a digit count under the spoon cap'],
+        ['4 cacahuates', 'Cacahuates', 'a digit count under the spoon cap'],
+        ['una galleta salada', 'Galletas Saladas', 'one cracker, not a serving'],
+        ['galletas', 'Galletas', 'a bare cookie is not a saltine (BARE-GALLETA, queued)'],
+        ['galletas saladas con queso', 'Galletas Saladas', 'a second food on the line'],
+        ['un paquete de galletas saladas', 'Galletas Saladas', 'a package'],
+        ['una bolsita de cacahuates', 'Cacahuates', 'a bag'],
+        ['dos cacahuates', 'Cacahuates', 'a count of nuts'],
+        ['cacahuate', 'Cacahuates', 'one nut'],
+        ['crema de cacahuate', 'Crema de cacahuate', 'peanut butter is not peanuts'],
+        ['mantequilla de cacahuate', 'Mantequilla de cacahuate', 'peanut butter is not peanuts'],
+        ['peanut butter', 'Peanut butter', 'peanut butter is not peanuts'],
+        ['cacahuates', 'Cacahuates garapiñados con chocolate', 'the record is a candy'],
+        ['2 rebanadas de pan', 'Pan de caja', 'a counted slice'],
+        ['una rebanada de pan de caja', 'Pan de caja', 'a slice'],
+        ['un pan de caja', 'Pan de caja', 'a counting article: a loaf or a slice'],
+        ['a slice of whole wheat toast', 'Whole wheat bread', 'a slice of toast'],
+        ['pan de caja', 'Pan dulce', 'the record is another bread'],
+        ['pan dulce', 'Pan dulce', 'a sweet roll is not sliced bread'],
+        ['barra de cacahuate', 'Barra de cacahuate', 'a bar'],
+        ['peanuts 2 oz', 'Peanuts', 'an explicit amount'],
+    ];
+    it.each(SNACK_DECLINES)('declines %s on %s: %s', (line, food) => {
+        expect(run(line, food, null)).toBeNull();
+    });
+
+    it('bills a snack only on the floor tier', () => {
+        expect(run('galletas saladas', 'Galletas Saladas', null, 'bare_name_sibling_serving')).toBeNull();
+    });
+
+    it('still declines a windowed row with no panel', () => {
+        expect(run('crema', 'Crema', null)).toBeNull();
     });
 });
 
@@ -166,6 +227,24 @@ describe('buildOffResult on a serving-less OFF record', () => {
     });
     it('keeps the floor for a dish that holds the word (`fresas con crema`)', async () => {
         const r = await bill('fresas con crema', 'off_1000000000086', 'Fresas con Crema', 183);
+        expect(r?.servingTier).toBe('count_unresolved_floor');
+        expect(r?.grams).toBe(100);
+    });
+    // The panel is the piece table's own saltine window floor (no figure written here), so the piece table COULD take
+    // the line: it must leave a bare plural to this serving row, and take a counted line itself.
+    const SALTINE = () => FLOOR_PIECE_SEEDS.find((s) => s.key === 'galleta salada')!.minKcal;
+    it('bills a bare `galletas saladas` one serving of saltines, not the 100 g floor (s490)', async () => {
+        const r = await bill('galletas saladas', 'off_1000000000109', 'Galletas Saladas', SALTINE());
+        expect(r?.servingTier).toBe('floor_spoon_seed');
+        expect(r?.grams).toBe(15);
+    });
+    it('leaves a counted `dos galletas saladas` to the piece table (s490)', async () => {
+        const r = await bill('dos galletas saladas', 'off_1000000000116', 'Galletas Saladas', SALTINE());
+        expect(r?.servingTier).toBe('floor_piece_seed');
+        expect(r?.grams).toBe(6);
+    });
+    it('keeps the floor for a bare snack line with a counting article (`un pan de caja`, s490)', async () => {
+        const r = await bill('un pan de caja', 'off_1000000000123', 'Pan de caja', SALTINE());
         expect(r?.servingTier).toBe('count_unresolved_floor');
         expect(r?.grams).toBe(100);
     });

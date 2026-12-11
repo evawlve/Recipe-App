@@ -70,8 +70,7 @@ describe('CONTROLS: a size inside the name, English litre lines, water and agua 
     ["una botella de 1 litro de agua", {"qty":1,"multiplier":1,"unit":null,"rawUnit":null,"name":"una botella de 1 litro de agua","notes":null,"unitHint":null}],
     ["una botella de 2 litros de coca cola", {"qty":1,"multiplier":1,"unit":null,"rawUnit":null,"name":"una botella de 2 litros de coca cola","notes":null,"unitHint":null}],
     ["coca cola 2 litros", {"qty":1,"multiplier":1,"unit":null,"rawUnit":null,"name":"coca cola 2 litros","notes":null,"unitHint":null}],
-    ["coca cola de 2 litros", {"qty":1,"multiplier":1,"unit":null,"rawUnit":null,"name":"coca cola de 2 litros","notes":null,"unitHint":null}],
-    ["refresco de litro", {"qty":1,"multiplier":1,"unit":null,"rawUnit":null,"name":"refresco de litro","notes":null,"unitHint":null}],
+    // s490 MEASURE-WORD: `coca cola de 2 litros` and `refresco de litro` left this list (spanish-drink-size.test.ts).
     ["litro de leche", {"qty":1,"multiplier":1,"unit":null,"rawUnit":null,"name":"litro de leche","notes":null,"unitHint":null}],
     ["1 liter of water", {"qty":1,"multiplier":1,"unit":"l","rawUnit":"liter","name":"water","notes":null,"unitHint":null}],
     // s481 HALF-2-LITER (sized-package.ts): an article-led size is the amount, x the fraction before it.

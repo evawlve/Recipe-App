@@ -86,3 +86,41 @@ export function resolveSizedPackage(line: string): string {
   if (f == null || !(f > 0 && f <= 1) || !(size > 0)) return line;
   return `${m[1]}${Number((f * size).toFixed(3))} ${u.unit} ${rest}`;
 }
+
+/*
+ * s490 MEASURE-WORD: a Spanish drink whose size FOLLOWS it after `de` is the amount. `una coca de 600` is the Mexican 600 ml
+ * bottle, but parseIngredientLine() read the whole line as the name (qty 1, no unit), so the serving layer billed a 100 g
+ * floor (deploy 83: `una coca de 600` and `una coca de 355` 100 g, `una coca de 2 litros` 240 g, `un agua de 1 litro` 237 g,
+ * `coca de medio` a flatbread). resolveSizedPackage() needs the size FIRST; this is the Spanish order.
+ *
+ * RULE. A WHOLE line `[un|una|uno] <drink> [<one or two words, never de>] de <size>` is rewritten to `<amount> <unit> <drink ...>`,
+ * which the parser already reads (`600 ml coca`, `2 l coca`). <size> is one of:
+ *   - a number then a volume unit the unit table owns (`2 litros`, `600 ml`, `1,5 litros`; any number > 0);
+ *   - a BARE number 100..1500, read as ml (the bottle and can sizes: 235, 355, 500, 600, 1000); never a bare number under 100
+ *     (`una coca de 20` is a price) or over 1500 (`una coca de 2024` is a year);
+ *   - `litro` (1 l), `medio` or `medio litro` (0.5 l).
+ * <drink> is a closed list of drink nouns (DRINK_HEADS). Food lines never fire: `pan de 3 leches`, `una pizza de 12`,
+ * `huevos de 2`, `tacos de 3 quesos`, `sandwich de 2 pisos`, `2 de pollo` (no drink head, or a count before it).
+ * NEVER: a count before the drink (`dos cocas de 600`: queued), a container (`una botella de coca de 600`, `una coca de lata`),
+ * a `de` inside the drink's own name (`jugo de naranja de 500`), anything after the size (`una coca de 600 bien fria`).
+ * Pure. Runs in parseIngredientLine()'s string pre-pass, right before resolveSizedPackage().
+ */
+const DRINK_HEADS = String.raw`coca(?:[\s-]?cola)?|cocacola|cola|pepsi|sprite|fanta|squirt|manzanita|7\s?up|refresco|soda|gaseosa|agua|jugo|cerveza`;
+const SPANISH_DRINK_SIZE_RE = new RegExp(
+  String.raw`^(\s*)(?:(?:un|una|uno)\s+)?((?:${DRINK_HEADS})(?:\s+(?!de\b)\p{L}+){0,2})\s+de\s+`
+  + String.raw`(?:(\d+(?:[.,]\d+)?)\s*(\p{L}+)?|(medio)(?:\s+(litro))?|(litro))\s*$`,
+  'iu',
+);
+
+/** `una coca de 600` -> `600 ml coca`; any other line is returned unchanged. */
+export function resolveSpanishDrinkSize(line: string): string {
+  const m = SPANISH_DRINK_SIZE_RE.exec(line);
+  if (!m) return line;
+  const [, lead, drink, num, unitWord, medio, , litro] = m;
+  if (medio || litro) return `${lead}${medio ? 0.5 : 1} l ${drink}`;
+  const n = Number(num.replace(',', '.'));
+  if (!(n > 0)) return line;
+  if (unitWord == null) return n >= 100 && n <= 1500 ? `${lead}${n} ml ${drink}` : line;
+  const u = normalizeUnitToken(unitWord);
+  return u.kind === 'volume' ? `${lead}${n} ${u.unit} ${drink}` : line;
+}
