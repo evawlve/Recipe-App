@@ -17,6 +17,10 @@
  * Grams: the home-week audit's sane topping table (s483 seat-esaudit, Rubric E): ham 30, chorizo 40, avocado as a garnish 35, pineapple 20,
  * lettuce 15, dry oats in a drink or on fruit 30. Beans, cheese, crema, yogurt and milk are OUT on purpose (module digest: a bean side
  * is a plate portion; cheese and crema already bill 30 g; yogurt and milk are a main as often as a topping).
+ * s490 SIDE-SALAD: a bare salad after the con is the plate's side salad, 120 g (the audit's side salad). The same rule, one more
+ * table row: `milanesa de pollo con ensalada` and `pollo asado con papas y ensalada` reached the mapper as a bare `ensalada` and
+ * billed a packaged salad's whole label serving (live, deploy 83: 300 g, 361 g or 100 g, whichever record retrieval picked). A salad
+ * the line OPENS with (`ensalada de pollo`, `una ensalada con pollo`, `ensalada cesar con pollo`) is never item 1+ as a bare word.
  *
  * Pure; never mutates its input.
  */
@@ -28,6 +32,7 @@ export const TOPPING_PORTIONS: Readonly<Record<string, number>> = Object.freeze(
   pina: 20, pineapple: 20,
   lechuga: 15, lettuce: 15,
   avena: 30, oats: 30,
+  ensalada: 120, salad: 120,
 });
 
 const CON = new Set(['con', 'with', 'w']);
