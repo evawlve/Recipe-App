@@ -805,9 +805,22 @@ export function isDoorNameTheBareLexiconMisreads(name: string, line: string): bo
  * `answer` is rewritten only when it is a member (one optional article) AND `line`, the user's own line, holds the
  * member's words (folded, whole words); otherwise it is returned byte-identical. The phrase tier is not read here:
  * it already rewrites the line wherever the phrase stands, so the model never sees one. See the module header.
+ * s490 TOAST-EN (one twin, the other way): a counted or bare `pan tostado` line keeps its Spanish name when the model
+ * answers an English toast name. #931 bills a counted piece of the packaged crisp toast on the record the Spanish name
+ * wins (floor_spoon_seed, 9 g a piece, Diego item 37), but the Spanish normalize draws the name: live on deploy 87
+ * (warm nosave, 2026-12-11), `un pan tostado` answered `pan tostado` (9 g), `toast` (a toast record's 23.3 g label) and
+ * `toasted bread` (an OFF record whose label is a whole sandwich, 326 g); `dos panes tostados` answered `toasted bread
+ * slices` (a bread-slices record, 170 g). The line must be the whole name (one count word at most), and the answer one
+ * of TOAST_ANSWER's English toast names; `una tostada`, `pan tostado con mantequilla` and every English line are untouched.
  */
+const TOAST_LINE = /^\s*(?:(?:un|uno|1)\s+)?pan\s+tostado\s*$|^\s*(?:(?:unos|dos|tres|cuatro|[2-4])\s+)?panes\s+tostados\s*$/;
+const TOAST_ANSWER = /^\s*(?:(?:a|an|one|two|three|four|[1-4])\s+)?(?:(?:slices?|pieces?)\s+of\s+)?(?:toasts?|toasted\s+bread(?:\s+slices?)?)\s*$/;
 export function rewriteSpanishStapleAnswer(answer: string, line: string): string {
     if (!answer) return answer;
+    const typedLine = fold(line || '').toLowerCase();
+    if (TOAST_LINE.test(typedLine) && TOAST_ANSWER.test(fold(answer).toLowerCase())) {
+        return /\bpanes\b/.test(typedLine) ? 'panes tostados' : 'pan tostado';
+    }
     const whole = fold(answer).match(WHOLE_NAME);
     if (!whole) return answer;
     const key = whole[1].toLowerCase().replace(/\s+/g, ' ');
