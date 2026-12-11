@@ -70,6 +70,7 @@ import {
 } from './config';
 import { detectBrandInQuery, respellJoinedBrands, respellSpokenTripleZero } from './brand-detector';
 import { readNutrientClaim } from './nutrient-claim';
+import { readPricePhrase } from './price-phrase';
 import { stripHomemadeDescriptor } from './homemade-descriptor';
 import { stripLeftoverDescriptor } from './leftover-descriptor';
 import { preserveDroppedBrand, brandReassertEvidence, repairDroppedBrand } from './quantity-word-brand';
@@ -2999,7 +3000,8 @@ export async function mapIngredientWithFallback(
     // s480: so is a dictated `oikos 000` (`oikos triple zero`), which decides all three fields together.
     // s481 Q5: `a quest bar 21 g of protein` describes the bar; the claim is never the amount (the AI-parse fallback
     // read 21 g of "protein") and never the food (the segmenter's form `protein`). Owner: nutrient-claim.ts.
-    const typed = readNutrientClaim(respellSpokenTripleZero({ rawLine, normalizedForm: options.normalizedForm, brand: options.brand }));
+    // s490 PRICE-STRIP-ES: `una coca de 20 pesos` is what the user paid; the line reads as `una coca`. Owner: price-phrase.ts.
+    const typed = readNutrientClaim(readPricePhrase(respellSpokenTripleZero({ rawLine, normalizedForm: options.normalizedForm, brand: options.brand })));
     const served = await mapIngredientWithFallbackCore(respellJoinedBrands(typed.rawLine), {
         ...options,
         normalizedForm: typed.normalizedForm && respellJoinedBrands(typed.normalizedForm),
