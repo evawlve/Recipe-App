@@ -275,6 +275,7 @@ export async function POST(req: NextRequest) {
     const { stripKeptSeasoning } = await import('@/lib/nlp/kept-seasoning');
     const { splitSpanishCon } = await import('@/lib/nlp/spanish-con-split');
     const { dropSeasoningParts } = await import('@/lib/nlp/seasoning-part-drop');
+    const { dropPriceParts } = await import('@/lib/nlp/price-part-drop');
     const { splitAmountOfBoundaries } = await import('@/lib/nlp/amount-of-split');
     const { stripAbsentAddin } = await import('@/lib/nlp/absent-addin');
     const { toppingPortion } = await import('@/lib/nlp/topping-portion');
@@ -481,6 +482,11 @@ export async function POST(req: NextRequest) {
         const sd = dropSeasoningParts(lineKey, items);
         items = sd.items;
         if (sd.drops.length > 0) logger.info('nlp_parse.seasoning_part_drop', { count: sd.drops.length });
+        // s490 PRICE-ITEM: a price the segmenter cut off as its own item (`una coca de 600` + `20 pesos`) is no food. The
+        // cache keeps the undropped answer.
+        const pd = dropPriceParts(items);
+        items = pd.items;
+        if (pd.drops.length > 0) logger.info('nlp_parse.price_part_drop', { count: pd.drops.length });
         // s481 SPLIT-AMOUNT: `<food> 250 g of <food>` with no separator - the segmenter can merge the two foods or give the
         // measure to the first one. `<measure> of` starts the next food. Right after the con split; the cache keeps its answer.
         const ao = splitAmountOfBoundaries(lineKey, items);
