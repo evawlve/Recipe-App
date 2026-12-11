@@ -3,8 +3,8 @@
 // A bare dish line (`ceviche`, `arroz con pollo`, `un pollo en mole`) is a qty-1 request with no unit and no digit, so
 // buildOffResult() bills whatever its rungs found: the record's own small label (`ceviche` 85 g, `coctel de camaron`
 // 141 g, `camarones a la diabla` 85 g) or the flat 100 g floor (`arroz con pollo`, `pollo en mole`), a third of a plate.
-// Placement: buildOffResult() calls this LAST, after floorPieceSiblingGrams(), and it only ever RAISES grams, so it is
-// raise-only against every rung above it. OFF-only by structure (bareDrinkCupOverride()'s reason): a FatSecret or
+// Placement: buildOffResult() calls this LAST, after floorPieceSiblingGrams(), and every row but the bare salad's (`twoWay`,
+// below) only ever RAISES grams, so it is raise-only against every rung above it. OFF-only by structure (bareDrinkCupOverride()'s reason): a FatSecret or
 // AiGeneratedFood record never reaches it (`birria`, `huevos rancheros`, `crema de champinones` are queued).
 // The grams: ONE live answer of the line with the plate word (`un plato de <dish>`; `un vaso de` for the coctel), frozen
 // per row: deploy 83, warm nosave, 2026-12-10 06:11-06:13Z (seat s487 baredish, tags s487-baredish-24..30), servingTier
@@ -33,6 +33,18 @@
 // the ham row's lines; on any other record (the roll, the olive-oil biscuit) they keep their bill. Out, each its own
 // row: `un huarache` (a raw masa-shell record: grams cannot fix an identity), and the FatSecret-billed tortas
 // (milanesa, ahogada, cubana, de chorizo, de tamal).
+// A BARE SALAD IS ONE SALAD, NOT A PACKAGED TUB (s490 BARE-SALAD-LABEL; Diego's daily list 2026-12-10, item 22). `ensalada`,
+// `una ensalada`, `salad`, `a salad` (alone, or as the bare item a segmented line hands over: `arroz y ensalada`, `pollo con una
+// ensalada`, `steak with a salad`) ride whichever plain-named OFF salad retrieval picks and bill its whole label: live, deploy 86, warm
+// nosave, 2026-12-11 04:44Z, 361 g (off_2553657881624) or 300 g (off_2380200266313); MappingEventLog has the same lines at 100,
+// 200, 227 and 361 g on four records. The line cannot tell a side from a main, and the plain-named salad labels are bimodal
+// (OffFood, 47 records named only `salad` / `ensalada` with a serving: p25 100, median 177, p75 294.5 g), so the row bills one
+// fixed figure (Diego's default) in BOTH directions (`twoWay`): the only row that also lowers. Named lines only: a named salad
+// (`ensalada de pollo`, `caesar salad`, `ensalada rusa`), a size word (`una ensalada grande`), `a side salad` (its own 125 g
+// record), a count or a weight keep their bill; `con ensalada` after a con is already 120 g (topping-portion.ts, s490 SIDE-SALAD).
+// The record must be a plain salad (the anchored recordRe), so an egg-salad or fruit-salad pick keeps its own label. GRAMS ONLY:
+// both live picks carry a dense per-100 g panel (fat 21 and 15 g against a plain-salad median of 4.2 g, OffFood n=110, read
+// 2026-12-10), so a bare salad still bills a rich salad's density; which record a bare salad rides is identity, queued.
 export interface BareDishPlate {
     key: string;
     /** Folded line forms, a leading article already dropped. */
@@ -42,6 +54,8 @@ export interface BareDishPlate {
     grams: number;
     /** The serving word on the wire when it is not `plate` (`torta`). */
     serving?: string;
+    /** The figure also LOWERS a bill above it (s490 BARE-SALAD-LABEL); every other row only raises. */
+    twoWay?: boolean;
 }
 
 export const BARE_DISH_PLATES: readonly BareDishPlate[] = Object.freeze([
@@ -64,6 +78,10 @@ export const BARE_DISH_PLATES: readonly BareDishPlate[] = Object.freeze([
     { key: 'torta de jamon', lines: ['torta de jamon', 'torta', 'tortas'], recordRe: /(?=.*\b(?:ham|jamon)\b)(?=.*\b(?:sandwich|torta)\b)/, grams: 320, serving: 'torta' },
     // s490 TORTA-320: `torta de pierna` rides off_0735199193003 (a roast pork sandwich, its 142 g label).
     { key: 'torta de pierna', lines: ['torta de pierna'], recordRe: /(?=.*\b(?:pork|pierna)\b)(?=.*\b(?:sandwich|torta)\b)/, grams: 320, serving: 'torta' },
+    // s490 BARE-SALAD-LABEL: a bare salad on a plain-salad record is one salad, up or down (361 g / 300 g labels live).
+    { key: 'ensalada', lines: ['ensalada', 'salad', 'a salad', 'ensalada verde', 'ensalada pequena', 'ensalada chica'],
+      recordRe: /^(?:salad|ensalada|side salad|garden salad|green salad|mixed salad|mixed green salad|ensalada verde|ensalada mixta)$/,
+      grams: 150, serving: 'salad', twoWay: true },
 ]);
 
 // A record that is a sauce, a paste, a powder, a mix or a kit is an ingredient of the dish, not a plate of it; a chip,
@@ -86,7 +104,7 @@ export interface BareDishPlateInput {
     foodName: string;
 }
 
-/** One plate of a bare Spanish dish line when the cascade billed less than a plate, else null. */
+/** One plate of a bare Spanish dish line when the cascade billed less than a plate (a `twoWay` row: any other bill), else null. */
 export function bareDishPlateGrams(input: BareDishPlateInput): { grams: number; key: string; serving?: string } | null {
     if (process.env.OFF_BARE_SERVING_GUARD === '0') return null;
     if (!input.bareRequest) return null;
@@ -96,7 +114,7 @@ export function bareDishPlateGrams(input: BareDishPlateInput): { grams: number; 
     for (const row of BARE_DISH_PLATES) {
         if (!row.lines.includes(line)) continue;
         if (!row.recordRe.test(record)) return null;
-        if (!(input.grams < row.grams)) return null;
+        if (row.twoWay ? input.grams === row.grams : !(input.grams < row.grams)) return null;
         return row.serving ? { grams: row.grams, key: row.key, serving: row.serving } : { grams: row.grams, key: row.key };
     }
     return null;
