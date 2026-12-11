@@ -45,6 +45,15 @@
 // The record must be a plain salad (the anchored recordRe), so an egg-salad or fruit-salad pick keeps its own label. GRAMS ONLY:
 // both live picks carry a dense per-100 g panel (fat 21 and 15 g against a plain-salad median of 4.2 g, OffFood n=110, read
 // 2026-12-10), so a bare salad still bills a rich salad's density; which record a bare salad rides is identity, queued.
+// A SIZE WORD SCALES THE ONE SALAD (s490 SALAD-SIZE; Diego's daily list 2026-12-10, item 42, side effect accepted, size fix
+// queued). Since #935 a bare salad rides the plain garden salad (off_5060314520002) at 150 g, but a size word kept the line off
+// the row: `una ensalada grande` billed whatever retrieval's pick carried (deploy 89, warm nosave, 2026-12-11: 171 g
+// package_count_sibling; MappingEventLog 300 / 170 / 171 g on three plain-salad records), and `media ensalada` (qty 0.5) billed
+// half the 100 g floor, 50 g (half a 361 / 170 g label before). `sizes` names each sized line (folded, article dropped), the qty
+// the parser reads for it and its share of the row's grams: grande 1.5 (225 g), pequena / chica / ensaladita 0.75 (112.5 g),
+// media / half 0.5 (75 g on qty 0.5, so the card reads half of one 150 g salad). Same guards as the bare lines (the plain-salad
+// recordRe, no unit, no digit, two-way); a named salad, `a big salad` / `a large salad` (a unit or its own record), `una ensalada
+// verde grande` (a FatSecret record never reaches this rung) and every other row keep their bill.
 export interface BareDishPlate {
     key: string;
     /** Folded line forms, a leading article already dropped. */
@@ -56,6 +65,8 @@ export interface BareDishPlate {
     serving?: string;
     /** The figure also LOWERS a bill above it (s490 BARE-SALAD-LABEL); every other row only raises. */
     twoWay?: boolean;
+    /** Sized lines (s490 SALAD-SIZE): folded line -> [the qty the parser reads, the share of `grams` billed]. */
+    sizes?: Readonly<Record<string, readonly [number, number]>>;
 }
 
 export const BARE_DISH_PLATES: readonly BareDishPlate[] = Object.freeze([
@@ -79,9 +90,15 @@ export const BARE_DISH_PLATES: readonly BareDishPlate[] = Object.freeze([
     // s490 TORTA-320: `torta de pierna` rides off_0735199193003 (a roast pork sandwich, its 142 g label).
     { key: 'torta de pierna', lines: ['torta de pierna'], recordRe: /(?=.*\b(?:pork|pierna)\b)(?=.*\b(?:sandwich|torta)\b)/, grams: 320, serving: 'torta' },
     // s490 BARE-SALAD-LABEL: a bare salad on a plain-salad record is one salad, up or down (361 g / 300 g labels live).
-    { key: 'ensalada', lines: ['ensalada', 'salad', 'a salad', 'ensalada verde', 'ensalada pequena', 'ensalada chica'],
+    // s490 SALAD-SIZE: a size word scales the one salad (grande 225, chica 112.5, media 75 g).
+    { key: 'ensalada', lines: ['ensalada', 'salad', 'a salad', 'ensalada verde'],
       recordRe: /^(?:salad|ensalada|side salad|garden salad|green salad|mixed salad|mixed green salad|ensalada verde|ensalada mixta)$/,
-      grams: 150, serving: 'salad', twoWay: true },
+      grams: 150, serving: 'salad', twoWay: true,
+      sizes: {
+          'ensalada grande': [1, 1.5],
+          'ensalada pequena': [1, 0.75], 'ensalada chica': [1, 0.75], 'ensaladita': [1, 0.75],
+          'media ensalada': [0.5, 0.5], 'media ensalada verde': [0.5, 0.5], 'half a salad': [0.5, 0.5],
+      } },
 ]);
 
 // A record that is a sauce, a paste, a powder, a mix or a kit is an ingredient of the dish, not a plate of it; a chip,
@@ -102,20 +119,23 @@ export interface BareDishPlateInput {
     bareRequest: boolean;
     rawLine: string;
     foodName: string;
+    /** parsed.qty when the line has no unit, multiplier 1 and no digit, else null (s490 SALAD-SIZE; the sized lines only). */
+    unitlessQty?: number | null;
 }
 
 /** One plate of a bare Spanish dish line when the cascade billed less than a plate (a `twoWay` row: any other bill), else null. */
 export function bareDishPlateGrams(input: BareDishPlateInput): { grams: number; key: string; serving?: string } | null {
     if (process.env.OFF_BARE_SERVING_GUARD === '0') return null;
-    if (!input.bareRequest) return null;
     const line = dishFold(input.rawLine).replace(BARE_DISH_ARTICLE, '');
     const record = dishFold(input.foodName);
     if (BARE_DISH_NOT_THE_DISH.test(record)) return null;
     for (const row of BARE_DISH_PLATES) {
-        if (!row.lines.includes(line)) continue;
+        const size = row.sizes ? row.sizes[line] : undefined;
+        if (size ? input.unitlessQty !== size[0] : !(input.bareRequest && row.lines.includes(line))) continue;
         if (!row.recordRe.test(record)) return null;
-        if (row.twoWay ? input.grams === row.grams : !(input.grams < row.grams)) return null;
-        return row.serving ? { grams: row.grams, key: row.key, serving: row.serving } : { grams: row.grams, key: row.key };
+        const grams = size ? row.grams * size[1] : row.grams;
+        if (row.twoWay ? input.grams === grams : !(input.grams < grams)) return null;
+        return row.serving ? { grams, key: row.key, serving: row.serving } : { grams, key: row.key };
     }
     return null;
 }
