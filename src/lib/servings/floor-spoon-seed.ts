@@ -27,7 +27,7 @@
 // - English `cream` alone, `light cream` and heavy, whipping or double cream are a 15 g label group (refute-es5,
 //   read-only SQL 2026-12-08: heavy cream n=141 at 15/15/15 g, light cream n=15 at 15 g), not this 30 g row:
 //   the line must say crema, or sour, clotted or Mexican cream.
-// s490 BARE-SNACK-FLOOR: three SNACK rows (saltines, sliced bread, peanuts) bill ONE serving, and only for a bare plural
+// s490 BARE-SNACK-FLOOR: two SNACK rows (saltines, peanuts; sliced bread below) bill ONE serving, and only for a bare
 // line: no count, no article that counts (`un`, `una`, `a`), no digit, no bag word. A counted line is the piece table's
 // (`dos galletas saladas` = floorPieceGrams() in floor-piece-seed.ts, 3 g a cracker), and `una galleta salada` is one
 // cracker, never a serving. These rows carry no energy window: the record-name check alone admits them (every word of the
@@ -37,6 +37,14 @@
 // exception: its label group (n=263, p25 35, p75 59.6) is WIDER than the 1.5 bar (a label serves one slice or two), so
 // the row bills ONE slice, 30 g, the same answer a bare English `bread` gets from the 'bread slice' seed in
 // default-count-grams.ts (one slice or two is Diego's call).
+// s490 SNACK-FLOOR-2: a COUNTED slice and a counted piece of toast. The sliced-bread row is not bare-only: a slice IS
+// its serving, so `un pan de caja` bills one 30 g slice and `dos panes de caja` two (a loaf is a package word the line
+// would say). A `pan tostado` row bills a counted piece of the packaged crisp toast (`un pan tostado`, `dos panes
+// tostados`), 9 g a piece: the median per-piece label of the OFF toast records in the dry crisp-toast energy band, n=31
+// (p25 5.7, p75 27.8: wider than the 1.5 bar, so one piece is Diego's call; the sliced toast-bread band reads 35.8 g),
+// read-only SQL 2026-12-11 (seat-snackfloor2 census4.sql); the whole-name `Pan tostado` labels are too few (n=3). It
+// carries no energy window: the record name alone admits it (`Pan tostado`, not `Pan tostado con ajo`). A bare `pan
+// tostado` reaches a FatSecret record today (fs_default_serving), never this floor; a count above four keeps the floor.
 export interface FloorSpoonSeed {
     key: string;
     /** The LINE must name one of these (folded, word-bounded). */
@@ -97,15 +105,19 @@ export const FLOOR_SPOON_SEEDS: readonly FloorSpoonSeed[] = Object.freeze([
       words: w('galletas galleta saladas salada saladitas saltines saltine crackers cracker soda de integrales integral clasicas classic original'),
       bareOnly: true, grams: 15 },
     // s490 BARE-SNACK-FLOOR. One slice: the 'bread slice' seed's 30 g (the label group is wider than the bar).
-    { key: 'pan de caja', lineRe: /\b(pan de caja|pan de molde|pan blanco|pan integral|sliced bread|white bread|sandwich bread)\b/,
+    { key: 'pan de caja', lineRe: /\b(pan(?:es)? de caja|pan(?:es)? de molde|pan blanco|pan integral|sliced bread|white bread|sandwich bread)\b/,
       recordRe: /\b(pan|bread)\b/,
-      words: w('pan de caja molde blanco integral bread sliced white sandwich whole wheat'),
-      bareOnly: true, grams: 30 },
+      words: w('pan panes de caja molde blanco integral bread sliced white sandwich whole wheat'),
+      grams: 30 },
     // s490 BARE-SNACK-FLOOR. n=334 (p25 28, p75 30.8). Plural only: `cacahuate` alone is one nut.
     { key: 'cacahuates', lineRe: /\b(cacahuates|cacahuetes|peanuts|mani)\b/,
       recordRe: /\b(cacahuates?|cacahuetes?|peanuts?|mani)\b/,
       words: w('cacahuates cacahuate cacahuetes cacahuete peanuts peanut mani con chile y limon japoneses enchilados salados tostados sal salt salted roasted dry de'),
       bareOnly: true, grams: 28 },
+    // s490 SNACK-FLOOR-2: one piece of packaged crisp toast, counted.
+    { key: 'pan tostado', lineRe: /\bpan(?:es)? tostados?\b/, recordRe: /\bpan(?:es)? tostados?\b/,
+      words: w('pan panes tostado tostados integral clasico blanco de trigo multigrano'),
+      grams: 9 },
 ]);
 
 /** The largest count billed as spoons or bags; above it the line keeps the floor. */

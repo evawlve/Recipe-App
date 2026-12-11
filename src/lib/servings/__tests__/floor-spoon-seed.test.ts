@@ -120,7 +120,7 @@ describe('floorSpoonGrams', () => {
     it('holds exactly the measured rows', () => {
         expect(FLOOR_SPOON_SEEDS.map((s) => `${s.key}=${s.grams}`)).toEqual([
             'crema=30', 'mayonesa=15', 'mantequilla=14', 'aceite=15', 'mermelada=20', 'miel=21', 'salsa=30', 'papitas=28',
-            'galletas saladas=15', 'pan de caja=30', 'cacahuates=28',
+            'galletas saladas=15', 'pan de caja=30', 'cacahuates=28', 'pan tostado=9',
         ]);
     });
 
@@ -180,7 +180,6 @@ describe('floorSpoonGrams, the bare snack rows (s490 BARE-SNACK-FLOOR)', () => {
         ['cacahuates', 'Cacahuates garapiñados con chocolate', 'the record is a candy'],
         ['2 rebanadas de pan', 'Pan de caja', 'a counted slice'],
         ['una rebanada de pan de caja', 'Pan de caja', 'a slice'],
-        ['un pan de caja', 'Pan de caja', 'a counting article: a loaf or a slice'],
         ['a slice of whole wheat toast', 'Whole wheat bread', 'a slice of toast'],
         ['pan de caja', 'Pan dulce', 'the record is another bread'],
         ['pan dulce', 'Pan dulce', 'a sweet roll is not sliced bread'],
@@ -188,6 +187,44 @@ describe('floorSpoonGrams, the bare snack rows (s490 BARE-SNACK-FLOOR)', () => {
         ['peanuts 2 oz', 'Peanuts', 'an explicit amount'],
     ];
     it.each(SNACK_DECLINES)('declines %s on %s: %s', (line, food) => {
+        expect(run(line, food, null)).toBeNull();
+    });
+
+    // s490 SNACK-FLOOR-2: a counted slice of sliced bread and a counted piece of crisp toast (MappingEventLog floor lines,
+    // deploy 86, 2026-12-11; record names are the live floor records' names).
+    const COUNTED_FIRES: Array<[string, string, number, string]> = [
+        ['un pan de caja', 'Pan de caja', 30, 'pan de caja'],
+        ['dos panes de caja', 'Pan de caja', 60, 'pan de caja'],
+        ['2 pan de caja', 'Pan de caja', 60, 'pan de caja'],
+        ['un pan integral', 'Pan integral', 30, 'pan de caja'],
+        ['un pan tostado', 'Pan tostado', 9, 'pan tostado'],
+        ['dos panes tostados', 'Pan tostado', 18, 'pan tostado'],
+        ['4 panes tostados', 'Pan tostado', 36, 'pan tostado'],
+        ['pan tostado', 'Pan tostado', 9, 'pan tostado'],
+        ['un pan tostado integral', 'Pan tostado integral', 9, 'pan tostado'],
+    ];
+    it.each(COUNTED_FIRES)('bills %s on %s as %s g (%s)', (line, food, grams, key) => {
+        expect(run(line, food, null)).toEqual({ grams, key });
+    });
+
+    const COUNTED_DECLINES: Array<[string, string, string]> = [
+        ['5 panes tostados', 'Pan tostado', 'a count above the cap'],
+        ['cinco panes tostados', 'Pan tostado', 'a count word the line table does not hold'],
+        ['un pan tostado con mantequilla', 'Pan tostado', 'a second food on the line'],
+        ['pan tostado con aguacate', 'Pan tostado', 'a second food on the line'],
+        ['un pan tostado', 'Pan tostado con ajo', 'the record is another toast'],
+        ['un pan tostado', 'Pan de caja', 'the record is not toast'],
+        ['un pan de caja', 'Pan tostado', 'the record is not sliced bread'],
+        ['pan de caja tostado', 'Pan de caja', 'a toasted slice is not a row word'],
+        ['una bolsa de pan tostado', 'Pan tostado', 'a bag'],
+        ['un paquete de pan de caja', 'Pan de caja', 'a package'],
+        ['medio pan de caja', 'Pan de caja', 'a half is not a count'],
+        ['un pan', 'Pan de caja', 'a bare pan names no row'],
+        ['una tostada', 'Pan tostado', 'a tostada is a corn shell'],
+        ['un pan tostado', 'Pan blanco', 'the record is sliced bread, not crisp toast'],
+        ['dos panes tostados', 'Pan integral', 'the record is sliced bread, not crisp toast'],
+    ];
+    it.each(COUNTED_DECLINES)('declines %s on %s: %s', (line, food) => {
         expect(run(line, food, null)).toBeNull();
     });
 
@@ -243,10 +280,15 @@ describe('buildOffResult on a serving-less OFF record', () => {
         expect(r?.servingTier).toBe('floor_piece_seed');
         expect(r?.grams).toBe(6);
     });
-    it('keeps the floor for a bare snack line with a counting article (`un pan de caja`, s490)', async () => {
+    it('bills a counted `un pan de caja` one slice (s490 SNACK-FLOOR-2)', async () => {
         const r = await bill('un pan de caja', 'off_1000000000123', 'Pan de caja', SALTINE());
-        expect(r?.servingTier).toBe('count_unresolved_floor');
-        expect(r?.grams).toBe(100);
+        expect(r?.servingTier).toBe('floor_spoon_seed');
+        expect(r?.grams).toBe(30);
+    });
+    it('bills a counted `dos panes tostados` two pieces of toast, not the 100 g floor (s490 SNACK-FLOOR-2)', async () => {
+        const r = await bill('dos panes tostados', 'off_1000000000130', 'Pan tostado', SALTINE());
+        expect(r?.servingTier).toBe('floor_spoon_seed');
+        expect(r?.grams).toBe(18);
     });
     it('leaves a counted Mexican piece to the piece table (`dos chiles rellenos`)', async () => {
         const r = await bill('dos chiles rellenos', 'off_1000000000093', 'Chile relleno', 235);
