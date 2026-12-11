@@ -25,6 +25,11 @@ describe('toppingPortion fires on a bare topping after con / with', () => {
     ['pollo asado con papas y ensalada', ['pollo asado', 'papas', 'ensalada'], 2, '120 g ensalada'],
     ['en la comida sopa de fideo arroz y un bistec con ensalada', ['sopa de fideo', 'arroz', 'bistec', 'ensalada'], 3, '120 g ensalada'],
     ['steak with fries and salad', ['steak', 'fries', 'salad'], 2, '120 g salad'],
+    // s490 TOPPING-CON-ITEM: the segmenter kept the connector on the part (live splits, deploy 86, MappingEventLog rawLine).
+    ['un cuernito con jamon y queso', ['un cuernito', 'con jamon', 'y queso'], 1, '30 g jamon'],
+    ['un cuernito con jamón', ['un cuernito', 'con jamón'], 1, '30 g jamón'],
+    ['huevos con frijoles y chorizo', ['huevos', 'frijoles', 'y chorizo'], 2, '40 g chorizo'],
+    ['toast w/ avocado', ['toast', 'w/ avocado'], 1, '35 g avocado'],
   ])('%s -> item %#', (line, texts, index, mapLine) => {
     expect(toppingPortion(line, it_(texts as string[]), index as number)?.mapLine).toBe(mapLine);
   });
@@ -50,6 +55,13 @@ describe('toppingPortion leaves every other item alone', () => {
     ['an amount on the salad', 'pollo con una ensalada', ['pollo', 'ensalada'], 1],
     ['a named salad', 'pollo con ensalada verde', ['pollo', 'ensalada verde'], 1],
     ['no con / with in the line', 'arroz y ensalada', ['arroz', 'ensalada'], 1],
+    // s490 TOPPING-CON-ITEM: a kept connector is read past once; every other rule still holds.
+    ['a kept connector before a non-table word', 'un cuernito con jamon y queso', ['un cuernito', 'con jamon', 'y queso'], 2],
+    ['a kept connector before an amount', 'pan con un aguacate', ['pan', 'con un aguacate'], 1],
+    ['a kept connector, no con / with in the line', 'huevos y jamon', ['huevos', 'y jamon'], 1],
+    ['a kept connector on the first item', 'con jamon y huevos', ['con jamon', 'huevos'], 0],
+    ['a word that is not a connector', 'pan dulce con jamon', ['pan dulce', 'serrano jamon'], 1],
+    ['two kept connectors', 'huevos con y jamon', ['huevos', 'con y jamon'], 1],
   ])('%s: %s', (_label, line, texts, index) => {
     expect(toppingPortion(line as string, it_(texts as string[]), index as number)).toBeNull();
   });

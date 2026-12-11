@@ -48,7 +48,11 @@ export function toppingPortion(line: string, items: readonly Item[], index: numb
   if (index < 1 || index >= items.length) return null;
   const item = items[index];
   if (item.brand) return null;
-  const word = tokens(item.rawText).filter(x => x !== ',');
+  // s490 TOPPING-CON-ITEM: the segmenter can keep the connector on the part (`un cuernito con jamon y queso` -> `con jamon`, `y
+  // queso`: live, deploy 86), so the part's words are the connector and the topping. One leading connector is read past.
+  const all = tokens(item.rawText).filter(x => x !== ',');
+  const glued = all.length === 2 && CONNECTORS.has(all[0]);
+  const word = glued ? all.slice(1) : all;
   if (word.length !== 1) return null;
   const key = word[0];
   const grams = TOPPING_PORTIONS[key];
@@ -64,7 +68,8 @@ export function toppingPortion(line: string, items: readonly Item[], index: numb
       // and hands the mapper a bare `jamon`, so a topping weight would overwrite the amount the user typed.
       const next = t.slice(i + 1).find(x => x !== ',');
       if (next !== undefined && /^[0-9]/.test(next)) return null;
-      return { mapLine: `${grams} g ${item.rawText.trim()}`, key, grams };
+      const words = glued ? item.rawText.trim().replace(/^[^\p{L}\p{N}]*\p{L}+[^\p{L}\p{N}]+/u, '') : item.rawText.trim();
+      return { mapLine: `${grams} g ${words}`, key, grams };
     }
   }
   return null;
