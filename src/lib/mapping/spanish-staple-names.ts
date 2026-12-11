@@ -354,6 +354,21 @@ import { foldSpanishDiminutives } from './spanish-detect';
  * second tier. Refused twins for the chorizo form, measured live: `chorizo tostada` (a branded meal-kit record, 397 g),
  * `chorizo and bean tostada` (an OFF pupusa, 142 g). A longer name still keeps its own (`tlayuda con tasajo` splits at
  * `con`; `una tlayuda grande`, `tlayuda vegetariana`, `clayuda de tasajo` reach the twin only through a model answer).
+ * s490 TORTA-BARE (Diego's 2026-12-10 list, item 26: a plain torta assumes ham): bare `torta` and `tortas` take the twin
+ * `torta de jamon` already takes, `ham sandwich`, which retrieval answers with the OFF ham sandwich 2621705103186 (live,
+ * deploy 84, warm nosave, 2026-12-11 03:26Z: `ham sandwich` and `una torta de jamón` both 100 g); bareDishPlateGrams()
+ * (bare-dish-plate.ts) then bills a bare one one torta, 320 g. Live before (same sends): `torta` the OFF plain roll
+ * 0853504004735, 135 g (the normalize prompt keeps `torta` as written); `una torta` an OFF cake 0818703012462, 113 g (an
+ * early FoodMapping hit at key `cake`); `tortas`, `a torta` and `2 tortas` an OFF Spanish olive-oil biscuit 8437010259739, 100 g each.
+ * Whole parsed names only: the sandwich is told from the omelette, the cake and the fritter by the whole NAME, never by a word
+ * after `de` (`torta de huevo`, `una torta de elote`, `torta de papa`, `tortas de camarón` keep theirs). A measure word the
+ * parser strips is not a name: `una rebanada de torta` and `1 slice of torta` (cake by their measure) reach bare `torta`
+ * and move with it (live before, deploy 84, 2026-12-11 03:39Z: the plain roll, 45 g). The model-answer
+ * seats (seat 2, the simplify answer) reach the twin only when the model collapses a line to bare `torta`: MappingEventLog,
+ * every `torta` line of the last 60 days (2026-12-11), shows that collapse only on sandwich lines (`media torta`, `la mitad de
+ * una torta`, `una torta ahogada`, `una torta de jamón`); the omelette, cake and fritter lines kept their own names.
+ * `a torta` (no Spanish article) keeps its name. `huarache` is NOT here: the one filled-huarache record retrieval reaches
+ * (OFF 0673130430032, beans and cheese, 106 g) carries a panel with a quarter of a masa shell's carbohydrate per 100 g.
  * Pure and idempotent (the one output that is also an input, `cafe con leche`, maps to itself). Text with no match is returned byte-identical.
  * Deliberately NOT here, each measured cold on deploy 44 (s459 pd-luna): `pan` / `un pan` (a "Pan"
  * bread record, 375 kcal/100 g: the right food), `te` / `un te` (a Tea record), `cuernito` (also a
@@ -680,6 +695,9 @@ export const SPANISH_STAPLE_WHOLE_NAMES: Readonly<Record<string, string>> = {
     'tlayudas de cecina': 'beef and bean tostada',
     'tlayuda mixta': 'beef and bean tostada',      // the model estimate, 150 g
     'tlayudas mixtas': 'beef and bean tostada',
+    // s490 TORTA-BARE (Diego 2026-12-10, item 26: a plain torta is ham): the served record today (live, deploy 84, warm nosave, 2026-12-11 03:26Z).
+    'torta': 'ham sandwich',                       // OFF 0853504004735 (a plain roll) 135 g; `una torta` an OFF cake 113 g; twin 100 g, one torta 320 g bare
+    'tortas': 'ham sandwich',                      // OFF 8437010259739 (an olive-oil biscuit) 100 g, `2 tortas` 200 g; the singular twin (a bare plural bills one)
 };
 
 const ARTICLE = '(?:(?:un|una|unos|unas|el|la|los|las)\\s+)?';

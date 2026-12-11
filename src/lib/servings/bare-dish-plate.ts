@@ -28,9 +28,11 @@
 // read 142, 236, 319.5, 360, 403 g, median 319.5). Named lines only, never a `torta de <word>` pattern: the word after
 // `de` does not separate the sandwich from the omelette, the cake and the fritter (`torta de huevo`, `de queso`, `de
 // elote`, `de papa`, `de camaron`), and the record must name the sandwich (a ham-only or pork-only record, or the plain
-// roll bare `torta` rides, keeps its bill). Out, each its own row: bare `torta` (a plain roll record), `un huarache` (a
-// raw masa-shell record: grams cannot fix an identity), and the FatSecret-billed tortas (milanesa, ahogada, cubana, de
-// chorizo, de tamal).
+// roll bare `torta` rode, keeps its bill). s490 TORTA-BARE: bare `torta` / `tortas` now reach the same ham sandwich
+// through the staple door (spanish-staple-names.ts; Diego 2026-12-10, item 26: a plain torta assumes ham), so they join
+// the ham row's lines; on any other record (the roll, the olive-oil biscuit) they keep their bill. Out, each its own
+// row: `un huarache` (a raw masa-shell record: grams cannot fix an identity), and the FatSecret-billed tortas
+// (milanesa, ahogada, cubana, de chorizo, de tamal).
 export interface BareDishPlate {
     key: string;
     /** Folded line forms, a leading article already dropped. */
@@ -57,8 +59,9 @@ export const BARE_DISH_PLATES: readonly BareDishPlate[] = Object.freeze([
     // `un vaso de coctel de camaron` 227 g on off_0245213005002, the record bare `coctel de camaron` rides (bare: its
     // 141 g label): a coctel is served by the glass, so its glass is its plate.
     { key: 'coctel de camaron', lines: ['coctel de camaron', 'coctel de camarones'], recordRe: /(?=.*\b(?:coctel|cocktail)\b)(?=.*\b(?:camaron(?:es)?|shrimps?)\b)/, grams: 227 },
-    // s490 TORTA-320: `una torta de jamon` rides off_2621705103186 (a ham sandwich, its 100 g label).
-    { key: 'torta de jamon', lines: ['torta de jamon'], recordRe: /(?=.*\b(?:ham|jamon)\b)(?=.*\b(?:sandwich|torta)\b)/, grams: 320, serving: 'torta' },
+    // s490 TORTA-320: `una torta de jamon` rides off_2621705103186 (a ham sandwich, its 100 g label); s490 TORTA-BARE: bare
+    // `torta` / `tortas` too, through the door.
+    { key: 'torta de jamon', lines: ['torta de jamon', 'torta', 'tortas'], recordRe: /(?=.*\b(?:ham|jamon)\b)(?=.*\b(?:sandwich|torta)\b)/, grams: 320, serving: 'torta' },
     // s490 TORTA-320: `torta de pierna` rides off_0735199193003 (a roast pork sandwich, its 142 g label).
     { key: 'torta de pierna', lines: ['torta de pierna'], recordRe: /(?=.*\b(?:pork|pierna)\b)(?=.*\b(?:sandwich|torta)\b)/, grams: 320, serving: 'torta' },
 ]);

@@ -516,6 +516,13 @@ const TARGETS: Array<[string, string]> = [
     ['tlayuda mixta', 'beef and bean tostada'],
     ['una tlayuda mixta', 'beef and bean tostada'],
     ['tlayudas mixtas', 'beef and bean tostada'],
+    // s490 TORTA-BARE (Diego 2026-12-10, item 26): a plain torta is the ham torta.
+    ['torta', 'ham sandwich'],
+    ['una torta', 'ham sandwich'],
+    ['Una Torta', 'ham sandwich'],
+    ['la torta', 'ham sandwich'],
+    ['tortas', 'ham sandwich'],
+    ['unas tortas', 'ham sandwich'],
 ];
 
 // Byte-identical: every one is a real English or Spanish line whose longer name must survive, or a
@@ -532,7 +539,7 @@ const CONTROLS: string[] = [
     'chocolate caliente con malvaviscos', 'leche con chocolate caliente', 'candy', 'hot chocolate',
     // s473 S2: only the whole composite moves; two-food and longer names keep theirs.
     'pan con mantequilla', 'cereal con leche', 'arroz con pollo', 'arroz con leche', 'arroz', 'elote',
-    'pan de elote con queso', 'torta de jamon y queso', 'torta', 'cafe con leche y pan dulce',
+    'pan de elote con queso', 'torta de jamon y queso', 'cafe con leche y pan dulce',
     'una taza de cafe con leche', 'rice and beans', 'cornbread', 'ham sandwich',
     // s475 S2f: only the whole dish name moves; longer names and other dishes keep theirs.
     'enchiladas', 'enchiladas de queso', 'enchiladas de pollo verdes', 'una orden de enchiladas rojas', 'huevos', 'huevos rancheros',
@@ -597,7 +604,7 @@ const CONTROLS: string[] = [
     'chicken quesadilla', 'cheese quesadilla',
     // s483 ES-DISH-5: whole names only; a longer dish, another filling, the other number left out, the cut names and the English twins keep theirs.
     'pan de platano con nuez', 'pan de elote y pan de platano', 'panes de platano', 'omelet', 'omelette', 'omelets', 'omelet de claras',
-    'omelet de queso con jamon', 'omelette de jamon y queso', 'omelet de champinones', 'omelettes de queso y jamon', 'torta', 'tortas',
+    'omelet de queso con jamon', 'omelette de jamon y queso', 'omelet de champinones', 'omelettes de queso y jamon',
     'torta de pierna con queso', 'torta de pierna adobada', 'tortas de chorizo', 'dos tortas de chorizo', 'torta de chorizo con huevo',
     'torta cubana sin jamon', 'elote cocido con mantequilla', 'un elotito cocido', 'elotes', 'elotes cocidos con mayonesa', 'agua de limon con chia', 'agua con limon', 'un vaso de agua con limón',
     'agua de limon con pepino', 'agua de limon sin azucar', 'limonada', 'nieves', 'nieves de mango', 'nieves de limon con chamoy', 'cuernito', 'cuernitos',
@@ -673,6 +680,10 @@ const CONTROLS: string[] = [
     'chorizo', 'un chorizo', '2 chorizos', 'chorizo con huevo', 'huevos con chorizo', 'tacos de chorizo', 'cecina', 'una cecina',
     'mixta', 'tlayuda grande', 'una tlayuda grande', 'tlayuda vegetariana', 'clayuda de tasajo', 'tlayuda de chorizo y tasajo',
     'chorizo tostada', 'chorizo and bean tostada', 'tostada de chorizo',
+    // s490 TORTA-BARE: the omelette, cake and fritter senses, a longer or other-filling torta, English, the cakes and every huarache keep theirs.
+    'torta de huevo', 'una torta de elote', 'torta de papa', 'tortas de camarón', 'torta de pollo', 'torta de queso', 'tortas de jamon',
+    'torta de jamon y queso', 'a torta', 'half a torta', 'ham torta', 'torta sandwich', 'una torta grande', 'tortita', 'tortitas',
+    'tarta', 'torta de chocolate', 'huarache', 'un huarache', 'huaraches', 'huarache de bistec',
 ];
 
 describe('rewriteSpanishStapleNames()', () => {
@@ -1041,6 +1052,13 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['una tlayuda de chorizo', 'beef and bean tostada'],
         ['tlayuda de cecina', 'beef and bean tostada'],
         ['tlayuda mixta', 'beef and bean tostada'],
+        // s490 TORTA-BARE: bare, article, plural, counted and a half (the counted and half lines move too: the door reads parsed.name)
+        ['torta', 'ham sandwich'],
+        ['una torta', 'ham sandwich'],
+        ['tortas', 'ham sandwich'],
+        ['2 tortas', 'ham sandwich'],
+        ['dos tortas', 'ham sandwich'],
+        ['media torta', 'ham sandwich'],
     ])('solo line %s: every retrieval query, parsed.name and the normalize input read %s', async (line, english) => {
         await mapIngredientWithFallback(line);
         expect(queries().length).toBeGreaterThan(0);
