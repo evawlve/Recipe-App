@@ -831,9 +831,14 @@ export function isDoorNameTheBareLexiconMisreads(name: string, line: string): bo
  * `toasted bread` (an OFF record whose label is a whole sandwich, 326 g); `dos panes tostados` answered `toasted bread
  * slices` (a bread-slices record, 170 g). The line must be the whole name (one count word at most), and the answer one
  * of TOAST_ANSWER's English toast names; `una tostada`, `pan tostado con mantequilla` and every English line are untouched.
+ * s490 TOAST-TOSTADAS: the same pull-back for a Spanish answer that names another food. Live (MappingEventLog, all time to
+ * 2026-12-11), `dos panes tostados` answered `panes tostados` 14 of 17 sends (6 of them warm nosave probes), `tostadas`
+ * once (a tostada record, 100 g, a cache hit on deploy 89) and `tostones` once (fried plantain, off_7709213239346, 140 g,
+ * deploy 90). No AiNormalizeCache row or LearnedSynonym holds the line: the model draws it per send. A tostada or a tostón is never toast, so on a toast
+ * line the answer goes back to the Spanish name; `una tostada`, `tostones` and `dos tostadas` (no `pan`) are untouched.
  */
 const TOAST_LINE = /^\s*(?:(?:un|uno|1)\s+)?pan\s+tostado\s*$|^\s*(?:(?:unos|dos|tres|cuatro|[2-4])\s+)?panes\s+tostados\s*$/;
-const TOAST_ANSWER = /^\s*(?:(?:a|an|one|two|three|four|[1-4])\s+)?(?:(?:slices?|pieces?)\s+of\s+)?(?:toasts?|toasted\s+bread(?:\s+slices?)?)\s*$/;
+const TOAST_ANSWER = /^\s*(?:(?:a|an|one|two|three|four|[1-4])\s+)?(?:(?:slices?|pieces?)\s+of\s+)?(?:toasts?|toasted\s+bread(?:\s+slices?)?|tostadas?|tostones|toston)\s*$/;
 export function rewriteSpanishStapleAnswer(answer: string, line: string): string {
     if (!answer) return answer;
     const typedLine = fold(line || '').toLowerCase();
