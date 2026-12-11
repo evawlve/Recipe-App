@@ -465,12 +465,12 @@
       "claim": "The DEPLOYED box build serves punch #167's brandAlreadyPresent() predicate (src/lib/mapping/quantity-word-brand.ts): its plural rule's regex literal survives minification into the served server chunks. Deliberately a box claim over the SERVED artifact, not a grep of src/, which would only prove someone has the code checked out. A 0 means the served build predates #167 or was rolled back, so both brand guards are back to answering 'is the brand already present?' differently and guard 1 prepends a brand the line already spells (M&M's m and ms pretzel)",
       "ownerDoc": "mobile:sync-docs/reports/2026-09-14_lane-a-s50-punch-167-with-its-gate.md",
       "where": "box",
-      "command": "grep -rlF '(?<=\\w{3})s$' /home/owner/Recipe-App/.next/server --include='*.js' | wc -l",
+      "command": "grep -rlF '(?<=\\w{3})s$' \"$(systemctl --user show recipe-api -p WorkingDirectory --value)/.next/server\" --include='*.js' | wc -l",
       "expect": {
         "kind": "min",
         "value": "1"
       },
-      "verified": "2026-09-14"
+      "verified": "2026-12-10"
     },
     {
       "id": "claude-md-doc-pointers-resolve",
@@ -1070,12 +1070,12 @@
       "claim": "THE DELIVERED HALF of the sodium-modifier fix, and the only check that can see it — the exact shape of box-rules-file-has-no-cooking-verbs, which is the precedent for why this claim has to exist separately. data/ is in the box's .stignore, so Syncthing NEVER carries data/fatsecret/normalization-rules.json to /home/owner/Recipe-App, and readRulesFile() prefers that on-disk JSON over DEFAULT_RULES — so the TS edit alone is INERT on the live service and the backend-context twin sodium-modifiers-out-of-prep-phrases-and-cache-bumped reads the Mac's file and stays green regardless. This claim is EXPECTED RED from merge until the file is scp'd to the box; it is the delivery receipt, and going green IS the confirmation the deploy carried the half Syncthing cannot. Output is sodiumPhraseCount@prepPhraseCount: a missing, unreadable or unparseable file emits nothing and FAILS, never passes.",
       "ownerDoc": "mobile:CLAUDE.md#deploying-the-backend",
       "where": "box",
-      "command": "node -e \"const p='/home/owner/Recipe-App/data/fatsecret/normalization-rules.json';const r=JSON.parse(require('fs').readFileSync(p,'utf8'));const P=['low sodium','less sodium'];const h=r.prep_phrases.filter(x=>P.includes(String(x).trim().toLowerCase())).length;process.stdout.write(h+'@'+r.prep_phrases.length)\"",
+      "command": "W=$(systemctl --user show recipe-api -p WorkingDirectory --value) node -e \"const p=process.env.W+'/data/fatsecret/normalization-rules.json';const r=JSON.parse(require('fs').readFileSync(p,'utf8'));const P=['low sodium','less sodium'];const h=r.prep_phrases.filter(x=>P.includes(String(x).trim().toLowerCase())).length;process.stdout.write(h+'@'+r.prep_phrases.length)\"",
       "expect": {
         "kind": "matches",
         "value": "^0@[1-9][0-9]*$"
       },
-      "verified": "2026-08-14",
+      "verified": "2026-12-10",
       "timeoutMs": 60000
     },
     {
@@ -1083,12 +1083,12 @@
       "claim": "THE DELIVERED HALF of PR #211, and the only check that can see it. data/ is in the box's .stignore, so Syncthing has NEVER carried data/fatsecret/normalization-rules.json to /home/owner/Recipe-App — the box held the 2026-07-24 content until an scp on 2026-08-01 — and readRulesFile() in src/lib/mapping/normalization-rules.ts prefers that on-disk JSON over DEFAULT_RULES. A stale copy therefore reinstates the cooking-state key collapse on the LIVE service while every Mac-side gate stays green, including the backend-context twin cooking-verbs-out-of-prep-phrases-and-cache-bumped, which reads the Mac's file. Asserts zero of the verbs PR #211 removed (grilled/roasted/baked/broiled/scrambled/steamed/poached/boiled — the last also covering the hard[-\\s]?boiled and soft[-\\s]?boiled forms — /sauteed/sautéed/smoked), matched on word boundaries so the deliberately RETAINED parboiled, blanched and microwaved do not trip it. Output is verbCount@prepPhraseCount: a missing, unreadable or unparseable file emits nothing and FAILS, never passes.",
       "ownerDoc": "mobile:CLAUDE.md#deploying-the-backend",
       "where": "box",
-      "command": "node -e \"const p='/home/owner/Recipe-App/data/fatsecret/normalization-rules.json';const r=JSON.parse(require('fs').readFileSync(p,'utf8'));const V=['grilled','roasted','baked','broiled','scrambled','steamed','poached','boiled','sauteed','saut\\u00e9ed','smoked'];const re=new RegExp('[^a-z]('+V.join('|')+')[^a-z]','i');const h=r.prep_phrases.filter(x=>re.test(' '+String(x).toLowerCase()+' '));process.stdout.write(h.length+'@'+r.prep_phrases.length)\"",
+      "command": "W=$(systemctl --user show recipe-api -p WorkingDirectory --value) node -e \"const p=process.env.W+'/data/fatsecret/normalization-rules.json';const r=JSON.parse(require('fs').readFileSync(p,'utf8'));const V=['grilled','roasted','baked','broiled','scrambled','steamed','poached','boiled','sauteed','saut\\u00e9ed','smoked'];const re=new RegExp('[^a-z]('+V.join('|')+')[^a-z]','i');const h=r.prep_phrases.filter(x=>re.test(' '+String(x).toLowerCase()+' '));process.stdout.write(h.length+'@'+r.prep_phrases.length)\"",
       "expect": {
         "kind": "matches",
         "value": "^0@[1-9][0-9]*$"
       },
-      "verified": "2026-08-01",
+      "verified": "2026-12-10",
       "timeoutMs": 60000
     },
     {
@@ -1229,12 +1229,12 @@
       "claim": "THE DELIVERED HALF of the flavour-promotion fix, and the only check that can see it. data/ is in the box's .stignore so Syncthing NEVER carries data/fatsecret/normalization-rules.json to /home/owner/Recipe-App, and readRulesFile() prefers that on-disk JSON over DEFAULT_RULES. A stale copy therefore reinstates vanilla -> vanilla extract on the LIVE service while every Mac-side gate stays green, including the backend-context twin vanilla-rewrite-is-context-gated, which reads the Mac file. Same failure shape as PR #211, which sat inert on the box until an scp on 2026-08-01. Output is bareVanillaRewriteCount@synonymRewriteCount: a missing, unreadable or unparseable file emits nothing and FAILS, never passes.",
       "ownerDoc": "mobile:CLAUDE.md#deploying-the-backend",
       "where": "box",
-      "command": "node -e \"const p='/home/owner/Recipe-App/data/fatsecret/normalization-rules.json';const r=JSON.parse(require('fs').readFileSync(p,'utf8'));const h=(r.synonym_rewrites||[]).filter(a=>String(a.from||'').trim().toLowerCase()==='vanilla');process.stdout.write(h.length+'@'+(r.synonym_rewrites||[]).length)\"",
+      "command": "W=$(systemctl --user show recipe-api -p WorkingDirectory --value) node -e \"const p=process.env.W+'/data/fatsecret/normalization-rules.json';const r=JSON.parse(require('fs').readFileSync(p,'utf8'));const h=(r.synonym_rewrites||[]).filter(a=>String(a.from||'').trim().toLowerCase()==='vanilla');process.stdout.write(h.length+'@'+(r.synonym_rewrites||[]).length)\"",
       "expect": {
         "kind": "matches",
         "value": "^0@[1-9][0-9]*$"
       },
-      "verified": "2026-08-03",
+      "verified": "2026-12-10",
       "timeoutMs": 60000
     },
     {
@@ -1834,12 +1834,12 @@
       "claim": "THE DELIVERED HALF of the hamburger-rule scope (D-A9 rider). data/ is in the box's .stignore, so the JSON reaches /home/owner/Recipe-App only by scp, and readRulesFile() prefers that on-disk copy over DEFAULT_RULES: a stale box file keeps `hamburger bun` -> beef stub LIVE while every Mac-side gate (incl. hamburger-rule-is-scoped-before-bun) stays green - the PR #211 / vanilla shape. Output is scopedHamburgerRuleCount@synonymRewriteCount; a missing or unparseable file emits nothing and FAILS.",
       "ownerDoc": "mobile:CLAUDE.md#deploying-the-backend",
       "where": "box",
-      "command": "node -e \"const p='/home/owner/Recipe-App/data/fatsecret/normalization-rules.json';const r=JSON.parse(require('fs').readFileSync(p,'utf8'));const h=(r.synonym_rewrites||[]).filter(a=>String(a.from||'').trim().toLowerCase()==='hamburger'&&Array.isArray(a.unlessFollowedBy)&&a.unlessFollowedBy.map(x=>String(x).toLowerCase()).includes('bun'));process.stdout.write(h.length+'@'+(r.synonym_rewrites||[]).length)\"",
+      "command": "W=$(systemctl --user show recipe-api -p WorkingDirectory --value) node -e \"const p=process.env.W+'/data/fatsecret/normalization-rules.json';const r=JSON.parse(require('fs').readFileSync(p,'utf8'));const h=(r.synonym_rewrites||[]).filter(a=>String(a.from||'').trim().toLowerCase()==='hamburger'&&Array.isArray(a.unlessFollowedBy)&&a.unlessFollowedBy.map(x=>String(x).toLowerCase()).includes('bun'));process.stdout.write(h.length+'@'+(r.synonym_rewrites||[]).length)\"",
       "expect": {
         "kind": "matches",
         "value": "^1@[1-9][0-9]*$"
       },
-      "verified": "2026-08-24",
+      "verified": "2026-12-10",
       "timeoutMs": 60000
     },
     {
