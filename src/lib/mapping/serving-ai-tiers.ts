@@ -498,6 +498,9 @@ export const BORROWED_OR_DEFAULTED_SERVING_TIERS: readonly string[] = Object.fre
         // rung and it only ever RAISES grams (< 240). Borrowed: the cup is a
         // constant, not the record's own measurement.
         'bare_prepared_drink_cup',
+        // pluralDishOrderGrams() in servings/plural-dish-order.ts (s487 PLURAL-3): three x one piece (the record's own
+        // label piece, or a table piece weight) for a plural Spanish dish line with no number. A defaulted count.
+        'plural_dish_order',
         // floorDrinkCupGrams() in the same file (s483 FLOOR-DRINK-CUP): qty x a hardcoded
         // 240 g cup (150 g glass for wine) for a drink buildOffResult() still billed at the
         // `count_unresolved_floor` 100 g after every other rung. A table number, not this
