@@ -4449,7 +4449,8 @@ export async function buildOffResult(
     }
 
     // A Spanish dish with no amount is one plate (s487 BARE-DISH; the rows and their guards: bareDishPlateGrams() in
-    // bare-dish-plate.ts). Last rung and raise-only, so it displaces only a bill under a plate.
+    // bare-dish-plate.ts). Last rung and raise-only, so it displaces only a bill under a plate; the one two-way row is a bare
+    // salad on a plain-salad record (s490 BARE-SALAD-LABEL), which also lowers a whole packaged tub to one salad.
     const dishPlate = bareDishPlateGrams({ grams, bareRequest, rawLine, foodName: hydrated.foodName });
     if (dishPlate != null) {
         logger.info('off.build_result.bare_dish_plate', { foodId: candidate.id, key: dishPlate.key, previousTier: servingTier, previousGrams: grams, grams: dishPlate.grams });

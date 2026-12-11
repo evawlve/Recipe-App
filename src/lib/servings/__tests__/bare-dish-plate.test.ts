@@ -104,6 +104,35 @@ describe('bareDishPlateGrams', () => {
         expect(run(line, food)).toBeNull();
     });
 
+    // s490 BARE-SALAD-LABEL: a bare salad on a plain-salad record bills one salad in BOTH directions (live labels 361 / 300 g).
+    const SALAD_FIRES: Array<[string, string, number]> = [
+        ['ensalada', 'Salad', 361], ['una ensalada', 'Ensalada', 300], ['Una Ensalada', 'Salad', 361], ['salad', 'Salad', 361],
+        ['a salad', 'Salad', 227], ['salad', 'Salad', 100], ['ensalada verde', 'Garden salad', 171], ['una ensalada pequeña', 'Ensalada', 300],
+        ['ensalada chica', 'Salad', 200], ['ensalada', 'Side Salad', 125], ['la ensalada', 'Green salad', 300],
+    ];
+    it.each(SALAD_FIRES)('bills `%s` on %s (%d g) one salad', (line, food, grams) => {
+        expect(run(line, food, grams)).toEqual({ grams: 150, key: 'ensalada', serving: 'salad' });
+    });
+
+    // s490 BARE-SALAD-LABEL controls: named and main salads, a size word, the side-salad line, counts, weights and the records
+    // a bare salad line can re-draw onto that are not a plain salad keep their bill.
+    const SALAD_KEEPS: Array<[string, string]> = [
+        ['ensalada de pollo', 'Salad'], ['ensalada cesar', 'Salad'], ['ensalada césar', 'Caesar Salad'], ['caesar salad', 'Salad'],
+        ['chicken salad', 'Salad'], ['ensalada de frutas', 'Salad'], ['ensalada rusa', 'Salad'], ['una ensalada grande', 'Ensalada'],
+        ['ensalada grande', 'Salad'], ['a side salad', 'Side Salad'], ['side salad', 'Salad'], ['a big salad', 'Salad'],
+        ['2 ensaladas', 'Ensalada'], ['dos ensaladas', 'Ensalada'], ['ensaladas', 'Ensalada'], ['200 g de ensalada', 'Ensalada'],
+        ['una taza de ensalada', 'Salad'], ['un plato de ensalada', 'Salad'], ['ensalada con pollo', 'Salad'],
+        ['ensalada', 'Egg salad'], ['salad', 'Fruit salad'], ['a salad', 'Big Salad'], ['ensalada', 'Ensalada rusa'],
+        ['ensalada', 'Salad dressing'], ['salad', 'Salad kit'], ['ensalada', 'Chicken caesar salad'],
+    ];
+    it.each(SALAD_KEEPS)('keeps `%s` on %s', (line, food) => {
+        expect(run(line, food, 361)).toBeNull();
+    });
+
+    it('keeps a bare salad already at one salad', () => {
+        expect(run('ensalada', 'Salad', 150)).toBeNull();
+    });
+
     it('keeps a torta whose record is not the sandwich', () => {
         expect(run('una torta de jamon', 'Torta (Roll)')).toBeNull();
         expect(run('una torta de jamon', 'Jamon de pavo')).toBeNull();
@@ -153,9 +182,10 @@ describe('bareDishPlateGrams', () => {
     it('holds exactly the measured rows', () => {
         expect(BARE_DISH_PLATES.map((r) => [r.key, r.grams])).toEqual([
             ['ceviche', 300], ['arroz con pollo', 350], ['pollo en mole', 250], ['camarones a la diabla', 250], ['coctel de camaron', 227],
-            ['torta de jamon', 320], ['torta de pierna', 320],
+            ['torta de jamon', 320], ['torta de pierna', 320], ['ensalada', 150],
         ]);
-        expect(BARE_DISH_PLATES.filter((r) => r.serving).map((r) => [r.key, r.serving])).toEqual([['torta de jamon', 'torta'], ['torta de pierna', 'torta']]);
+        expect(BARE_DISH_PLATES.filter((r) => r.serving).map((r) => [r.key, r.serving])).toEqual([['torta de jamon', 'torta'], ['torta de pierna', 'torta'], ['ensalada', 'salad']]);
+        expect(BARE_DISH_PLATES.filter((r) => r.twoWay).map((r) => r.key)).toEqual(['ensalada']);
     });
 
     it('is off under the bare-guard kill switch', () => {
@@ -209,6 +239,21 @@ describe('buildOffResult on the records the bare dish lines ride', () => {
         const r = await bill('coctel de camaron', 'off_1000000000048', 'Mexican Style Shrimp Cocktail', 141, '5 z (141 g)');
         expect(r?.servingTier).toBe('bare_dish_plate');
         expect(r?.grams).toBe(227);
+    });
+    it('bills `ensalada` one salad UNDER its 361 g label (s490 BARE-SALAD-LABEL)', async () => {
+        const r = await bill('ensalada', 'off_1000000000116', 'Salad', 361, '361.0g');
+        expect(r?.servingTier).toBe('bare_dish_plate');
+        expect(r?.grams).toBe(150);
+        expect(r?.servingDescription).toBe('1 salad (~150g, dish default)');
+    });
+    it('bills `una ensalada` one salad under its 300 g label (s490 BARE-SALAD-LABEL)', async () => {
+        const r = await bill('una ensalada', 'off_1000000000123', 'Ensalada', 300, '300.0g');
+        expect(r?.servingTier).toBe('bare_dish_plate');
+        expect(r?.grams).toBe(150);
+    });
+    it('keeps `una ensalada grande` and `a side salad` on their labels (s490 BARE-SALAD-LABEL)', async () => {
+        expect((await bill('una ensalada grande', 'off_1000000000123', 'Ensalada', 300, '300.0g'))?.servingTier).not.toBe('bare_dish_plate');
+        expect((await bill('a side salad', 'off_1000000000130', 'Side Salad', 125, '1 pack (125 g)'))?.servingTier).not.toBe('bare_dish_plate');
     });
     it('bills `una torta de jamón` one torta over its 100 g label (s490 TORTA-320)', async () => {
         const r = await bill('una torta de jamón', 'off_1000000000079', 'Ham sandwich', 100, '100.0g');
