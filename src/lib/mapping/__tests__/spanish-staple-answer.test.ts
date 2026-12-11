@@ -302,6 +302,16 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['ensalada', '200 g de ensalada', 'garden salad'],
         ['salad', '1 salad', 'garden salad'],
         ['salad', 'homemade salad', 'garden salad'],
+        // s490 NAMED-SALAD-GUARD: plain-salad lines from MappingEventLog keep the twin (size, portion, count, `sin aderezo`)
+        ['salad', 'half a plate of salad', 'garden salad'],
+        ['ensalada', 'bastante ensalada', 'garden salad'],
+        ['ensalada', 'ensalada sin aderezo', 'garden salad'],
+        ['salad', 'a side salad', 'garden salad'],
+        ['salad', '100g salad', 'garden salad'],
+        ['Salad', 'garden salad', 'garden salad'],
+        ['Salad', 'garden restaurant salad', 'garden salad'],
+        ['salad', '2 1/2 cups of mixed green salad', 'garden salad'],
+        ['ensalada', 'ensalada de lechuga', 'garden salad'],
         ['cebollitas', 'carne asada con nopales cebollitas y tortillas', 'green onions'],
         ['papa al horno', 'una papa al horno', 'baked potato'],
         // s485 SPLIT-EXTRA: the model's live answer (deploy 80, MappingEventLog normalizedForm) for a kept-whole item is the member
@@ -430,6 +440,19 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['Chorizo', 'una tlayuda de chorizo'],
         ['tlayuda de chorizo', 'tlayuda'],
         ['clayuda', 'tlayuda'],
+        // s490 NAMED-SALAD-GUARD: a named or added-food salad line keeps the model's bare answer (MappingEventLog 2026-07/08/11)
+        ['salad', 'egg salad'],
+        ['salad', 'salad with chicken'],
+        ['ensalada', 'una ensalada pequeña con aguacate'],
+        ['ensalada', 'ensalada de pollo'],
+        ['ensalada', 'una ensalada de atun'],
+        ['ensalada', 'ensalada césar'],
+        ['ensalada', 'ensalada rusa'],
+        ['salad', 'tuna salad'],
+        ['salad', 'caesar salad'],
+        ['salad', 'salad dressing'],
+        ['salad', 'chicken-salad'],
+        ['salad', 'salad salad'],
     ])('answer %s for %s is byte-identical', (answer, line) => {
         expect(rewriteSpanishStapleAnswer(answer, line)).toBe(answer);
     });
