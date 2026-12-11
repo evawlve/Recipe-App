@@ -429,6 +429,44 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
     });
 });
 
+describe('s490 TOAST-EN: a pan tostado line keeps its Spanish name when the model answers English toast', () => {
+    // The three answers drawn live on deploy 87 (MappingEventLog, 2026-12-11) and their near forms.
+    it.each([
+        ['toasted bread', 'un pan tostado', 'pan tostado'],
+        ['toast', 'un pan tostado', 'pan tostado'],
+        ['Toast', 'Un pan tostado', 'pan tostado'],
+        ['a slice of toast', 'un pan tostado', 'pan tostado'],
+        ['toast', 'pan tostado', 'pan tostado'],
+        ['toast', '1 pan tostado', 'pan tostado'],
+        ['toasted bread slices', 'dos panes tostados', 'panes tostados'],
+        ['2 toasts', 'dos panes tostados', 'panes tostados'],
+        ['toasts', 'unos panes tostados', 'panes tostados'],
+        ['toasted bread', '3 panes tostados', 'panes tostados'],
+    ])('answer %s for %s -> %s', (answer, line, spanish) => {
+        expect(rewriteSpanishStapleAnswer(answer, line)).toBe(spanish);
+    });
+
+    it.each([
+        // English lines: the user typed toast, the answer stands
+        ['toast', 'toast'],
+        ['toast', 'a piece of toast'],
+        ['toasts', '2 toasts'],
+        ['toasted bread', 'toasted bread'],
+        // a tostada is not toast, and a longer line is not the whole name
+        ['toast', 'una tostada'],
+        ['toast', 'pan tostado con mantequilla'],
+        ['toast', 'dos rebanadas de pan tostado'],
+        ['toast', 'cinco panes tostados'],
+        // an answer that is not an English toast name
+        ['french toast', 'un pan tostado'],
+        ['avocado toast', 'un pan tostado'],
+        ['bread', 'un pan tostado'],
+        ['pan tostado', 'un pan tostado'],
+    ])('answer %s for %s is byte-identical', (answer, line) => {
+        expect(rewriteSpanishStapleAnswer(answer, line)).toBe(answer);
+    });
+});
+
 describe('the mapper reads the model answer through seat 2', () => {
     it.each([
         // the saved canonicalBase is the canonical key form (sorted, singular): `enchilada red`
@@ -437,6 +475,8 @@ describe('the mapper reads the model answer through seat 2', () => {
         ['una orden de enchiladas rojas', 'enchiladas rojas', 'red enchiladas', 'Red Chile Cheese Enchiladas', 'enchilada red'],
         // s485 ES-DISH-8: the 2026-12-08 audit line; `pedazo` is no unit, so only seat 2 reaches the member
         ['un pedazo de pastel', 'pastel', 'cake', 'Cake', 'cake'],
+        // s490 TOAST-EN: the model's English answer goes back to the Spanish name the floor row reads
+        ['un pan tostado', 'toasted bread', 'pan tostado', 'Pan tostado', 'pan tostado'],
     ])('%s -> model %s: the last retrieval query, the rerank query and the saved canonicalBase read %s', async (line, answer, english, record, key) => {
         currentLine = line;
         stubPool(record);
