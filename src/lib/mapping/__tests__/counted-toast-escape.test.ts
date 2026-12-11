@@ -142,7 +142,7 @@ import { backfillOnDemand } from '../serving-backfill';
 import { requestAiNutrition } from '../ai-nutrition-backfill';
 import type { UnifiedCandidate } from '../gather-candidates';
 
-import { isCountedToastLine, COUNTED_TOAST_ESCAPE } from '../counted-toast-escape';
+import { isCountedToastLine, COUNTED_TOAST_ESCAPE, wantsSpanishToastNormalize } from '../counted-toast-escape';
 
 // ── Pure predicate ──────────────────────────────────────────────────────────
 
@@ -150,13 +150,15 @@ describe('isCountedToastLine — the counted half of the toast line', () => {
     it.each([
         'un pan tostado', 'Un pan tostado', 'uno pan tostado', '1 pan tostado', '  un   pan tostado ',
         'dos panes tostados', 'unos panes tostados', 'tres panes tostados', 'cuatro panes tostados', '2 panes tostados', '4 panes tostados',
+        // s490 TOAST-DIGIT: a count of two to four may name either number
+        'dos pan tostado', '3 pan tostado', '2 pan tostado', 'tres pan tostado', 'cuatro pan tostados', 'dos panes tostado',
     ])('fires on %j', (line) => {
         expect(isCountedToastLine(line)).toBe(true);
     });
 
     it.each([
         'pan tostado', 'panes tostados', 'una tostada', 'dos tostadas', 'pan tostado con mantequilla', 'un pan tostado con mantequilla',
-        '2 rebanadas de pan tostado', 'cinco panes tostados', '5 panes tostados', 'dos pan tostado', 'un panes tostados',
+        '2 rebanadas de pan tostado', 'cinco panes tostados', '5 panes tostados', '5 pan tostado', 'un panes tostados', '1 panes tostados',
         'un pan', 'un pan de caja', 'toast', '1 toast', 'two pieces of toast', '', null, undefined,
     ])('stays out on %j', (line) => {
         expect(isCountedToastLine(line as string)).toBe(false);
@@ -165,6 +167,21 @@ describe('isCountedToastLine — the counted half of the toast line', () => {
     it('labels its escape and its suppressed save counted_toast, and is not human-trust-skippable', () => {
         expect(COUNTED_TOAST_ESCAPE).toBe('counted_toast');
         expect(isHumanTrustSkippableEscape(COUNTED_TOAST_ESCAPE)).toBe(false);
+    });
+});
+
+describe('wantsSpanishToastNormalize — a counted line naming singular pan tostado (s490 TOAST-DIGIT)', () => {
+    it.each([
+        '1 pan tostado', '3 pan tostado', '2 pan tostado', '4 pan tostado', 'un pan tostado', 'uno pan tostado', 'dos pan tostado', ' 1  Pan Tostado ',
+    ])('fires on %j', (line) => {
+        expect(wantsSpanishToastNormalize(line)).toBe(true);
+    });
+
+    it.each([
+        '2 panes tostados', 'dos panes tostados', '4 panes tostados', 'dos pan tostados', 'pan tostado', 'panes tostados', '5 pan tostado',
+        '1 pan tostado con mantequilla', '1 pan', '1 toast', '', null, undefined,
+    ])('stays out on %j', (line) => {
+        expect(wantsSpanishToastNormalize(line as string)).toBe(false);
     });
 });
 
@@ -336,5 +353,34 @@ describe('mapper: the bare toast line is untouched', () => {
 
         expect(telemetry.dropReason).not.toBe('save_rejected:counted_toast');
         expect(saveCalls()).toHaveLength(1);
+    });
+});
+
+describe('mapper: a digit-counted singular toast line takes the Spanish normalize (s490 TOAST-DIGIT)', () => {
+    const spanishCalls = () => (aiNormalizeIngredient as jest.Mock).mock.calls.filter((c) => c[2]?.spanish === true);
+
+    it.each(['1 pan tostado', '3 pan tostado'])('%j asks the normalize in Spanish, on the name pan tostado', async (line) => {
+        await mapIngredientWithFallback(line, { telemetry: {} });
+
+        expect(spanishCalls()).toHaveLength(1);
+        expect(spanishCalls()[0][0]).toBe('pan tostado');
+    });
+
+    it('"3 pan tostado" (a count naming the singular) escapes the bare line\'s row and writes nothing back', async () => {
+        lookupMock.mockResolvedValue(fsRow());
+        const telemetry: MappingTelemetry = {};
+
+        const result = (await mapIngredientWithFallback('3 pan tostado', { telemetry })) as { foodId: string } | null;
+
+        expect(result?.foodId).toBe(OFF_TOAST_ID);
+        expect(telemetry.cacheEscape).toBe('normalized:counted_toast');
+        expect(telemetry.dropReason).toBe('save_rejected:counted_toast');
+        expect(saveCalls()).toHaveLength(0);
+    });
+
+    it.each(['pan tostado', '2 panes tostados', '5 pan tostado'])('%j keeps its own normalize path (never the Spanish one)', async (line) => {
+        await mapIngredientWithFallback(line, { telemetry: {} });
+
+        expect(spanishCalls()).toHaveLength(0);
     });
 });
