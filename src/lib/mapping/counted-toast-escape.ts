@@ -29,16 +29,37 @@
  * `pan tostado`, `una tostada`, `pan tostado con mantequilla`, `2 rebanadas de pan
  * tostado` and every English line stay out. Not trust-skippable: a human row is identity,
  * and this line is not deciding identity from the row's name.
+ *
+ * s490 TOAST-DIGIT (the cold pick, the other half). A digit count of SINGULAR `pan tostado` (`1 pan tostado`,
+ * `3 pan tostado`) is not a Spanish line to isSpanishLine() (a digit is no marker, `pan` is a shared noun), so its
+ * normalize read the ENGLISH answer for `pan tostado` (AiNormalizeCache, the bare line's) and the cold pick billed a
+ * FatSecret record at its own default serving: fs_57275638 18 g for one, 54 g for three (cold and warm nosave, deploy 90,
+ * 2026-12-11). The same name through the SPANISH normalize (`dos pan tostado`, `tres pan tostado`: parsed name
+ * `pan tostado`, Spanish by `dos`/`tres`) billed off_0038618000297 at the 9 g floor a piece, 4 of 4 cold sends; so did
+ * `un pan tostado` (every cold send since deploy 89). So such a line takes the Spanish normalize
+ * (wantsSpanishToastNormalize(), read at the mapper's normalize gate). Plural `panes tostados` lines are left on their
+ * path (already 9 g a piece cold: `2 panes tostados` 18 g, 2 of 2) and so is the bare line. A count of two to four may name
+ * either number (`dos pan tostado`, `3 pan tostado`): before this row those lines read the bare line's row warm.
  */
 
 /** Telemetry class for the escape and for the suppressed save. */
 export const COUNTED_TOAST_ESCAPE = 'counted_toast';
 
-const COUNTED_TOAST_LINE = /^\s*(?:un|uno|1)\s+pan\s+tostado\s*$|^\s*(?:unos|dos|tres|cuatro|[2-4])\s+panes\s+tostados\s*$/;
+const COUNTED_TOAST_LINE = /^\s*(?:un|uno|1)\s+pan\s+tostado\s*$|^\s*(?:unos|dos|tres|cuatro|[2-4])\s+pan(?:es)?\s+tostados?\s*$/;
+// s490 TOAST-DIGIT: the counted line names the SINGULAR food (its normalize input is `pan tostado`).
+const SINGULAR_TOAST_TAIL = /\bpan\s+tostado\s*$/;
 
 const fold = (s: string): string => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 /** True when the user's whole line is a counted `pan tostado` (one count word, 1 to 4). */
 export function isCountedToastLine(line: string | null | undefined): boolean {
     return typeof line === 'string' && COUNTED_TOAST_LINE.test(fold(line));
+}
+
+/**
+ * s490 TOAST-DIGIT: true when a counted toast line names singular `pan tostado` (`1 pan tostado`, `3 pan tostado`): the
+ * mapper sends it to the Spanish normalize, as it already does `un pan tostado`. See the header.
+ */
+export function wantsSpanishToastNormalize(line: string | null | undefined): boolean {
+    return isCountedToastLine(line) && SINGULAR_TOAST_TAIL.test(fold(line as string));
 }
