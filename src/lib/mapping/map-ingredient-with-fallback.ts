@@ -40,6 +40,7 @@ import { servingAiCallForTier, isFloorTier } from './serving-ai-tiers';
 import { countedPieceNoun, servingLabelCountsPiece } from './count-label';
 import { isScoopOnLiquidRecord, isScoopLiquidEscape, SCOOP_LIQUID_ESCAPE } from './scoop-liquid-escape';
 import { SCOOP_POWDER_REPICK } from './scoop-powder-repick';
+import { isCountedToastLine, COUNTED_TOAST_ESCAPE } from './counted-toast-escape';
 import { FATSECRET_LANE_FAILED_OPEN, type FatSecretLaneStatus } from './fatsecret-lane';
 import { getValidatedMappingByNormalizedName, saveValidatedMapping, getAiNormalizeCache, isTrustedHumanRow, isHumanTrustSkippableEscape, targetKeyOfFoodId, type CacheLookupRejection, type ReadEscapeRecord } from './validated-mapping-helpers';
 import { logMappingAnalysis } from './mapping-logger';
@@ -1442,6 +1443,8 @@ async function mapIngredientWithFallbackCore(
                 : earlyCountLabelEscape ? 'count_label'
                 : earlyGrainCookedEscape ? 'grain_cooked'
                 : earlyScoopLiquidEscape ? SCOOP_LIQUID_ESCAPE
+                // s490 TOAST-KEY (counted-toast-escape.ts): a counted toast line never reads the shared row.
+                : isCountedToastLine(trimmed) ? COUNTED_TOAST_ESCAPE
                 : isCategoryMismatch(normalizedName, earlyCacheHit.foodName, earlyCacheHit.brandName) ? 'category_mismatch'
                 : isMultiIngredientMismatch(normalizedName, earlyCacheHit.foodName) ? 'multi_ingredient'
                 : hasCriticalModifierMismatch(trimmed, earlyCacheHit.foodName, 'cache') ? 'modifier_mismatch'
@@ -3210,6 +3213,7 @@ async function lookupNormalizedCacheProducer(params: {
             : normalizedCountLabelEscape ? 'count_label'
             : normalizedGrainCookedEscape ? 'grain_cooked'
             : normalizedScoopLiquidEscape ? SCOOP_LIQUID_ESCAPE
+            : isCountedToastLine(trimmed) ? COUNTED_TOAST_ESCAPE
             : isCategoryMismatch(normalizedName, normalizedCache.foodName, normalizedCache.brandName) ? 'category_mismatch'
             : isMultiIngredientMismatch(normalizedName, normalizedCache.foodName) ? 'multi_ingredient'
             // For branded queries: skip modifier mismatch when the cached food's brand
@@ -4430,6 +4434,15 @@ async function finalizeAndSaveResult(params: {
         if (scoopLiquidNoWriteBack) {
             markFunnel(telemetry, 'save_rejected', SCOOP_LIQUID_ESCAPE);
             logger.info('mapping.scoop_liquid_no_writeback', {
+                rawLine: trimmed,
+                cacheKey,
+                foodId: result.foodId,
+            });
+        } else if (isCountedToastLine(trimmed)) {
+            // s490 TOAST-KEY (counted-toast-escape.ts): served, never written under the key the bare
+            // line shares, whatever the key holds, so the first saving send no longer decides both.
+            markFunnel(telemetry, 'save_rejected', COUNTED_TOAST_ESCAPE);
+            logger.info('mapping.counted_toast_no_writeback', {
                 rawLine: trimmed,
                 cacheKey,
                 foodId: result.foodId,
