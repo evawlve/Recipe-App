@@ -73,6 +73,9 @@ describe('bareDishPlateGrams', () => {
         ['una torta de jamon', 'Ham sandwich', 100], ['una torta de jamón', 'Ham sandwich', 100], ['torta de jamón', 'Ham sandwich', 100],
         ['Torta de Jamon', 'Ham sandwich', 100], ['la torta de jamon', 'Ham sandwich', 100],
         ['torta de pierna', 'Roast pork sandwich', 142], ['una torta de pierna', 'Roast pork sandwich', 142],
+        // s490 TORTA-BARE: the door sends bare `torta` / `tortas` to the ham sandwich (Diego 2026-12-10, item 26).
+        ['torta', 'Ham sandwich', 100], ['una torta', 'Ham sandwich', 100], ['Una Torta', 'Ham sandwich', 100], ['la torta', 'Ham sandwich', 100],
+        ['tortas', 'Ham sandwich', 100],
     ];
     it.each(TORTA_FIRES)('bills `%s` on %s (%d g) one torta', (line, food, grams) => {
         const r = run(line, food, grams);
@@ -86,13 +89,16 @@ describe('bareDishPlateGrams', () => {
         ['torta', 'Torta (Roll)'], ['una torta', 'Torta (Roll)'], ['tortas', 'Tortas'], ['tortas de jamon', 'Ham sandwich'],
         ['2 tortas de jamon', 'Ham sandwich'], ['dos tortas de jamón', 'Ham sandwich'], ['1 torta de jamon', 'Ham sandwich'],
         ['una pieza de torta de jamon', 'Ham sandwich'], ['media torta de jamon', 'Ham sandwich'],
-        ['ham torta', 'Ham sandwich'], ['ham sandwich', 'Ham sandwich'], ['a ham sandwich', 'Ham sandwich'], ['torta', 'Ham sandwich'],
+        ['ham torta', 'Ham sandwich'], ['ham sandwich', 'Ham sandwich'], ['a ham sandwich', 'Ham sandwich'],
         ['torta de huevo', 'Egg sandwich'], ['una torta de huevo', 'Torta de huevo'], ['una torta de elote', 'Corn cake'],
         ['torta de papa', 'Tortilla de papa'], ['tortas de camaron', 'Shrimp Tortillas'], ['torta de queso', 'Cheese sandwich'],
         ['torta de pollo', 'Pollo'], ['torta de milanesa', 'Steak sandwich'], ['torta ahogada', 'Carnitas sandwich'],
         ['una torta de tamal', 'Tamal'], ['torta cubana', 'Cuban sandwich'], ['torta de chorizo', 'Chorizo sandwich'],
         ['pastel', 'Pastel'], ['tarta', 'Tarta'], ['torta de jamon y queso', 'Ham sandwich'],
         ['un huarache', 'Huarache'], ['huarache', 'Huarache'], ['huarache de bistec', 'Steak Huarache'], ['huaraches', 'Huaraches'],
+        // s490 TORTA-BARE: counted, half, unas, English and the other records bare `torta` / `tortas` rode keep their bill.
+        ['2 tortas', 'Ham sandwich'], ['dos tortas', 'Ham sandwich'], ['media torta', 'Ham sandwich'], ['unas tortas', 'Ham sandwich'],
+        ['a torta', 'Ham sandwich'], ['una torta', 'Cake'], ['tortas', 'Ham sandwich spread'], ['torta', 'Ham'],
     ];
     it.each(TORTA_KEEPS)('keeps `%s` on %s', (line, food) => {
         expect(run(line, food)).toBeNull();
@@ -214,6 +220,12 @@ describe('buildOffResult on the records the bare dish lines ride', () => {
         const r = await bill('torta de pierna', 'off_1000000000086', 'Roast pork sandwich', 142, '5 ONZ (142 g)');
         expect(r?.servingTier).toBe('bare_dish_plate');
         expect(r?.grams).toBe(320);
+    });
+    it('bills bare `torta` on the ham sandwich the door sends it to one torta (s490 TORTA-BARE)', async () => {
+        const r = await bill('torta', 'off_1000000000109', 'Ham sandwich', 100, '100.0g');
+        expect(r?.servingTier).toBe('bare_dish_plate');
+        expect(r?.grams).toBe(320);
+        expect(r?.servingDescription).toBe('1 torta (~320g, dish default)');
     });
     it('keeps bare `torta` on a plain roll (s490 TORTA-320)', async () => {
         const r = await bill('torta', 'off_1000000000093', 'Torta (Roll)', 135, '1 torta (135 g)');
