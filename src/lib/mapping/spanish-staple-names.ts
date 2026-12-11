@@ -332,6 +332,19 @@ import { foldSpanishDiminutives } from './spanish-detect';
  * huevos fritos` and `huevos fritos y tocino` reached the mapper as `huevos fritos` and billed the same branded records
  * (57-160 g), so it moves with the bare line. A longer single name is not a whole name and keeps its own (`huevos fritos
  * bachoco`, `huevos fritos sin aceite`, `torta de huevos fritos`).
+ * s487 TLAYUDA (Diego's 2026-12-10 list, item 6): `tlayuda` -> `beef and bean tostada`. The word is no member and the line
+ * is no Spanish line, so it reached retrieval as typed and won nothing. Live on deploy 83 (warm nosave, 2026-12-10) the
+ * line then billed one of two wrong things, by the draw of a model: bare `tlayuda` an OFF plain tortilla, 47 g (the AI
+ * simplify fallback, attemptAiSimplifyFallback() in map-ingredient-with-fallback.ts, answered `Tortilla`, and its recursive
+ * call early-hit the FoodMapping row at `tortilla`, which is right for a tortilla and stays); `una tlayuda`, `tlayuda de
+ * tasajo` and `tlayuda mixta` a model estimate (an AiGeneratedFood record named for the dish), 150 g, 300 g for two. No
+ * AiNormalizeCache or FoodMapping row holds the word. The twin, an unbranded beef and bean tostada record, bills
+ * 225 g bare (2 of 2 live, as text and as an item) and 450 g for `2`; `tlayudas` and `tlayuda(s) de tasajo` (a dried beef)
+ * take the same singular twin, as `conchas`. A tlayuda is a large tostada, so it logs low (REASONING: 300-450 g a tlayuda).
+ * Refused twins, measured live: `oaxacan pizza` (another pizza, 74 g), `mexican pizza` (a restaurant chain record, 590 g),
+ * `beef tostada` (a branded record, 227 g), `steak tostada` (a seafood tostada, 125 g), `bean tostada` (no meat, 144 g).
+ * A longer name keeps its own (`una tlayuda de chorizo` bills a chorizo through the same fallback: a later row); the
+ * simplify answer re-enters this door, so an answer `Tlayuda` reaches the twin too. `clayuda` is not measured.
  * Pure and idempotent (the one output that is also an input, `cafe con leche`, maps to itself). Text with no match is returned byte-identical.
  * Deliberately NOT here, each measured cold on deploy 44 (s459 pd-luna): `pan` / `un pan` (a "Pan"
  * bread record, 375 kcal/100 g: the right food), `te` / `un te` (a Tea record), `cuernito` (also a
@@ -643,6 +656,12 @@ export const SPANISH_STAPLE_WHOLE_NAMES: Readonly<Record<string, string>> = {
     'burritos de frijoles con queso': 'bean and cheese burrito', // 334 g plus cheese 30 g for two today; the singular twin, 454 g for two
     'burrito de frijol con queso': 'bean and cheese burrito', // OFF "Refried beans" 100 g plus cheese 30 g today
     'burritos de frijol con queso': 'bean and cheese burrito',
+    // s487 TLAYUDA: the served record today (live, deploy 83, warm); the twin probed live (2 of 2 bare, 1 of 1 for `2`).
+    'tlayuda': 'beef and bean tostada',            // OFF 0044946084090 (a plain tortilla) 47 g, or a model estimate 150 g; twin 225 g, 450 g for `2`
+    //   twin fs_39923.
+    'tlayudas': 'beef and bean tostada',           // `dos tlayudas` the model estimate, 300 g; the singular twin (a bare plural bills one)
+    'tlayuda de tasajo': 'beef and bean tostada',  // the model estimate 150 g; tasajo is a dried beef, the same twin
+    'tlayudas de tasajo': 'beef and bean tostada',
 };
 
 const ARTICLE = '(?:(?:un|una|unos|unas|el|la|los|las)\\s+)?';
