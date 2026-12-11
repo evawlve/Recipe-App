@@ -296,6 +296,12 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['elote en vaso', 'un elote en vaso', 'elote style corn'],
         ['elote asado', 'elote asado', 'corn on the cob'],
         ['ensalada verde', 'ensalada verde', 'garden salad'],
+        // s490 SALAD-ID: the model collapses a plain-salad line to the bare word (MappingEventLog normalizedForm, last 60 days)
+        ['ensalada', 'una ensalada grande', 'garden salad'],
+        ['ensalada', 'un poquito de ensalada', 'garden salad'],
+        ['ensalada', '200 g de ensalada', 'garden salad'],
+        ['salad', '1 salad', 'garden salad'],
+        ['salad', 'homemade salad', 'garden salad'],
         ['cebollitas', 'carne asada con nopales cebollitas y tortillas', 'green onions'],
         ['papa al horno', 'una papa al horno', 'baked potato'],
         // s485 SPLIT-EXTRA: the model's live answer (deploy 80, MappingEventLog normalizedForm) for a kept-whole item is the member
@@ -358,6 +364,12 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['licuados de mango', 'dos licuados de mango'],
         ['aguas de horchata', 'dos aguas de horchata'],
         ['ensalada de papa', 'una ensalada de papa'],
+        // s490 SALAD-ID: the plural line never typed the singular; a Spanish line never typed `salad`; no member
+        ['ensalada', '2 ensaladas'],
+        ['salad', 'una ensalada de pollo'],
+        ['ensaladas', 'dos ensaladas'],
+        ['side salad', 'a side salad'],
+        ['egg salad', 'egg salad'],
         ['pure de papa', 'pure de manzana'],
         ['caldo de verduras', 'un cubito de caldo de res'],
         ['mashed potatoes', 'una taza de pure de papa'],

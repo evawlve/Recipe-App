@@ -354,6 +354,22 @@ import { foldSpanishDiminutives } from './spanish-detect';
  * second tier. Refused twins for the chorizo form, measured live: `chorizo tostada` (a branded meal-kit record, 397 g),
  * `chorizo and bean tostada` (an OFF pupusa, 142 g). A longer name still keeps its own (`tlayuda con tasajo` splits at
  * `con`; `una tlayuda grande`, `tlayuda vegetariana`, `clayuda de tasajo` reach the twin only through a model answer).
+ * s490 SALAD-ID (refute-baresalad MAJOR-1; Diego's 2026-12-10 list, item 34b): bare `ensalada` and bare `salad` take the twin
+ * `ensalada verde` already takes, `garden salad`: the FoodMapping row at `garden salad`, OFF 5060314520002 (a plain green salad,
+ * per 100 g protein 1, carbs 3, fat 0.3 g). No FoodMapping row sits at `salad` or `ensalada`, so retrieval picks a packaged salad
+ * each send: MappingEventLog, every bare salad line ever (2026-12-11), rode five OFF records, the two most frequent a dense one
+ * (2553657881624: fat 21 g per 100 g) and a dressed one (2380200266313: fat 15 g), and on 8 sends an egg salad; plain-named salads
+ * have a median fat of 4.2 g (OffFood, n=110). bareDishPlateGrams() (bare-dish-plate.ts, s490 BARE-SALAD-LABEL) still bills a
+ * bare one 150 g: `una ensalada verde` and `ensalada verde` read `garden salad` 150 g live (deploy 87, warm nosave, 2026-12-11 05:51Z).
+ * `salad` is the one ENGLISH key in this table, and it is here for the Spanish lines: the segmenter hands a segmented
+ * `ensalada` item over with the English hint `salad` (15 of 20 segmented `ensalada` items, MappingEventLog all time; live
+ * `arroz y ensalada` 05:57Z), and baseName reads the hint, so the Spanish key alone would miss `arroz, frijoles y ensalada`.
+ * It also moves English `salad`. Seat 2 reaches the twin when the model collapses a line holding the word to bare `ensalada` /
+ * `salad`; in the last 60 days that collapse shows only on plain-salad lines (`una ensalada grande`, `un poquito de ensalada`,
+ * `200 g de ensalada`, `1 salad`, `homemade salad`), so those move too. Seat 1 reads whole names only: `ensaladas`, `a salad` (no
+ * Spanish article), `side salad`, `ensalada de pollo`, `ensalada rusa`, `ensalada de frutas`, `egg salad` and every named salad keep
+ * theirs there. Seat 2 moves a named salad too when the model answers only the bare word (`egg salad` -> `salad` on 4 sends in
+ * 2026-08, none in the 60 days to 2026-12-11; live `egg salad`, `tuna salad`, `una ensalada de atun` kept their names, 06:05Z).
  * s490 TORTA-BARE (Diego's 2026-12-10 list, item 26: a plain torta assumes ham): bare `torta` and `tortas` take the twin
  * `torta de jamon` already takes, `ham sandwich`, which retrieval answers with the OFF ham sandwich 2621705103186 (live,
  * deploy 84, warm nosave, 2026-12-11 03:26Z: `ham sandwich` and `una torta de jamón` both 100 g); bareDishPlateGrams()
@@ -667,6 +683,9 @@ export const SPANISH_STAPLE_WHOLE_NAMES: Readonly<Record<string, string>> = {
     //   twin fs_10118919 or fs_82262228.
     'ensalada verde': 'garden salad',              // a salsa 30 g (3 of 3); twin OFF 5060314520002 171 g (FoodMapping `garden salad`)
     //   today fs_88045.
+    // s490 SALAD-ID: the served record today (live, deploy 87, warm nosave, 2026-12-11 05:51Z); the twin as `ensalada verde`, 150 g bare.
+    'ensalada': 'garden salad',                    // OFF 2553657881624 (fat 21 g per 100 g), `una ensalada` OFF 2380200266313
+    'salad': 'garden salad',                       // OFF 2553657881624, as `ensalada`; also the segmenter's hint for a segmented `ensalada`
     'cebollita': 'green onion',                    // OFF "Cebollitas" on the 100 g floor; twin 30 g (FoodMapping `green onion`)
     //   twin fs_13304016.
     'cebollitas': 'green onions',                  // OFF "Cebollitas" on the 100 g floor; twin 30 g bare
