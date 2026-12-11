@@ -44,6 +44,12 @@ const CUERNITO = {
   split: [seg('un cuernito', 'cuernito'), seg('jamon', 'jamon'), seg('queso', 'queso')],
   expected: [['un cuernito', 'cuernito'], ['30 g jamon', 'jamon'], ['queso', 'queso']],
 };
+// s490 TOPPING-CON-ITEM: the live segmenter's split of the same line can keep each connector on its part (deploy 86).
+const CUERNITO_KEPT_CON = {
+  text: 'un cuernito con jamon y queso',
+  split: [seg('un cuernito', 'cuernito'), seg('con jamon', 'jamon'), seg('y queso', 'queso')],
+  expected: [['un cuernito', 'cuernito'], ['30 g jamon', 'jamon'], ['y queso', 'queso']],
+};
 const POZOLE = {
   text: 'un plato de pozole con tostadas y aguacate',
   split: [seg('un plato de pozole', 'pozole'), seg('tostadas', 'tostadas'), seg('aguacate', 'avocado')],
@@ -102,6 +108,7 @@ describe('/api/nlp/parse topping portion', () => {
 
   describe.each([
     ['cuernito con jamon y queso (ham: 30 g)', CUERNITO],
+    ['cuernito con jamon y queso, connectors kept on the parts (ham: 30 g)', CUERNITO_KEPT_CON],
     ['pozole con tostadas y aguacate (avocado: 35 g)', POZOLE],
     ['huevos con 2 rebanadas de jamon (control: the amount stays)', AMOUNT],
   ])('%s', (_label, c) => {
