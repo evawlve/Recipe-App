@@ -309,6 +309,9 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['tlayuda', 'tlayuda de tasajo', 'beef and bean tostada'],
         ['tlayuda', 'una tlayuda', 'beef and bean tostada'],
         ['Tlayuda', 'tlayuda mixta', 'beef and bean tostada'],
+        // s490 TLAYUDA-2: a new member the line holds
+        ['clayuda', 'una clayuda', 'beef and bean tostada'],
+        ['tlayuda de chorizo', 'una tlayuda de chorizo', 'beef and bean tostada'],
     ])('answer %s for %s -> %s', (answer, line, english) => {
         expect(rewriteSpanishStapleAnswer(answer, line)).toBe(english);
     });
@@ -411,6 +414,10 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         // s487 TLAYUDA: a member the line never typed, and the tortilla answer the fallback gave
         ['tlayuda', 'una clayuda'],
         ['Tortilla', 'tlayuda'],
+        // s490 TLAYUDA-2: the filling answer the fallback gave, and a filling member the line never typed
+        ['Chorizo', 'una tlayuda de chorizo'],
+        ['tlayuda de chorizo', 'tlayuda'],
+        ['clayuda', 'tlayuda'],
     ])('answer %s for %s is byte-identical', (answer, line) => {
         expect(rewriteSpanishStapleAnswer(answer, line)).toBe(answer);
     });

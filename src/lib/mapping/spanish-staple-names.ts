@@ -343,8 +343,17 @@ import { foldSpanishDiminutives } from './spanish-detect';
  * take the same singular twin, as `conchas`. A tlayuda is a large tostada, so it logs low (REASONING: 300-450 g a tlayuda).
  * Refused twins, measured live: `oaxacan pizza` (another pizza, 74 g), `mexican pizza` (a restaurant chain record, 590 g),
  * `beef tostada` (a branded record, 227 g), `steak tostada` (a seafood tostada, 125 g), `bean tostada` (no meat, 144 g).
- * A longer name keeps its own (`una tlayuda de chorizo` bills a chorizo through the same fallback: a later row); the
- * simplify answer re-enters this door, so an answer `Tlayuda` reaches the twin too. `clayuda` is not measured.
+ * The simplify answer re-enters this door, so an answer `Tlayuda` reaches the twin too.
+ * s490 TLAYUDA-2: the other spelling and the filling forms take the same twin, as named entries: `clayuda(s)`,
+ * `tlayuda(s) de chorizo`, `tlayuda(s) de cecina`, `tlayuda mixta` / `tlayudas mixtas`. Live on deploy 83 (warm nosave,
+ * 2026-12-10 18:07Z) each billed a part of the dish through the same simplify fallback: `clayuda`, `una clayuda` and
+ * `clayudas` the OFF plain tortilla 0044946084090, 47 g (the model answered `Tortilla`); `una tlayuda de chorizo` a chorizo,
+ * OFF 9367930502662, 100 g (answer `Chorizo`, an early cache hit: the filling alone); `tlayuda de cecina` a new model
+ * estimate, 50 g; `tlayuda mixta` the 150 g estimate. Named entries, not a `tlayuda de <word>` pattern: no logged line holds
+ * any other filling (MappingEventLog, every `[tc]layud` line, 2026-12-10: 9 lines, all dev probes), and a pattern is a
+ * second tier. Refused twins for the chorizo form, measured live: `chorizo tostada` (a branded meal-kit record, 397 g),
+ * `chorizo and bean tostada` (an OFF pupusa, 142 g). A longer name still keeps its own (`tlayuda con tasajo` splits at
+ * `con`; `una tlayuda grande`, `tlayuda vegetariana`, `clayuda de tasajo` reach the twin only through a model answer).
  * Pure and idempotent (the one output that is also an input, `cafe con leche`, maps to itself). Text with no match is returned byte-identical.
  * Deliberately NOT here, each measured cold on deploy 44 (s459 pd-luna): `pan` / `un pan` (a "Pan"
  * bread record, 375 kcal/100 g: the right food), `te` / `un te` (a Tea record), `cuernito` (also a
@@ -662,6 +671,15 @@ export const SPANISH_STAPLE_WHOLE_NAMES: Readonly<Record<string, string>> = {
     'tlayudas': 'beef and bean tostada',           // `dos tlayudas` the model estimate, 300 g; the singular twin (a bare plural bills one)
     'tlayuda de tasajo': 'beef and bean tostada',  // the model estimate 150 g; tasajo is a dried beef, the same twin
     'tlayudas de tasajo': 'beef and bean tostada',
+    // s490 TLAYUDA-2: the served record today (live, deploy 83, warm nosave, 2026-12-10 18:07Z); the twin as above (225 g).
+    'clayuda': 'beef and bean tostada',            // OFF 0044946084090 (a plain tortilla) 47 g, also `una clayuda`
+    'clayudas': 'beef and bean tostada',           // the same tortilla, 47 g
+    'tlayuda de chorizo': 'beef and bean tostada', // `una tlayuda de chorizo`: OFF 9367930502662 (the chorizo alone) 100 g, early cache hit
+    'tlayudas de chorizo': 'beef and bean tostada',
+    'tlayuda de cecina': 'beef and bean tostada',  // a model estimate made by the probe, 50 g
+    'tlayudas de cecina': 'beef and bean tostada',
+    'tlayuda mixta': 'beef and bean tostada',      // the model estimate, 150 g
+    'tlayudas mixtas': 'beef and bean tostada',
 };
 
 const ARTICLE = '(?:(?:un|una|unos|unas|el|la|los|las)\\s+)?';
