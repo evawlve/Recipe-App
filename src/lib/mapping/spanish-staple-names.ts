@@ -369,6 +369,18 @@ import { foldSpanishDiminutives } from './spanish-detect';
  * una torta`, `una torta ahogada`, `una torta de jamón`); the omelette, cake and fritter lines kept their own names.
  * `a torta` (no Spanish article) keeps its name. `huarache` is NOT here: the one filled-huarache record retrieval reaches
  * (OFF 0673130430032, beans and cheese, 106 g) carries a panel with a quarter of a masa shell's carbohydrate per 100 g.
+ * s490 REFRESCO-ID: `refresco` and `refrescos` -> `soft drink`, so the singular and the plural are one identity. After #929 both
+ * `un refresco de 600` and `dos refrescos de 600` parse to the name `refresco`, but only the singular line is a Spanish line
+ * (isSpanishLine() lists `refresco`, not `refrescos`), so only it reaches the Spanish normalize (AiNormalizeCache `ES:refresco`
+ * answers `soft drink`); the plural reached retrieval as `refresco` and won a Spanish-named OFF record. Live on deploy 87 (warm
+ * nosave, 2026-12-11 05:53Z): `refresco` and `un refresco de 600` the twin's own record; `un refresco` another generic soda record
+ * (a separate key, `ES:un refresco` answers `soda`); `refrescos` and `dos refrescos` OFF 0041220350162, 71 g and 294 g;
+ * `dos refrescos de 600` OFF 8500000988558, a sugar-free panel, 1200 g. The English name, probed the same minute bare, counted,
+ * sized and sized-counted, wins one record every time (4 of 4), the record `refresco` already wins, id alone:
+ * fs_7494
+ * Whole names only, so `refresco de cola`, `refresco light` (the ES-LIGHT claim, spanish-claims.ts), `refresco sin azucar`,
+ * `refresco de naranja` and `refresco grande` keep theirs; a unit the parser strips is not a name (`una lata de refresco`,
+ * `20 onzas de refresco` move). A saving send writes the FoodMapping row at the English key; no row sat at `refresco` (2026-12-11).
  * Pure and idempotent (the one output that is also an input, `cafe con leche`, maps to itself). Text with no match is returned byte-identical.
  * Deliberately NOT here, each measured cold on deploy 44 (s459 pd-luna): `pan` / `un pan` (a "Pan"
  * bread record, 375 kcal/100 g: the right food), `te` / `un te` (a Tea record), `cuernito` (also a
@@ -698,6 +710,10 @@ export const SPANISH_STAPLE_WHOLE_NAMES: Readonly<Record<string, string>> = {
     // s490 TORTA-BARE (Diego 2026-12-10, item 26: a plain torta is ham): the served record today (live, deploy 84, warm nosave, 2026-12-11 03:26Z).
     'torta': 'ham sandwich',                       // OFF 0853504004735 (a plain roll) 135 g; `una torta` an OFF cake 113 g; twin 100 g, one torta 320 g bare
     'tortas': 'ham sandwich',                      // OFF 8437010259739 (an olive-oil biscuit) 100 g, `2 tortas` 200 g; the singular twin (a bare plural bills one)
+    // s490 REFRESCO-ID: the served record today (live, deploy 87, warm nosave, 2026-12-11 05:53Z); the twin probed live the same minute.
+    'refresco': 'soft drink',                      // `refresco` and `un refresco de 600` the twin's own record; `un refresco` another soda record (key `ES:un refresco`)
+    //   twin fs_7494.
+    'refrescos': 'soft drink',                     // OFF 0041220350162 71 g, `dos refrescos` 294 g; `dos refrescos de 600` OFF 8500000988558 (a sugar-free panel) 1200 g
 };
 
 const ARTICLE = '(?:(?:un|una|unos|unas|el|la|los|las)\\s+)?';
