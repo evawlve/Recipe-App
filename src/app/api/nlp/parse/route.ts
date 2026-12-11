@@ -277,6 +277,7 @@ export async function POST(req: NextRequest) {
     const { dropSeasoningParts } = await import('@/lib/nlp/seasoning-part-drop');
     const { splitAmountOfBoundaries } = await import('@/lib/nlp/amount-of-split');
     const { stripAbsentAddin } = await import('@/lib/nlp/absent-addin');
+    const { toppingPortion } = await import('@/lib/nlp/topping-portion');
     const { parseIngredientLine } = await import('@/lib/parse/ingredient-line');
     const { mapIngredientWithFallback } = await import('@/lib/mapping/map-ingredient-with-fallback');
     const {
@@ -691,7 +692,13 @@ export async function POST(req: NextRequest) {
         // or oats names nothing the record holds). Only the mapper's line and the segmenter's form change: the card,
         // MappingEventLog.rawLine and every billing pass below keep the typed line. Owner: src/lib/nlp/absent-addin.ts.
         const absent = stripAbsentAddin(rawText);
-        const mapLine = absent ? absent.head : rawText;
+        // s490 TOPPING-PORTION: a bare topping split off a `con` / `with` line (`un cuernito con jamon y queso` -> `jamon`) bills a
+        // topping portion: the mapper reads `30 g jamon`, the same name with a weight. Segmented lines only; the card, rawLine and
+        // every other pass keep the typed words. Owner: src/lib/nlp/topping-portion.ts.
+        const topping = segmenter === 'ai' || segmenter === 'cache'
+          ? toppingPortion(canonicalizeSegLine(text), items, items.indexOf(item)) : null;
+        if (topping) logger.info('nlp_parse.topping_portion', { key: topping.key, grams: topping.grams });
+        const mapLine = topping ? topping.mapLine : absent ? absent.head : rawText;
         // s483 DIM-HINT: an item whose own food word the parser's Spanish diminutive fold rewrites (`una sopita de fideo`, `un
         // pancito`) reaches the mapper with no segmenter form, exactly as the same words typed alone do (the fast path sends
         // ''). The mapper prefers the form to the parser's name, and the form keeps the diminutive (dry noodles for `sopita de
