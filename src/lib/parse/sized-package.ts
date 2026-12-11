@@ -108,8 +108,14 @@ export function resolveSizedPackage(line: string): string {
  * The drink head is written back SINGULAR, the name the article's form already resolves: deploy 86 resolved
  * `2 x 600 ml refrescos` to another record than `600 ml refresco` (s490 refuter, warm nosave).
  * A count of 1 is the article's form.
- * NEVER: a container (`una botella de coca de 600`, `una coca de lata`, `3 cocas de lata`),
- * a `de` inside the drink's own name (`jugo de naranja de 500`), anything after the size (`una coca de 600 bien fria`).
+ * s490 COCA-CONTAINER: a CONTAINER word. `una botella de agua de 1 litro` is one litre, but deploy 87 billed the bottle unit
+ * (500 g) and `una botella de coca de 600` one 355 ml serving: the container led, so the drink head was never seen. A
+ * `botella(s)` or `lata(s)` then `de` may sit between the article (or count) and the drink, and is dropped (the size says how
+ * much). `de vidrio` (the glass bottle) is a size: 355 ml (Diego, 2026-12-10); deploy 87 drew 50, 355 or 369 g on three
+ * records for `una coca de vidrio`, by the model's normalization of the whole line.
+ * NEVER: a container with no size (`una botella de agua`, `una lata de coca`: their unit rules own them), `de lata` as a size
+ * (`una coca de lata`, `3 cocas de lata`: right today, queued), a `de` inside the drink's own name (`jugo de naranja de 500`),
+ * anything after the size (`una coca de 600 bien fria`).
  * Pure. Runs in parseIngredientLine()'s string pre-pass, right before resolveSizedPackage().
  */
 const DRINK_HEADS = String.raw`coca(?:[\s-]?cola)?|cocacola|cola|pepsi|sprite|fanta|squirt|manzanita|7\s?up|refresco|soda|gaseosa|agua|jugo|cerveza`;
@@ -117,21 +123,23 @@ const DRINK_COUNT_WORDS = 'dos|tres|cuatro|cinco|seis|ocho|nueve|diez';
 const DRINK_COUNT_VALUES: Record<string, number> = { dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, ocho: 8, nueve: 9, diez: 10 };
 Object.setPrototypeOf(DRINK_COUNT_VALUES, null);
 const SPANISH_DRINK_SIZE_RE = new RegExp(
-  String.raw`^(\s*)(?:(?:un|una|uno|(\d{1,2}|${DRINK_COUNT_WORDS}))\s+)?((?:${DRINK_HEADS}))(s?)((?:\s+(?!de\b)\p{L}+){0,2})\s+de\s+`
-  + String.raw`(?:(\d+(?:[.,]\d+)?)\s*(\p{L}+)?|(medio)(?:\s+(litro))?|(litro))\s*$`,
+  String.raw`^(\s*)(?:(?:un|una|uno|(\d{1,2}|${DRINK_COUNT_WORDS}))\s+)?(?:(?:botella|lata)s?\s+de\s+)?((?:${DRINK_HEADS}))(s?)((?:\s+(?!de\b)\p{L}+){0,2})\s+de\s+`
+  + String.raw`(?:(\d+(?:[.,]\d+)?)\s*(\p{L}+)?|(medio)(?:\s+(litro))?|(litro)|(vidrio))\s*$`,
   'iu',
 );
 
-/** `una coca de 600` -> `600 ml coca`; `dos cocas de 600` -> `2 x 600 ml coca`; any other line is returned unchanged. */
+/** `una coca de 600` -> `600 ml coca`; `dos cocas de 600` -> `2 x 600 ml coca`; `una botella de agua de 1 litro` -> `1 l agua`;
+ * `una coca de vidrio` -> `355 ml coca`; any other line is returned unchanged. */
 export function resolveSpanishDrinkSize(line: string): string {
   const m = SPANISH_DRINK_SIZE_RE.exec(line);
   if (!m) return line;
-  const [, lead, countWord, drinkHead, , drinkRest, num, unitWord, medio, , litro] = m;
+  const [, lead, countWord, drinkHead, , drinkRest, num, unitWord, medio, , litro, vidrio] = m;
   const drink = `${drinkHead}${drinkRest}`;
   const count = countWord == null ? 1 : (DRINK_COUNT_VALUES[countWord.toLowerCase()] ?? Number(countWord));
   if (!(count >= 1 && count <= 24)) return line;
   const head = `${lead}${count > 1 ? `${count} x ` : ''}`;
   if (medio || litro) return `${head}${medio ? 0.5 : 1} l ${drink}`;
+  if (vidrio) return `${head}355 ml ${drink}`;
   const n = Number(num.replace(',', '.'));
   if (!(n > 0)) return line;
   if (unitWord == null) return n >= 100 && n <= 1500 ? `${head}${n} ml ${drink}` : line;
