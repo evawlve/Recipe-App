@@ -477,6 +477,16 @@ describe('s490 TOAST-EN: a pan tostado line keeps its Spanish name when the mode
         ['2 toasts', 'dos panes tostados', 'panes tostados'],
         ['toasts', 'unos panes tostados', 'panes tostados'],
         ['toasted bread', '3 panes tostados', 'panes tostados'],
+        // s490 TOAST-TOSTADAS: the two Spanish answers drawn live (deploy 89, deploy 90) and their near forms
+        ['tostadas', 'dos panes tostados', 'panes tostados'],
+        ['tostones', 'dos panes tostados', 'panes tostados'],
+        ['Tostones', 'Dos panes tostados', 'panes tostados'],
+        ['tostón', 'dos panes tostados', 'panes tostados'],
+        ['tostadas', '2 panes tostados', 'panes tostados'],
+        ['tostadas', 'panes tostados', 'panes tostados'],
+        ['tostada', 'un pan tostado', 'pan tostado'],
+        ['tostones', 'un pan tostado', 'pan tostado'],
+        ['2 tostadas', 'dos panes tostados', 'panes tostados'],
     ])('answer %s for %s -> %s', (answer, line, spanish) => {
         expect(rewriteSpanishStapleAnswer(answer, line)).toBe(spanish);
     });
@@ -497,6 +507,15 @@ describe('s490 TOAST-EN: a pan tostado line keeps its Spanish name when the mode
         ['avocado toast', 'un pan tostado'],
         ['bread', 'un pan tostado'],
         ['pan tostado', 'un pan tostado'],
+        // s490 TOAST-TOSTADAS: a tostada or tostones line keeps the model's answer; so does a longer answer
+        ['tostadas', 'dos tostadas'],
+        ['tostadas', 'una tostada'],
+        ['tostones', 'tostones'],
+        ['tostones', 'unos tostones'],
+        ['tostadas', 'pan tostado con mantequilla'],
+        ['tostadas', 'cinco panes tostados'],
+        ['tostadas de pollo', 'dos panes tostados'],
+        ['fried plantains', 'dos panes tostados'],
     ])('answer %s for %s is byte-identical', (answer, line) => {
         expect(rewriteSpanishStapleAnswer(answer, line)).toBe(answer);
     });
@@ -513,6 +532,8 @@ describe('the mapper reads the model answer through seat 2', () => {
         // s490 TOAST-EN: the model's English answer goes back to the Spanish name the floor row reads; pinned on the
         // bare line since s490 TOAST-KEY (a counted toast line saves nothing: counted-toast-escape.test.ts)
         ['pan tostado', 'toasted bread', 'pan tostado', 'Pan tostado', 'pan tostado'],
+        // s490 TOAST-TOSTADAS: a Spanish answer naming another food goes back too, on the bare plural line
+        ['panes tostados', 'tostones', 'panes tostados', 'Pan tostado', 'pane tostado'],
     ])('%s -> model %s: the last retrieval query, the rerank query and the saved canonicalBase read %s', async (line, answer, english, record, key) => {
         currentLine = line;
         stubPool(record);

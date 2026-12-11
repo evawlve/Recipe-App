@@ -54,6 +54,11 @@
 // media / half 0.5 (75 g on qty 0.5, so the card reads half of one 150 g salad). Same guards as the bare lines (the plain-salad
 // recordRe, no unit, no digit, two-way); a named salad, `a big salad` / `a large salad` (a unit or its own record), `una ensalada
 // verde grande` (a FatSecret record never reaches this rung) and every other row keep their bill.
+// A MEDIUM SALAD IS THE ONE SALAD (s490 SALAD-MEDIANA; queued by refute-saladsize). `una ensalada mediana` / `mediano` was no size
+// key, so it billed retrieval's pick, the garden salad's 171 g package_count_sibling (deploy 90, warm nosave, 2026-12-11 22:23Z,
+// tags s490-saladmed-01..03), or a 361 g `Salad` label (refute-saladsize), against grande's 225 g. Medium is the
+// default size, so its share is 1 (150 g, two-way like the bare line). An exact folded key: `media ensalada` (a half, qty 0.5)
+// and `ensalada mediana` never meet. `a medium salad` parses `medium` as a unit (unitlessQty null) and keeps its bill.
 export interface BareDishPlate {
     key: string;
     /** Folded line forms, a leading article already dropped. */
@@ -90,12 +95,12 @@ export const BARE_DISH_PLATES: readonly BareDishPlate[] = Object.freeze([
     // s490 TORTA-320: `torta de pierna` rides off_0735199193003 (a roast pork sandwich, its 142 g label).
     { key: 'torta de pierna', lines: ['torta de pierna'], recordRe: /(?=.*\b(?:pork|pierna)\b)(?=.*\b(?:sandwich|torta)\b)/, grams: 320, serving: 'torta' },
     // s490 BARE-SALAD-LABEL: a bare salad on a plain-salad record is one salad, up or down (361 g / 300 g labels live).
-    // s490 SALAD-SIZE: a size word scales the one salad (grande 225, chica 112.5, media 75 g).
+    // s490 SALAD-SIZE: a size word scales the one salad (grande 225, chica 112.5, media 75 g); s490 SALAD-MEDIANA: mediana 150 g.
     { key: 'ensalada', lines: ['ensalada', 'salad', 'a salad', 'ensalada verde'],
       recordRe: /^(?:salad|ensalada|side salad|garden salad|green salad|mixed salad|mixed green salad|ensalada verde|ensalada mixta)$/,
       grams: 150, serving: 'salad', twoWay: true,
       sizes: {
-          'ensalada grande': [1, 1.5],
+          'ensalada grande': [1, 1.5], 'ensalada mediana': [1, 1], 'ensalada mediano': [1, 1],
           'ensalada pequena': [1, 0.75], 'ensalada chica': [1, 0.75], 'ensaladita': [1, 0.75],
           'media ensalada': [0.5, 0.5], 'media ensalada verde': [0.5, 0.5], 'half a salad': [0.5, 0.5],
       } },
