@@ -40,7 +40,7 @@ import { servingAiCallForTier, isFloorTier } from './serving-ai-tiers';
 import { countedPieceNoun, servingLabelCountsPiece } from './count-label';
 import { isScoopOnLiquidRecord, isScoopLiquidEscape, SCOOP_LIQUID_ESCAPE } from './scoop-liquid-escape';
 import { SCOOP_POWDER_REPICK } from './scoop-powder-repick';
-import { isCountedToastLine, COUNTED_TOAST_ESCAPE } from './counted-toast-escape';
+import { isCountedToastLine, COUNTED_TOAST_ESCAPE, wantsSpanishToastNormalize } from './counted-toast-escape';
 import { FATSECRET_LANE_FAILED_OPEN, type FatSecretLaneStatus } from './fatsecret-lane';
 import { getValidatedMappingByNormalizedName, saveValidatedMapping, getAiNormalizeCache, isTrustedHumanRow, isHumanTrustSkippableEscape, targetKeyOfFoodId, type CacheLookupRejection, type ReadEscapeRecord } from './validated-mapping-helpers';
 import { logMappingAnalysis } from './mapping-logger';
@@ -1618,7 +1618,8 @@ async function mapIngredientWithFallbackCore(
             // C6970 D30: a Spanish line always reaches the normalize call (a high-scoring Spanish OFF
             // hit would skip it and keep a Spanish key). Read from the RAW trimmed line: the parser has
             // already stripped the Spanish unit words from baseName. English lines: false, unchanged.
-            const spanishLine = isSpanishLine(trimmed);
+            // s490 TOAST-DIGIT (counted-toast-escape.ts): `1 pan tostado` takes the Spanish normalize, as `un pan tostado` does.
+            const spanishLine = isSpanishLine(trimmed) || wantsSpanishToastNormalize(trimmed);
 
             if (gateDecision.shouldCallLlm || spanishLine) {
                 logger.info('normalize_gate.calling_llm', {
