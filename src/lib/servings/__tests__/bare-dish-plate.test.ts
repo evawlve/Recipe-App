@@ -143,6 +143,10 @@ describe('bareDishPlateGrams', () => {
         ['una ensaladita', 'Salad', 361, 112.5], ['ensaladita', 'Garden salad', 171, 112.5],
         ['media ensalada', 'Garden salad', 50, 75], ['media ensalada', 'Salad', 180.5, 75],
         ['media ensalada verde', 'Garden salad', 50, 75], ['half a salad', 'Salad', 113.5, 75],
+        // s490 SALAD-MEDIANA: a medium salad is the one salad (live 171 g package_count_sibling on the garden salad).
+        ['una ensalada mediana', 'Garden salad', 171, 150], ['ensalada mediana', 'Salad', 361, 150],
+        ['Una Ensalada Mediana', 'Ensalada', 300, 150], ['una ensalada mediano', 'Garden salad', 171, 150],
+        ['la ensalada mediana', 'Salad', 100, 150],
     ];
     it.each(SIZE_FIRES)('bills `%s` on %s (%d g) as %d g', (line, food, grams, sized) => {
         expect(run(line, food, grams)).toEqual({ grams: sized, key: 'ensalada', serving: 'salad' });
@@ -156,7 +160,11 @@ describe('bareDishPlateGrams', () => {
         ['1 ensalada grande', 'Salad'], ['1/2 ensalada', 'Salad'], ['media taza de ensalada', 'Salad'], ['medio plato de ensalada', 'Salad'],
         ['una ensalada grande', 'Egg salad'], ['media ensalada', 'Fruit salad'], ['ensaladita', 'Chicken caesar salad'],
         ['a large salad', 'Salad'], ['a small salad', 'Salad'], ['a big salad', 'Big Salad'], ['una ensalada verde grande', 'Salad'],
-        ['una ensalada mediana', 'Salad'], ['media torta', 'Ham sandwich'], ['un ceviche grande', 'Ceviche'], ['medio ceviche', 'Ceviche'],
+        ['media torta', 'Ham sandwich'], ['un ceviche grande', 'Ceviche'], ['medio ceviche', 'Ceviche'],
+        // s490 SALAD-MEDIANA controls: named, counted, a digit, a unit, the wrong record, English `medium` (a unit), and `media` + `mediana`.
+        ['una ensalada mediana de pollo', 'Salad'], ['2 ensaladas medianas', 'Salad'], ['dos ensaladas medianas', 'Salad'],
+        ['1 ensalada mediana', 'Salad'], ['una ensalada mediana', 'Egg salad'], ['a medium salad', 'Salad'], ['medium salad', 'Salad'],
+        ['media ensalada mediana', 'Salad'], ['una ensalada verde mediana', 'Salad'], ['una papa mediana', 'Salad'],
     ];
     it.each(SIZE_KEEPS)('keeps `%s` on %s', (line, food) => {
         expect(run(line, food, 361)).toBeNull();
@@ -165,6 +173,7 @@ describe('bareDishPlateGrams', () => {
     it('keeps a sized salad already at its size', () => {
         expect(run('una ensalada grande', 'Salad', 225)).toBeNull();
         expect(run('media ensalada', 'Salad', 75)).toBeNull();
+        expect(run('una ensalada mediana', 'Garden salad', 150)).toBeNull();
     });
 
     it('keeps a torta whose record is not the sandwich', () => {
@@ -296,6 +305,12 @@ describe('buildOffResult on the records the bare dish lines ride', () => {
         expect(r?.servingTier).toBe('bare_dish_plate');
         expect(r?.grams).toBe(75);
         expect(r?.servingDescription).toBe('0.5 salad (~75g, dish default)');
+    });
+    it('bills `una ensalada mediana` one salad under its 171 g label (s490 SALAD-MEDIANA)', async () => {
+        const r = await bill('una ensalada mediana', 'off_1000000000168', 'Garden salad', 171, '171.0g');
+        expect(r?.servingTier).toBe('bare_dish_plate');
+        expect(r?.grams).toBe(150);
+        expect(r?.servingDescription).toBe('1 salad (~150g, dish default)');
     });
     it('keeps `media ensalada de pollo` off the salad row (s490 SALAD-SIZE)', async () => {
         const r = await bill('media ensalada de pollo', 'off_1000000000154', 'Salad', null, null);
