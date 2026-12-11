@@ -510,8 +510,9 @@ describe('the mapper reads the model answer through seat 2', () => {
         ['una orden de enchiladas rojas', 'enchiladas rojas', 'red enchiladas', 'Red Chile Cheese Enchiladas', 'enchilada red'],
         // s485 ES-DISH-8: the 2026-12-08 audit line; `pedazo` is no unit, so only seat 2 reaches the member
         ['un pedazo de pastel', 'pastel', 'cake', 'Cake', 'cake'],
-        // s490 TOAST-EN: the model's English answer goes back to the Spanish name the floor row reads
-        ['un pan tostado', 'toasted bread', 'pan tostado', 'Pan tostado', 'pan tostado'],
+        // s490 TOAST-EN: the model's English answer goes back to the Spanish name the floor row reads; pinned on the
+        // bare line since s490 TOAST-KEY (a counted toast line saves nothing: counted-toast-escape.test.ts)
+        ['pan tostado', 'toasted bread', 'pan tostado', 'Pan tostado', 'pan tostado'],
     ])('%s -> model %s: the last retrieval query, the rerank query and the saved canonicalBase read %s', async (line, answer, english, record, key) => {
         currentLine = line;
         stubPool(record);
