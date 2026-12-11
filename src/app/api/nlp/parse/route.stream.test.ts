@@ -159,10 +159,16 @@ describe('/api/nlp/parse ?stream=1', () => {
     resolveFoodDetails.mockResolvedValue(DETAILS);
     // Lines resolve in REVERSE input order (the last line is the fastest), so a stream
     // that merely mirrored input order would fail the ordering assertion below.
+    // The order is set by event-loop turns, not by the clock: line i resolves after
+    // (LINES.length - i) setImmediate turns, and each turn drains the microtasks of the
+    // line that resolved in the turn before (its item frame included). A setTimeout ladder
+    // 5 ms apart flaked on CI: a stall between two lines' timers swapped them ([2, 0, 1]).
     mapIngredientWithFallback.mockImplementation(async (line: string, opts: { telemetry?: { cacheHit?: string } }) => {
       if (opts?.telemetry) opts.telemetry.cacheHit = 'early';
       const idx = LINES.indexOf(line);
-      await new Promise((resolve) => setTimeout(resolve, (LINES.length - idx) * 5));
+      for (let turn = idx; turn < LINES.length; turn += 1) {
+        await new Promise((resolve) => setImmediate(resolve));
+      }
       return { ...MAPPED, foodName: `Cereal ${idx}` };
     });
   });
