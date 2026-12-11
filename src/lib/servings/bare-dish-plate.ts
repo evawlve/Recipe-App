@@ -21,6 +21,16 @@
 //   shrimp record must be plain shrimp or the diabla dish) and is not a sauce, paste, powder, mix, kit, chip, cracker,
 //   marinade or noodle (BARE_DISH_NOT_THE_DISH), so a retrieval that re-draws onto a jar of mole, shrimp chips or a
 //   fruit cocktail keeps its bill.
+// A SANDWICH TORTA IS ONE TORTA (s490 TORTA-320; Diego's daily list 2026-12-10, item 5: "'una torta' / 'un huarache' still
+// 100 g: a later row at 320 g"). The two named tortas that land on an OFF sandwich record under a torta (deploy 83, warm
+// nosave, 2026-12-10 19:39-19:41Z, tags s490-torta-04/15/18): `una torta de jamon` 100 g (the record's 100 g label) and
+// `torta de pierna` 142 g bill one torta, 320 g (Diego's figure; the door's measured torta twins in spanish-staple-names.ts
+// read 142, 236, 319.5, 360, 403 g, median 319.5). Named lines only, never a `torta de <word>` pattern: the word after
+// `de` does not separate the sandwich from the omelette, the cake and the fritter (`torta de huevo`, `de queso`, `de
+// elote`, `de papa`, `de camaron`), and the record must name the sandwich (a ham-only or pork-only record, or the plain
+// roll bare `torta` rides, keeps its bill). Out, each its own row: bare `torta` (a plain roll record), `un huarache` (a
+// raw masa-shell record: grams cannot fix an identity), and the FatSecret-billed tortas (milanesa, ahogada, cubana, de
+// chorizo, de tamal).
 export interface BareDishPlate {
     key: string;
     /** Folded line forms, a leading article already dropped. */
@@ -28,6 +38,8 @@ export interface BareDishPlate {
     /** The RECORD name must match (folded). */
     recordRe: RegExp;
     grams: number;
+    /** The serving word on the wire when it is not `plate` (`torta`). */
+    serving?: string;
 }
 
 export const BARE_DISH_PLATES: readonly BareDishPlate[] = Object.freeze([
@@ -45,11 +57,17 @@ export const BARE_DISH_PLATES: readonly BareDishPlate[] = Object.freeze([
     // `un vaso de coctel de camaron` 227 g on off_0245213005002, the record bare `coctel de camaron` rides (bare: its
     // 141 g label): a coctel is served by the glass, so its glass is its plate.
     { key: 'coctel de camaron', lines: ['coctel de camaron', 'coctel de camarones'], recordRe: /(?=.*\b(?:coctel|cocktail)\b)(?=.*\b(?:camaron(?:es)?|shrimps?)\b)/, grams: 227 },
+    // s490 TORTA-320: `una torta de jamon` rides off_2621705103186 (a ham sandwich, its 100 g label).
+    { key: 'torta de jamon', lines: ['torta de jamon'], recordRe: /(?=.*\b(?:ham|jamon)\b)(?=.*\b(?:sandwich|torta)\b)/, grams: 320, serving: 'torta' },
+    // s490 TORTA-320: `torta de pierna` rides off_0735199193003 (a roast pork sandwich, its 142 g label).
+    { key: 'torta de pierna', lines: ['torta de pierna'], recordRe: /(?=.*\b(?:pork|pierna)\b)(?=.*\b(?:sandwich|torta)\b)/, grams: 320, serving: 'torta' },
 ]);
 
 // A record that is a sauce, a paste, a powder, a mix or a kit is an ingredient of the dish, not a plate of it; a chip,
-// a cracker, a snack, a noodle cup or a tostada is another food that carries the dish's name.
-const BARE_DISH_NOT_THE_DISH = /\b(sauce|salsa|paste|pasta|polvo|powder|mix|seasoning|sazonador|concentrate|concentrado|kit|dry|dried|seco|secos|base|marinade|marinada|chips?|crackers?|snacks?|ramen|noodles?|tostadas?|dip)\b/;
+// a cracker, a snack, a noodle cup or a tostada is another food that carries the dish's name; a spread (s490: a ham
+// sandwich spread) is an ingredient too, and so is a deli meat sold for a sandwich (s490 refute: OffFood names a sliced
+// `Sandwich Ham` and pork `Breakfast Sandwich Steaks`, which name the meat AND a sandwich but are not one).
+const BARE_DISH_NOT_THE_DISH = /\b(sauce|salsa|paste|pasta|polvo|powder|mix|seasoning|sazonador|concentrate|concentrado|kit|dry|dried|seco|secos|base|marinade|marinada|chips?|crackers?|snacks?|ramen|noodles?|tostadas?|dip|spreads?|untable|sliced|steaks?|patty|patties|^sandwich (?:ham|jamon)|jamon (?:de|para) sandwich)\b/;
 
 const BARE_DISH_ARTICLE = /^(?:un|una|el|la)\s+/;
 
@@ -66,7 +84,7 @@ export interface BareDishPlateInput {
 }
 
 /** One plate of a bare Spanish dish line when the cascade billed less than a plate, else null. */
-export function bareDishPlateGrams(input: BareDishPlateInput): { grams: number; key: string } | null {
+export function bareDishPlateGrams(input: BareDishPlateInput): { grams: number; key: string; serving?: string } | null {
     if (process.env.OFF_BARE_SERVING_GUARD === '0') return null;
     if (!input.bareRequest) return null;
     const line = dishFold(input.rawLine).replace(BARE_DISH_ARTICLE, '');
@@ -76,7 +94,7 @@ export function bareDishPlateGrams(input: BareDishPlateInput): { grams: number; 
         if (!row.lines.includes(line)) continue;
         if (!row.recordRe.test(record)) return null;
         if (!(input.grams < row.grams)) return null;
-        return { grams: row.grams, key: row.key };
+        return row.serving ? { grams: row.grams, key: row.key, serving: row.serving } : { grams: row.grams, key: row.key };
     }
     return null;
 }

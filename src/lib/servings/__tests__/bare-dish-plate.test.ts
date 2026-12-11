@@ -61,11 +61,59 @@ describe('bareDishPlateGrams', () => {
         ['chicken and rice', 'Chicken and rice'], ['shrimp cocktail', 'Shrimp Cocktail'], ['a shrimp cocktail', 'Shrimp Cocktail'],
         ['chicken mole', 'Chicken Mole'], ['a ceviche', 'Ceviche'], ['ceviche tostada', 'Ceviche'], ['una tostada de ceviche', 'Ceviche'],
         ['ceviche de camaron', 'Ceviche'], ['arroz con pollo goya', 'Arroz con pollo'], ['arroz', 'Arroz con pollo'], ['mole', 'Pollo con Mole'],
-        ['una torta de jamon', 'Ham sandwich'], ['un huarache', 'Huarache'], ['birria', 'Birria'], ['huevos rancheros', 'Huevos rancheros'],
+        ['un huarache', 'Huarache'], ['birria', 'Birria'], ['huevos rancheros', 'Huevos rancheros'],
         ['arroz con frijoles', 'Beans and rice'], ['arroz con leche', 'Arroz con leche'],
     ];
     it.each(KEEPS)('keeps `%s` on %s', (line, food) => {
         expect(run(line, food)).toBeNull();
+    });
+
+    // s490 TORTA-320: the two named sandwich tortas bill one torta.
+    const TORTA_FIRES: Array<[string, string, number]> = [
+        ['una torta de jamon', 'Ham sandwich', 100], ['una torta de jamón', 'Ham sandwich', 100], ['torta de jamón', 'Ham sandwich', 100],
+        ['Torta de Jamon', 'Ham sandwich', 100], ['la torta de jamon', 'Ham sandwich', 100],
+        ['torta de pierna', 'Roast pork sandwich', 142], ['una torta de pierna', 'Roast pork sandwich', 142],
+    ];
+    it.each(TORTA_FIRES)('bills `%s` on %s (%d g) one torta', (line, food, grams) => {
+        const r = run(line, food, grams);
+        expect(r?.grams).toBe(320);
+        expect(r?.serving).toBe('torta');
+    });
+
+    // s490 TORTA-320 controls: bare and plural tortas, counts, English, the omelette / cake / fritter senses, the
+    // FatSecret-billed tortas, and every huarache keep their bill.
+    const TORTA_KEEPS: Array<[string, string]> = [
+        ['torta', 'Torta (Roll)'], ['una torta', 'Torta (Roll)'], ['tortas', 'Tortas'], ['tortas de jamon', 'Ham sandwich'],
+        ['2 tortas de jamon', 'Ham sandwich'], ['dos tortas de jamón', 'Ham sandwich'], ['1 torta de jamon', 'Ham sandwich'],
+        ['una pieza de torta de jamon', 'Ham sandwich'], ['media torta de jamon', 'Ham sandwich'],
+        ['ham torta', 'Ham sandwich'], ['ham sandwich', 'Ham sandwich'], ['a ham sandwich', 'Ham sandwich'], ['torta', 'Ham sandwich'],
+        ['torta de huevo', 'Egg sandwich'], ['una torta de huevo', 'Torta de huevo'], ['una torta de elote', 'Corn cake'],
+        ['torta de papa', 'Tortilla de papa'], ['tortas de camaron', 'Shrimp Tortillas'], ['torta de queso', 'Cheese sandwich'],
+        ['torta de pollo', 'Pollo'], ['torta de milanesa', 'Steak sandwich'], ['torta ahogada', 'Carnitas sandwich'],
+        ['una torta de tamal', 'Tamal'], ['torta cubana', 'Cuban sandwich'], ['torta de chorizo', 'Chorizo sandwich'],
+        ['pastel', 'Pastel'], ['tarta', 'Tarta'], ['torta de jamon y queso', 'Ham sandwich'],
+        ['un huarache', 'Huarache'], ['huarache', 'Huarache'], ['huarache de bistec', 'Steak Huarache'], ['huaraches', 'Huaraches'],
+    ];
+    it.each(TORTA_KEEPS)('keeps `%s` on %s', (line, food) => {
+        expect(run(line, food)).toBeNull();
+    });
+
+    it('keeps a torta whose record is not the sandwich', () => {
+        expect(run('una torta de jamon', 'Torta (Roll)')).toBeNull();
+        expect(run('una torta de jamon', 'Jamon de pavo')).toBeNull();
+        expect(run('torta de jamon', 'Ham')).toBeNull();
+        expect(run('torta de pierna', 'Pierna de cerdo')).toBeNull();
+        expect(run('torta de pierna', 'Pork roast')).toBeNull();
+        expect(run('torta de jamon', 'Ham sandwich spread')).toBeNull();
+        expect(run('torta de jamon', 'Ham and cheese sandwich kit')).toBeNull();
+    });
+
+    it('keeps a torta on a deli meat sold for a sandwich (s490 refute)', () => {
+        expect(run('torta de jamon', 'Sliced Sandwich Ham')).toBeNull();
+        expect(run('torta de jamon', 'Sandwich Ham')).toBeNull();
+        expect(run('una torta de jamon', 'Jamon para sandwich')).toBeNull();
+        expect(run('torta de pierna', 'Pork Breakfast Sandwich Steaks')).toBeNull();
+        expect(run('torta de jamon', 'Ham & Munster Torta w/ spicy Brown Mustard')?.grams).toBe(320);
     });
 
     it('keeps the bill when the record is not the dish', () => {
@@ -92,12 +140,16 @@ describe('bareDishPlateGrams', () => {
         expect(run('ceviche', 'Ceviche', 300)).toBeNull();
         expect(run('ceviche', 'Ceviche', 454)).toBeNull();
         expect(run('arroz con pollo', 'Arroz con pollo', 349.9)).toEqual({ grams: 350, key: 'arroz con pollo' });
+        expect(run('una torta de jamon', 'Ham sandwich', 320)).toBeNull();
+        expect(run('torta de pierna', 'Roast pork sandwich', 403)).toBeNull();
     });
 
     it('holds exactly the measured rows', () => {
         expect(BARE_DISH_PLATES.map((r) => [r.key, r.grams])).toEqual([
             ['ceviche', 300], ['arroz con pollo', 350], ['pollo en mole', 250], ['camarones a la diabla', 250], ['coctel de camaron', 227],
+            ['torta de jamon', 320], ['torta de pierna', 320],
         ]);
+        expect(BARE_DISH_PLATES.filter((r) => r.serving).map((r) => [r.key, r.serving])).toEqual([['torta de jamon', 'torta'], ['torta de pierna', 'torta']]);
     });
 
     it('is off under the bare-guard kill switch', () => {
@@ -151,6 +203,25 @@ describe('buildOffResult on the records the bare dish lines ride', () => {
         const r = await bill('coctel de camaron', 'off_1000000000048', 'Mexican Style Shrimp Cocktail', 141, '5 z (141 g)');
         expect(r?.servingTier).toBe('bare_dish_plate');
         expect(r?.grams).toBe(227);
+    });
+    it('bills `una torta de jamón` one torta over its 100 g label (s490 TORTA-320)', async () => {
+        const r = await bill('una torta de jamón', 'off_1000000000079', 'Ham sandwich', 100, '100.0g');
+        expect(r?.servingTier).toBe('bare_dish_plate');
+        expect(r?.grams).toBe(320);
+        expect(r?.servingDescription).toBe('1 torta (~320g, dish default)');
+    });
+    it('bills `torta de pierna` one torta over its 142 g label (s490 TORTA-320)', async () => {
+        const r = await bill('torta de pierna', 'off_1000000000086', 'Roast pork sandwich', 142, '5 ONZ (142 g)');
+        expect(r?.servingTier).toBe('bare_dish_plate');
+        expect(r?.grams).toBe(320);
+    });
+    it('keeps bare `torta` on a plain roll (s490 TORTA-320)', async () => {
+        const r = await bill('torta', 'off_1000000000093', 'Torta (Roll)', 135, '1 torta (135 g)');
+        expect(r?.servingTier).not.toBe('bare_dish_plate');
+    });
+    it('still says one plate for a plate row', async () => {
+        const r = await bill('ceviche', 'off_1000000000017', 'Ceviche', 85, '3 ONZ (85 g)');
+        expect(r?.servingDescription).toBe('1 plate (~300g, dish default)');
     });
     it('keeps a counted dish on its label (`2 ceviches`)', async () => {
         const r = await bill('2 ceviches', 'off_1000000000055', 'Ceviche', 85, '3 ONZ (85 g)');
