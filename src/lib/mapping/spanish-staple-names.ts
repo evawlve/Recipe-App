@@ -846,5 +846,37 @@ export function rewriteSpanishStapleAnswer(answer: string, line: string): string
     const english = SPANISH_STAPLE_WHOLE_NAMES[key];
     if (!english) return answer;
     const typed = new RegExp(`(?:^|[^a-z0-9])${key.replace(/ /g, '\\s+')}(?:$|[^a-z0-9])`);
-    return typed.test(fold(line || '').toLowerCase()) ? english : answer;
+    if (!typed.test(typedLine)) return answer;
+    if (BARE_SALAD_KEYS.has(key) && !isPlainSaladLine(typedLine, key)) return answer;
+    return english;
+}
+
+/**
+ * s490 NAMED-SALAD-GUARD (Diego item 42b, queued with SALAD-ID): a bare `salad` / `ensalada` ANSWER reaches the
+ * `garden salad` twin only when the user's line is itself a plain salad: the key once, every other word an article, a
+ * count or weight, a size, a portion or a plain-salad word (PLAIN_SALAD_WORDS), `sin aderezo` / `no dressing` allowed.
+ * A named line keeps the model's bare answer, as before SALAD-ID: MappingEventLog (2026-12-11) holds `egg salad` ->
+ * `salad` (4 sends, 2026-07/08) and `salad with chicken` -> `salad` (1, 2026-07), none since; `ensalada de pollo`, `tuna salad`,
+ * `ensalada cesar` and every other named salad are held back the same way. A Spanish `con` tail never reaches this test whole:
+ * splitSpanishCon() hands `una ensalada pequena con aguacate` over as `una ensalada pequena` + `aguacate`. Seat 1 reads whole names only.
+ */
+const BARE_SALAD_KEYS: ReadonlySet<string> = new Set(['ensalada', 'salad']);
+const PLAIN_SALAD_WORDS: ReadonlySet<string> = new Set([
+    'a', 'an', 'the', 'one', 'my', 'un', 'una', 'uno', 'la', 'el', 'mi', 'de', 'of',
+    'g', 'gr', 'grs', 'gramos', 'grams', 'oz',
+    'media', 'medio', 'half', 'poquito', 'poquita', 'poco', 'bastante', 'little', 'bit', 'some',
+    'plato', 'platos', 'platito', 'plate', 'plates', 'tazon', 'taza', 'tazas', 'bowl', 'bowls', 'cup', 'cups', 'porcion', 'porciones',
+    'portion', 'serving', 'servings', 'orden', 'order', 'side',
+    'grande', 'pequena', 'pequeno', 'chica', 'chico', 'mediana', 'mediano', 'large', 'small', 'medium', 'big',
+    'homemade', 'casera', 'restaurant', 'garden', 'green', 'verde', 'mixta', 'mixed', 'mix', 'spring', 'lettuce', 'lechuga',
+    'simple', 'plain',
+]);
+const NO_DRESSING = /\b(?:sin|no|without)\s+(?:aderezo|dressing)\b/g;
+const COUNT_OR_WEIGHT = /^\d+(?:[.,]\d+)?(?:g|gr|oz)?$/;
+
+/** True when `typedLine` (folded, lower case) is the bare salad `key` with plain words only around it. */
+function isPlainSaladLine(typedLine: string, key: string): boolean {
+    const words = typedLine.replace(NO_DRESSING, ' ').split(/[^a-z0-9.,]+/).map((w) => w.replace(/[.,]+$/, '')).filter(Boolean);
+    return words.filter((w) => w === key).length === 1
+        && words.every((w) => w === key || PLAIN_SALAD_WORDS.has(w) || COUNT_OR_WEIGHT.test(w));
 }
