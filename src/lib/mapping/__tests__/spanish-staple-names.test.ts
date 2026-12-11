@@ -436,6 +436,13 @@ const TARGETS: Array<[string, string]> = [
     ['la carne de puerco en salsa verde', 'pork chile verde'],
     ['ensalada verde', 'garden salad'],
     ['una ensalada verde', 'garden salad'],
+    // s490 SALAD-ID (Diego 2026-12-10, item 34b): a bare salad is a plain green salad, the `ensalada verde` twin.
+    ['ensalada', 'garden salad'],
+    ['una ensalada', 'garden salad'],
+    ['Ensalada', 'garden salad'],
+    ['la ensalada', 'garden salad'],
+    ['salad', 'garden salad'],
+    ['Salad', 'garden salad'],
     ['cebollita', 'green onion'],
     ['una cebollita', 'green onion'],
     ['cebollitas', 'green onions'],
@@ -591,7 +598,7 @@ const CONTROLS: string[] = [
     'dos huevos fritos', 'huevos fritos con frijoles', 'pechuga', 'pechuga de pollo', 'pechuga asada con ensalada', 'sopa de verduras con pollo',
     'galletas de avena con chispas', 'galletas', 'arroz rojo con frijoles', 'arroz blanco', 'horchata', 'agua de horchata con fresa',
     'papaya', 'sopa de frijol con elote', 'frijol', 'carne de puerco', 'chile verde', 'tostada de frijoles con queso',
-    'ensalada de pollo con manzana', 'ensalada', 'capirotada de leche', 'caldo de pescado y camaron', 'pescado', 'camote enmielado',
+    'ensalada de pollo con manzana', 'capirotada de leche', 'caldo de pescado y camaron', 'pescado', 'camote enmielado',
     'pan de camote', 'nieve de mango', 'nieve', 'jugo verde con pina', 'jugo de naranja', 'tacos de bistec con queso', 'bistec',
     'milanesa de pollo', 'milanesa', 'sopa de pasta con pollo', 'espagueti',
     'grilled chicken breast', 'vegetable soup', 'fried egg', 'oatmeal cookies', 'bean soup', 'pork chile verde', 'bean tostada',
@@ -661,10 +668,14 @@ const CONTROLS: string[] = [
     'gelatinas de fresa', 'gelatina de fresa sin azucar', 'gelatina de fresa light', 'una gelatina', 'gelatina de leche', 'pastel de chocolate',
     'pastel de tres leches', 'pastel azteca', 'pastel de nata', 'a pastel de nata', 'un pedazo de pastel', 'un pastelito', 'una donita',
     'una dona glaseada', 'dona glaseada de krispy kreme', 'dona de azucar', 'milanesa', 'una milanesa', 'torta de milanesa de pollo',
-    'carne de puerco', 'puerco en salsa verde con frijoles', 'ensalada verde con aguacate', 'ensalada', 'cebolla', 'una cebolla', 'cebollas',
+    'carne de puerco', 'puerco en salsa verde con frijoles', 'ensalada verde con aguacate', 'cebolla', 'una cebolla', 'cebollas',
     'cebollitas cambray', 'papa al horno con queso', 'carne de res', 'elote en vaso con mayonesa', 'elote', 'un elote',
     'donut', 'chocolate glazed donut', 'cake', 'cakes', 'steak sandwich', 'garden salad', 'green onion', 'green onions', 'baked potato',
     'beef stew', 'strawberry gelatin', 'elote style corn', 'grilled corn',
+    // s490 SALAD-ID: a plural, a size word, a named or dressed salad, English with an English article, and the twins keep theirs.
+    'ensaladas', 'dos ensaladas', 'ensalada grande', 'una ensalada grande', 'ensalada sin aderezo', 'ensalada rusa', 'ensalada de frutas',
+    'ensalada cesar', 'ensalada de papa', 'a salad', 'the salad', 'salads', 'side salad', 'a side salad', 'egg salad', 'fruit salad',
+    'green salad', 'house salad', 'salad dressing', 'salad with chicken', 'salad bowl',
     // s485 SPLIT-EXTRA: the cut names, longer names and the English twins keep theirs (`avena con leche` itself moved to TARGETS).
     'galletas de avena con leche', 'licuado de avena con leche', 'avena con leche y platano', 'avena con platano',
     'quesadillas de harina con queso', 'quesadilla con queso', 'una quesadilla con queso', 'gelatina de fresa con leche', 'atole de avena con leche',
@@ -1030,6 +1041,13 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['dos tortas de milanesa', 'steak sandwich'],
         ['carne de puerco en salsa verde', 'pork chile verde'],
         ['ensalada verde', 'garden salad'],
+        // s490 SALAD-ID: bare, article, the diminutive the parser folds, English, and #920's weighed side (`120 g ensalada`)
+        ['ensalada', 'garden salad'],
+        ['una ensalada', 'garden salad'],
+        ['una ensaladita', 'garden salad'],
+        ['salad', 'garden salad'],
+        ['1 salad', 'garden salad'],
+        ['120 g ensalada', 'garden salad'],
         ['cebollitas', 'green onions'],
         ['una cebollita', 'green onion'],
         ['una papa al horno', 'baked potato'],
@@ -1124,6 +1142,11 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['huevos fritos', '', 'fried eggs'],
         ['2 huevos fritos', '', 'fried eggs'],
         ['huevos fritos y tocino', 'huevos fritos', 'fried eggs'],
+        // s490 SALAD-ID: the segmenter hands a Spanish salad item over as English `salad` (15 of 20 segmented items, MappingEventLog)
+        ['ensalada', 'salad', 'garden salad'],
+        ['ensalada', 'ensalada', 'garden salad'],
+        ['una ensalada', 'salad', 'garden salad'],
+        ['a salad', 'salad', 'garden salad'],
     ])('segmenter item %s (normalizedForm %s): the retrieval query is %s', async (line, nf, english) => {
         await mapIngredientWithFallback(line, { normalizedForm: nf });
         expect(queries().length).toBeGreaterThan(0);
