@@ -98,7 +98,7 @@ describe('/api/nlp/parse Spanish con split', () => {
     llmReturns(split);
     const response = await POST(parseRequest({ text: 'dos huevos con chorizo' }));
     expect(response.status).toBe(200);
-    expect(mapped()).toEqual([['dos huevos', undefined], ['chorizo', undefined]]);
+    expect(mapped()).toEqual([['dos huevos', undefined], ['40 g chorizo', undefined]]); // s490 TOPPING-PORTION: a bare chorizo after con bills 40 g
     expect(prisma.segmentationCache.upsert).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { lineKey_parserVersion: { lineKey: 'dos huevos con chorizo', parserVersion: SEG_PARSER_VERSION } },
@@ -132,7 +132,7 @@ describe('/api/nlp/parse Spanish con split', () => {
     llmReturns(Array.from({ length: MAX_SEGMENTED_ITEMS }, (_, i) => seg(`huevo ${i} con jamon`)));
     await POST(parseRequest({ text: 'huevos con jamon' }));
     expect(mapIngredientWithFallback).toHaveBeenCalledTimes(MAX_SEGMENTED_ITEMS);
-    expect(mapped().slice(0, 2)).toEqual([['huevo 0', undefined], ['jamon', undefined]]);
+    expect(mapped().slice(0, 2)).toEqual([['huevo 0', undefined], ['30 g jamon', undefined]]); // s490 TOPPING-PORTION
   });
 
   test('a kept short line never reaches the segmenter at all (fast path unchanged)', async () => {

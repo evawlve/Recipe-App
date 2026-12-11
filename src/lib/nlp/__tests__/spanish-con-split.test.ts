@@ -169,7 +169,7 @@ describe('splitSpanishCon(items, line): a kept name the segmenter cut is joined 
     ['una taza de avena con 1 taza de leche', ['una taza de avena', '1 taza de leche']],
     ['dos tazas de avena con leche', ['2 tazas de avena', 'leche']],
     ['un burrito de pollo con queso', ['un burrito de pollo', 'queso']],
-    ['dos quesadillas de harina con queso', ['dos quesadillas de harina', 'queso']],
+    // (`dos quesadillas de harina con queso` moved to the s490 SPLIT-EXTRA block: never joined, its cheese part is dropped)
     ['oatmeal with milk', ['oatmeal', 'milk']],
     ['a cup of oatmeal with milk', ['a cup of oatmeal', 'milk']],
     ['una taza de avena con leche', ['leche', 'una taza de avena']],
@@ -282,5 +282,67 @@ describe('splitSpanishCon(items, line): a kept name the segmenter cut is joined 
     expect(out.items.map(i => i.rawText)).toEqual(['huevos', 'chorizo', 'una taza de avena con leche']);
     expect(out.items[0]).toBe(items[0]);
     expect(items).toEqual(copy);
+  });
+});
+
+describe('splitSpanishCon(items, line): a cheese tail on a dish that holds its cheese is dropped (s490 SPLIT-EXTRA)', () => {
+  const run = (line: string, parts: string[]): string[] => splitSpanishCon(parts.map(p => it_(p, '')), line).items.map(i => i.rawText);
+
+  // Live, deploy 83, warm: each line billed the dish plus a bare `queso` part 30 g (off_9339687266388).
+  it.each([
+    ['dos quesadillas de harina con queso', ['dos quesadillas de harina con queso'], ['dos quesadillas de harina']],
+    ['dos quesadillas de harina con queso', ['dos quesadillas de harina', 'queso'], ['dos quesadillas de harina']],
+    ['quesadilla con queso', ['quesadilla', 'queso'], ['quesadilla']],
+    ['una quesadilla con queso', ['una quesadilla con queso'], ['una quesadilla']],
+    ['quesadilla de pollo con queso', ['quesadilla de pollo', 'queso'], ['quesadilla de pollo']],
+    ['Quesadilla de Pollo con Queso', ['Quesadilla de Pollo con Queso'], ['Quesadilla de Pollo']],
+    ['molletes con queso', ['molletes', 'queso'], ['molletes']],
+    ['unos molletes con queso', ['unos molletes con queso'], ['unos molletes']],
+    ['3 quesadillas con queso', ['3 quesadillas', 'con queso'], ['3 quesadillas']],
+    ['una quesadillita con quesito', ['una quesadillita', 'quesito'], ['una quesadillita']],
+    ['una quesadilla grande con queso', ['una quesadilla grande', 'queso'], ['una quesadilla grande']],
+    ['una quesadilla con queso y frijoles', ['una quesadilla', 'queso', 'frijoles'], ['una quesadilla', 'frijoles']],
+    ['huevos con chorizo y dos quesadillas con queso', ['huevos', 'chorizo', 'dos quesadillas', 'queso'], ['huevos', 'chorizo', 'dos quesadillas']],
+  ])('%s %j -> %j', (line, parts, out) => {
+    expect(run(line, parts)).toEqual(out);
+  });
+
+  // Controls: the cheese is real added cheese, or the dish's cheese is optional, or the line never reads `<dish> con queso`.
+  it.each([
+    ['burrito con queso extra', ['burrito', 'queso extra'], ['burrito', 'queso extra']],
+    ['un burrito de frijoles con queso', ['un burrito de frijoles', 'queso'], ['un burrito de frijoles', 'queso']],
+    ['tacos con queso', ['tacos con queso'], ['tacos', 'queso']],
+    ['enchiladas con queso', ['enchiladas', 'queso'], ['enchiladas', 'queso']],
+    ['dos tostadas de frijol con queso', ['dos tostadas de frijol con queso'], ['dos tostadas de frijol', 'queso']],
+    ['quesadilla con queso oaxaca', ['quesadilla', 'queso oaxaca'], ['quesadilla', 'queso oaxaca']],
+    ['quesadilla con mucho queso', ['quesadilla con mucho queso'], ['quesadilla', 'mucho queso']],
+    ['quesadilla y queso', ['quesadilla', 'queso'], ['quesadilla', 'queso']],
+    ['quesadilla con crema', ['quesadilla con crema'], ['quesadilla', 'crema']],
+    ['quesadilla con queso', ['quesadilla', 'queso panela'], ['quesadilla', 'queso panela']],
+    ['tacos de quesadilla con queso', ['tacos de quesadilla', 'queso'], ['tacos de quesadilla', 'queso']],
+    ['pan con mantequilla', ['pan con mantequilla'], ['pan', 'mantequilla']],
+  ])('control %s %j -> %j', (line, parts, out) => {
+    expect(run(line, parts)).toEqual(out);
+  });
+
+  it('a branded cheese part or a branded dish is never dropped', () => {
+    expect(splitSpanishCon([it_('quesadilla', ''), it_('queso', '', 'lala')], 'quesadilla con queso lala').items.map(i => i.rawText)).toEqual(['quesadilla', 'queso']);
+    expect(splitSpanishCon([it_('quesadilla', '', 'taco bell'), it_('queso', '')], 'quesadilla con queso').items.map(i => i.rawText)).toEqual(['quesadilla', 'queso']);
+  });
+
+  it('the dish item is the same object, the drop is reported, and the input is never mutated', () => {
+    const items = [it_('dos quesadillas de harina', 'quesadillas'), it_('queso', 'cheese')];
+    const copy = JSON.parse(JSON.stringify(items));
+    const out = splitSpanishCon(items, 'dos quesadillas de harina con queso');
+    expect(out.items).toHaveLength(1);
+    expect(out.items[0]).toBe(items[0]);
+    expect(out.drops).toEqual(['queso']);
+    expect(items).toEqual(copy);
+  });
+
+  it('without a line nothing is dropped (offline callers split exactly as before)', () => {
+    const out = splitSpanishCon([it_('quesadilla con queso')]);
+    expect(out.items.map(i => i.rawText)).toEqual(['quesadilla', 'queso']);
+    expect(out.drops).toEqual([]);
   });
 });

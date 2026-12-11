@@ -5,7 +5,7 @@ import { extractUnitHint } from './unit-hint';
 import { expandUnitAbbreviation, expandLeadingAbbreviation } from './unit-abbreviations';
 import { resolveArticleMeasureNouns, resolveLoosePourMeasures } from './loose-measures';
 import { resolveCountTag, splitTrailingCountTag } from './count-tag';
-import { resolveSizedPackage } from './sized-package';
+import { resolveSizedPackage, resolveSpanishDrinkSize } from './sized-package';
 import { isDigitBrandToken, matchDigitBrandTokens } from '../mapping/digit-brands';
 import { detectBrandInQuery } from '../mapping/brand-detector';
 import { isIdentityWholePhrase } from '../mapping/normalization-rules';
@@ -1041,7 +1041,8 @@ export function parseIngredientLine(line: string): ParsedIngredient | null {
 
   // Pre-process package multipliers (e.g. "1/2 (12 oz) package" -> "6 oz")
   // s481 HALF-2-LITER: `half a 2 liter of mountain dew` -> `1 l mountain dew` (sized-package.ts), before the package multiplier.
-  const processedLine = resolveArticleMeasureNouns(resolveLoosePourMeasures(resolvePackageMultipliers(resolveSizedPackage(stripQuantityHedges(resolveCountTag(stripClockTime(line)))))));
+  // s490 MEASURE-WORD: `una coca de 600` -> `600 ml coca` (sized-package.ts), the Spanish order, right before it.
+  const processedLine = resolveArticleMeasureNouns(resolveLoosePourMeasures(resolvePackageMultipliers(resolveSizedPackage(resolveSpanishDrinkSize(stripQuantityHedges(resolveCountTag(stripClockTime(line))))))));
 
   // Handle non-ingredient noise: separators, emojis, etc.
   const trimmed = processedLine.trim();
