@@ -27,6 +27,16 @@
 // - English `cream` alone, `light cream` and heavy, whipping or double cream are a 15 g label group (refute-es5,
 //   read-only SQL 2026-12-08: heavy cream n=141 at 15/15/15 g, light cream n=15 at 15 g), not this 30 g row:
 //   the line must say crema, or sour, clotted or Mexican cream.
+// s490 BARE-SNACK-FLOOR: three SNACK rows (saltines, sliced bread, peanuts) bill ONE serving, and only for a bare plural
+// line: no count, no article that counts (`un`, `una`, `a`), no digit, no bag word. A counted line is the piece table's
+// (`dos galletas saladas` = floorPieceGrams() in floor-piece-seed.ts, 3 g a cracker), and `una galleta salada` is one
+// cracker, never a serving. These rows carry no energy window: the record-name check alone admits them (every word of the
+// record name is a row word), so a record that is another food (`Crema de cacahuate`, `Pan dulce`) keeps the floor.
+// Grams = the median label serving of the OFF records whose WHOLE name is the row's word, read-only SQL 2026-12-10
+// (seat-snackfloor census3.sql): saltines n=58 (p25 15, p75 16); peanuts n=334 (p25 28, p75 30.8). Sliced bread is the
+// exception: its label group (n=263, p25 35, p75 59.6) is WIDER than the 1.5 bar (a label serves one slice or two), so
+// the row bills ONE slice, 30 g, the same answer a bare English `bread` gets from the 'bread slice' seed in
+// default-count-grams.ts (one slice or two is Diego's call).
 export interface FloorSpoonSeed {
     key: string;
     /** The LINE must name one of these (folded, word-bounded). */
@@ -37,9 +47,12 @@ export interface FloorSpoonSeed {
     words: ReadonlySet<string>;
     /** The row is sold by the bag: bag and size words may name it, and a count above one must name the bag. */
     perBag?: boolean;
+    /** A bare plural line only: no count, no counting article, no digit (the snack rows). */
+    bareOnly?: boolean;
     grams: number;
-    minKcal: number;
-    maxKcal: number;
+    /** The record's energy-per-100 g window; a row without one admits on the record name alone. */
+    minKcal?: number;
+    maxKcal?: number;
 }
 
 const w = (s: string): ReadonlySet<string> => new Set(s.split(' '));
@@ -78,6 +91,21 @@ export const FLOOR_SPOON_SEEDS: readonly FloorSpoonSeed[] = Object.freeze([
       words: w('papitas papas fritas chips totopos crisps potato tortilla de maiz corn sal salt sea classic original natural'),
       perBag: true,
       grams: 28, minKcal: 430, maxKcal: 600 },
+    // s490 BARE-SNACK-FLOOR. n=58 (p25 15, p75 16). Plural only: `galleta salada` is one cracker.
+    { key: 'galletas saladas', lineRe: /\b(galletas saladas|saladitas|saltines|saltine crackers|soda crackers)\b/,
+      recordRe: /\b(galletas?|saladas?|saladitas|saltines?|crackers?)\b/,
+      words: w('galletas galleta saladas salada saladitas saltines saltine crackers cracker soda de integrales integral clasicas classic original'),
+      bareOnly: true, grams: 15 },
+    // s490 BARE-SNACK-FLOOR. One slice: the 'bread slice' seed's 30 g (the label group is wider than the bar).
+    { key: 'pan de caja', lineRe: /\b(pan de caja|pan de molde|pan blanco|pan integral|sliced bread|white bread|sandwich bread)\b/,
+      recordRe: /\b(pan|bread)\b/,
+      words: w('pan de caja molde blanco integral bread sliced white sandwich whole wheat'),
+      bareOnly: true, grams: 30 },
+    // s490 BARE-SNACK-FLOOR. n=334 (p25 28, p75 30.8). Plural only: `cacahuate` alone is one nut.
+    { key: 'cacahuates', lineRe: /\b(cacahuates|cacahuetes|peanuts|mani)\b/,
+      recordRe: /\b(cacahuates?|cacahuetes?|peanuts?|mani)\b/,
+      words: w('cacahuates cacahuate cacahuetes cacahuete peanuts peanut mani con chile y limon japoneses enchilados salados tostados sal salt salted roasted dry de'),
+      bareOnly: true, grams: 28 },
 ]);
 
 /** The largest count billed as spoons or bags; above it the line keeps the floor. */
@@ -91,6 +119,8 @@ const FLOOR_SPOON_LINE_WORDS = new Set([
 // A bag, and the words that size it: a perBag row's line only.
 const FLOOR_SPOON_BAG_WORDS = new Set(['bag', 'bags', 'bolsa', 'bolsas', 'bolsita', 'bolsitas']);
 const FLOOR_SPOON_SIZE_WORDS = new Set(['small', 'chica', 'chico', 'pequena']);
+// Words a bareOnly row's line may carry besides its own words: no count and no article that counts one.
+const FLOOR_SPOON_BARE_WORDS = new Set(['some', 'of', 'my', 'unos', 'unas', 'de', 'del', 'poco', 'poquito', 'mi', 'mis']);
 
 function spoonFold(text: string): string {
     return (text || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -120,19 +150,23 @@ export function floorSpoonGrams(input: FloorSpoonInput): { grams: number; key: s
     // A percent is not a count.
     if (/\d\s*(?:%|percent\b|pct\b|por\s*ciento\b)/.test(line)) return null;
     const kcal = input.kcalPer100g == null ? NaN : Number(input.kcalPer100g);
-    if (!Number.isFinite(kcal)) return null;
     const record = spoonFold(input.foodName);
     const lineWords = wordsOf(line).filter((x) => !/^\d+$/.test(x));
     const recordWords = wordsOf(record);
     for (const seed of FLOOR_SPOON_SEEDS) {
         if (!seed.lineRe.test(line) || !seed.recordRe.test(record)) continue;
         const bagged = seed.perBag === true;
-        if (!lineWords.every((x) => seed.words.has(x) || FLOOR_SPOON_LINE_WORDS.has(x)
+        if (seed.bareOnly === true) {
+            // A bare plural: one serving. Any digit or a count above one is the piece table's or keeps the floor.
+            if (qty !== 1 || /\d/.test(line)) continue;
+            if (!lineWords.every((x) => seed.words.has(x) || FLOOR_SPOON_BARE_WORDS.has(x))) continue;
+        } else if (!lineWords.every((x) => seed.words.has(x) || FLOOR_SPOON_LINE_WORDS.has(x)
             || (bagged && (FLOOR_SPOON_BAG_WORDS.has(x) || FLOOR_SPOON_SIZE_WORDS.has(x))))) continue;
         // A count on a chips line counts chips (`dos totopos`), not bags, unless the line names the bag.
         if (bagged && qty > 1 && !lineWords.some((x) => FLOOR_SPOON_BAG_WORDS.has(x))) continue;
         if (!recordWords.every((x) => seed.words.has(x))) continue;
-        if (kcal < seed.minKcal || kcal > seed.maxKcal) continue;
+        if (seed.minKcal != null && seed.maxKcal != null
+            && (!Number.isFinite(kcal) || kcal < seed.minKcal || kcal > seed.maxKcal)) continue;
         return { grams: Math.round(qty * seed.grams * 10) / 10, key: seed.key };
     }
     return null;

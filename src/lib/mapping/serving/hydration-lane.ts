@@ -68,6 +68,7 @@ import { expandUnitAbbreviation } from '../../parse/unit-abbreviations';
 import { resolveVolumeGrams, pickVolumeUnits, LARGE_VOLUME_UNIT_SPELLINGS } from '../../units/volume-density';
 import type { FatsecretMappedIngredient } from '../map-ingredient-with-fallback';
 import { isWriteSuppressed, noteRefusedWrite } from '../../write-policy';
+import { pluralDishOrderGrams, PLURAL_DISH_COUNT } from '../../servings/plural-dish-order';
 
 /**
  * The volume-unit SPELLINGS `buildOffResult()` accepts. UNCHANGED by the B1a
@@ -4417,6 +4418,16 @@ export async function buildOffResult(
         grams = floorSpoon.grams;
         servingDescription = `${qty} ${floorSpoon.key} serving (~${(floorSpoon.grams / qty).toFixed(0)}g each, spoon or bag default)`;
         servingTier = 'floor_spoon_seed';
+    }
+
+    // A plural Spanish dish with no number is an order of three pieces (s487 PLURAL-3; the rows, the piece source and the
+    // guards: pluralDishOrderGrams() in plural-dish-order.ts). A qty-1 bare line only, raise-only.
+    const dishOrder = pluralDishOrderGrams({ grams, bareRequest, rawLine, foodName: hydrated.foodName, labelUnitWord, perLabelUnitGrams });
+    if (dishOrder != null) {
+        logger.info('off.build_result.plural_dish_order', { foodId: candidate.id, key: dishOrder.key, source: dishOrder.source, pieceGrams: dishOrder.pieceGrams, previousTier: servingTier, previousGrams: grams, grams: dishOrder.grams });
+        grams = dishOrder.grams;
+        servingDescription = `${PLURAL_DISH_COUNT} ${dishOrder.key} (~${dishOrder.pieceGrams.toFixed(0)}g each, order default)`;
+        servingTier = 'plural_dish_order';
     }
 
     // A counted piece the table does not know borrows the piece weight its same-name OFF siblings' labels state
