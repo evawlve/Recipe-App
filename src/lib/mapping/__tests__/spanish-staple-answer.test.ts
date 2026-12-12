@@ -310,6 +310,8 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['salad', 'a side salad', 'garden salad'],
         ['salad', '100g salad', 'garden salad'],
         ['Salad', 'garden salad', 'garden salad'],
+        // s490 SALAD-PLURAL-ID: a plain plural line typed alone
+        ['ensaladas', 'ensaladas', 'garden salad'],
         ['Salad', 'garden restaurant salad', 'garden salad'],
         ['salad', '2 1/2 cups of mixed green salad', 'garden salad'],
         ['ensalada', 'ensalada de lechuga', 'garden salad'],
@@ -379,6 +381,12 @@ describe('rewriteSpanishStapleAnswer(): a member answer, when the line holds its
         ['ensalada', '2 ensaladas'],
         ['salad', 'una ensalada de pollo'],
         ['ensaladas', 'dos ensaladas'],
+        // s490 SALAD-PLURAL-ID: a named plural, a sized plural answer (a two-word key), a count word off the plain words
+        ['ensaladas', 'dos ensaladas de atun'],
+        ['ensaladas', 'tres ensaladas cesar'],
+        ['ensaladas grandes', 'dos ensaladas grandes'],
+        ['ensaladas chicas', 'ensaladas chicas'],
+        ['ensaladas', 'egg salads and ensaladas de pollo'],
         ['side salad', 'a side salad'],
         ['egg salad', 'egg salad'],
         ['pure de papa', 'pure de manzana'],

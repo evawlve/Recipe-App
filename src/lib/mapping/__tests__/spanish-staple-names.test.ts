@@ -443,6 +443,16 @@ const TARGETS: Array<[string, string]> = [
     ['la ensalada', 'garden salad'],
     ['salad', 'garden salad'],
     ['Salad', 'garden salad'],
+    // s490 SALAD-PLURAL-ID: the plural and its sized plurals take the singular's twin (bareDishPlateGrams() bills the count).
+    ['ensaladas', 'garden salad'],
+    ['unas ensaladas', 'garden salad'],
+    ['Ensaladas', 'garden salad'],
+    ['ensaladas grandes', 'garden salad'],
+    ['ensaladas medianas', 'garden salad'],
+    ['ensaladas medianos', 'garden salad'],
+    ['ensaladas pequeñas', 'garden salad'],
+    ['ensaladas pequenas', 'garden salad'],
+    ['ensaladas chicas', 'garden salad'],
     ['cebollita', 'green onion'],
     ['una cebollita', 'green onion'],
     ['cebollitas', 'green onions'],
@@ -607,7 +617,7 @@ const CONTROLS: string[] = [
     // s483 ES-DISH-4: whole names only; a neighbouring dish, another filling, the cut names and the English twins keep theirs.
     'quesadilla de flor de calabaza', 'quesadillas de pollo con queso', 'quesadilla de pollo con queso', 'quesadilla de queso con flor de calabaza',
     'carne molida con papas', 'enchilada de pollo con mole', 'enchilada de queso', 'enchilada', 'milanesas de pollo', 'milanesas',
-    'ensaladas', 'licuados', 'licuados de fresa', 'licuados de mango', 'caldo de verduras con pollo', 'caldo de verduras knorr',
+    'licuados', 'licuados de fresa', 'licuados de mango', 'caldo de verduras con pollo', 'caldo de verduras knorr',
     'un cubito de caldo de verduras', 'caldo de albondigas de pollo', 'albondigas de pollo',
     'costillas de puerco en salsa verde', 'puerco en salsa roja', 'puerco', 'mole de olla de res', 'mole', 'mole verde',
     'ensalada de atun con mayonesa', 'tostada de ensalada de atun', 'atun', 'pure de papa instantaneo', 'pure de papa en polvo',
@@ -673,7 +683,7 @@ const CONTROLS: string[] = [
     'donut', 'chocolate glazed donut', 'cake', 'cakes', 'steak sandwich', 'garden salad', 'green onion', 'green onions', 'baked potato',
     'beef stew', 'strawberry gelatin', 'elote style corn', 'grilled corn',
     // s490 SALAD-ID: a plural, a size word, a named or dressed salad, English with an English article, and the twins keep theirs.
-    'ensaladas', 'dos ensaladas', 'ensalada grande', 'una ensalada grande', 'ensalada sin aderezo', 'ensalada rusa', 'ensalada de frutas',
+    'dos ensaladas', 'ensalada grande', 'una ensalada grande', 'ensalada sin aderezo', 'ensalada rusa', 'ensalada de frutas',
     'ensalada cesar', 'ensalada de papa', 'a salad', 'the salad', 'salads', 'side salad', 'a side salad', 'egg salad', 'fruit salad',
     'green salad', 'house salad', 'salad dressing', 'salad with chicken', 'salad bowl',
     // s485 SPLIT-EXTRA: the cut names, longer names and the English twins keep theirs (`avena con leche` itself moved to TARGETS).
@@ -702,6 +712,9 @@ const CONTROLS: string[] = [
     'torta de jamon y queso', 'a torta', 'half a torta', 'ham torta', 'torta sandwich', 'una torta grande', 'tortita', 'tortitas',
     'tarta', 'torta de chocolate', 'huarache', 'un huarache', 'huaraches', 'huarache de bistec',
     // s490 REFRESCO-ID: a longer refresco name, the light and sugar-free claims, the other soda words and the twin keep theirs.
+    // s490 SALAD-PLURAL-ID: a count word (the parser strips it, seat 1 never sees it), a named plural, a size off the list, a mixed number, English.
+    'tres ensaladas', 'dos ensaladas grandes', 'ensaladas de atun', 'ensaladas cesar', 'ensaladas de frutas', 'ensaladas grandes de pollo',
+    'ensaladas chicos', 'ensaladas pequenos', 'ensaladas grande', 'ensaladas mediana', 'ensalada grandes', 'ensaladas rusas', 'two salads',
     'refresco de cola', 'refresco light', 'refrescos light', 'refresco sin azúcar', 'un refresco de naranja', 'refresco grande',
     'soda', 'sodas', 'una coca', 'gaseosa', 'soft drink', 'diet soda',
 ];
@@ -1048,6 +1061,15 @@ describe('the mapper retrieves the English name (parsed.name, baseName, the norm
         ['salad', 'garden salad'],
         ['1 salad', 'garden salad'],
         ['120 g ensalada', 'garden salad'],
+        // s490 SALAD-PLURAL-ID: a word count, a digit count, each listed size, the accented spelling
+        ['dos ensaladas', 'garden salad'],
+        ['tres ensaladas', 'garden salad'],
+        ['2 ensaladas', 'garden salad'],
+        ['dos ensaladas grandes', 'garden salad'],
+        ['dos ensaladas medianas', 'garden salad'],
+        ['dos ensaladas chicas', 'garden salad'],
+        ['dos ensaladas pequeñas', 'garden salad'],
+        ['2 ensaladas chicas', 'garden salad'],
         ['cebollitas', 'green onions'],
         ['una cebollita', 'green onion'],
         ['una papa al horno', 'baked potato'],
