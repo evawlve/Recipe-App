@@ -836,8 +836,13 @@ export function isDoorNameTheBareLexiconMisreads(name: string, line: string): bo
  * once (a tostada record, 100 g, a cache hit on deploy 89) and `tostones` once (fried plantain, off_7709213239346, 140 g,
  * deploy 90). No AiNormalizeCache row or LearnedSynonym holds the line: the model draws it per send. A tostada or a tostón is never toast, so on a toast
  * line the answer goes back to the Spanish name; `una tostada`, `tostones` and `dos tostadas` (no `pan`) are untouched.
+ * s490 TOAST-LINE-AGREE: every line isCountedToastLine() accepts (counted-toast-escape.ts) is a TOAST_LINE line too. Since
+ * #942 a count of two to four may name either number (`dos pan tostado`, `3 pan tostado`, `2 pan tostados`) and the
+ * singular ones go to the Spanish normalize, but before this row 21 of the 31 counted forms got no pull-back, so a
+ * `toast` / `toasted bread` / `tostadas` draw (all three drawn for toast lines, MappingEventLog) kept its record. The
+ * answer goes back to the name the line ends in: `pan tostado`, or `panes tostados` when the line says `panes`.
  */
-const TOAST_LINE = /^\s*(?:(?:un|uno|1)\s+)?pan\s+tostado\s*$|^\s*(?:(?:unos|dos|tres|cuatro|[2-4])\s+)?panes\s+tostados\s*$/;
+const TOAST_LINE = /^\s*(?:(?:un|uno|1)\s+)?pan\s+tostado\s*$|^\s*(?:(?:unos|dos|tres|cuatro|[2-4])\s+pan(?:es)?\s+tostados?|panes\s+tostados)\s*$/;
 const TOAST_ANSWER = /^\s*(?:(?:a|an|one|two|three|four|[1-4])\s+)?(?:(?:slices?|pieces?)\s+of\s+)?(?:toasts?|toasted\s+bread(?:\s+slices?)?|tostadas?|tostones|toston)\s*$/;
 export function rewriteSpanishStapleAnswer(answer: string, line: string): string {
     if (!answer) return answer;
