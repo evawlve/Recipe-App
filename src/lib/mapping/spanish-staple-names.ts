@@ -366,10 +366,20 @@ import { foldSpanishDiminutives } from './spanish-detect';
  * `arroz y ensalada` 05:57Z), and baseName reads the hint, so the Spanish key alone would miss `arroz, frijoles y ensalada`.
  * It also moves English `salad`. Seat 2 reaches the twin when the model collapses a line holding the word to bare `ensalada` /
  * `salad`; in the last 60 days that collapse shows only on plain-salad lines (`una ensalada grande`, `un poquito de ensalada`,
- * `200 g de ensalada`, `1 salad`, `homemade salad`), so those move too. Seat 1 reads whole names only: `ensaladas`, `a salad` (no
+ * `200 g de ensalada`, `1 salad`, `homemade salad`), so those move too. Seat 1 reads whole names only: `a salad` (no
  * Spanish article), `side salad`, `ensalada de pollo`, `ensalada rusa`, `ensalada de frutas`, `egg salad` and every named salad keep
  * theirs there. Seat 2 moves a named salad too when the model answers only the bare word (`egg salad` -> `salad` on 4 sends in
  * 2026-08, none in the 60 days to 2026-12-11; live `egg salad`, `tuna salad`, `una ensalada de atun` kept their names, 06:05Z).
+ * s490 SALAD-PLURAL-ID (queued by seat-saladplural): the plural takes the same twin, so a counted plain salad rides the record the
+ * singular rides. The parser hands `dos ensaladas` over as `ensaladas` and `dos ensaladas grandes` as `ensaladas grandes`, no member
+ * before this row, so each send was retrieval's pick: live on deploy 92 (warm nosave, 2026-12-12 02:26Z, tags s490-saladpluralid-01..04)
+ * `dos ensaladas`, `tres ensaladas` and `dos ensaladas grandes` rode one FatSecret record, `dos ensaladas chicas` an OFF product named
+ * Chicas (100 g), and MappingEventLog adds an OFF diced cheese for salads (310 g, 465 g). The keys are the bare plural and the plural
+ * of each size bareDishPlateGrams() (bare-dish-plate.ts) knows (grande, mediana / mediano, pequena, chica), so its countedSingular()
+ * bills a counted line count x the singular's share (`dos ensaladas` 300, `tres ensaladas` 450, `dos ensaladas grandes` 450 g) on
+ * the twin's record. A named plural keeps its own (`ensaladas de pollo` is its own member; `ensaladas verdes`, `ensaladas de atun`
+ * and a size off the list keep theirs). Seat 2 reads these keys through the named-salad guard below, so a model answer `ensaladas`
+ * reaches the twin only on a plain line; a two-word plural key never does there (seat 1 reads the parsed name first).
  * s490 TORTA-BARE (Diego's 2026-12-10 list, item 26: a plain torta assumes ham): bare `torta` and `tortas` take the twin
  * `torta de jamon` already takes, `ham sandwich`, which retrieval answers with the OFF ham sandwich 2621705103186 (live,
  * deploy 84, warm nosave, 2026-12-11 03:26Z: `ham sandwich` and `una torta de jamón` both 100 g); bareDishPlateGrams()
@@ -686,6 +696,13 @@ export const SPANISH_STAPLE_WHOLE_NAMES: Readonly<Record<string, string>> = {
     // s490 SALAD-ID: the served record today (live, deploy 87, warm nosave, 2026-12-11 05:51Z); the twin as `ensalada verde`, 150 g bare.
     'ensalada': 'garden salad',                    // OFF 2553657881624 (fat 21 g per 100 g), `una ensalada` OFF 2380200266313
     'salad': 'garden salad',                       // OFF 2553657881624, as `ensalada`; also the segmenter's hint for a segmented `ensalada`
+    // s490 SALAD-PLURAL-ID: the plural and its sized plurals, the singular's twin (live today: one FatSecret record, a diced cheese, `Chicas`).
+    'ensaladas': 'garden salad',
+    'ensaladas grandes': 'garden salad',
+    'ensaladas medianas': 'garden salad',
+    'ensaladas medianos': 'garden salad',
+    'ensaladas pequenas': 'garden salad',
+    'ensaladas chicas': 'garden salad',
     'cebollita': 'green onion',                    // OFF "Cebollitas" on the 100 g floor; twin 30 g (FoodMapping `green onion`)
     //   twin fs_13304016.
     'cebollitas': 'green onions',                  // OFF "Cebollitas" on the 100 g floor; twin 30 g bare
@@ -870,7 +887,9 @@ export function rewriteSpanishStapleAnswer(answer: string, line: string): string
  * `ensalada cesar` and every other named salad are held back the same way. A Spanish `con` tail never reaches this test whole:
  * splitSpanishCon() hands `una ensalada pequena con aguacate` over as `una ensalada pequena` + `aguacate`. Seat 1 reads whole names only.
  */
-const BARE_SALAD_KEYS: ReadonlySet<string> = new Set(['ensalada', 'salad']);
+const BARE_SALAD_KEYS: ReadonlySet<string> = new Set(['ensalada', 'salad',
+    // s490 SALAD-PLURAL-ID: the plural keys too; a two-word key never counts once as one word, so its answer keeps its name here.
+    'ensaladas', 'ensaladas grandes', 'ensaladas medianas', 'ensaladas medianos', 'ensaladas pequenas', 'ensaladas chicas']);
 const PLAIN_SALAD_WORDS: ReadonlySet<string> = new Set([
     'a', 'an', 'the', 'one', 'my', 'un', 'una', 'uno', 'la', 'el', 'mi', 'de', 'of',
     'g', 'gr', 'grs', 'gramos', 'grams', 'oz',
