@@ -25,6 +25,31 @@ describe('isPriceOnly', () => {
     });
 });
 
+// s490 PRICE-WORDS: money words, number words, a thousands group, lead and trailing words, a trailing `,` / `?`.
+describe('isPriceOnly - price words (s490 PRICE-WORDS)', () => {
+    test.each([
+        '20 pesitos', '20 varos', '20 baros', 'cincuenta varos', 'veinticinco pesitos', 'veinte pesos', 'Veinte Pesos', 'treinta pesos',
+        'treinta y cinco pesos', 'treinta y un pesos', 'cien pesos', 'doscientos pesos', 'mil pesos', 'de veinte pesos', 'son treinta pesos',
+        '2,000 pesos', '2.000 pesos', 'unos 20 pesos', 'unos veinte pesos', 'con 20 pesos', 'con 20 varos', 'en total 50 pesos',
+        '20 pesos en total', '20 pesos,', '20 pesos?',
+    ])('a price alone: %s', text => {
+        expect(isPriceOnly(text)).toBe(true);
+    });
+
+    test.each([
+        '20 tacos', 'veinte tacos', 'tacos de 20 pesos', 'tacos de veinte pesos', '2 pesos de queso', 'dos pesos de queso',
+        'veinte pesos de tacos', 'una coca de 20 pesitos', 'un taco de 20 varos', 'veinte', 'mil', 'pesitos', 'varos', 'un peso',
+        'unos tacos', 'con queso', 'en total', 'total', 'peso pluma', '20 pesos, 30 pesos', 'tres tortillas',
+    ])('not a price alone: %s', text => {
+        expect(isPriceOnly(text)).toBe(false);
+    });
+
+    test('a number-word price cut off beside a food is dropped; the food is kept', () => {
+        const coca = it('una coca de 600');
+        expect(dropPriceParts([coca, it('veinte pesos')]).items).toEqual([coca]);
+    });
+});
+
 describe('dropPriceParts', () => {
     test('the measured split: `una coca de 600` + `20 pesos` keeps the coca alone', () => {
         const coca = it('una coca de 600', 'coca de 600');

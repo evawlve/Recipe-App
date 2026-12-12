@@ -102,6 +102,25 @@ describe('NO-DE: a drink line with a number size and no `de` parses as its digit
   });
 });
 
+// s490 COCA-GRANDE: `grande` after a soda is the 500 ml bottle (Diego, 2026-12-11); agua, jugo and cerveza decline.
+describe('GRANDE: a soda line with grande parses as its 500 ml twin', () => {
+  test.each<[string, string, number, number, string, string]>([
+    ['una coca grande', '500 ml coca', 500, 1, 'ml', 'coca'],
+    ['coca grande', '500 ml coca', 500, 1, 'ml', 'coca'],
+    ['una coca-cola grande', '500 ml coca-cola', 500, 1, 'ml', 'coca-cola'],
+    ['una coca cola grande', '500 ml coca cola', 500, 1, 'ml', 'coca cola'],
+    ['un refresco grande', '500 ml refresco', 500, 1, 'ml', 'refresco'],
+    ['una pepsi grande', '500 ml pepsi', 500, 1, 'ml', 'pepsi'],
+    ['una coca zero grande', '500 ml coca zero', 500, 1, 'ml', 'coca zero'],
+    ['Una Coca Grande', '500 ml Coca', 500, 1, 'ml', 'Coca'],
+    ['dos cocas grandes', '2 x 500 ml coca', 2, 500, 'ml', 'coca'],
+    ['2 refrescos grandes', '2 x 500 ml refresco', 2, 500, 'ml', 'refresco'],
+  ])('%s == %s', (line, twin, qty, multiplier, unit, name) => {
+    expect(parseIngredientLine(line)).toEqual(parseIngredientLine(twin));
+    expect(parseIngredientLine(line)).toMatchObject({ qty, multiplier, unit, name });
+  });
+});
+
 describe('DECLINE: the rewrite returns the line unchanged', () => {
   test.each([
     // not a drink: the over-reach list
@@ -125,6 +144,9 @@ describe('DECLINE: the rewrite returns the line unchanged', () => {
     // and `medio`/`litro`/`vidrio` without `de`
     'coca 2', 'una coca 2', 'coca 20', 'coca 15 pesos', 'coca 2024', 'agua 500 g', 'coca 2 tacos', 'coca 600 bien fria',
     'coca litro', 'coca medio litro', 'una coca vidrio', 'coca y 2 tacos', '0 cocas 600', 'jugo 100%',
+    // s490 COCA-GRANDE: grande after agua/jugo/cerveza, a size word that is not grande, grande with words after it or inside a name
+    'un agua grande', 'un jugo grande', 'una cerveza grande', 'una coca chica', 'una coca mediana', 'una coca grande bien fria',
+    'una coca grande y unos tacos', 'una torta grande', 'una coca de 600 grande', 'un agua de jamaica grande',
   ])('%s', (line) => {
     expect(resolveSpanishDrinkSize(line)).toBe(line);
   });
