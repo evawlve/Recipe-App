@@ -131,14 +131,46 @@ describe('/api/nlp/parse price part drop (s490 PRICE-ITEM)', () => {
     expect(segments.items.map(i => i.rawText)).toEqual(['una coca de 600']);
   });
 
-  test('a food holding its price, and a line of prices alone, are mapped as the segmenter returned them', async () => {
+  test('a food holding its price is mapped as the segmenter returned it; a line of prices alone reaches no mapper (s490 PRICES-ONLY)', async () => {
     llmReturns([seg('tacos de 20 pesos', 'tacos'), seg('una coca', 'coca')]);
     await POST(parseRequest({ text: 'tacos de 20 pesos y una coca' }));
     llmReturns([seg('20 pesos', '20 pesos'), seg('30 pesos', '30 pesos')]);
     await POST(parseRequest({ text: '20 pesos y 30 pesos' }));
-    expect(mapped()).toEqual([
-      ['tacos de 20 pesos', 'tacos'], ['una coca', 'coca'], ['20 pesos', '20 pesos'], ['30 pesos', '30 pesos'],
-    ]);
+    expect(mapped()).toEqual([['tacos de 20 pesos', 'tacos'], ['una coca', 'coca']]);
     expect(dropLogs()).toHaveLength(0);
+  });
+
+  // s490 PRICES-ONLY: an item that is only a price never reaches the mapper on any path; it comes back unresolved.
+  const unresolved = (body: Array<Record<string, unknown>>) =>
+    body.map(i => [i.rawText, i.foodId ?? null, i.grams, i.matchConfidence, i.funnelStage, i.dropReason]);
+
+  test('a line of prices alone (fresh LLM): nothing is mapped, each price comes back unresolved, MEL says why', async () => {
+    llmReturns([seg('20 pesos', 'grilled meat'), seg('30 pesos', '30 pesos')]);
+    const response = await POST(parseRequest({ text: '20 pesos y 30 pesos' }));
+    expect(response.status).toBe(200);
+    expect(mapped()).toEqual([]);
+    expect(unresolved(await response.json())).toEqual([
+      ['20 pesos', null, 0, 0, 'no_match', 'no_match:price_only'],
+      ['30 pesos', null, 0, 0, 'no_match', 'no_match:price_only'],
+    ]);
+    const rows = prisma.mappingEventLog.createMany.mock.calls[0][0].data;
+    expect(rows.map((r: Record<string, unknown>) => [r.rawLine, r.foodId, r.funnelStage, r.dropReason])).toEqual([
+      ['20 pesos', null, 'no_match', 'no_match:price_only'],
+      ['30 pesos', null, 'no_match', 'no_match:price_only'],
+    ]);
+  });
+
+  test('the short-line fast path: a price alone is never mapped; a food with a number or a price is', async () => {
+    for (const text of ['35 pesos', 'de 20 pesos', '$35', 'son 40 pesos', '20 tacos', 'tacos de 20 pesos', '2 pesos de queso']) {
+      await POST(parseRequest({ text }));
+    }
+    expect(callStructuredLlm).not.toHaveBeenCalled();
+    expect(mapped().map(m => m[0])).toEqual(['20 tacos', 'tacos de 20 pesos', '2 pesos de queso']);
+  });
+
+  test('a client items[] list: the price entry comes back unresolved, the food is mapped', async () => {
+    const response = await POST(parseRequest({ items: ['una coca', '20 pesos'] }));
+    expect(mapped()).toEqual([['una coca', undefined]]);
+    expect(unresolved(await response.json())[1]).toEqual(['20 pesos', null, 0, 0, 'no_match', 'no_match:price_only']);
   });
 });
