@@ -4451,8 +4451,9 @@ export async function buildOffResult(
     // A Spanish dish with no amount is one plate (s487 BARE-DISH; the rows and their guards: bareDishPlateGrams() in
     // bare-dish-plate.ts). Last rung and raise-only, so it displaces only a bill under a plate; the one two-way row is a bare
     // salad on a plain-salad record (s490 BARE-SALAD-LABEL), which also lowers a whole packaged tub to one salad.
-    // A size word on a bare salad scales it (s490 SALAD-SIZE: `una ensalada grande`, `media ensalada`): unitlessQty.
-    const unitlessQty = parsed && !parsed.unit && parsed.multiplier === 1 && !/\d/.test(rawLine) ? parsed.qty : null;
+    // A size word on a bare salad scales it (s490 SALAD-SIZE: `una ensalada grande`, `media ensalada`): unitlessQty. Its digit
+    // guard is in bareDishPlateGrams() (s490 SALAD-COUNT-DIGIT: a digit counts, `2 ensaladas`, but never sizes, `1 ensalada grande`).
+    const unitlessQty = parsed && !parsed.unit && parsed.multiplier === 1 ? parsed.qty : null;
     const dishPlate = bareDishPlateGrams({ grams, bareRequest, rawLine, foodName: hydrated.foodName, unitlessQty });
     if (dishPlate != null) {
         logger.info('off.build_result.bare_dish_plate', { foodId: candidate.id, key: dishPlate.key, previousTier: servingTier, previousGrams: grams, grams: dishPlate.grams });

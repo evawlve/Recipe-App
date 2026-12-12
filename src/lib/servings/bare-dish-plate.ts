@@ -65,7 +65,14 @@
 // word (dos..diez), drops each later word's plural -s, and the row bills count x the singular line's
 // share: `dos ensaladas medianas` 300, `dos ensaladas grandes` 450, `tres ensaladas` 450. The count word must agree with the
 // parser's unitlessQty (no unit, no digit), and only a qty-1 size or a bare line counts, so `dos medias ensaladas` (a half) is
-// no key. Rows without `sizes` (`dos ceviches`, `dos tortas`), a digit (`2 ensaladas chicas`) and a named salad keep their bill.
+// no key. Rows without `sizes` (`dos ceviches`, `dos tortas`) and a named salad keep their bill.
+// A DIGIT COUNT IS A COUNT WORD (s490 SALAD-COUNT-DIGIT; queued by seat-saladplural). The caller's digit guard kept every digit
+// line off the rung, so `3 ensaladas medianas` billed 3 x the garden salad's 171 g package_count_sibling, 513 g (deploy 92, warm
+// nosave, 2026-12-12 02:22Z, tag s490-saladdigit-02), against 450 g for `tres ensaladas medianas`. The guard now lives here: a
+// line with a digit never meets a size key or the bare lines (`1 ensalada grande` keeps its label: a digit is not a size word,
+// refute-saladsize), and counts only as ONE leading integer 2..10 and no other digit, read like a count word: `2 ensaladas` 300,
+// `2 ensaladas grandes` 450, `3 ensaladas medianas` 450. `2 1/2 ensaladas`, `2x ensaladas`, `12 ensaladas`, `2 ensaladas 300g`
+// keep their bill.
 export interface BareDishPlate {
     key: string;
     /** Folded line forms, a leading article already dropped. */
@@ -103,7 +110,7 @@ export const BARE_DISH_PLATES: readonly BareDishPlate[] = Object.freeze([
     { key: 'torta de pierna', lines: ['torta de pierna'], recordRe: /(?=.*\b(?:pork|pierna)\b)(?=.*\b(?:sandwich|torta)\b)/, grams: 320, serving: 'torta' },
     // s490 BARE-SALAD-LABEL: a bare salad on a plain-salad record is one salad, up or down (361 g / 300 g labels live).
     // s490 SALAD-SIZE: a size word scales the one salad (grande 225, chica 112.5, media 75 g); s490 SALAD-MEDIANA: mediana 150 g;
-    // s490 SALAD-PLURAL-SIZE: a counted plural bills count x its singular line (countedSingular()).
+    // s490 SALAD-PLURAL-SIZE: a counted plural bills count x its singular line (countedSingular()); s490 SALAD-COUNT-DIGIT: a digit too.
     { key: 'ensalada', lines: ['ensalada', 'salad', 'a salad', 'ensalada verde'],
       recordRe: /^(?:salad|ensalada|side salad|garden salad|green salad|mixed salad|mixed green salad|ensalada verde|ensalada mixta)$/,
       grams: 150, serving: 'salad', twoWay: true,
@@ -128,12 +135,16 @@ function dishFold(text: string): string {
 
 const BARE_DISH_COUNT_WORDS: readonly string[] = ['dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'];
 
-/** `dos ensaladas medianas` -> [2, 'ensalada mediana']: a count word, then each word less its last letter (the plural -s), so a
- *  singular word (`dos ensaladas mediana`) is cut to no key; else null. */
-function countedSingular(line: string): [number, string] | null {
+/** One leading integer and no other digit (s490 SALAD-COUNT-DIGIT): `3 ensaladas medianas`, never `2 1/2 ensaladas`. */
+const BARE_DISH_DIGIT_COUNT = /^\s*(\d+)\s+\D*$/;
+
+/** `dos ensaladas medianas` / `2 ensaladas medianas` -> [2, 'ensalada mediana']: a count word or a leading digit (2..10), then
+ *  each word less its last letter (the plural -s), so a singular word (`dos ensaladas mediana`) is cut to no key; else null. */
+function countedSingular(line: string, rawLine: string): [number, string] | null {
     const words = line.split(' ');
-    const count = BARE_DISH_COUNT_WORDS.indexOf(words[0]) + 2;
-    return count < 2 ? null : [count, words.slice(1).map((w) => w.slice(0, -1)).join(' ')];
+    const digit = BARE_DISH_DIGIT_COUNT.exec(rawLine);
+    const count = digit ? Number(digit[1]) : /\d/.test(rawLine) ? 0 : BARE_DISH_COUNT_WORDS.indexOf(words[0]) + 2;
+    return count < 2 || count > 10 ? null : [count, words.slice(digit ? 0 : 1).map((w) => w.slice(0, -1)).join(' ')];
 }
 
 export interface BareDishPlateInput {
@@ -142,7 +153,8 @@ export interface BareDishPlateInput {
     bareRequest: boolean;
     rawLine: string;
     foodName: string;
-    /** parsed.qty when the line has no unit, multiplier 1 and no digit, else null (s490 SALAD-SIZE; the sized lines only). */
+    /** parsed.qty when the line has no unit and multiplier 1, else null (s490 SALAD-SIZE; the sized lines only). A digit line
+     *  reaches only the digit count (s490 SALAD-COUNT-DIGIT: the digit guard is in bareDishPlateGrams()). */
     unitlessQty?: number | null;
 }
 
@@ -152,9 +164,10 @@ export function bareDishPlateGrams(input: BareDishPlateInput): { grams: number; 
     const line = dishFold(input.rawLine).replace(BARE_DISH_ARTICLE, '');
     const record = dishFold(input.foodName);
     if (BARE_DISH_NOT_THE_DISH.test(record)) return null;
-    const counted = countedSingular(line);
+    const counted = countedSingular(line, input.rawLine);
+    const digit = /\d/.test(input.rawLine);
     for (const row of BARE_DISH_PLATES) {
-        let size = row.sizes ? row.sizes[line] : undefined;
+        let size = row.sizes && !digit ? row.sizes[line] : undefined;
         if (!size && row.sizes && counted) {
             const sized = row.sizes[counted[1]];
             const share = row.lines.includes(counted[1]) ? 1 : sized && sized[0] === 1 ? sized[1] : 0;

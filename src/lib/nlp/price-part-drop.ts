@@ -12,6 +12,10 @@
  * number, behind at most the function words `de`, `por`, `a`, `y`, `son`, `en`, with an optional `cada uno` / `c/u`
  * and one trailing `.` or `!` - and at least one item of the line is NOT a price (a line of prices alone is left as the
  * segmenter returned it). The segmenter's normalizedForm is never read: it can name a food the user never typed.
+ * s490 PRICE-WORDS widens the same rule: the money words `pesito(s)`, `varo(s)` / `baro(s)`; a Spanish number word for
+ * the number (`veinte pesos`, `treinta y cinco pesos`; never `un` / `una`: `un peso` stays out); a thousands group
+ * (`2,000 pesos`); the lead words `con`, `unos`, `total` (`unos 20 pesos`, `en total 50 pesos`); a trailing `en total`;
+ * one trailing `,` or `?`. A number word or a money word ALONE is still no price (`veinte`, `pesitos`).
  * NEVER: a number with no price word (`600`, `2 litros`: a size or a count); a price with a food in it (`20 pesos de
  * tacos`, `tacos de 20 pesos`: the mapper's strip owns a trailing price); a bare number.
  *
@@ -20,9 +24,16 @@
  * A drop removes an item, so no re-cap is needed. Pure; never mutates its input; untouched items are the same objects.
  */
 
-const NUM = String.raw`\d{1,5}(?:[.,]\d{1,2})?`;
+const NUM = String.raw`(?:\d{1,3}(?:[.,]\d{3})+|\d{1,5})(?:[.,]\d{1,2})?`;
+/** One Spanish number word, 2 to 999 and `mil` (`un` / `uno` only after `y`: `treinta y un pesos`). */
+const WORD = String.raw`(?:dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieci(?:s[eé]is|siete|ocho|nueve)`
+    + String.raw`|veinte|veinti(?:[uú]n|uno|d[oó]s|tr[eé]s|cuatro|cinco|s[eé]is|siete|ocho|nueve)|treinta|cuarenta|cincuenta|sesenta|setenta`
+    + String.raw`|ochenta|noventa|cien|ciento|doscientos|trescientos|cuatrocientos|quinientos|seiscientos|setecientos|ochocientos|novecientos|mil)`;
+const NUM_WORDS = String.raw`${WORD}(?:\s+(?:y\s+(?:un|uno)\b|(?:y\s+)?${WORD}))*`;
+const MONEY = String.raw`(?:pesos?|pesitos?|[vb]aros?|mxn)`;
 const PRICE_ONLY_RE = new RegExp(
-    String.raw`^(?:(?:de|por|a|y|son|en)\s+)*(?:\$\s*${NUM}(?:\s*(?:pesos?|mxn))?|${NUM}\s*(?:pesos?|mxn))(?:\s+(?:cada\s+un[oa]|c/u))?\s*[.!]?$`,
+    String.raw`^(?:(?:de|por|a|y|son|en|con|unos|total)\s+)*(?:\$\s*${NUM}(?:\s*${MONEY})?|${NUM}\s*${MONEY}|${NUM_WORDS}\s+${MONEY})`
+    + String.raw`(?:\s+(?:cada\s+un[oa]|c/u|en\s+total))?\s*[.,!?]?$`,
     'iu',
 );
 
