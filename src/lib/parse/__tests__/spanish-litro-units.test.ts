@@ -6,7 +6,7 @@
  * MEASURED (s461 pd-litro, live deploy 46 `NkORX32uoG_AT0Zyxz_ba`, cold nosave probes, real line vs twin): `2 litros de leche`
  * 500 g vs 2,000 g; `dos litros de refresco` 240 g vs 2,000 g; `un litro de jugo de naranja` 248 g vs 1,000 g; `litro y medio de
  * agua` 237 g vs 1,500 g (water, 0 kcal in both). It was held out of s459 ES-UNITSET-KILO until #710 made bare `agua` water.
- * Controls pinned below: a bottle size inside the name (`una botella de 1 litro de agua`, `coca cola 2 litros`) stays in the name.
+ * Controls pinned below: a bottle size inside the name (`una botella de 1 litro de agua`) stays in the name.
  */
 import { parseIngredientLine } from '../ingredient-line';
 import { SPANISH_UNIT_TOKENS, normalizeUnitToken } from '../unit';
@@ -69,8 +69,8 @@ describe('CONTROLS: a size inside the name, English litre lines, water and agua 
   test.each<[string, unknown]>([
     ["una botella de 1 litro de agua", {"qty":1,"multiplier":1,"unit":null,"rawUnit":null,"name":"una botella de 1 litro de agua","notes":null,"unitHint":null}],
     ["una botella de 2 litros de coca cola", {"qty":1,"multiplier":1,"unit":null,"rawUnit":null,"name":"una botella de 2 litros de coca cola","notes":null,"unitHint":null}],
-    ["coca cola 2 litros", {"qty":1,"multiplier":1,"unit":null,"rawUnit":null,"name":"coca cola 2 litros","notes":null,"unitHint":null}],
     // s490 MEASURE-WORD: `coca cola de 2 litros` and `refresco de litro` left this list (spanish-drink-size.test.ts).
+    // s490 SIZE-NO-DE: `coca cola 2 litros` left this list (spanish-drink-size.test.ts, NO-DE).
     ["litro de leche", {"qty":1,"multiplier":1,"unit":null,"rawUnit":null,"name":"litro de leche","notes":null,"unitHint":null}],
     ["1 liter of water", {"qty":1,"multiplier":1,"unit":"l","rawUnit":"liter","name":"water","notes":null,"unitHint":null}],
     // s481 HALF-2-LITER (sized-package.ts): an article-led size is the amount, x the fraction before it.
