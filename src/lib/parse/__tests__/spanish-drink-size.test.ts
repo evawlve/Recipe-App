@@ -77,6 +77,31 @@ describe('CONTAINER: a container line parses as its digit twin', () => {
   });
 });
 
+// s490 SIZE-NO-DE: a NUMBER size may follow the drink without `de` (`una coca 600`, `coca 2 litros`); same size rules.
+describe('NO-DE: a drink line with a number size and no `de` parses as its digit twin', () => {
+  test.each<[string, string, number, number, string, string]>([
+    ['una coca 600', '600 ml coca', 600, 1, 'ml', 'coca'],
+    ['coca 600', '600 ml coca', 600, 1, 'ml', 'coca'],
+    ['una coca 355', '355 ml coca', 355, 1, 'ml', 'coca'],
+    ['coca 2 litros', '2 l coca', 2, 1, 'l', 'coca'],
+    ['coca 1.5 l', '1.5 l coca', 1.5, 1, 'l', 'coca'],
+    ['agua 1,5 litros', '1.5 l agua', 1.5, 1, 'l', 'agua'],
+    ['agua 1 litro', '1 l agua', 1, 1, 'l', 'agua'],
+    ['coca 600 ml', '600 ml coca', 600, 1, 'ml', 'coca'],
+    ['coca 600ml', '600 ml coca', 600, 1, 'ml', 'coca'],
+    ['una coca cola 600', '600 ml coca cola', 600, 1, 'ml', 'coca cola'],
+    ['agua mineral 1 litro', '1 l agua mineral', 1, 1, 'l', 'agua mineral'],
+    ['cerveza 355', '355 ml cerveza', 355, 1, 'ml', 'cerveza'],
+    ['dos cocas 600', '2 x 600 ml coca', 2, 600, 'ml', 'coca'],
+    ['3 cervezas 355', '3 x 355 ml cerveza', 3, 355, 'ml', 'cerveza'],
+    // was a DECLINE row (s490 MEASURE-WORD): the size-after form without `de`
+    ['coca cola 2 litros', '2 l coca cola', 2, 1, 'l', 'coca cola'],
+  ])('%s == %s', (line, twin, qty, multiplier, unit, name) => {
+    expect(parseIngredientLine(line)).toEqual(parseIngredientLine(twin));
+    expect(parseIngredientLine(line)).toMatchObject({ qty, multiplier, unit, name });
+  });
+});
+
 describe('DECLINE: the rewrite returns the line unchanged', () => {
   test.each([
     // not a drink: the over-reach list
@@ -91,11 +116,15 @@ describe('DECLINE: the rewrite returns the line unchanged', () => {
     'dos cocas', '3 cocas de lata', 'dos cocas de 20 pesos', 'dos cocas de 2', 'dos aguas de jamaica de 500',
     'dos tacos de 3 quesos', '0 cocas de 600', '25 cervezas de 355', 'siete cocas de 600',
     // English and the size-first Spanish forms other rules own
-    'a 20 oz coke', 'a 2 liter of coke', 'coca cola 2 litros', 'una botella de 1 litro de agua',
+    'a 20 oz coke', 'a 2 liter of coke', 'una botella de 1 litro de agua',
     // s490 COCA-CONTAINER: a container with no size, a non-drink in the container, a `de` in the name, a non-container word, words after
     'una botella de agua', 'una lata de coca', 'una botella de agua de jamaica', 'una botella de jugo de naranja de 1 litro',
     'una lata de agua de coco', 'una botella de vidrio', 'una lata de atun de 140', 'una botella de salsa de 150',
     'una caja de jugo de 1 litro', 'un vaso de coca de 600', 'una coca de vidrio bien fria', 'una botella de coca de lata',
+    // s490 SIZE-NO-DE: a bare number under 100 (a count or a price), a year, a price word, a mass, a non-unit word, words after,
+    // and `medio`/`litro`/`vidrio` without `de`
+    'coca 2', 'una coca 2', 'coca 20', 'coca 15 pesos', 'coca 2024', 'agua 500 g', 'coca 2 tacos', 'coca 600 bien fria',
+    'coca litro', 'coca medio litro', 'una coca vidrio', 'coca y 2 tacos', '0 cocas 600', 'jugo 100%',
   ])('%s', (line) => {
     expect(resolveSpanishDrinkSize(line)).toBe(line);
   });
