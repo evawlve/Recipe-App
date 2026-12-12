@@ -121,7 +121,7 @@ describe('bareDishPlateGrams', () => {
         ['ensalada de pollo', 'Salad'], ['ensalada cesar', 'Salad'], ['ensalada césar', 'Caesar Salad'], ['caesar salad', 'Salad'],
         ['chicken salad', 'Salad'], ['ensalada de frutas', 'Salad'], ['ensalada rusa', 'Salad'],
         ['a side salad', 'Side Salad'], ['side salad', 'Salad'], ['a big salad', 'Salad'],
-        ['2 ensaladas', 'Ensalada'], ['dos ensaladas', 'Ensalada'], ['ensaladas', 'Ensalada'], ['200 g de ensalada', 'Ensalada'],
+        ['2 ensaladas', 'Ensalada'], ['ensaladas', 'Ensalada'], ['200 g de ensalada', 'Ensalada'],
         ['una taza de ensalada', 'Salad'], ['un plato de ensalada', 'Salad'], ['ensalada con pollo', 'Salad'],
         ['ensalada', 'Egg salad'], ['salad', 'Fruit salad'], ['a salad', 'Big Salad'], ['ensalada', 'Ensalada rusa'],
         ['ensalada', 'Salad dressing'], ['salad', 'Salad kit'], ['ensalada', 'Chicken caesar salad'],
@@ -156,13 +156,13 @@ describe('bareDishPlateGrams', () => {
     // a plain salad, English size words the parser reads as a unit, and the other rows' sized lines keep their bill.
     const SIZE_KEEPS: Array<[string, string]> = [
         ['una ensalada grande de pollo', 'Salad'], ['ensalada cesar grande', 'Salad'], ['media ensalada de pollo', 'Salad'],
-        ['media ensalada cesar', 'Caesar Salad'], ['2 ensaladas grandes', 'Salad'], ['dos ensaladas grandes', 'Salad'],
+        ['media ensalada cesar', 'Caesar Salad'], ['2 ensaladas grandes', 'Salad'],
         ['1 ensalada grande', 'Salad'], ['1/2 ensalada', 'Salad'], ['media taza de ensalada', 'Salad'], ['medio plato de ensalada', 'Salad'],
         ['una ensalada grande', 'Egg salad'], ['media ensalada', 'Fruit salad'], ['ensaladita', 'Chicken caesar salad'],
         ['a large salad', 'Salad'], ['a small salad', 'Salad'], ['a big salad', 'Big Salad'], ['una ensalada verde grande', 'Salad'],
         ['media torta', 'Ham sandwich'], ['un ceviche grande', 'Ceviche'], ['medio ceviche', 'Ceviche'],
         // s490 SALAD-MEDIANA controls: named, counted, a digit, a unit, the wrong record, English `medium` (a unit), and `media` + `mediana`.
-        ['una ensalada mediana de pollo', 'Salad'], ['2 ensaladas medianas', 'Salad'], ['dos ensaladas medianas', 'Salad'],
+        ['una ensalada mediana de pollo', 'Salad'], ['2 ensaladas medianas', 'Salad'],
         ['1 ensalada mediana', 'Salad'], ['una ensalada mediana', 'Egg salad'], ['a medium salad', 'Salad'], ['medium salad', 'Salad'],
         ['media ensalada mediana', 'Salad'], ['una ensalada verde mediana', 'Salad'], ['una papa mediana', 'Salad'],
     ];
@@ -174,6 +174,32 @@ describe('bareDishPlateGrams', () => {
         expect(run('una ensalada grande', 'Salad', 225)).toBeNull();
         expect(run('media ensalada', 'Salad', 75)).toBeNull();
         expect(run('una ensalada mediana', 'Garden salad', 150)).toBeNull();
+        expect(run('dos ensaladas medianas', 'Garden salad', 300)).toBeNull();
+    });
+
+    // s490 SALAD-PLURAL-SIZE: a counted salad is that many salads, each at its size (live: `dos ensaladas medianas` 342 g,
+    // 2 x the garden salad's 171 g package_count_sibling).
+    const COUNT_FIRES: Array<[string, string, number, number]> = [
+        ['dos ensaladas medianas', 'Garden salad', 342, 300], ['Dos Ensaladas Medianas', 'Salad', 722, 300],
+        ['dos ensaladas medianos', 'Garden salad', 342, 300], ['dos ensaladas grandes', 'Salad', 722, 450],
+        ['dos ensaladas chicas', 'Salad', 200, 225], ['dos ensaladas pequeñas', 'Garden salad', 342, 225],
+        ['dos ensaladitas', 'Salad', 722, 225], ['tres ensaladas', 'Ensalada', 900, 450], ['dos ensaladas', 'Ensalada', 600, 300],
+        ['cuatro ensaladas verdes', 'Salad', 400, 600], ['diez ensaladas', 'Salad', 1000, 1500], ['dos salads', 'Salad', 722, 300],
+    ];
+    it.each(COUNT_FIRES)('bills `%s` on %s (%d g) as %d g', (line, food, grams, counted) => {
+        expect(run(line, food, grams)).toEqual({ grams: counted, key: 'ensalada', serving: 'salad' });
+    });
+
+    // s490 SALAD-PLURAL-SIZE controls: a digit, a half, a named salad, the wrong record, a singular after the count, no count
+    // word, `un par de`, a count past diez, and the rows without sizes keep their bill.
+    const COUNT_KEEPS: Array<[string, string]> = [
+        ['2 ensaladas chicas', 'Salad'], ['2 ensaladas', 'Ensalada'], ['dos medias ensaladas', 'Salad'], ['dos ensaladas de pollo', 'Salad'],
+        ['dos ensaladas cesar', 'Salad'], ['dos ensaladas medianas', 'Egg salad'], ['dos ensaladas mediana', 'Salad'], ['dos ensaladas grande', 'Salad'],
+        ['dos ensalada', 'Salad'], ['ensaladas grandes', 'Salad'], ['un par de ensaladas', 'Salad'], ['doce ensaladas', 'Salad'],
+        ['tres ceviches', 'Ceviche'], ['cuatro tortas', 'Ham sandwich'], ['tres ensaladas', 'Fruit salad'],
+    ];
+    it.each(COUNT_KEEPS)('keeps `%s` on %s', (line, food) => {
+        expect(run(line, food, 361)).toBeNull();
     });
 
     it('keeps a torta whose record is not the sandwich', () => {
@@ -311,6 +337,15 @@ describe('buildOffResult on the records the bare dish lines ride', () => {
         expect(r?.servingTier).toBe('bare_dish_plate');
         expect(r?.grams).toBe(150);
         expect(r?.servingDescription).toBe('1 salad (~150g, dish default)');
+    });
+    it('bills `dos ensaladas medianas` two salads under its 171 g label (s490 SALAD-PLURAL-SIZE)', async () => {
+        const r = await bill('dos ensaladas medianas', 'off_1000000000175', 'Garden salad', 171, '171.0g');
+        expect(r?.servingTier).toBe('bare_dish_plate');
+        expect(r?.grams).toBe(300);
+        expect(r?.servingDescription).toBe('2 salad (~300g, dish default)');
+    });
+    it('keeps `2 ensaladas chicas` on its label: a digit is not a count word (s490 SALAD-PLURAL-SIZE)', async () => {
+        expect((await bill('2 ensaladas chicas', 'off_1000000000182', 'Salad', 361, '361.0g'))?.servingTier).not.toBe('bare_dish_plate');
     });
     it('keeps `media ensalada de pollo` off the salad row (s490 SALAD-SIZE)', async () => {
         const r = await bill('media ensalada de pollo', 'off_1000000000154', 'Salad', null, null);
