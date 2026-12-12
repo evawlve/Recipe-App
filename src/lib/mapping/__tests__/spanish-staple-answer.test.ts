@@ -110,6 +110,7 @@ jest.mock('../../ai/structured-client', () => {
 });
 
 import { mapIngredientWithFallback, type FatsecretMappedIngredient } from '../map-ingredient-with-fallback';
+import { isCountedToastLine } from '../counted-toast-escape';
 import { aiNormalizeIngredient } from '../ai-normalize';
 import { shouldNormalizeLlm } from '../normalize-gate';
 import {
@@ -487,6 +488,15 @@ describe('s490 TOAST-EN: a pan tostado line keeps its Spanish name when the mode
         ['tostada', 'un pan tostado', 'pan tostado'],
         ['tostones', 'un pan tostado', 'pan tostado'],
         ['2 tostadas', 'dos panes tostados', 'panes tostados'],
+        // s490 TOAST-LINE-AGREE: a count of two to four naming either number (#942 sends the singular ones to the Spanish normalize)
+        ['toast', 'dos pan tostado', 'pan tostado'],
+        ['toasted bread', '3 pan tostado', 'pan tostado'],
+        ['tostadas', 'tres pan tostado', 'pan tostado'],
+        ['Toast', 'Dos pan tostado', 'pan tostado'],
+        ['toast', '2 pan tostados', 'pan tostado'],
+        ['toasted bread slices', 'dos panes tostado', 'panes tostados'],
+        ['tostones', 'cuatro pan tostado', 'pan tostado'],
+        ['toasts', 'unos pan tostado', 'pan tostado'],
     ])('answer %s for %s -> %s', (answer, line, spanish) => {
         expect(rewriteSpanishStapleAnswer(answer, line)).toBe(spanish);
     });
@@ -516,8 +526,24 @@ describe('s490 TOAST-EN: a pan tostado line keeps its Spanish name when the mode
         ['tostadas', 'cinco panes tostados'],
         ['tostadas de pollo', 'dos panes tostados'],
         ['fried plantains', 'dos panes tostados'],
+        // s490 TOAST-LINE-AGREE: a count outside one to four, a bare mixed-number name, a longer line, a non-toast answer
+        ['toast', 'cinco pan tostado'],
+        ['toast', '5 pan tostado'],
+        ['toast', 'pan tostados'],
+        ['toast', 'panes tostado'],
+        ['toast', 'dos pan tostado con mantequilla'],
+        ['avocado toast', 'dos pan tostado'],
+        ['pan tostado', '3 pan tostado'],
     ])('answer %s for %s is byte-identical', (answer, line) => {
         expect(rewriteSpanishStapleAnswer(answer, line)).toBe(answer);
+    });
+
+    it('s490 TOAST-LINE-AGREE: every line isCountedToastLine() accepts gets the pull-back', () => {
+        const counts = ['un', 'uno', '1', 'unos', 'dos', 'tres', 'cuatro', '2', '3', '4', 'cinco', '5'];
+        const names = ['pan tostado', 'pan tostados', 'panes tostado', 'panes tostados'];
+        const lines = counts.flatMap((c) => names.map((n) => `${c} ${n}`)).filter((l) => isCountedToastLine(l));
+        expect(lines).toHaveLength(31);
+        expect(lines.filter((l) => rewriteSpanishStapleAnswer('toast', l) === 'toast')).toEqual([]);
     });
 });
 
