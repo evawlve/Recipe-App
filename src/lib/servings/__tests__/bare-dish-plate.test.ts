@@ -29,7 +29,7 @@ jest.mock('../../mapping/ambiguous-unit-backfill', () => {
 
 function run(line: string, foodName: string, grams: number = 100) {
     const parsed = parseIngredientLine(line);
-    const unitlessQty = parsed && !parsed.unit && parsed.multiplier === 1 && !/\d/.test(line) ? parsed.qty : null;
+    const unitlessQty = parsed && !parsed.unit && parsed.multiplier === 1 ? parsed.qty : null;
     return bareDishPlateGrams({ grams, bareRequest: isBareUnitlessQty1(parsed, line), rawLine: line, foodName, unitlessQty });
 }
 
@@ -121,7 +121,7 @@ describe('bareDishPlateGrams', () => {
         ['ensalada de pollo', 'Salad'], ['ensalada cesar', 'Salad'], ['ensalada césar', 'Caesar Salad'], ['caesar salad', 'Salad'],
         ['chicken salad', 'Salad'], ['ensalada de frutas', 'Salad'], ['ensalada rusa', 'Salad'],
         ['a side salad', 'Side Salad'], ['side salad', 'Salad'], ['a big salad', 'Salad'],
-        ['2 ensaladas', 'Ensalada'], ['ensaladas', 'Ensalada'], ['200 g de ensalada', 'Ensalada'],
+        ['ensaladas', 'Ensalada'], ['200 g de ensalada', 'Ensalada'],
         ['una taza de ensalada', 'Salad'], ['un plato de ensalada', 'Salad'], ['ensalada con pollo', 'Salad'],
         ['ensalada', 'Egg salad'], ['salad', 'Fruit salad'], ['a salad', 'Big Salad'], ['ensalada', 'Ensalada rusa'],
         ['ensalada', 'Salad dressing'], ['salad', 'Salad kit'], ['ensalada', 'Chicken caesar salad'],
@@ -156,13 +156,13 @@ describe('bareDishPlateGrams', () => {
     // a plain salad, English size words the parser reads as a unit, and the other rows' sized lines keep their bill.
     const SIZE_KEEPS: Array<[string, string]> = [
         ['una ensalada grande de pollo', 'Salad'], ['ensalada cesar grande', 'Salad'], ['media ensalada de pollo', 'Salad'],
-        ['media ensalada cesar', 'Caesar Salad'], ['2 ensaladas grandes', 'Salad'],
+        ['media ensalada cesar', 'Caesar Salad'],
         ['1 ensalada grande', 'Salad'], ['1/2 ensalada', 'Salad'], ['media taza de ensalada', 'Salad'], ['medio plato de ensalada', 'Salad'],
         ['una ensalada grande', 'Egg salad'], ['media ensalada', 'Fruit salad'], ['ensaladita', 'Chicken caesar salad'],
         ['a large salad', 'Salad'], ['a small salad', 'Salad'], ['a big salad', 'Big Salad'], ['una ensalada verde grande', 'Salad'],
         ['media torta', 'Ham sandwich'], ['un ceviche grande', 'Ceviche'], ['medio ceviche', 'Ceviche'],
         // s490 SALAD-MEDIANA controls: named, counted, a digit, a unit, the wrong record, English `medium` (a unit), and `media` + `mediana`.
-        ['una ensalada mediana de pollo', 'Salad'], ['2 ensaladas medianas', 'Salad'],
+        ['una ensalada mediana de pollo', 'Salad'],
         ['1 ensalada mediana', 'Salad'], ['una ensalada mediana', 'Egg salad'], ['a medium salad', 'Salad'], ['medium salad', 'Salad'],
         ['media ensalada mediana', 'Salad'], ['una ensalada verde mediana', 'Salad'], ['una papa mediana', 'Salad'],
     ];
@@ -193,12 +193,38 @@ describe('bareDishPlateGrams', () => {
     // s490 SALAD-PLURAL-SIZE controls: a digit, a half, a named salad, the wrong record, a singular after the count, no count
     // word, `un par de`, a count past diez, and the rows without sizes keep their bill.
     const COUNT_KEEPS: Array<[string, string]> = [
-        ['2 ensaladas chicas', 'Salad'], ['2 ensaladas', 'Ensalada'], ['dos medias ensaladas', 'Salad'], ['dos ensaladas de pollo', 'Salad'],
+        ['dos medias ensaladas', 'Salad'], ['dos ensaladas de pollo', 'Salad'],
         ['dos ensaladas cesar', 'Salad'], ['dos ensaladas medianas', 'Egg salad'], ['dos ensaladas mediana', 'Salad'], ['dos ensaladas grande', 'Salad'],
         ['dos ensalada', 'Salad'], ['ensaladas grandes', 'Salad'], ['un par de ensaladas', 'Salad'], ['doce ensaladas', 'Salad'],
         ['tres ceviches', 'Ceviche'], ['cuatro tortas', 'Ham sandwich'], ['tres ensaladas', 'Fruit salad'],
     ];
     it.each(COUNT_KEEPS)('keeps `%s` on %s', (line, food) => {
+        expect(run(line, food, 361)).toBeNull();
+    });
+
+    // s490 SALAD-COUNT-DIGIT: a leading digit counts like a count word (live: `3 ensaladas medianas` 513 g, 3 x the garden
+    // salad's 171 g package_count_sibling; `2 ensaladas` 200 g on a 300 g Ensalada label).
+    const DIGIT_FIRES: Array<[string, string, number, number]> = [
+        ['3 ensaladas medianas', 'Garden salad', 513, 450], ['2 ensaladas', 'Ensalada', 200, 300], ['2 ensaladas grandes', 'Salad', 722, 450],
+        ['2 ensaladas chicas', 'Salad', 361, 225], ['2 ensaladas medianas', 'Salad', 722, 300], ['2 Ensaladas Pequeñas', 'Garden salad', 342, 225],
+        ['2 ensaladitas', 'Salad', 722, 225], ['4 ensaladas verdes', 'Salad', 400, 600], ['10 ensaladas', 'Salad', 1000, 1500],
+        ['2 salads', 'Salad', 722, 300], [' 2  ensaladas', 'Ensalada', 600, 300],
+    ];
+    it.each(DIGIT_FIRES)('bills `%s` on %s (%d g) as %d g', (line, food, grams, counted) => {
+        expect(run(line, food, grams)).toEqual({ grams: counted, key: 'ensalada', serving: 'salad' });
+    });
+
+    // s490 SALAD-COUNT-DIGIT controls: a digit is never a size word or a bare line (`1 ensalada grande`, refute-saladsize), and
+    // counts only as one leading integer 2..10 with no other digit, on a plural, a plain-salad record and the salad row.
+    const DIGIT_KEEPS: Array<[string, string]> = [
+        ['1 ensalada grande', 'Salad'], ['1 ensalada mediana', 'Salad'], ['1 ensalada', 'Ensalada'], ['1 salad', 'Salad'], ['1 ensaladas', 'Salad'],
+        ['0 ensaladas', 'Salad'], ['12 ensaladas', 'Salad'], ['2 1/2 ensaladas', 'Salad'], ['2.5 ensaladas', 'Salad'], ['2x ensaladas', 'Salad'],
+        ['2 ensaladas 300g', 'Salad'], ['2 ensalada', 'Salad'], ['2 ensaladas mediana', 'Salad'], ['2 medias ensaladas', 'Salad'],
+        ['2 ensaladas de pollo', 'Salad'], ['2 platos de ensalada', 'Salad'], ['2 ensaladas', 'Egg salad'], ['2 dos ensaladas', 'Salad'],
+        ['dos ensaladas 2', 'Salad'], ['ensalada 2', 'Salad'], ['2 ensaladas 2', 'Salad'], ['2 3 ensaladas', 'Salad'],
+        ['2 ceviches', 'Ceviche'], ['2 tortas', 'Ham sandwich'],
+    ];
+    it.each(DIGIT_KEEPS)('keeps `%s` on %s', (line, food) => {
         expect(run(line, food, 361)).toBeNull();
     });
 
@@ -344,8 +370,14 @@ describe('buildOffResult on the records the bare dish lines ride', () => {
         expect(r?.grams).toBe(300);
         expect(r?.servingDescription).toBe('2 salad (~300g, dish default)');
     });
-    it('keeps `2 ensaladas chicas` on its label: a digit is not a count word (s490 SALAD-PLURAL-SIZE)', async () => {
-        expect((await bill('2 ensaladas chicas', 'off_1000000000182', 'Salad', 361, '361.0g'))?.servingTier).not.toBe('bare_dish_plate');
+    it('bills `3 ensaladas medianas` three salads under its 171 g label: a digit counts (s490 SALAD-COUNT-DIGIT)', async () => {
+        const r = await bill('3 ensaladas medianas', 'off_1000000000182', 'Garden salad', 171, '171.0g');
+        expect(r?.servingTier).toBe('bare_dish_plate');
+        expect(r?.grams).toBe(450);
+        expect(r?.servingDescription).toBe('3 salad (~450g, dish default)');
+    });
+    it('keeps `2 ensaladas 300g` on its label: a second digit is not a count (s490 SALAD-COUNT-DIGIT)', async () => {
+        expect((await bill('2 ensaladas 300g', 'off_1000000000189', 'Salad', 361, '361.0g'))?.servingTier).not.toBe('bare_dish_plate');
     });
     it('keeps `media ensalada de pollo` off the salad row (s490 SALAD-SIZE)', async () => {
         const r = await bill('media ensalada de pollo', 'off_1000000000154', 'Salad', null, null);
