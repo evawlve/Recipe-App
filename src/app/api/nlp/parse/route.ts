@@ -275,7 +275,7 @@ export async function POST(req: NextRequest) {
     const { stripKeptSeasoning } = await import('@/lib/nlp/kept-seasoning');
     const { splitSpanishCon } = await import('@/lib/nlp/spanish-con-split');
     const { dropSeasoningParts } = await import('@/lib/nlp/seasoning-part-drop');
-    const { dropPriceParts } = await import('@/lib/nlp/price-part-drop');
+    const { dropPriceParts, isPriceOnly } = await import('@/lib/nlp/price-part-drop');
     const { splitAmountOfBoundaries } = await import('@/lib/nlp/amount-of-split');
     const { stripAbsentAddin } = await import('@/lib/nlp/absent-addin');
     const { toppingPortion } = await import('@/lib/nlp/topping-portion');
@@ -722,6 +722,14 @@ export async function POST(req: NextRequest) {
         if (seasoned) logger.info('nlp_parse.kept_seasoning', { head: seasoned.head, seasoning: seasoned.seasoning });
 
         const telemetry: import('@/lib/mapping/map-ingredient-with-fallback').MappingTelemetry = {};
+        // s490 PRICES-ONLY: an item that is only a price (`20 pesos`, `de $35`; isPriceOnly() on the TYPED words) names no
+        // food: it never reaches the mapper and returns the unresolved shape below. Any path: the short-line fast path, a line
+        // of prices alone the segmenter split (dropPriceParts() keeps those), a client's items[].
+        const priceOnly = isPriceOnly(rawText);
+        if (priceOnly) {
+          telemetry.funnelStage = 'no_match';
+          telemetry.dropReason = 'no_match:price_only';
+        }
         const mapStart = Date.now();
         // PER-LINE SCOPE, nested inside the request scope. It inherits whatever the
         // request suppressed (a nested `suppress: []` cannot un-suppress — see
@@ -729,7 +737,7 @@ export async function POST(req: NextRequest) {
         // the mapper says WHICH line it belonged to. The refusal list and the counters are
         // the request's, shared by reference, which is why one read after Promise.all is
         // enough. `skipSave` is unchanged and still does its own narrower job: FoodMapping.
-        const mapped = await runWithWritePolicy({ suppress: [], line: rawText }, () =>
+        const mapped = priceOnly ? null : await runWithWritePolicy({ suppress: [], line: rawText }, () =>
           mapIngredientWithFallback(seasoned ? seasoned.head : mapLine, {
             brand: brand || undefined,
             normalizedForm: (seasoned ? '' : mapForm) || undefined,
