@@ -59,6 +59,13 @@
 // tags s490-saladmed-01..03), or a 361 g `Salad` label (refute-saladsize), against grande's 225 g. Medium is the
 // default size, so its share is 1 (150 g, two-way like the bare line). An exact folded key: `media ensalada` (a half, qty 0.5)
 // and `ensalada mediana` never meet. `a medium salad` parses `medium` as a unit (unitlessQty null) and keeps its bill.
+// A COUNTED SALAD IS THAT MANY SALADS (s490 SALAD-PLURAL-SIZE; queued by refute-saladmed). A count word folded the line off every
+// key, so `dos ensaladas medianas` billed 2 x the garden salad's 171 g package_count_sibling, 342 g (deploy 91, warm nosave,
+// 2026-12-12 00:31Z, tag s490-saladplural-01), against 150 g for `una ensalada mediana`. countedSingular() reads a Spanish count
+// word (dos..diez), drops each later word's plural -s, and the row bills count x the singular line's
+// share: `dos ensaladas medianas` 300, `dos ensaladas grandes` 450, `tres ensaladas` 450. The count word must agree with the
+// parser's unitlessQty (no unit, no digit), and only a qty-1 size or a bare line counts, so `dos medias ensaladas` (a half) is
+// no key. Rows without `sizes` (`dos ceviches`, `dos tortas`), a digit (`2 ensaladas chicas`) and a named salad keep their bill.
 export interface BareDishPlate {
     key: string;
     /** Folded line forms, a leading article already dropped. */
@@ -95,7 +102,8 @@ export const BARE_DISH_PLATES: readonly BareDishPlate[] = Object.freeze([
     // s490 TORTA-320: `torta de pierna` rides off_0735199193003 (a roast pork sandwich, its 142 g label).
     { key: 'torta de pierna', lines: ['torta de pierna'], recordRe: /(?=.*\b(?:pork|pierna)\b)(?=.*\b(?:sandwich|torta)\b)/, grams: 320, serving: 'torta' },
     // s490 BARE-SALAD-LABEL: a bare salad on a plain-salad record is one salad, up or down (361 g / 300 g labels live).
-    // s490 SALAD-SIZE: a size word scales the one salad (grande 225, chica 112.5, media 75 g); s490 SALAD-MEDIANA: mediana 150 g.
+    // s490 SALAD-SIZE: a size word scales the one salad (grande 225, chica 112.5, media 75 g); s490 SALAD-MEDIANA: mediana 150 g;
+    // s490 SALAD-PLURAL-SIZE: a counted plural bills count x its singular line (countedSingular()).
     { key: 'ensalada', lines: ['ensalada', 'salad', 'a salad', 'ensalada verde'],
       recordRe: /^(?:salad|ensalada|side salad|garden salad|green salad|mixed salad|mixed green salad|ensalada verde|ensalada mixta)$/,
       grams: 150, serving: 'salad', twoWay: true,
@@ -118,6 +126,16 @@ function dishFold(text: string): string {
     return (text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
+const BARE_DISH_COUNT_WORDS: readonly string[] = ['dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'];
+
+/** `dos ensaladas medianas` -> [2, 'ensalada mediana']: a count word, then each word less its last letter (the plural -s), so a
+ *  singular word (`dos ensaladas mediana`) is cut to no key; else null. */
+function countedSingular(line: string): [number, string] | null {
+    const words = line.split(' ');
+    const count = BARE_DISH_COUNT_WORDS.indexOf(words[0]) + 2;
+    return count < 2 ? null : [count, words.slice(1).map((w) => w.slice(0, -1)).join(' ')];
+}
+
 export interface BareDishPlateInput {
     grams: number;
     /** isBareUnitlessQty1(parsed, rawLine), computed by the caller. */
@@ -134,8 +152,14 @@ export function bareDishPlateGrams(input: BareDishPlateInput): { grams: number; 
     const line = dishFold(input.rawLine).replace(BARE_DISH_ARTICLE, '');
     const record = dishFold(input.foodName);
     if (BARE_DISH_NOT_THE_DISH.test(record)) return null;
+    const counted = countedSingular(line);
     for (const row of BARE_DISH_PLATES) {
-        const size = row.sizes ? row.sizes[line] : undefined;
+        let size = row.sizes ? row.sizes[line] : undefined;
+        if (!size && row.sizes && counted) {
+            const sized = row.sizes[counted[1]];
+            const share = row.lines.includes(counted[1]) ? 1 : sized && sized[0] === 1 ? sized[1] : 0;
+            if (share) size = [counted[0], counted[0] * share];
+        }
         if (size ? input.unitlessQty !== size[0] : !(input.bareRequest && row.lines.includes(line))) continue;
         if (!row.recordRe.test(record)) return null;
         const grams = size ? row.grams * size[1] : row.grams;
