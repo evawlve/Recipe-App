@@ -116,6 +116,11 @@ export function resolveSizedPackage(line: string): string {
  * NEVER: a container with no size (`una botella de agua`, `una lata de coca`: their unit rules own them), `de lata` as a size
  * (`una coca de lata`, `3 cocas de lata`: right today, queued), a `de` inside the drink's own name (`jugo de naranja de 500`),
  * anything after the size (`una coca de 600 bien fria`).
+ * s490 SIZE-NO-DE: the `de` may be left out when the size is a NUMBER. `una coca 600` and `coca 600` are the 600 ml bottle,
+ * but deploy 91 billed 355 or 100 g (`coca 2 litros` 100 g, `coca 1.5 l` 500 g, `agua 1 litro` 237 g): with no `de` the drink
+ * head never matched. A digit right after the drink (and its one or two words) now reads like `de <size>`, by the same size
+ * rules: a bare number under 100 is still no size, so `coca 2` (a count?) and `coca 20` (a price) are unchanged; `medio`,
+ * `litro` and `vidrio` still need their `de`.
  * Pure. Runs in parseIngredientLine()'s string pre-pass, right before resolveSizedPackage().
  */
 const DRINK_HEADS = String.raw`coca(?:[\s-]?cola)?|cocacola|cola|pepsi|sprite|fanta|squirt|manzanita|7\s?up|refresco|soda|gaseosa|agua|jugo|cerveza`;
@@ -123,7 +128,7 @@ const DRINK_COUNT_WORDS = 'dos|tres|cuatro|cinco|seis|ocho|nueve|diez';
 const DRINK_COUNT_VALUES: Record<string, number> = { dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, ocho: 8, nueve: 9, diez: 10 };
 Object.setPrototypeOf(DRINK_COUNT_VALUES, null);
 const SPANISH_DRINK_SIZE_RE = new RegExp(
-  String.raw`^(\s*)(?:(?:un|una|uno|(\d{1,2}|${DRINK_COUNT_WORDS}))\s+)?(?:(?:botella|lata)s?\s+de\s+)?((?:${DRINK_HEADS}))(s?)((?:\s+(?!de\b)\p{L}+){0,2})\s+de\s+`
+  String.raw`^(\s*)(?:(?:un|una|uno|(\d{1,2}|${DRINK_COUNT_WORDS}))\s+)?(?:(?:botella|lata)s?\s+de\s+)?((?:${DRINK_HEADS}))(s?)((?:\s+(?!de\b)\p{L}+){0,2})\s+(?:de\s+|(?=\d))`
   + String.raw`(?:(\d+(?:[.,]\d+)?)\s*(\p{L}+)?|(medio)(?:\s+(litro))?|(litro)|(vidrio))\s*$`,
   'iu',
 );
